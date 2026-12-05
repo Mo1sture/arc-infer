@@ -10,8 +10,12 @@ verification by real execution (numbers recorded with config + driver/runtime ve
 ## Phase 0 — Foundations (current)
 
 - [x] Landscape research (docs/RESEARCH.md, 31+ cited sources).
-- [ ] Gain access to a B50 host: confirm OS (Ubuntu 26.04 recommended per Intel's
-      vLLM quickstart), kernel (xe driver), and that the card is visible via `xpu-smi`.
+- [x] Gain access to a B50 host (2026-12-05): `ubuntuai@gpu-host`, key auth,
+      passwordless sudo. KVM guest, Ubuntu 26.04.1, kernel 7.0.0-44, xe driver;
+      oneAPI 2026.1 + Level Zero 1.34 + compute-runtime 26.40; llama.cpp SYCL
+      already built (pin b12992-1-g0570c9701); Qwen3.8-27B Arc-tuned MTP 3.2bpw
+      GGUF on disk. Constraints: 3 vCPU, 9.1 GiB RAM, 8.4 G disk free.
+      Full survey: docs/HOST.md.
 - [ ] Pin the software baseline: oneAPI 2026.2 + Level Zero SDK 1.34 + compute-runtime
       26.x + IGC version recorded (llama.cpp SYCL moved to oneAPI 2026.2 in 2026.11;
       arcint pins compute-runtime 26.27.39122.11 / IGC 2.38.2 and documents a 0.5–2%
