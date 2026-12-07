@@ -4,16 +4,24 @@
 # with config + driver/runtime versions). Runs ON the B50 host; GPU must be
 # exclusive during the run.
 #
-# v2 (2026-12-07): BACKEND=sycl|vulkan, per-arm 1 Hz energy sampling (sysfs
-#   energy counters — methodology in docs/BASELINE.md), separate pp-only and
-#   tg-only arms for per-phase tok/J, arm-failure-resilient (campaign runner).
+# v3 (2026-12-07, post GPU-wedge incident):
+#   - Vulkan runs pin VK_ICD_FILENAMES to the Intel ICD (the system has 9 ICDs;
+#     unfixed, enumeration noise could fall through to llvmpipe CPU silently)
+#   - GPU preflight: fail fast when no GPU is visible (a wedged xe GPU once
+#     burned 69 min in a CPU fallback)
+#   - ARM_TIMEOUT per arm (default 1800 s); timeout => abort remaining arms
+#     (a hang may have wedged the GPU; don't cascade)
+#   - ARM_ORDER to resequence/skip arms (e.g. risky arm last)
+#   - dynamic hwmon discovery (card re-registration can move the node)
+# v2: BACKEND=sycl|vulkan, per-arm 1 Hz energy sampling (sysfs energy
+#   counters — methodology in docs/BASELINE.md), separate pp-only/tg-only arms.
 #
 # Usage: ./run_baseline.sh <model.gguf> [tag]
-#   env: BACKEND=sycl|vulkan (default sycl), REPS=3, BIN=<override>, OUT_DIR=...
-# Output: $OUT_DIR/<tag>_<backend>_<label>.log         raw llama-bench output
-#         $OUT_DIR/<tag>_<backend>_<label>.energy.csv  1 Hz samples: epoch_s card_uJ pkg_uJ
-#         $OUT_DIR/<tag>_<backend>_stack.txt           version stamp
-#         $OUT_DIR/baseline_index.csv                  appended per-arm index rows
+#   env: BACKEND=sycl|vulkan (default sycl), REPS=3, BIN=<override>, OUT_DIR=...,
+#        ARM_ORDER="fa_on fa_off ctx2k energy_tg_only energy_pp_only",
+#        ARM_TIMEOUT=1800, HWMON=<override>, VK_ICD_FILENAMES=<override>
+# Output: $OUT_DIR/<tag>_<backend>_<label>.log / .energy.csv / _stack.txt,
+#         appended rows in $OUT_DIR/baseline_index.csv
 set -uo pipefail   # deliberately NOT -e: a failed arm must not kill the campaign
 
 MODEL="${1:?usage: run_baseline.sh <model.gguf> [tag]}"
@@ -25,11 +33,10 @@ case "$BACKEND" in
   *) echo "unknown BACKEND=$BACKEND (want sycl|vulkan)" >&2; exit 1 ;;
 esac
 REPS="${REPS:-3}"
+ARM_TIMEOUT="${ARM_TIMEOUT:-1800}"
+ARM_ORDER="${ARM_ORDER:-fa_on fa_off ctx2k energy_tg_only energy_pp_only}"
 OUT_DIR="${OUT_DIR:-$HOME/arc-infer-baseline}"
 mkdir -p "$OUT_DIR"
-HWMON="${HWMON:-/sys/class/drm/card1/device/hwmon/hwmon0}"
-POWER_OK=1
-[ -r "$HWMON/energy2_input" ] || { POWER_OK=0; echo "WARN: no energy counters at $HWMON — power sampling disabled"; }
 
 # setvars.sh references unset variables: with nounset active a violation inside
 # a sourced file kills the script (and the 2>/dev/null redirect swallows the
@@ -37,10 +44,40 @@ POWER_OK=1
 set +u
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
+
+# --- Vulkan ICD pinning (before any enumeration) ---
+if [ "$BACKEND" = vulkan ] && [ -z "${VK_ICD_FILENAMES:-}" ]; then
+  ICD_JSON=/usr/share/vulkan/icd.d/intel_icd.json
+  if [ -r "$ICD_JSON" ]; then
+    export VK_ICD_FILENAMES="$ICD_JSON"
+  else
+    echo "WARN: $ICD_JSON not found — Vulkan loader will probe all ICDs"
+  fi
+fi
+
+# --- GPU preflight: fail fast on a wedged/absent GPU ---
+if [ "$BACKEND" = vulkan ]; then
+  vulkaninfo --summary 2>/dev/null | grep -q "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU" \
+    || { echo "PREFLIGHT FAIL: no discrete GPU visible to Vulkan (device wedged?)"; exit 1; }
+else
+  sycl-ls 2>/dev/null | grep -q ":gpu" \
+    || { echo "PREFLIGHT FAIL: no GPU in sycl-ls (device wedged?)"; exit 1; }
+fi
+echo "preflight ok: GPU visible to $BACKEND"
+
+# --- hwmon discovery (energy counters; see docs/BASELINE.md) ---
+if [ -z "${HWMON:-}" ]; then
+  E="$(ls /sys/class/drm/card*/device/hwmon/*/energy2_input 2>/dev/null | head -1)"
+  HWMON="$(dirname "$E" 2>/dev/null)" || HWMON=""
+fi
+POWER_OK=1
+{ [ -n "$HWMON" ] && [ -r "$HWMON/energy2_input" ]; } || { POWER_OK=0; echo "WARN: no energy counters found — power sampling disabled"; }
+echo "power: $([ "$POWER_OK" = 1 ] && echo "enabled ($HWMON)" || echo disabled)"
+
 PIN="$(git -C "$HOME/llama.cpp_mainline" describe --tags 2>/dev/null || echo unknown)"
 CR="$(dpkg-query -W -f='${Version}' libze-intel-gpu1 2>/dev/null || echo '?')"
 LZ="$(dpkg-query -W -f='${Version}' libze1 2>/dev/null || echo '?')"
-STAMP="stack: backend=$BACKEND llama.cpp=$PIN compute-runtime=$CR level-zero=$LZ kernel=$(uname -r) host=$(hostname) date=$(date -u +%FT%TZ)"
+STAMP="stack: backend=$BACKEND llama.cpp=$PIN compute-runtime=$CR level-zero=$LZ kernel=$(uname -r) host=$(hostname) date=$(date -u +%FT%TZ) icd=${VK_ICD_FILENAMES:-default}"
 echo "$STAMP" | tee "$OUT_DIR/${TAG}_${BACKEND}_stack.txt"
 
 if [ "$BACKEND" = vulkan ]; then
@@ -64,30 +101,41 @@ sampler_stop() {
   SAMPLER_PID=""
 }
 
-bench() { # <label> <extra llama-bench args...> — logs failures, never aborts
+bench() { # <label> <extra llama-bench args...> — logs failures; rc=2 on timeout
   local label="$1"; shift
   local log="$OUT_DIR/${TAG}_${BACKEND}_${label}.log"
-  echo "== bench $label ($BACKEND): $* ==" | tee -a "$log"
+  echo "== bench $label ($BACKEND): $* (timeout ${ARM_TIMEOUT}s) ==" | tee -a "$log"
   sampler_start "$label"
   local t0 t1 rc
   t0=$(date +%s)
-  "$BIN/llama-bench" -m "$MODEL" -r "$REPS" "$@" > >(tee -a "$log") 2>&1 && rc=0 || rc=$?
+  timeout "$ARM_TIMEOUT" "$BIN/llama-bench" -m "$MODEL" -r "$REPS" "$@" \
+    > >(tee -a "$log") 2>&1 && rc=0 || rc=$?
   t1=$(date +%s)
   sampler_stop
   echo "exit=$rc wall_s=$((t1 - t0)) end_epoch=$t1" | tee -a "$log"
   echo "$(date -u +%FT%TZ),$BACKEND,$TAG,$label,$*,$PIN,$CR,$LZ,rc=$rc,wall_s=$((t1 - t0))" \
     >> "$OUT_DIR/baseline_index.csv"
+  if [ $rc -eq 124 ]; then
+    echo "ARM $label TIMED OUT — assuming possible GPU wedge, aborting remaining arms" | tee -a "$log"
+    return 2
+  fi
+  return 0
 }
 
-# --- Atlas-comparable core protocol (matches tokatlas/llama.cpp discussion rows) ---
-bench fa_on  -ngl 99 -fa 1 -p 512 -n 128
-bench fa_off -ngl 99 -fa 0 -p 512 -n 128
-# --- Target-model protocol: realistic context + generation lengths ---
-bench ctx2k  -ngl 99 -fa 1 -p 2048 -n 512
-# --- Per-phase energy arms: clean prefill-vs-decode tok/J windows. Skipped
-#     gracefully (rc logged) if this llama-bench build rejects 0 in a dimension. ---
-bench energy_tg_only -ngl 99 -fa 1 -p 0 -n 512
-bench energy_pp_only -ngl 99 -fa 1 -p 512 -n 0
+run_arm() { # <arm-name> — dispatch to fixed arg sets
+  case "$1" in
+    fa_on)          bench fa_on          -ngl 99 -fa 1 -p 512 -n 128 ;;
+    fa_off)         bench fa_off         -ngl 99 -fa 0 -p 512 -n 128 ;;
+    ctx2k)          bench ctx2k          -ngl 99 -fa 1 -p 2048 -n 512 ;;
+    energy_tg_only) bench energy_tg_only -ngl 99 -fa 1 -p 0 -n 512 ;;
+    energy_pp_only) bench energy_pp_only -ngl 99 -fa 1 -p 512 -n 0 ;;
+    *) echo "unknown arm: $1 (skip)" ;;
+  esac
+}
+
+for arm in $ARM_ORDER; do
+  run_arm "$arm" || { echo "arm '$arm' failed (rc=$?) — stopping campaign"; break; }
+done
 # --- MTP/speculative-decode arms run through llama-server (not llama-bench):
 #     see scripts/mtp_probe.sh and the flag history in docs/HOST.md. ---
 
