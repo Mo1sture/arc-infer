@@ -1,5 +1,9 @@
 # B50 host survey (gpu-host)
 
+> **Partly superseded 2026-12-07** by docs/BASELINE.md (host rebooted, disk
+> relieved to 35 G free, model inventory churned, GPU idle). Kept as the dated
+> 2026-12-05 survey of record.
+
 Surveyed 2026-12-05. Access: `ssh ubuntuai@gpu-host` — key auth works
 (BatchMode OK), passwordless sudo, user in `video`/`render`/`docker` groups.
 Password fallbacks exist in chunker-era scripts (`PE_PASS`/`PUB_X64_PASS` env
