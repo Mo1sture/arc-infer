@@ -31,7 +31,12 @@ HWMON="${HWMON:-/sys/class/drm/card1/device/hwmon/hwmon0}"
 POWER_OK=1
 [ -r "$HWMON/energy2_input" ] || { POWER_OK=0; echo "WARN: no energy counters at $HWMON — power sampling disabled"; }
 
+# setvars.sh references unset variables: with nounset active a violation inside
+# a sourced file kills the script (and the 2>/dev/null redirect swallows the
+# error message — silent 1s exit). Drop nounset only around the source.
+set +u
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
+set -u
 PIN="$(git -C "$HOME/llama.cpp_mainline" describe --tags 2>/dev/null || echo unknown)"
 CR="$(dpkg-query -W -f='${Version}' libze-intel-gpu1 2>/dev/null || echo '?')"
 LZ="$(dpkg-query -W -f='${Version}' libze1 2>/dev/null || echo '?')"
