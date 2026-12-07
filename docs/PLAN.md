@@ -59,20 +59,42 @@ Microbenchmarks on real silicon, all with versions pinned:
       B60 decode. Decide the production runtime on evidence. First data point
       recorded 2026-12-07: SYCL vs Vulkan split on B50 — prefill SYCL +13–16%,
       short-ctx decode Vulkan +32% (+23% tok/J), 2k-ctx decode SYCL +38%
-      (results/2026-12-07-baseline.md §Findings).
-- [ ] GEMV/GEMM DPAS shapes for Qwen3.8-27B dims: INT8 DPAS, BF16/FP16 DPAS, INT4
-      weight paths (DP4A / dequant-to-BF16), group scales (g64/g128) handling.
+      (results/2026-12-07-baseline.md §Findings). Host probe 2026-12-07:
+      `sycl-ls` exposes the B50 as BOTH `[level_zero:gpu:0]` (UR/LZ 1.18.40196+15)
+      and `[opencl:gpu:1]` (OpenCL NEO 26.40.40196.15) — same device, two device
+      selectors; `ggml-opencl` still in the b12992 tree (default OFF, Adreno-
+      focused — generic Intel path needs verification); raw LZ via libze-dev
+      1.34.0 (docs/MODEL.md §Runtime paths).
+- [ ] GEMV/GEMM DPAS shapes for **Qwen4-35B-A3B** (target per 2026-12-07 decision;
+      dims/quant roles grounded in docs/MODEL.md): routed-expert GEMV dominates —
+      gate/up [2048→512]×256 experts top-8 + down [512→2048] (IQ2_XXS/IQ2_XS),
+      shared expert [2048↔512] (Q8_0), hyper-conn up/down [256↔8192] (Q4_K/Q8_0),
+      attn q/k/v/output (Q6_K), qkv_gate [2048→12288] (Q4_K), ssm_out [4096→2048]
+      (Q6_K), logits [2048→248320] (Q5_K). Cover IQ2-family dequant paths
+      (DP4A / dequant-to-BF16), Q4_K/Q6_K/Q8_0 paths, group-scale handling.
       No MXFP4 chasing: BMG has no native BDPAS (triton-xpu #5634, closed as
-      "not worth the effort").
+      "not worth the effort"). Measure per-role active-byte traffic + achieved
+      effective bandwidth vs 224 GB/s (docs/MODEL.md §Roofline framework).
 - [ ] XeTLA / oneDNN GPU GEMM evaluation vs hand-rolled DPAS kernels.
 - [ ] Decode fusion prototypes: RMSNorm+proj, activation+proj, residual adds; measure
       kernel-launch overhead vs fused paths (the B70 handoff's diagnosed 8–9x gap).
 - [ ] Graph capture: Level Zero command lists / SYCL graphs for the decode step
       (ninfer's CUDA-Graph analog); measure per-step launch savings.
-- [ ] GDN (gated delta-net) chunked-state kernels + GQA attention kernels for the
-      48 GDN + 16 full-attn hybrid layout; quantized KV (INT8/FP8-class) read paths.
+- [ ] GDN/SSM chunked-state kernels + GQA attention kernels for the **30 SSM +
+      11 full-attn** hybrid (full_attention_interval=4; ssm: state_size=128,
+      group_count=16, time_step_rank=32, inner_size=4096, conv_kernel=4 —
+      docs/MODEL.md; supersedes the Qwen3.8 "48+16" layout); GQA 16q/2kv heads,
+      head dim 256; quantized KV (INT8/FP8-class) read paths.
+- [ ] Qwen4-specific paths (docs/MODEL.md §Open questions): sparse-attn indexer
+      (4 heads, key dim 128, top_k 2048) + `compress_ratios=4` KV-compressed read
+      path; hyper-connection 4-stream combine fusion (hc_up/down_inject + norms);
+      PLE host-resident n-gram table gather bandwidth ([128, 160M] IQ4_NL, 3
+      n-grams/token — host-RAM/PCIe side of the budget).
 - [ ] MTP draft-verify step prototype: amortized weight reads, acceptance-rate
-      instrumentation.
+      instrumentation. Head confirmed present (nextn_predict_layers=1; nextn.*
+      Q4_K/F32 tensors). Baseline context: stock llama-server draft-mtp measured
+      net-negative (results/2026-12-07-baseline.md §MTP) — draft forwards must
+      not re-stream weights.
 
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),
