@@ -27,12 +27,14 @@ verification by real execution (numbers recorded with config + driver/runtime ve
       (Δpkg-energy/1e6), prefill/decode windows separate. Remaining: clock-lock
       procedure via `intel_gpu_frequency` (untested under KVM) + first recorded
       tok/J number in a campaign. Methodology: docs/BASELINE.md.
-- [ ] Model decision: **stalled by inventory change** — the plan's primary
-      Qwen3.8-27B Arc-tuned MTP 3.2bpw GGUF was deleted from the host (see
-      docs/BASELINE.md); disk now has 35 G free, so re-download fits. User is
-      actively serving Qwen4-35B-A3B UD-IQ2_XXS (with MTP draft + PLE host
-      offload patterns) on the B50. Decision pending: keep 27B as primary, or
-      switch to Qwen4-35B-A3B, or carry both tiers.
+- [x] Model decision (2026-12-07, user): **primary target = Qwen4-35B-A3B
+      UD-IQ2_XXS** (on-disk; matches the user's active serving pattern — MTP
+      draft + PLE host offload on the B50). The deleted Qwen3.8-27B Arc-tuned
+      GGUF is not re-downloaded for now; re-opening stays cheap (35 G free).
+- [x] First-campaign scope (2026-12-07, user): extended — llama.cpp SYCL
+      baselines + on-host llama.cpp **Vulkan backend** build for comparison,
+      with power/tok-J recording (sysfs energy counters, docs/BASELINE.md).
+      Exclusive GPU windows approved by the user for the campaign.
 
 **Exit:** B50 host accessible, incumbent engines installed, baseline numbers + power
 draw recorded for: llama.cpp SYCL, llama.cpp Vulkan, vLLM-XPU (docker), OVMS, and
@@ -96,3 +98,22 @@ in-repo.
 3. Vision support: in or out of scope (ninfer has it; B50 16 GB makes it expensive).
 4. Multi-card: B50 is slot-powered and PCIe5 x8 — pipeline-parallel two-card serving
    is a later option, not a Phase 2 requirement.
+
+## Decision log
+
+- **2026-12-07 — engine target model**: Qwen4-35B-A3B (UD-IQ2_XXS, 21.8 GiB /
+  56.4 B params, 2.06 bpw) is the primary baseline target (user decision).
+  Supersedes the original Qwen3.8-27B Arc-tuned primary — that GGUF was removed
+  from the host during the user's Qwen4 serving experiments. Re-opening the 27B
+  tier stays cheap (35 G disk free).
+- **2026-12-07 — first campaign**: extended scope = llama.cpp SYCL baselines +
+  on-host Vulkan backend build/comparison + per-phase power (tok/J) recording.
+  User pre-approved exclusive GPU windows for the campaign.
+- **2026-12-07 — Vulkan ICD verified**: Mesa 26.2.4 open-source driver enumerates
+  "Intel(R) Arc Pro B50 Graphics (BMG G21)" as PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+  (Vulkan API 1.4.354) under the xe driver; llvmpipe also present (CPU fallback —
+  must not be selected; device check recorded per run).
+- **2026-12-07 — smoke result**: stock SYCL `-ngl 99 -fa 1` (no -ot/-lm/-lzm
+  overrides) loads and benches UD-IQ2_XXS on the B50: pp128 441.0 t/s, tg32
+  37.7 t/s (REPS=1). Build flags in effect: GGML_SYCL_DNNL / F16 / SUPPORT_XMX /
+  GRAPH = yes. Stamped campaign numbers follow in results/.
