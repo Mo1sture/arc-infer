@@ -11,7 +11,11 @@ MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 BIN="${BIN:-$HOME/llama.cpp_mainline/build-sycl/bin}"
 PORT="${PORT:-8099}"
 mkdir -p "$OUT"
+# nounset off around setvars (it references unset vars; a violation inside a
+# sourced file kills the script silently under set -u — see run_baseline.sh).
+set +u
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
+set -u
 
 serve() { # <label> <extra server args...>
   local label="$1"; shift
