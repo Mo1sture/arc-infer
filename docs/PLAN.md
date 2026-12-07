@@ -96,6 +96,20 @@ Microbenchmarks on real silicon, all with versions pinned:
       net-negative (results/2026-12-07-baseline.md §MTP) — draft forwards must
       not re-stream weights.
 
+- [ ] Quant-format co-design study (opened 2026-12-07, user: "is this quant
+      optimal for the hardware?"): IQ2-family formats are dequant-hostile on
+      DPAS/XMX (no native path; the SYCL-vs-Vulkan 30% spread on identical
+      weights evidences path sensitivity) while minimizing bytes/token — the
+      right tradeoff point is unmeasured. Scope: (a) microbench matrix extended
+      to IQ3_S / Q5_K tiers (kernel-lab workstream, in flight); (b) system-level
+      tier envelope: same stamped campaign protocol on UD-IQ2_XXS (~2.65 bpw
+      measured, MTP head) vs on-disk VAL-APEX-MiniPlus-V3 (IQ3_S tier, ~3.45
+      bpw, no MTP) → t/s + tok/J + effective GB/s per tier; (c) load-time repack
+      experiment (IQ2 → DP4A-friendly blocks) if dequant dominance is confirmed
+      by (a); (d) recommendation memo feeding open decision #2 (weight format),
+      the Phase 2 converter design, and Phase 3 INT4/INT3 tiers. Quality axis
+      (perplexity per tier) to be addressed where on-disk variants allow.
+
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),
 B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
