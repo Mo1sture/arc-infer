@@ -21,12 +21,14 @@ verification by real execution (numbers recorded with config + driver/runtime ve
       Level Zero SDK 1.34.0, compute-runtime 26.40.40196.15, llama.cpp SYCL pin
       b12992-1-g0570c9701. IGC ships in the compiler package; `xpu-smi` absent.
       Full table + stamping convention: docs/BASELINE.md.
-- [~] Power measurement harness: **method verified 2026-12-07** — xe driver
-      exposes per-rail energy counters (`hwmon0/energy1_input`=card 16.4 W idle,
-      `energy2_input`=pkg 7.5 W idle, `power1_cap`=70 W); tok/J = tokens /
-      (Δpkg-energy/1e6), prefill/decode windows separate. Remaining: clock-lock
-      procedure via `intel_gpu_frequency` (untested under KVM) + first recorded
-      tok/J number in a campaign. Methodology: docs/BASELINE.md.
+- [x] Power measurement harness (closed 2026-12-07): xe driver exposes per-rail
+      energy counters (`energy1_input`=card, `energy2_input`=pkg, `power1_cap`
+      70 W); 1 Hz sampling per arm; first tok/J numbers recorded (clean decode
+      windows: SYCL 0.960, Vulkan 1.179 tok/J pkg — results/2026-12-07-baseline.md).
+      Clock locking: **negative result** — `intel_gpu_frequency` (i915-era) does
+      not recognize xe-bound cards and xe exposes no freq sysfs nodes; baselines
+      at dynamic clocks with variance recorded. Host-side clock control deferred
+      to Phase 3. Methodology: docs/BASELINE.md.
 - [x] Model decision (2026-12-07, user): **primary target = Qwen4-35B-A3B
       UD-IQ2_XXS** (on-disk; matches the user's active serving pattern — MTP
       draft + PLE host offload on the B50). The deleted Qwen3.8-27B Arc-tuned
@@ -40,6 +42,12 @@ verification by real execution (numbers recorded with config + driver/runtime ve
 draw recorded for: llama.cpp SYCL, llama.cpp Vulkan, vLLM-XPU (docker), OVMS, and
 arcint-if-portable.
 
+> **2026-12-07 status:** SYCL + Vulkan baselines recorded with power (results/
+> 2026-12-07-baseline.md); vLLM-XPU and OVMS baselines **deferred** by the scope
+> decision (extended = SYCL + Vulkan only; OVMS image stays local, vLLM would
+> need HF model downloads). arcint not portable to B50 as-is. Phase 0 is
+> considered complete-in-substance; Phase 1 kernel lab may start.
+
 ## Phase 1 — XMX kernel lab
 
 Microbenchmarks on real silicon, all with versions pinned:
@@ -48,7 +56,10 @@ Microbenchmarks on real silicon, all with versions pinned:
       vs ggml-OpenCL-style paths. Known data points to reproduce/challenge: the B70
       ninfer handoff hit `UR_RESULT_ERROR_UNSUPPORTED_FEATURE` on LZ and shipped on
       OpenCL; arcint ships on OpenCL but reports the legacy LZ adapter ~5% faster on
-      B60 decode. Decide the production runtime on evidence.
+      B60 decode. Decide the production runtime on evidence. First data point
+      recorded 2026-12-07: SYCL vs Vulkan split on B50 — prefill SYCL +13–16%,
+      short-ctx decode Vulkan +32% (+23% tok/J), 2k-ctx decode SYCL +38%
+      (results/2026-12-07-baseline.md §Findings).
 - [ ] GEMV/GEMM DPAS shapes for Qwen3.8-27B dims: INT8 DPAS, BF16/FP16 DPAS, INT4
       weight paths (DP4A / dequant-to-BF16), group scales (g64/g128) handling.
       No MXFP4 chasing: BMG has no native BDPAS (triton-xpu #5634, closed as
