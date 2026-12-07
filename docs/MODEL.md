@@ -48,12 +48,30 @@ Part-1 histogram: F32×335, Q8_0×232, Q4_K×127, Q6_K×70, IQ2_XXS×48, IQ2_XS�
 IQ3_XXS×8, BF16×24, IQ4_NL×1, Q5_K×1, F16×1. (Sibling GSQ-RCO-IQ2_S part 1 is
 BF16-heavy — different quant strategy, not the target.)
 
+## Sibling variant on disk: VAL-APEX-MiniPlus-V3 (quant-tier A/B partner)
+
+Probed 2026-12-07 — single 26.7 GB file, 882 tensors, no split. Same qwen4exp
+family, higher quant tier, slightly different shape: **40 blocks / 10 full-attn**
+(vs 41/11); experts **IQ3_S** (vs IQ2_XXS/IQ2_XS); shared expert, attn q/k/v and
+ssm_out **Q5_K** (vs Q8_0/Q6_K); hc up/down Q8_0; qkv_gate Q4_K; output.weight
+Q6_K; token_embd Q4_K; indexer BF16; **PLE table in-file**
+(per_layer_token_embd [128,160M] IQ4_NL ≈ 11.5 GB → body ≈ 15.2 GB, ~3.45 bpw
+measured); **no nextn/MTP head**; vision-tagged (image-text-to-text, official
+Qwen base). general.file_type=2 is the legacy MOSTLY_Q4_0 headline — the actual
+mix is as listed. This is the second point on the bytes-vs-speed-vs-quality
+curve for the quant co-design study (PLAN Phase 1); benchmarkable today with
+the stamped campaign protocol — no downloads needed.
+
 ## Roofline framework (first pass — exact numbers are a kernel-lab deliverable)
 
 Decode is weight-traffic bound. Measured anchors (results/2026-12-07-baseline.md):
-SYCL tg 30.4–35.8 t/s, Vulkan tg 40.2 t/s short-ctx. The 21.78 GiB (part 1) +
-11.5 GiB (PLE) footprint exceeds the 16.7 GiB device — llama.cpp streams what
-doesn't fit (mmap host → device). Open quantity per token: **which roles are
+SYCL tg 30.4–35.8 t/s, Vulkan tg 40.2 t/s short-ctx. Split accounting (corrected 2026-12-07): part 1 = 11.06 GiB — the model body
+(~35.9 B params, ~2.65 bpw measured; **fits** the ~16.7 GiB device); part 2 =
+10.7 GiB — the PLE table alone; the full split = 21.78 GiB (what llama-bench
+reports) exceeds the device, so the host-side component is the PLE table (and/or
+lazy-streamed overflow), not the body. Bench arms ran with plain `-ngl 99` and
+no `-ot` overrides — where PLE rows actually live during decode is open
+question 7 below. Open quantity per token: **which roles are
 VRAM-resident vs host-streamed, and the exact active-byte traffic** (top-8
 expert gather of IQ2_XXS/XXS [2048×512]×2 + [512×2048] per layer ×41, shared
 expert Q8_0, hc/attn/ssm projections, 248k-vocab Q5_K logits head, PLE gathers).
@@ -75,6 +93,11 @@ decode at only tens of GB/s equivalent").
 5. MTP/nextn head input state + draft loop economics (baseline measured net-negative:
    results doc §MTP) — src/llama-graph.cpp spec-decode path
 6. RoPE `dimension_sections=[11,11,10,0]` partial-rope layout — src/llama-model.cpp / rope impl
+7. Weight placement under stock bench flags: with split.count=2, plain `-ngl 99`
+   and no `-ot`, where do part-2 PLE rows live during decode (host mmap/lazy vs
+   VRAM overflow), and does the 11.06 GiB body stay fully VRAM-resident at
+   ctx 512–2048? (llama.cpp loading path, src/llama-model.cpp; also explains why
+   user serving uses explicit `-ot per_layer_token_embd=CPU` + `--ple`.)
 
 ## Runtime paths available for the bake-off (host probe 2026-12-07)
 
