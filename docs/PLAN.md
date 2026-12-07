@@ -16,16 +16,23 @@ verification by real execution (numbers recorded with config + driver/runtime ve
       already built (pin b12992-1-g0570c9701); Qwen3.8-27B Arc-tuned MTP 3.2bpw
       GGUF on disk. Constraints: 3 vCPU, 9.1 GiB RAM, 8.4 G disk free.
       Full survey: docs/HOST.md.
-- [ ] Pin the software baseline: oneAPI 2026.2 + Level Zero SDK 1.34 + compute-runtime
-      26.x + IGC version recorded (llama.cpp SYCL moved to oneAPI 2026.2 in 2026.11;
-      arcint pins compute-runtime 26.27.39122.11 / IGC 2.38.2 and documents a 0.5–2%
-      container-vs-native delta).
-- [ ] Power measurement harness: wall-meter or rapl + `xpu-smi`/`intel_gpu_top`
-      sampling, clock locking procedure, and a recorded tokens-per-joule method
-      (decode tok/s × time / energy, prefill included separately).
-- [ ] Model decision: primary target Qwen3.8-27B at ~3–3.5 bpw (16 GB fit is proven
-      in the ninfer-all 16 GB tier); secondary Qwen3.6-35B-A3B MoE with host-resident
-      experts over USM (arcint's B70 pattern). Confirm which quantizations to carry.
+- [x] Pin the software baseline (re-verified live 2026-12-07 after host reboot +
+      `apt upgrade`; nothing drifted): oneAPI 2026.1 (icx 2026.1.1 b20260724),
+      Level Zero SDK 1.34.0, compute-runtime 26.40.40196.15, llama.cpp SYCL pin
+      b12992-1-g0570c9701. IGC ships in the compiler package; `xpu-smi` absent.
+      Full table + stamping convention: docs/BASELINE.md.
+- [~] Power measurement harness: **method verified 2026-12-07** — xe driver
+      exposes per-rail energy counters (`hwmon0/energy1_input`=card 16.4 W idle,
+      `energy2_input`=pkg 7.5 W idle, `power1_cap`=70 W); tok/J = tokens /
+      (Δpkg-energy/1e6), prefill/decode windows separate. Remaining: clock-lock
+      procedure via `intel_gpu_frequency` (untested under KVM) + first recorded
+      tok/J number in a campaign. Methodology: docs/BASELINE.md.
+- [ ] Model decision: **stalled by inventory change** — the plan's primary
+      Qwen3.8-27B Arc-tuned MTP 3.2bpw GGUF was deleted from the host (see
+      docs/BASELINE.md); disk now has 35 G free, so re-download fits. User is
+      actively serving Qwen4-35B-A3B UD-IQ2_XXS (with MTP draft + PLE host
+      offload patterns) on the B50. Decision pending: keep 27B as primary, or
+      switch to Qwen4-35B-A3B, or carry both tiers.
 
 **Exit:** B50 host accessible, incumbent engines installed, baseline numbers + power
 draw recorded for: llama.cpp SYCL, llama.cpp Vulkan, vLLM-XPU (docker), OVMS, and
