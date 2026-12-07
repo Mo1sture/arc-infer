@@ -1,0 +1,17 @@
+arm,avg_W_card,avg_W_pkg,backend,energy_J_card,energy_J_pkg,exit,fa,model,ngl,params,rt,size,tag,test,tok_per_J_pkg,tps,tps_dev,wall_s,window_s
+ctx2k,48.81,33.49,sycl,4440.3,3047.0,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp2048,,789.4,1.87,91,91.0
+ctx2k,48.81,33.49,sycl,4440.3,3047.0,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg512,1.000,33.48,1.83,91,91.0
+energy_pp_only,23.27,15.03,sycl,907.6,586.4,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp512,,678.21,6.75,40,39.0
+energy_tg_only,46.11,31.62,sycl,3728.4,2557.1,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg512,0.960,30.37,2.67,81,80.9
+fa_off,33.91,22.75,sycl,1637.1,1098.5,0,0,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp512,,670.01,4.91,49,48.3
+fa_off,33.91,22.75,sycl,1637.1,1098.5,0,0,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg128,1.323,30.1,2.96,49,48.3
+fa_on,31.49,20.8,sycl,1360.3,898.7,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp512,,673.51,7.13,44,43.2
+fa_on,31.49,20.8,sycl,1360.3,898.7,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg128,1.721,35.8,0.9,44,43.2
+ctx2k,40.95,27.54,vulkan,4455.9,2996.7,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp2048,,680.59,2.77,109,108.8
+ctx2k,40.95,27.54,vulkan,4455.9,2996.7,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg512,0.878,24.18,8.31,109,108.8
+energy_pp_only,25.01,16.37,vulkan,802.5,525.5,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp512,,593.79,5.08,32,32.1
+energy_tg_only,49.93,34.08,vulkan,3292.9,2247.4,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg512,1.179,40.18,0.14,67,66.0
+fa_off,37.89,25.72,vulkan,1528.6,1037.7,0,0,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp512,,589.53,5.8,42,40.3
+fa_off,37.89,25.72,vulkan,1528.6,1037.7,0,0,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg128,1.558,40.08,0.02,42,40.3
+fa_on,34.96,23.57,vulkan,1485.1,1001.3,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,pp512,,598.17,15.06,43,42.5
+fa_on,34.96,23.57,vulkan,1485.1,1001.3,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs,tg128,1.674,39.46,0.53,43,42.5
