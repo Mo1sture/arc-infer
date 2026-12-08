@@ -1,0 +1,12 @@
+=== dmmv1: env GGML_SYCL_PRIORITIZE_DMMV=1 ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          1.28 ± 0.10 |
+=== mmidesimd0: env GGML_SYCL_MMID_ESIMD=0 ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          1.30 ± 0.00 |
+=== mmvqwide0: env GGML_SYCL_MMVQ_WIDE=0 ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          1.14 ± 0.02 |
+=== precbf16: env GGML_SYCL_DYNAMIC_PRECISION=BF16 ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          1.19 ± 0.04 |
+=== xmxshapes0: env GGML_SYCL_XMX_GATHER_SHAPES=0 ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          1.08 ± 0.07 |
+ENVSWEEP_DONE
+2026-12-08T03:20:50Z
