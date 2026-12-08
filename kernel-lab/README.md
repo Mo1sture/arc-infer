@@ -65,14 +65,46 @@ GB/s vs roofline, GFLOPS) + CSV rows (`CSV,...`) for aggregation.
 GPU preflight before any run (wedged-device guard):
 `sycl-ls 2>/dev/null | grep ':gpu'` must be non-empty.
 
+## Router-fusion prototype (kernel-fusion workstream, 2026-12-08)
+
+`src/router_fusion.cpp` (+ `src/router_ref.h` shared reference semantics) is a
+second target in the same build: the Qwen4 MoE router chain (GEMV [2048,256]
+f32 + shexp [2048] → softmax → top-8 → weight-norm → sigmoid gate) on the
+production shape, ×40 rotating instances (= the 40 trunk layers), in three
+launch decompositions: `split_emul` (6 launches, per-node emulation),
+`fused_2k` (2 launches: split-K GEMV incl. shexp row + fused tail),
+`fused_1wg` (1 launch: single workgroup, whole chain in local memory).
+
+Correctness-first: fixtures (uniform-tie / dominant / boundary near-tie) +
+40 production-shape instances vs the `router_ref.h` golden (which pins the
+production contract with file:line cites — llama-graph.cpp:2437-2565,
+qwen4exp.cpp:1264-1272); timing is gated on ALL PASS (exit 5 otherwise).
+Design of record + measured results: `../docs/KERNEL-FUSION.md`,
+`../results/2026-12-08-kernel-fusion/`.
+
+Off-host correctness (no GPU needed): `tests/run_local_tests.sh` builds +
+runs the router-semantics fixture suite with any C++17 compiler.
+
+```bash
+~/kernel-lab/scripts/run_lab.sh --fusion        # build + run router_fusion on SEL_LZ
+~/kernel-lab/build/router_fusion --device level_zero:gpu:0 --reps-ms 400
+```
+
+CSV rows use the `CSVFUS,` prefix (schema mirrors `CSV,`: shape,variant,
+selector,device,reps,launches,instances,kind,med,mean,sd,p5,p95,wall,
+weight_bytes,gbps).
+
 ## Layout
 
 ```
 kernel-lab/
-  CMakeLists.txt        icpx -fsycl build
+  CMakeLists.txt        icpx -fsycl build (gemv_bench + router_fusion)
   README.md             this file
   src/gemv_bench.cpp    harness: kernels, timing, checks, probes, main
+  src/router_fusion.cpp router-chain fusion prototype (split-emul vs fused arms)
+  src/router_ref.h      router chain reference semantics (host+device safe)
   src/quant_common.h    GGML block layouts + fp16 codec + dequant math (device-safe)
   src/quant_tables.inc  IQ2 grid/sign tables (verbatim from ggml-common.h)
-  scripts/run_lab.sh    host driver: preflight, stamps, build, both selectors
+  scripts/run_lab.sh    host driver: preflight, stamps, build, both selectors, --fusion
+  tests/                off-host fixture tests (test_router_ref.cpp + runner)
 ```

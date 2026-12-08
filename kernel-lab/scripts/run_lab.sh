@@ -3,12 +3,23 @@
 # device selectors, with stack version stamps (repo convention: every number
 # recorded with config + driver/runtime versions). Runs ON the host.
 #
-# Usage: ./run_lab.sh [--quick]
+# Usage: ./run_lab.sh [--quick] [--fusion]
+#   --fusion  also builds + runs the router-fusion prototype (router_fusion)
+#             on SEL_LZ only (LZ won the 2026-12-07 selector bake-off; the
+#             fusion A/B is same-window LZ; correctness gates timing).
 # Env:   SEL_LZ (default level_zero:gpu:0), SEL_OCL (default opencl:gpu:1),
 #        OUT (default <repo>/results/2026-12-07-gemv-roofline)
 set -uo pipefail
 
-QUICK="${1:-}"
+QUICK=""
+FUSION=0
+for a in "$@"; do
+  case "$a" in
+    --quick) QUICK=1 ;;
+    --fusion) FUSION=1 ;;
+    *) echo "unknown arg: $a" >&2; exit 2 ;;
+  esac
+done
 HERE="$(cd "$(dirname "$0")/.." && pwd)"          # kernel-lab/ dir
 REPO="$(dirname "$HERE")"                          # repo root
 OUT="${OUT:-$REPO/results/2026-12-07-gemv-roofline}"
@@ -76,7 +87,7 @@ cmake --build "$BUILD" -j3 2>&1 | tee "$OUT/build_$(date -u +%Y%m%dT%H%M%SZ).log
 if [ ! -x "$BUILD/gemv_bench" ]; then echo "BUILD FAIL" >&2; exit 1; fi
 
 RUNOPT=""
-[ "$QUICK" = "--quick" ] && RUNOPT="--quick"
+[ -n "$QUICK" ] && RUNOPT="--quick"
 
 # --- runs ---
 for pair in "lz:$SEL_LZ" "ocl:$SEL_OCL"; do
@@ -88,5 +99,17 @@ for pair in "lz:$SEL_LZ" "ocl:$SEL_OCL"; do
   rc=${PIPESTATUS[0]}
   echo "exit=$rc log=$log" | tee -a "$log"
 done
+
+# --- router-fusion prototype (kernel-fusion workstream; LZ only) ---
+if [ "$FUSION" = 1 ]; then
+  if [ ! -x "$BUILD/router_fusion" ]; then echo "FUSION BUILD FAIL: $BUILD/router_fusion missing" >&2; exit 1; fi
+  log="$OUT/router_fusion_lz_$(date -u +%Y%m%dT%H%M%SZ).log"
+  csv="$OUT/router_fusion_lz.csv"
+  echo "== run router_fusion ($SEL_LZ) $RUNOPT -> $log =="
+  timeout 1800 "$BUILD/router_fusion" --device "$SEL_LZ" --csv "$csv" $RUNOPT 2>&1 | tee "$log"
+  rc=${PIPESTATUS[0]}
+  echo "exit=$rc log=$log" | tee -a "$log"
+  [ "$rc" != 0 ] && exit "$rc"
+fi
 
 echo "done — artifacts in $OUT"
