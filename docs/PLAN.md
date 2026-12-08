@@ -296,3 +296,13 @@ in-repo.
   documented. Stock MTP shippable with pinned sampling + tail-risk note;
   fused draft-verify priority unchanged. Record:
   results/2026-12-08-mtp-attribution/.
+- **2026-12-08 (later 3, user: "go with default proposal") — HF source +
+  disk**: converter source = **official `Qwen/Qwen4-35B-A3B`** (apache-2.0;
+  unsloth mirror = same weights; UD = quantized_by Unsloth of this family).
+  113.6 GB / 33 shards downloading detached to `~/models/hf/Qwen4-35B-A3B/`
+  (resume-capable, verify markers, shard-KEEP policy). Guest disk expanded
+  +256 GB this session (two +128 G rounds; `/` = 501 G, 271 G free at
+  expansion) — multi-tier re-quant from one source enables the quality axis
+  (per-tier PPL). Conversion env = follow-up package (host py3.14, no torch
+  yet; 9.1 GiB RAM: streaming OK, imatrix tight). Record:
+  docs/CONVERTER.md §2/§5.
