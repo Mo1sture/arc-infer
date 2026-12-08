@@ -18,3 +18,12 @@ target_compile_options(gemv_bench PRIVATE -fsycl -O3)
 target_link_options(gemv_bench PRIVATE -fsycl)
 target_compile_definitions(gemv_bench PRIVATE
   GEMV_COMPILER_VER="${CMAKE_CXX_COMPILER_VERSION}")
+
+# Router-chain fusion prototype (kernel-fusion workstream, 2026-12-08):
+# split-emul vs fused_2k vs fused_1wg on the production Qwen4 MoE router
+# shape [2048x256] f32 + shexp [2048]. Correctness vs router_ref.h golden.
+add_executable(router_fusion src/router_fusion.cpp)
+target_compile_options(router_fusion PRIVATE -fsycl -O3)
+target_link_options(router_fusion PRIVATE -fsycl)
+target_compile_definitions(router_fusion PRIVATE
+  RF_COMPILER_VER="${CMAKE_CXX_COMPILER_VERSION}")
