@@ -1,0 +1,6 @@
+src=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tensors=882 kv=70 kv_bytes=10948463
+info_end=11005050 data_start=11005056 file_size=26734300800
+PLE idx=4 off=421666816 size=11520258048 (10.729 GiB)
+wrote ~/models/val-split/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-00001-of-00002.gguf (15214042784 B, 14.169 GiB)
+wrote ~/models/val-split/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-00002-of-00002.gguf (11520258240 B, 10.729 GiB)
+SPLIT_DONE

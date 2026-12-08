@@ -61,14 +61,22 @@ def main():
             print(f"  {k} = {s[:200]}{'...' if len(s) > 200 else ''}")
         type_hist = Counter()
         pats = defaultdict(list)
-        for _ in range(nt):
+        show_off = len(sys.argv) > 2 and sys.argv[2] == "offsets"
+        info_end = f.tell()
+        for i in range(nt):
             name = read_str(f)
             (nd,) = struct.unpack("<I", f.read(4))
             dims = list(struct.unpack("<" + "Q" * nd, f.read(8 * nd))) if nd else []
             (tt,) = struct.unpack("<I", f.read(4))
-            f.read(8)  # offset
+            (off,) = struct.unpack("<Q", f.read(8))
+            if show_off:
+                print(f"T {i} off={off} type={TYPES.get(tt, '?')} dims={dims} name={name}")
             type_hist[tt] += 1
             pats[re.sub(r"\.\d+\.", ".N.", name)].append((tuple(dims), tt))
+        if show_off:
+            f.seek(0, 2)
+            print(f"INFO_END={info_end} FILE_SIZE={f.tell()}")
+            return
         print("\n== tensor type histogram ==")
         for t, c in sorted(type_hist.items()):
             print(f"  type {t} ({TYPES.get(t, '?')}): {c}")
