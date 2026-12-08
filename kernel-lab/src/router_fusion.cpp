@@ -66,6 +66,10 @@ static constexpr int RSPLIT = 8;               // split-K for GEMV arms
 static constexpr int RBLK = 128;               // work-item granularity
 static constexpr size_t RWB_PER_INST = (size_t)RN * RK * 4 + (size_t)RK * 4; // W + wshexp bytes
 
+// tail workgroup size: RN+1 active threads, padded to a 128 multiple
+// (barrier cost scales with workgroup size; 1024 was ~2x the tail work)
+static constexpr int RTAIL_WG = 384;
+
 static inline constexpr int pad_to(int v, int m) { return (v + m - 1) / m * m; }
 
 // ============================================================================
@@ -111,53 +115,58 @@ static void reduce_h(handler& h, const float* ypart, float* y, int rows) {
 }
 
 // softmax kernel (split_emul): global logits -> global probs, ggml semantics.
-// One workgroup of 256; thread-0 serial max/sum (local-memory staging for the
-// parallel part). Mirrors ggml_vec_soft_max_f32 (vec.cpp:704).
+// One workgroup of 256; in-place tree reduction for max/sum (race-free:
+// per-step reader slots [s,2s) and writer slots [0,s) are disjoint).
+// Mirrors ggml_vec_soft_max_f32 (vec.cpp:704).
+// local_accessor + group_barrier(get_group()) = the pinned tree's idiom
+// (ggml-sycl.cpp:3043+).
 static void softmax_h(handler& h, const float* logits, float* probs) {
+    local_accessor<float, 1> lprobs(range<1>(RN), h);
+    local_accessor<float, 1> lred(range<1>(RN), h);
     h.parallel_for(nd_range<1>(RN, RN), [=](nd_item<1> it) {
         int tid = it.get_local_id(0);
-        local<float, RN> lprobs;
-        local<float, 1> lmax, lsum;
-        if (tid == 0) {
-            float mx = logits[0];
-            for (int i = 1; i < RN; ++i) mx = sycl::max(mx, logits[i]);
-            lmax[0] = mx;
+        lred[tid] = logits[tid];
+        group_barrier(it.get_group());
+        for (int s = RN / 2; s >= 1; s >>= 1) {
+            if (tid < s) lred[tid] = sycl::max(lred[tid], lred[tid + s]);
+            group_barrier(it.get_group());
         }
-        it.group_barrier();
-        float mx = lmax[0];
-        it.group_barrier();
-        float e = sycl::exp(logits[tid] - mx);
-        lprobs[tid] = e;
-        it.group_barrier();
-        if (tid == 0) {
-            float s = 0.f;
-            for (int i = 0; i < RN; ++i) s += lprobs[i];
-            lsum[0] = s;
+        float mx = lred[0];
+        group_barrier(it.get_group());
+        lprobs[tid] = sycl::exp(logits[tid] - mx);
+        group_barrier(it.get_group());
+        lred[tid] = lprobs[tid];
+        group_barrier(it.get_group());
+        for (int s = RN / 2; s >= 1; s >>= 1) {
+            if (tid < s) lred[tid] += lred[tid + s];
+            group_barrier(it.get_group());
         }
-        it.group_barrier();
-        probs[tid] = lprobs[tid] / lsum[0];
+        float sum = lred[0];
+        group_barrier(it.get_group());
+        probs[tid] = lprobs[tid] / sum;
     });
 }
 
 // top-k kernel (split_emul): global probs -> global ids (DESC, tie: idx ASC).
-// Cooperative stage into local, then thread-0 serial k*RN scan (the fused
-// tail does the same on already-local data).
+// Parallel rank-based selection: each thread counts how many elements precede
+// it under (value DESC, index ASC) — identical order to router_ref's serial
+// scan, but O(RN) work spread across RN threads instead of one serial thread.
 static void topk_h(handler& h, const float* probs, int32_t* ids) {
+    local_accessor<float, 1> lprobs(range<1>(RN), h);
+    local_accessor<int, 1>   lrank(range<1>(RN), h);
     h.parallel_for(nd_range<1>(RN, RN), [=](nd_item<1> it) {
         int tid = it.get_local_id(0);
-        local<float, RN> lprobs;
         lprobs[tid] = probs[tid];
-        it.group_barrier();
-        if (tid == 0) {
-            for (int r = 0; r < RTOPK; ++r) {
-                int best = 0;
-                for (int i = 1; i < RN; ++i)
-                    if (lprobs[i] > lprobs[best] ||
-                        (lprobs[i] == lprobs[best] && i < best)) best = i;
-                ids[r] = best;
-                lprobs[best] = -1.f;  // exclude (probs >= 0)
-            }
+        group_barrier(it.get_group());
+        float p = lprobs[tid];
+        int rank = 0;
+        for (int j = 0; j < RN; ++j) {
+            float q = lprobs[j];
+            if (q > p || (q == p && j < tid)) ++rank;
         }
+        lrank[tid] = rank;
+        group_barrier(it.get_group());
+        if (lrank[tid] < RTOPK) ids[lrank[tid]] = tid;  // ranks distinct: unique slots
     });
 }
 
@@ -177,14 +186,14 @@ static void norm_h(handler& h, const float* probs, const int32_t* ids, float* we
 // shared-expert gate kernel (split_emul): dot(wsh, x) + sigmoid, one launch
 // (production pays MUL_MAT + SIGMOID + MUL nodes — qwen4exp.cpp:1264-1272).
 static void shexp_h(handler& h, const float* Wsh, const float* x, float* gate) {
+    local_accessor<float, 1> lsh(range<1>(RN), h);
     h.parallel_for(nd_range<1>(RN, RN), [=](nd_item<1> it) {
         int tid = it.get_local_id(0);
-        local<float, RN> lsh;
         float acc = 0.f;
         for (int k = tid * (RK / RN); k < (tid + 1) * (RK / RN); ++k)
-            acc = sycl::fmaf(Wsh[k], x[k], acc);
+            acc += Wsh[k] * x[k];
         lsh[tid] = acc;
-        it.group_barrier();
+        group_barrier(it.get_group());
         if (tid == 0) {
             float s = 0.f;
             for (int i = 0; i < RN; ++i) s += lsh[i];
@@ -194,15 +203,19 @@ static void shexp_h(handler& h, const float* Wsh, const float* x, float* gate) {
 }
 
 // ---- fused tail (fused_2k kernel 2): split-reduce + softmax + top-8 +
-//      weight-norm + sigmoid, one workgroup, all in local memory. ----
+//      weight-norm + sigmoid, one workgroup. Tree-reduction softmax +
+//      rank-based parallel top-8 (no serial thread-0 scans). ----
 // ypart layout: [RN+1][RSPLIT] (row RN = shexp partials).
 static void fused_tail_h(handler& h, int wg, const float* ypart,
                          int32_t* ids, float* weights, float* gate) {
+    local_accessor<float, 1> llogits(range<1>(RN), h);
+    local_accessor<float, 1> lprobs(range<1>(RN), h);
+    local_accessor<float, 1> lred(range<1>(RN), h);
+    local_accessor<float, 1> lsel(range<1>(RTOPK), h);
+    local_accessor<float, 1> lshlogit(range<1>(1), h);
     h.parallel_for(nd_range<1>(wg, wg), [=](nd_item<1> it) {
         int tid = it.get_local_id(0);
-        local<float, RN>   llogits, lprobs;
-        local<float, 1>    lmax, lsum, lshlogit;
-        // phase A: reduce split partials (threads 0..RN-1), shexp by thread 0
+        // phase A: reduce split partials (threads 0..RN-1), shexp by thread RN
         if (tid < RN) {
             float s = 0.f;
             for (int i = 0; i < RSPLIT; ++i) s += ypart[(size_t)tid * RSPLIT + i];
@@ -212,43 +225,46 @@ static void fused_tail_h(handler& h, int wg, const float* ypart,
             for (int i = 0; i < RSPLIT; ++i) s += ypart[(size_t)RN * RSPLIT + i];
             lshlogit[0] = s;
         }
-        it.group_barrier();
-        // phase B: softmax (thread-0 serial max/sum, parallel exp)
-        if (tid == 0) {
-            float mx = llogits[0];
-            for (int i = 1; i < RN; ++i) mx = sycl::max(mx, llogits[i]);
-            lmax[0] = mx;
+        group_barrier(it.get_group());
+        // phase B: softmax — tree max, parallel exp, tree sum (threads < RN)
+        if (tid < RN) lred[tid] = llogits[tid];
+        group_barrier(it.get_group());
+        for (int s = RN / 2; s >= 1; s >>= 1) {
+            if (tid < s) lred[tid] = sycl::max(lred[tid], lred[tid + s]);
+            group_barrier(it.get_group());
         }
-        it.group_barrier();
-        float mx = lmax[0];
-        it.group_barrier();
+        float mx = lred[0];
+        group_barrier(it.get_group());
         if (tid < RN) lprobs[tid] = sycl::exp(llogits[tid] - mx);
-        it.group_barrier();
-        if (tid == 0) {
-            float s = 0.f;
-            for (int i = 0; i < RN; ++i) s += lprobs[i];
-            lsum[0] = s;
+        group_barrier(it.get_group());
+        if (tid < RN) lred[tid] = lprobs[tid];
+        group_barrier(it.get_group());
+        for (int s = RN / 2; s >= 1; s >>= 1) {
+            if (tid < s) lred[tid] += lred[tid + s];
+            group_barrier(it.get_group());
         }
-        it.group_barrier();
-        if (tid < RN) lprobs[tid] = lprobs[tid] / lsum[0];
-        it.group_barrier();
-        // phase C: top-8 + weight-norm + sigmoid (thread 0; deterministic
-        //          tie-break value DESC / index ASC — router_ref.h contract)
-        if (tid == 0) {
-            float sel_p[RTOPK];
-            for (int r = 0; r < RTOPK; ++r) {
-                int best = 0;
-                for (int i = 1; i < RN; ++i)
-                    if (lprobs[i] > lprobs[best] ||
-                        (lprobs[i] == lprobs[best] && i < best)) best = i;
-                ids[r] = best;
-                sel_p[r] = lprobs[best];
-                lprobs[best] = -1.f;
+        float sum = lred[0];
+        group_barrier(it.get_group());
+        // phase C: rank-based top-8 (value DESC, index ASC — router_ref
+        //          contract) + weight-norm + sigmoid. Normalize-then-barrier
+        //          so the rank loop reads a stable array (no write race).
+        if (tid < RN) lprobs[tid] = lprobs[tid] / sum;
+        group_barrier(it.get_group());
+        if (tid < RN) {
+            float p = lprobs[tid];
+            int rank = 0;
+            for (int j = 0; j < RN; ++j) {
+                float q = lprobs[j];
+                if (q > p || (q == p && j < tid)) ++rank;
             }
+            if (rank < RTOPK) { ids[rank] = tid; lsel[rank] = p; }
+        }
+        group_barrier(it.get_group());
+        if (tid == 0) {
             float s = 0.f;
-            for (int r = 0; r < RTOPK; ++r) s += sel_p[r];
+            for (int r = 0; r < RTOPK; ++r) s += lsel[r];
             float denom = s > rr::ROUTER_WSUM_EPS ? s : rr::ROUTER_WSUM_EPS;
-            for (int r = 0; r < RTOPK; ++r) weights[r] = sel_p[r] / denom;
+            for (int r = 0; r < RTOPK; ++r) weights[r] = lsel[r] / denom;
             gate[0] = 1.0f / (1.0f + sycl::exp(-lshlogit[0]));
         }
     });
@@ -262,12 +278,16 @@ static void fused_1wg_h(handler& h, int wg, const float* W, const float* Wsh,
                         const float* x, int32_t* ids, float* weights, float* gate) {
     const int SLICES = wg / RN;             // 4 @ wg=1024, 2 @ wg=512
     const int ksplit = RK / SLICES;
+    local_accessor<float, 1> lpart(range<1>(wg), h);
+    local_accessor<float, 1> llogits(range<1>(RN), h);
+    local_accessor<float, 1> lprobs(range<1>(RN), h);
+    local_accessor<float, 1> lsh(range<1>(RN), h);
+    local_accessor<float, 1> lred(range<1>(RN), h);
+    local_accessor<float, 1> lsel(range<1>(RTOPK), h);
+    local_accessor<float, 1> lshlogit(range<1>(1), h);
     h.parallel_for(nd_range<1>(wg, wg), [=](nd_item<1> it) {
         int tid = it.get_local_id(0);
         int s = tid / RN, e = tid % RN;
-        local<float, 1024> lpart;
-        local<float, RN>   llogits, lprobs, lsh;
-        local<float, 1>    lmax, lsum, lshlogit;
         // phase A: split-K GEMV partial (thread (s,e): row e, slice s)
         {
             const float* row = W + (size_t)e * RK + (size_t)s * ksplit;
@@ -289,8 +309,8 @@ static void fused_1wg_h(handler& h, int wg, const float* W, const float* Wsh,
                 acc += Wsh[k] * x[k];
             lsh[tid] = acc;
         }
-        it.group_barrier();
-        // phase C: reduce partials -> logits; shexp logit by thread 0
+        group_barrier(it.get_group());
+        // phase C: reduce partials -> logits; shexp logit by thread RN
         if (tid < RN) {
             float sm = 0.f;
             for (int i = 0; i < SLICES; ++i) sm += lpart[i * RN + tid];
@@ -300,42 +320,45 @@ static void fused_1wg_h(handler& h, int wg, const float* W, const float* Wsh,
             for (int i = 0; i < RN; ++i) sm += lsh[i];
             lshlogit[0] = sm;
         }
-        it.group_barrier();
-        // phase D: softmax
-        if (tid == 0) {
-            float mx = llogits[0];
-            for (int i = 1; i < RN; ++i) mx = sycl::max(mx, llogits[i]);
-            lmax[0] = mx;
+        group_barrier(it.get_group());
+        // phase D: softmax — tree max, parallel exp, tree sum (threads < RN)
+        if (tid < RN) lred[tid] = llogits[tid];
+        group_barrier(it.get_group());
+        for (int s = RN / 2; s >= 1; s >>= 1) {
+            if (tid < s) lred[tid] = sycl::max(lred[tid], lred[tid + s]);
+            group_barrier(it.get_group());
         }
-        it.group_barrier();
-        float mx = lmax[0];
-        it.group_barrier();
+        float mx = lred[0];
+        group_barrier(it.get_group());
         if (tid < RN) lprobs[tid] = sycl::exp(llogits[tid] - mx);
-        it.group_barrier();
-        if (tid == 0) {
-            float sm = 0.f;
-            for (int i = 0; i < RN; ++i) sm += lprobs[i];
-            lsum[0] = sm;
+        group_barrier(it.get_group());
+        if (tid < RN) lred[tid] = lprobs[tid];
+        group_barrier(it.get_group());
+        for (int s = RN / 2; s >= 1; s >>= 1) {
+            if (tid < s) lred[tid] += lred[tid + s];
+            group_barrier(it.get_group());
         }
-        it.group_barrier();
-        if (tid < RN) lprobs[tid] = lprobs[tid] / lsum[0];
-        it.group_barrier();
-        // phase E: top-8 + weight-norm + sigmoid (thread 0)
-        if (tid == 0) {
-            float sel_p[RTOPK];
-            for (int r = 0; r < RTOPK; ++r) {
-                int best = 0;
-                for (int i = 1; i < RN; ++i)
-                    if (lprobs[i] > lprobs[best] ||
-                        (lprobs[i] == lprobs[best] && i < best)) best = i;
-                ids[r] = best;
-                sel_p[r] = lprobs[best];
-                lprobs[best] = -1.f;
+        float sum = lred[0];
+        group_barrier(it.get_group());
+        // phase E: rank-based top-8 (value DESC, index ASC) + weight-norm +
+        // sigmoid. Normalize-then-barrier so the rank loop is race-free.
+        if (tid < RN) lprobs[tid] = lprobs[tid] / sum;
+        group_barrier(it.get_group());
+        if (tid < RN) {
+            float p = lprobs[tid];
+            int rank = 0;
+            for (int j = 0; j < RN; ++j) {
+                float q = lprobs[j];
+                if (q > p || (q == p && j < tid)) ++rank;
             }
+            if (rank < RTOPK) { ids[rank] = tid; lsel[rank] = p; }
+        }
+        group_barrier(it.get_group());
+        if (tid == 0) {
             float sm = 0.f;
-            for (int r = 0; r < RTOPK; ++r) sm += sel_p[r];
+            for (int r = 0; r < RTOPK; ++r) sm += lsel[r];
             float denom = sm > rr::ROUTER_WSUM_EPS ? sm : rr::ROUTER_WSUM_EPS;
-            for (int r = 0; r < RTOPK; ++r) weights[r] = sel_p[r] / denom;
+            for (int r = 0; r < RTOPK; ++r) weights[r] = lsel[r] / denom;
             gate[0] = 1.0f / (1.0f + sycl::exp(-lshlogit[0]));
         }
     });
@@ -509,7 +532,7 @@ static bool run_fixtures(queue& q, int wg, const std::string& arm) {
             q.submit([&](handler& h) { h.depends_on(e5); shexp_h(h, wsh, x, gate); }).wait_and_throw();
         } else if (arm == "fused_2k") {
             auto e1 = q.submit([&](handler& h) { gemv_main_h(h, W, wsh, x, ypart, RN + 1); });
-            q.submit([&](handler& h) { h.depends_on(e1); fused_tail_h(h, wg, ypart, ids, weights, gate); }).wait_and_throw();
+            q.submit([&](handler& h) { h.depends_on(e1); fused_tail_h(h, RTAIL_WG, ypart, ids, weights, gate); }).wait_and_throw();
         } else {
             q.submit([&](handler& h) { fused_1wg_h(h, wg, W, wsh, x, ids, weights, gate); }).wait_and_throw();
         }
@@ -581,8 +604,9 @@ static bool run_fixtures(queue& q, int wg, const std::string& arm) {
     printf("CHECK fixture F3 property   %-10s golden ids[0..2]=0,7,8 %s\n", arm.c_str(), f3p ? "PASS" : "FAIL");
     ok = ok && f3 && f3p;
 
-    q.free(W); q.free(x); q.free(wsh); q.free(ids); q.free(weights);
-    q.free(gate); q.free(ypart); q.free(logits); q.free(probs);
+    sycl::free(W, q); sycl::free(x, q); sycl::free(wsh, q); sycl::free(ids, q);
+    sycl::free(weights, q); sycl::free(gate, q); sycl::free(ypart, q);
+    sycl::free(logits, q); sycl::free(probs, q);
     fflush(stdout);
     return ok;
 }
@@ -619,7 +643,7 @@ static RFResult bench_arm(queue& q, const std::string& arm, const std::string& s
             return {e1, e6};
         } else if (arm == "fused_2k") {
             auto e1 = q.submit([&](handler& h) { gemv_main_h(h, W, wsh, x, ypart, RN + 1); });
-            auto e2 = q.submit([&](handler& h) { h.depends_on(e1); fused_tail_h(h, wg, ypart, ids, weights, gate); });
+            auto e2 = q.submit([&](handler& h) { h.depends_on(e1); fused_tail_h(h, RTAIL_WG, ypart, ids, weights, gate); });
             return {e1, e2};
         } else {
             auto e1 = q.submit([&](handler& h) { fused_1wg_h(h, wg, W, wsh, x, ids, weights, gate); });
@@ -767,20 +791,16 @@ int main(int argc, char** argv) {
                 const float *x = D.x + (size_t)i * RK;
                 const float *wsh = D.wsh + (size_t)i * RK;
                 if (arm == "split_emul") {
+                    // one kernel per command group (SYCL requirement); chain via depends_on
                     auto e1 = q.submit([&](handler& h) { gemv_main_h(h, W, wsh, x, D.ypart + (size_t)i * (RN + 1) * RSPLIT, RN); });
-                    q.submit([&](handler& h) {
-                        h.depends_on(e1);
-                        reduce_h(h, D.ypart + (size_t)i * (RN + 1) * RSPLIT, D.logits + (size_t)i * RN, RN);
-                        softmax_h(h, D.logits + (size_t)i * RN, D.probs + (size_t)i * RN);
-                        topk_h(h, D.probs + (size_t)i * RN, D.ids + (size_t)i * RTOPK);
-                    }).wait_and_throw();
-                    q.submit([&](handler& h) {
-                        norm_h(h, D.probs + (size_t)i * RN, D.ids + (size_t)i * RTOPK, D.weights + (size_t)i * RTOPK);
-                        shexp_h(h, wsh, x, D.gate + i);
-                    }).wait_and_throw();
+                    auto e2 = q.submit([&](handler& h) { h.depends_on(e1); reduce_h(h, D.ypart + (size_t)i * (RN + 1) * RSPLIT, D.logits + (size_t)i * RN, RN); });
+                    auto e3 = q.submit([&](handler& h) { h.depends_on(e2); softmax_h(h, D.logits + (size_t)i * RN, D.probs + (size_t)i * RN); });
+                    auto e4 = q.submit([&](handler& h) { h.depends_on(e3); topk_h(h, D.probs + (size_t)i * RN, D.ids + (size_t)i * RTOPK); });
+                    auto e5 = q.submit([&](handler& h) { h.depends_on(e4); norm_h(h, D.probs + (size_t)i * RN, D.ids + (size_t)i * RTOPK, D.weights + (size_t)i * RTOPK); });
+                    q.submit([&](handler& h) { h.depends_on(e5); shexp_h(h, wsh, x, D.gate + i); }).wait_and_throw();
                 } else if (arm == "fused_2k") {
                     auto e1 = q.submit([&](handler& h) { gemv_main_h(h, W, wsh, x, D.ypart + (size_t)i * (RN + 1) * RSPLIT, RN + 1); });
-                    q.submit([&](handler& h) { h.depends_on(e1); fused_tail_h(h, wg, D.ypart + (size_t)i * (RN + 1) * RSPLIT, D.ids + (size_t)i * RTOPK, D.weights + (size_t)i * RTOPK, D.gate + i); }).wait_and_throw();
+                    q.submit([&](handler& h) { h.depends_on(e1); fused_tail_h(h, RTAIL_WG, D.ypart + (size_t)i * (RN + 1) * RSPLIT, D.ids + (size_t)i * RTOPK, D.weights + (size_t)i * RTOPK, D.gate + i); }).wait_and_throw();
                 } else {
                     q.submit([&](handler& h) { fused_1wg_h(h, wg, W, wsh, x, D.ids + (size_t)i * RTOPK, D.weights + (size_t)i * RTOPK, D.gate + i); }).wait_and_throw();
                 }
