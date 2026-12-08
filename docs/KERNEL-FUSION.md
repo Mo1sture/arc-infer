@@ -1,0 +1,357 @@
+# KERNEL-FUSION — design of record + measured prototype
+
+**Workstream**: engine-kernel priority #1 (QUANT-CO-DESIGN §7): router/small-op
+fusion — the largest measured non-pathology engine lever.
+**Date**: 2026-12-08 · **Branch**: `feature/kernel-fusion` (off master `65988f0`)
+**Stack**: host ubuntuai@gpu-host (B50 KVM guest), kernel 7.0.0-44-generic,
+icx 2026.1.1 (20260724), compute-runtime 26.40.40196.15, Level Zero 1.34.0,
+UR 1.18.40196+15, llama.cpp pinned b12992-1-g0570c9701. Window: QUIET
+(sha256-1GB 5.50–5.83 s; full stamps in `results/2026-12-08-kernel-fusion/WINDOW-STATE.md`).
+
+---
+
+## 1. Op census → fusion candidates
+
+Baselines: optime per-op census (serialized drain scale — inflates absolutes
+~1.2–2×, ratios robust; `results/2026-12-08-tier-envelope/pathology-
+investigation/optime/`) + QUANT-CO-DESIGN §5 matrix + Round-3 GGML_SYCL_DEBUG
+done-calls census (`VAL-DECODE-PATHOLOGY.md`).
+
+### 1.1 The router chain (primary target — measured)
+
+Per-token production cost, UD (serialized scale):
+
+| role | ops/tok | ms/tok | per-call med | production path (pinned tree) |
+|---|---|---|---|---|
+| router GEMV `ffn_gate_inp` [2048,256] f32 | 40.31 | 15.05 (tok_med) / 16.57 (mean) | 334.0 µs | MUL_MAT → generic op → oneMKL direct (see §1.4) |
+| router GEMV `ffn_gate_inp_shexp` [2048] f32 | 40.31 | 4.84 / 5.44 | 103.0 µs | same |
+| router SOFT_MAX [256] | 40.31 | 5.50 | 106.7 µs | `llama-graph.cpp:2452-2456` |
+| MoE tail: argsort×3 + get_rows + sum_rows + clamp + div | ~100 (invisible to SYCL — §1.3) | ~2.9 (SYCL-visible portion) | — | `llama-graph.cpp:2502-2565` |
+| MoE glue: glu/mul/add/clamp | ~120 | ~7.9 | — | `llama-graph.cpp:2568+` |
+| **router role total** | **285.2** | **37.34 (UD) / 33.65 (VAL)** | | |
+
+The QUANT-CO-DESIGN matrix headline "router ffn_gate_inp ×40.3 = 19.9 ms/tok"
+is the **tok_med sum of both router GEMVs** (15.054 + 4.835); the mean-based
+figure is 22.0. Both cited; tok_med is the conservative one.
+
+Lab reference (same shape, same stack): FP32 GEMV [2048,256] = **13.12 µs /
+159.8 GB/s** (2026-12-07 campaign), re-verified in-window today via
+`gemv_bench --shape router_f32`: 152.5 GB/s (68.1% of 224 roof). Empty-kernel
+launch overhead measured in-window: **13.50 µs** (submit+wait).
+
+**The 25× GEMV gap** (334 µs production vs 13 µs lab, same shape) is the
+single largest per-op dispatch pathology found outside ple_conv1d.
+
+### 1.2 Other fusion candidates (ranked by measured ms/tok)
+
+| candidate | calls/tok | ms/tok (UD, serialized) | fusion shape | precedent in tree |
+|---|---|---|---|---|
+| hc_up q4_K [256,8192] ×80.6 | 80.6 | 9.1 | DMMV-path investigation (§6); not a fusion target per se | reorder lists `ggml-sycl.cpp:4369-4440` |
+| hc_inject ×80.6 | 80.6 | 7.0 | already fused ops (dsv4_hc_pre/post, 80.62 each) — residual is around them | `ggml-sycl.cpp:6173-6180` |
+| shared experts ×41 | — | 6.8 | batched/small-GEMM grouping | MMID paths exist |
+| MoE glue (glu/mul/add_moe, clamp ×21) | ~165 | ~7.9 | extend in-graph fuse passes (ADD+UNARY+MUL etc.) | `ggml_sycl_can_fuse` patterns, `ggml-sycl.cpp:6895-6960` region |
+| scale ×204.6 / sigmoid ×152.2 / add ×126 / mul ×93.7 | ~577 | common-mode floor 54-63 ms/tok total | can_fuse pattern extension | same |
+
+### 1.3 FINDING: the MoE top-k/weight-norm chain is NOT on the SYCL device
+
+The chain `ARGSORT_TOP_K → GET_ROWS → SUM_ROWS → CLAMP → DIV` ×40 layers
+(`llama-graph.cpp:2502-2565`) is **absent from both SYCL instruments**:
+
+- optime per-node agg (`agg_UD.csv`/`agg_VAL.csv`, 250K+ op rows/run): zero
+  ARGSORT rows, zero DIV rows, no MoE-shaped SUM_ROWS/CLAMP/GET_ROWS (the
+  CLAMPs present are [1,64]/[3,1]/[1,4] indexer/HC shapes; SUM_ROWS 1.01/tok
+  is the [2048,4] HC-stream average, not the [8,1] MoE weight sum).
+- Round-3 `GGML_SYCL_DEBUG=1` census (883K lines): `ggml_sycl_argsort` ×0,
+  `ggml_sycl_div` ×0 — while `supports_op ARGSORT -> true` ×360 in a 3-token
+  run and `ffn_moe_*` node names appear only in `buffer_init_tensor` lines.
+
+Inference: the ggml scheduler places the chain on a **CPU backend split**
+(op-support is not the blocker — supports_op returns true; the split-placement
+rule is flagged for source-level confirmation, §8). Consequences:
+
+1. The serialized 37.34 ms/tok census **undercounts** the router role: ~200
+   CPU-side ops/tok plus up to **80 device↔host split boundaries/tok**
+   (copies + syncs) are invisible to per-op device timing.
+2. This is part of the "small-op common-mode floor" and of the host-dispatch
+   loop that contention hits (HOST.md: ~1,900 dispatches/tok depressed SYCL
+   bench 5.7× in contended windows while GPU work was fine —
+   `results/2026-12-08-postreboot-baseline/`).
+3. **A fused on-device router kernel eliminates the CPU split entirely** —
+   the fusion win is larger on the host side than device-side numbers show.
+4. It fragments SYCL graph capture (§7 option 3): each split is captured
+   separately, shrinking replay benefit.
+
+### 1.4 FINDING: why the production F32 router GEMV is 25× off roofline
+
+Code-derived (runtime trace pending, §8): for [2048,256]×[2048,1] f32,
+`gemm_flops = 256×1×2048 = 524,288` < `SYCL_F32_DNNL_MIN_GEMM_FLOPS`
+(256³ = 16,777,216, `ggml-sycl.cpp:3277`) → not the oneDNN wrapper path;
+F32 is absent from the DMMV type list (`ggml-sycl.cpp:4441-4459`);
+`ggml_sycl_supports_mmq` hard-returns false (:4363-4367, "TODO: accuracy
+issues in MMQ") → falls through the dispatch chain (:5225-5288) to the
+generic `op_mul_mat_sycl` → direct oneMKL `dpct::column_major::gemm`
+(:3427-3445, `use_mkl_direct` branch). A general-purpose BLAS library call
+for a 2 MiB memory-bound GEMV pays library overhead + non-streaming access
+patterns ≈ 6 GB/s effective vs 160 GB/s achievable. **The lab FP32 GEMV
+kernel is the fix shape** — it is already correctness-proven (22/22 campaign)
+and now embedded in the fused prototype (§5).
+
+---
+
+## 2. Design options, ranked
+
+### Option 1 — kernel-level fusion (PROTOTYPED + MEASURED this session)
+
+One (or two) kernels compute the whole chain: GEMV(+shexp row) → softmax →
+top-8 → weight-norm → sigmoid gate. Production shapes: K=2048, N=256, f32,
+top-8, ×40 trunk layers (shape uniform across layers — `qwen4exp.cpp:308,312`
+create every layer's router as `{n_embd, n_expert}`; the 41st MTP-head router
+is the same shape).
+
+Three launch decompositions measured (identical math, same window):
+
+| arm | launches | dev med | sd | p95 | wall | est ms/tok (×40.31) |
+|---|---|---|---|---|---|---|
+| split_emul (per-node emulation, lab-quality kernels) | 6 | 47.71 µs | 52.61 | **214.58** | 70.99 | 1.92 dev / 2.86 host |
+| **fused_2k** (GEMV+shexp row ∥ fused tail) | 2 | **31.35 µs** | 2.58 | 32.50 | 32.05 | **1.26 dev / 1.29 host** |
+| fused_1wg (single 1024-thr workgroup, whole chain) | 1 | 59.90 µs | 1.71 | 61.77 | 60.14 | 2.41 dev / 2.42 host |
+
+Reading:
+- **fused_2k is the production recommendation**: 1.52× faster than the
+  split-emul median, **6.6× tighter tail** (p95/med = 1.04 vs 4.5 — the
+  6-launch chain's p95=214 µs is itself an argument for fusion: long
+  dependent-launch chains have unstable tails), 3× fewer host dispatches.
+- fused_1wg trades device time (single-CU bandwidth bound, 35 GB/s) for the
+  minimum dispatch tax (1 launch/layer = 40.3/tok total) — the fallback for
+  maximally contended host windows; still 6× below the production serialized
+  chain rate.
+- split_emul is a deliberately **optimistic** split baseline (lab-quality
+  GEMV at 152 GB/s, tail collapsed to 1 kernel vs production's 4 nodes);
+  production pays ~10 graph nodes + the CPU split (§1.3) per layer.
+
+GEMV-only sanity: fused_2k's GEMV arm runs at the campaign-proven rate
+(2.008 MB/31.35 µs = 67 GB/s aggregate incl. tail; GEMV portion ≈ lab rate).
+
+### Option 2 — ggml graph-level fused op (the integration shape for option 1)
+
+The tree's strongest precedent is the **dsv4_hc fused ops** (this model's own
+HC streams): op declarations `ggml/include/ggml.h:2541-2580`, backend kernels
+`dsv4-hc.cpp`, dispatch `ggml-sycl.cpp:6173-6180`, `supports_op`
+:7660-7666, graph-builder gated emission (`qwen4exp.cpp:398-403` region),
+and the `resolve_fused_ops` device-mismatch probe (`llama-context.cpp:644-712`)
+which **already probes a "fused top-k mask" (auto_ftkm)** — a precedent for
+exactly this fusion's probe-and-fallback wiring. In-backend fuse passes
+(`ggml_sycl_can_fuse`: ADD+RMS_NORM+MUL, RMS_NORM+SCALE, ADD+ADD, UNARY+MUL,
+ADD+UNARY+MUL, L2_NORM batching — `ggml-sycl.cpp:6895-6960` region) show the
+pattern for combining *existing* nodes; the router chain needs a **new fused
+op** (multi-op fusion across MUL_MAT+SOFT_MAX+ARGSORT+... has no existing
+pass), emitted at graph-build time and probed at resolve time with fallback
+to the current path.
+
+Options 1+2 converge: the prototype kernels ARE the backend implementation;
+the graph-level work is the op registration + emission + probe + CPU fallback.
+
+### Option 3 — launch-count reduction via LZ command graphs (MEASURED, env-var only)
+
+The tree already implements SYCL graph capture/replay
+(`ggml_backend_sycl_graph_compute`, `ggml-sycl.cpp:7219-7325`: warmup 2
+stable calls → `sycl::ext::oneapi::command_graph` capture → updatable replay
+→ re-finalize on topology change), compiled `GGML_SYCL_GRAPH:BOOL=ON`
+(build-sycl CMakeCache), runtime-gated default-OFF (`GGML_SYCL_ENABLE_GRAPH`,
+`ggml-sycl.cpp:442`). Compatibility scan (:7133-7217) rejects oneDNN
+MUL_MAT/FLASH_ATTN_EXT and host-waiting ops from capture.
+
+**Measured this session (production tree, UD tg128, quiet window, A-B-A):**
+
+| time (UTC) | arm | t/s |
+|---|---|---|
+| 21:49:11 | control | 32.83 |
+| 21:49:47 | `GGML_SYCL_ENABLE_GRAPH=1` | **37.93** |
+| 21:51:45 | control | 32.56 |
+| 21:52:18 | graph | **37.01** |
+| 21:52:51 | control | 34.56 |
+
+**+10.2–15.5% (median +12.4%) decode, zero code change.** Earlier probe
+observed capture+reuse working ("graph id N reused") and one topology-update
+exception handled by re-finalize (exit 0). Limits: CPU-split MoE chain
+fragments capture per split (§1.3); shape churn (prefill↔decode, PLE) forces
+re-finalization. **Fusion and graphs are complementary**: fusion removes
+nodes and the CPU split, making capture more robust and its benefit larger;
+graph replay then removes the remaining per-launch host tax.
+
+---
+
+## 3. Prototype: kernel-lab `router_fusion` (deliverable B)
+
+`kernel-lab/src/router_fusion.cpp` + `kernel-lab/src/router_ref.h` (shared
+reference semantics), new CMake target, `run_lab.sh --fusion` flag (extends
+the existing runner — no fork), host-only fixture tests
+`kernel-lab/tests/` (run off-host: `tests/run_local_tests.sh`, g++ 14.2.0
+aarch64, **21/21 PASS**, committed runner).
+
+**Correctness-first gating** (the harness refuses to time on failure, exit 5):
+- `router_ref.h` pins the production contract with file:line citations
+  (llama-graph.cpp:2437-2565, qwen4exp.cpp:1264-1272, clamp floor
+  6.103515625e-5 = `llama-graph.cpp:2560`; eps path exists at :2557-2559 but
+  qwen4exp leaves `expert_weights_norm_eps=0` → clamp path is production).
+- Tie-break: production argsort is `std::sort` (UNSTABLE —
+  `ggml-cpu/ops.cpp:8845`), so exact-tie order is unspecified there; the
+  reference and device both use deterministic (value DESC, index ASC),
+  documented as a deviation, pinned by fixture F1 (uniform tie → ids 0..7).
+- Fixtures: F1 uniform-tie, F2 dominant-logit, F3 rank-8/9 boundary
+  near-tie (golden prob gap ~2.6e-7) — all PASS on all 3 arms.
+- 40 production-shape instances (= the 40 trunk layers; distinct random
+  weights/activations at trained-router scale) vs double-accum golden:
+  **weights max_abs ≤ 1.19e-7 (tol 3.43e-4), gate ≤ 1.79e-7, ids exact
+  (0 mismatches, 0 tie-boundary events)** — all arms.
+
+**Design notes earned the hard way** (recorded so they aren't re-learned):
+- First measured pass had thread-0 serial topk scans (8×256 dependent local
+  iterations) → ~121 µs/chain regardless of launch count. Fixed with tree-
+  reduction softmax + rank-based parallel top-8 (each thread counts elements
+  preceding it under the same total order — O(RN) spread across RN threads,
+  identical output order). The serial-tail pass is kept in WINDOW-STATE.md
+  as the data point.
+- SYCL idiom must match the pinned tree: `local_accessor<float,1>(range,cgh)`
+  + `group_barrier(item.get_group())` (NOT `sycl::local<>` + member
+  barrier — `ggml-sycl.cpp:3043+` idiom); one kernel per command group
+  (chain via `depends_on`); USM-only kernel args; WG-multiple nd_ranges.
+- Tail workgroup sized 384 (RN+1 active threads padded to 128 multiple).
+
+---
+
+## 4. Measurement memo (deliverable C)
+
+### 4.1 Same-window A/B (lab, quiet, 21:48:38Z, reps_ms=400)
+
+Raw: `results/2026-12-08-kernel-fusion/{rf_final.log,rf_final.csv}`.
+Rep = 1 chain instance over 40 rotating instances (matches production's
+40-layer working set; cold-DRAM per rep like the campaign method).
+
+- fused_2k vs split_emul: **1.52× median, 6.6× p95-tightening, 3× fewer
+  launches**; wall (host-submit) 32.0 vs 71.0 µs/chain.
+- Extrapolated router-role device cost: **1.26 ms/tok (fused_2k) vs 27.5
+  ms/tok production serialized GEMV+softmax (22.0+5.5)** → ~22× on the
+  serialized scale; after the documented ÷1.2–2 serialized-bias discount:
+  **~11–18×**. Host dispatches for the role: 285.2 calls/tok → 80.6
+  (fused_2k) or 40.3 (fused_1wg), **plus elimination of the CPU-split
+  top-k chain and its ≤80 split boundaries/tok** (§1.3).
+
+### 4.2 t/s impact, honestly bounded
+
+UD decode today (quiet window, degraded-host CPU): 32.6–34.6 t/s ≈
+29–30.7 ms/tok wall. The router role's serialized device cost (27.5
+ms/tok) exceeds the whole token budget → serialized scale definitely
+overstates true wall contribution (ops overlap other work; drain floor
+inflates). Honest estimate: the router role's true wall share is single-digit
+to ~15 ms/tok; fused_2k removes ~85–95% of its device-side cost and ~72% of
+its host dispatches. **Expected combined impact (fusion + graph capture,
+benefits partially overlapping): +10–25% t/s class on UD decode** — the
+lower half of the co-design memo's "+20-40% call-count-reduction" envelope
+for this role alone; the upper half requires the §1.2 glue-op candidates
+too. Graph capture alone is already measured at +10-15% (§2 option 3).
+
+### 4.3 Bias notes (carry the optime method caveats)
+
+- Production baselines are serialized-drain scale (absolute inflation
+  1.2–2×; FINDINGS.md); lab A/B is pipelined same-window — **ratios across
+  arms are the robust claim; cross-instrument absolutes are indicative**.
+- Lab rotation (40 instances × 2 MiB = 80 MiB working set) matches
+  production's per-token weight stream; neither is LLC-resident.
+- split_emul uses lab-quality GEMV (optimistic for split) and collapses the
+  4-node tail into 1 kernel (optimistic for split) — the true production
+  split cost is higher than 47.7 µs/chain.
+- Graph-capture A/B is n=2 per arm in one quiet window; ±1 t/s control
+  drift observed (32.56–34.56). The +10-15% exceeds drift; re-validate on
+  VAL + engine-slice serving before flipping any default.
+
+---
+
+## 5. hc_up DMMV-inversion finding (PARTIAL — source-level only)
+
+Task asked to investigate hc_up q4_K [256,8192] ×80.6 = 9.1 ms/tok UD vs
+VAL q8_0 "plain" 5.4 ms/tok (the DMMV inversion). Source-level findings
+(`ggml-sycl.cpp`, pinned tree):
+
+- Reorder support (:4369-4440): Q4_K is in the reorder lists for MMVQ, DMMV
+  **and** ESIMD when `!prioritize_dmmv` (default 0, :123/:460) — so hc_up
+  q4_K can take reorder-accelerated paths; Q8_0 is unconditionally in all
+  three lists.
+- DMMV for q4_K pays: `quantize_row_q8_1` pre-kernel on the activation +
+  heavier inner-loop dequant math (per-64-group scale/min unpack) vs q8_0's
+  trivial `d*qs`; DMMV_X=32 constraint (`common.hpp:183`).
+- The lab already brackets the achievable rate: hc_up q4_K stream = 105.8
+  GB/s (11.14 µs) vs production 102 µs/call (~11 GB/s) — a ~9× dispatch
+  gap of the same class as the router GEMV (§1.4).
+
+**Not completed**: runtime attribution of which path (DMMV vs MMVQ vs
+ESIMD-reorder) hc_up actually takes per call — needs a per-node path probe
+(no such instrumentation exists in the tree). Labeled partial.
+
+---
+
+## 6. Integration-path recommendation (deliverable C)
+
+| path | what | effort | risk | expected |
+|---|---|---|---|---|
+| **A. env-var now** | `GGML_SYCL_ENABLE_GRAPH=1` in serve/bench configs; validate VAL + engine-slice; watch topology re-finalize under shape churn | S (config) | M (unupdatable-topology edge; CPU-split fragmentation caps benefit) | **+10-15% tg128 measured** |
+| **B. production ggml-sycl fused router op** | new fused op following dsv4_hc precedent: ggml.h decl + fused_2k kernels (this prototype, correctness-gated) + emission in `build_moe_ffn`/qwen4exp gated + `resolve_fused_ops` probe (auto_ftkm pattern) + CPU fallback = current path | M-L | M (correctness harness exists: router_ref + fixtures + 40-instance gate; tie-break deviation documented) | router role 285→81 calls/tok; serialized device 27.5→1.3 ms/tok; kills CPU split + ≤80 boundaries/tok |
+| C. engine-layer fusion (outside ggml) | fuse in engine slice | M | **H** — bypasses resolve_fused_ops/CPU-fallback machinery the tree provides | same device win, more integration risk — **not recommended first** |
+| D. follow-ups | fused_1wg for contended windows; can_fuse extension to MoE glue (glu/mul/add_moe, clamp); hc_up path attribution probe | M | M | upper half of the +20-40% envelope |
+
+**Recommended sequence: A → B → D.** A is free and measured; B is the
+structural fix with the strongest in-tree precedent and a correctness gate
+already built; C only if B's op-registration path proves blocked upstream
+(the bf16-GEMV filing gate, `docs/UPSTREAM-BF16-GEMV-GATE.md`, is a related
+upstream-dependency lesson).
+
+---
+
+## 7. Contradictions with pre-baked facts (explicit)
+
+1. **"MoE top-k chain is part of the SYCL-side router cost" — FALSE**
+   (§1.3): absent from both SYCL instruments; runs on CPU splits. The
+   serialized census undercounts the role; fusion's host-side win is larger
+   than device-side numbers suggest. Mechanism (scheduler split placement
+   despite supports_op=true) not yet source-confirmed — flagged §8.
+2. **Router "19.9 ms/tok" is tok_med of BOTH router GEMVs**, not the
+   gate_inp GEMV alone and not mean-based (mean would be 22.0). Cited both.
+3. **hc_up "q8_0-plain" characterization unconfirmed at source level** (§5):
+   q8_0 is also DMMV/reorder-eligible; the inversion mechanism is partially
+   explained (dequant math + pre-kernel costs) but the actual per-call path
+   was not runtime-traced.
+4. **"~5 GB/s effective" for the router GEMV**: 2.008 MB/334 µs = 6.0 GB/s —
+   same order, fine; the matrix figure is tok_med-based.
+5. Graph capture was previously assumed blocked/limited — **measured +10-15%
+   anyway** (CPU-split fragmentation caps, not blocks, the benefit).
+
+## 8. Not finished / open items (honest list)
+
+- Runtime trace of the oneMKL direct path for the router GEMV and of the
+  hc_up DMMV/MMVQ/ESIMD attribution (source-derived only).
+- Scheduler split-placement source confirmation for §1.3 (GGML_SCHED_DEBUG
+  probe produced no matching output; the debug format at
+  `ggml-backend.cpp:1451` needs a different trigger — empirical fact stands
+  on two independent instruments).
+- VAL-side fused A/B (UD only; router shapes are model-identical).
+- fused_1wg tail optimization (subgroup-shuffle reductions; currently
+  thread-0 serial norm/sigmoid over 8 values — negligible but measurable).
+- Prefill interaction: router fusion targets decode B=1; prefill uses the
+  batched path (not claimed).
+- Engine-slice end-to-end validation of a production fused op (no production
+  patch this session — design + prototype scope per task).
+- Upstream bf16-GEMV filing still blocked on expired GitHub PAT (unchanged).
+
+## 9. Reproduction
+
+```bash
+# host-side (B50):
+./kernel-lab/scripts/run_lab.sh --fusion          # builds + runs all arms, LZ
+# or directly:
+./kernel-lab/build/router_fusion --device level_zero:gpu:0 --reps-ms 400
+# off-host correctness (any C++17):
+./kernel-lab/tests/run_local_tests.sh
+# production graph-capture A/B:
+llama-bench -m $UD -p 0 -n 128 -r 1 -ngl 99 -fa 1            # control
+GGML_SYCL_ENABLE_GRAPH=1 llama-bench -m $UD ... (same args)  # graph
+```

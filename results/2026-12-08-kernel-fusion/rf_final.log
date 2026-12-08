@@ -1,0 +1,39 @@
+== router_fusion (arc-infer kernel lab) ==
+selector=level_zero:gpu:0 device="Intel(R) Arc(TM) Pro B50 Graphics" driver=1.18.40196+15 cu=128 max_wg=1024
+build: icx=2026.1.1 Dec  8 2026 21:48:00 | reps_ms=400
+baseline(prod, serialized scale, optime agg_UD.csv): router GEMV med=334.0us x40.31 + shexp 103.0us + SOFT_MAX 106.7us = 19.9ms/tok tok_med; lab FP32 GEMV same shape = 13.12us (2026-12-07 campaign)
+fused workgroup size = 1024 (SLICES=4)
+
+== CORRECTNESS (fixtures + 40 production-shape instances vs router_ref golden) ==
+CHECK fixture F1(uniform)  split_emul dev-vs-golden w=0.000e+00 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F1 property   split_emul golden ids=0..7 w=1/8 PASS
+CHECK fixture F2(dominant) split_emul dev-vs-golden w=0.000e+00 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F2 property   split_emul golden ids[0]=0 w[0]~1 ties-asc PASS
+CHECK fixture F3(near-tie) split_emul dev-vs-golden w=2.980e-08 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F3 property   split_emul golden ids[0..2]=0,7,8 PASS
+CHECK split_emul             weights max_abs=8.941e-08 tol=3.426e-04 PASS | gate max_abs=1.788e-07 PASS | ids mismatch=0 (tie-boundary tolerated=0) PASS
+CHECK fixture F1(uniform)  fused_2k   dev-vs-golden w=0.000e+00 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F1 property   fused_2k   golden ids=0..7 w=1/8 PASS
+CHECK fixture F2(dominant) fused_2k   dev-vs-golden w=0.000e+00 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F2 property   fused_2k   golden ids[0]=0 w[0]~1 ties-asc PASS
+CHECK fixture F3(near-tie) fused_2k   dev-vs-golden w=2.980e-08 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F3 property   fused_2k   golden ids[0..2]=0,7,8 PASS
+CHECK fused_2k               weights max_abs=8.941e-08 tol=3.426e-04 PASS | gate max_abs=8.941e-08 PASS | ids mismatch=0 (tie-boundary tolerated=0) PASS
+CHECK fixture F1(uniform)  fused_1wg  dev-vs-golden w=0.000e+00 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F1 property   fused_1wg  golden ids=0..7 w=1/8 PASS
+CHECK fixture F2(dominant) fused_1wg  dev-vs-golden w=0.000e+00 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F2 property   fused_1wg  golden ids[0]=0 w[0]~1 ties-asc PASS
+CHECK fixture F3(near-tie) fused_1wg  dev-vs-golden w=2.980e-08 gate=0.000e+00 mism=0 tie=0 PASS
+CHECK fixture F3 property   fused_1wg  golden ids[0..2]=0,7,8 PASS
+CHECK fused_1wg              weights max_abs=1.192e-07 tol=3.426e-04 PASS | gate max_abs=1.788e-07 PASS | ids mismatch=0 (tie-boundary tolerated=0) PASS
+CORRECTNESS: ALL PASS
+
+== TIMING (same-window arms, rep = 1 chain instance, 40 rotating instances) ==
+router_q4[2048x256]f32     split_emul reps=4096   launches=6 cpy=40 dev  med=    47.71us mean=    64.45 sd=   52.61 p5=    42.92 p95=   214.58 wall=    70.99us      44.1 GB/s  wbytes/inst=2.008MB
+   -> est 1.92 ms/tok device (x40.31 calls/tok) | wall 2.86 ms/tok host-submit (x40.31)
+router_q4[2048x256]f32     fused_2k   reps=802    launches=2 cpy=40 dev  med=    31.35us mean=    31.75 sd=    2.58 p5=    30.83 p95=    32.50 wall=    32.05us      67.1 GB/s  wbytes/inst=2.008MB
+   -> est 1.26 ms/tok device (x40.31 calls/tok) | wall 1.29 ms/tok host-submit (x40.31)
+router_q4[2048x256]f32     fused_1wg  reps=770    launches=1 cpy=40 dev  med=    59.90us mean=    60.05 sd=    1.71 p5=    58.23 p95=    61.77 wall=    60.14us      35.1 GB/s  wbytes/inst=2.008MB
+   -> est 2.41 ms/tok device (x40.31 calls/tok) | wall 2.42 ms/tok host-submit (x40.31)
+
+SUMMARY: correctness PASS

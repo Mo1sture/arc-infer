@@ -1,0 +1,3 @@
+CSVFUS,router_q4[2048x256]f32,split_emul,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,4096,6,40,dev,47.709,64.4501,52.613,42.916,214.583,70.9876,2105344,44.1289
+CSVFUS,router_q4[2048x256]f32,fused_2k,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,802,2,40,dev,31.354,31.7486,2.58133,30.833,32.5,32.0489,2105344,67.1475
+CSVFUS,router_q4[2048x256]f32,fused_1wg,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,770,1,40,dev,59.896,60.0476,1.70637,58.229,61.771,60.1393,2105344,35.15
