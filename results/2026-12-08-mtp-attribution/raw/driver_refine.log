@@ -1,0 +1,6 @@
+2026-12-08T20:00:35Z sha_probe[pre-C]: 5.45 5.25 0.18
+2026-12-08T20:00:35Z launched pid=163747, waiting health…
+2026-12-08T20:01:07Z healthy — firing EXACT mtp_probe.sh body (no temperature/seed)
+2026-12-08T20:01:09Z sample rc=0
+0.34.131.020 I slot print_timing: id  0 | task 0 | draft acceptance = 0.51852 (   28 accepted /    54 generated), mean len =  2.04
+2026-12-08T20:01:11Z arm C done (stray: 0)
