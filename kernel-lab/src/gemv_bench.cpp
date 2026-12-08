@@ -1,0 +1,1458 @@
+// ============================================================================
+// gemv_bench.cpp — arc-infer Phase 1 kernel lab: DPAS/GEMV microbench harness
+//
+// Measures decode GEMV weight-streaming bandwidth + latency for the dominant
+// Qwen4-35B-A3B shapes (docs/MODEL.md) against the 224 GB/s GDDR6 roofline,
+// on Intel Arc Pro B50. Compiled once with icx -fsycl; run under different
+// SYCL device selectors (level_zero:gpu:0 vs opencl:gpu:1) for the bake-off.
+//
+// Variants:
+//   stream  — exact GGML dequant (Q8_0/Q4_K/Q5_K/Q6_K/IQ2_XXS/IQ2_XS/FP32)
+//             fused into an fp32-accumulating GEMV (the decode-shaped path).
+//   ceil    — identical load pattern, dequant math skipped (raw byte dot):
+//             isolates dequant-math cost at the same memory pattern.
+//   int8    — Q8_0 only: int8 x int8 -> int32 block dots + fp32 rescale
+//             (activations pre-quantized per 32-block; DP4A-style path).
+//   gather  — routed-expert top-8-of-256 gather GEMV (B tokens x 8 experts,
+//             per-token distinct expert ids; realistic decode pattern).
+//   fused   — routed-expert GEMV, B tokens sharing one expert set: each weight
+//             block dequantized once and FMAd into B accumulators (the MTP
+//             draft-verify weight-read amortization data point).
+//
+// Byte accounting: weight bytes = exact GGML packed size (block structs are
+// byte-identical to ggml b12992-1-g0570c9701; see quant_common.h). Synthetic
+// weights: random values in format-valid ranges (timing is value-independent;
+// correctness is checked kernel-vs-CPU-reference on the same packed bytes).
+//
+// Usage: gemv_bench --device <selector> [--list] [--quick] [--shape NAME]...
+//                   [--no-correct] [--reps-ms N] [--csv PATH]
+// ============================================================================
+#include <sycl/sycl.hpp>
+#include "quant_common.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <functional>
+#include <fstream>
+#include <random>
+#include <string>
+#include <vector>
+
+#ifndef GEMV_COMPILER_VER
+#define GEMV_COMPILER_VER "unknown"
+#endif
+#define ROOFLINE_GBS 224.0  // B50 GDDR6 peak spec (docs/MODEL.md / task brief)
+
+using namespace sycl;
+namespace qbb = qb;
+
+// ============================================================================
+// Small helpers (host + device safe, defined first — used everywhere)
+// ============================================================================
+static inline constexpr int nblk_of_shape(qbb::Fmt F, int K) {
+    return K / qbb::fmt_meta(F).blk_elems;
+}
+static inline constexpr size_t row_bytes_of(qbb::Fmt F, int K) {
+    return (size_t)nblk_of_shape(F, K) * (size_t)qbb::fmt_meta(F).blk_bytes;
+}
+static inline constexpr size_t mat_bytes_of(qbb::Fmt F, int K, int N) {
+    return row_bytes_of(F, K) * (size_t)N;
+}
+
+// ============================================================================
+// Device: per-format GEMV row kernels (exact GGML dequant semantics,
+// ports of ggml-quants.c dequantize_row_*_ref at llama.cpp b12992)
+// ============================================================================
+namespace dev {
+using namespace qbb;
+
+template <bool DEQ>
+inline void row_q8_0(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_q8_0* B = (const block_q8_0*)(row + (size_t)34 * b);
+        const float d = f16_to_f32(B->d);
+        const float* x = xr + 32 * b;
+        float part = 0.f;
+#pragma unroll
+        for (int l = 0; l < 32; ++l) {
+            float w = DEQ ? d * (float)B->qs[l] : (float)(uint8_t)B->qs[l] * 1e-9f;
+            part += w * x[l];
+        }
+        acc += part;
+    }
+}
+
+template <bool DEQ>
+inline void row_q4_K(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_q4_K* B = (const block_q4_K*)(row + (size_t)144 * b);
+        const float d = f16_to_f32(B->dm[0]), mn = f16_to_f32(B->dm[1]);
+        const uint8_t* q = B->qs;
+        const float* x = xr + 256 * b;
+        int is = 0;
+        for (int j = 0; j < 4; ++j) {
+            uint8_t sc0, m0, sc1, m1;
+            get_scale_min_k4(is + 0, B->scales, &sc0, &m0);
+            get_scale_min_k4(is + 1, B->scales, &sc1, &m1);
+            const float d1 = d * (float)sc0, f1 = mn * (float)m0;
+            const float d2 = d * (float)sc1, f2 = mn * (float)m1;
+            for (int l = 0; l < 32; ++l) {
+                const uint8_t byte = q[l];
+                if (DEQ) {
+                    acc += (d1 * (float)(byte & 0xF) - f1) * x[l]
+                         + (d2 * (float)(byte >> 4) - f2) * x[32 + l];
+                } else {
+                    acc += (float)(byte & 0xF) * 1e-9f * x[l]
+                         + (float)(byte >> 4) * 1e-9f * x[32 + l];
+                }
+            }
+            q += 32; is += 2;
+        }
+    }
+}
+
+template <bool DEQ>
+inline void row_q5_K(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_q5_K* B = (const block_q5_K*)(row + (size_t)176 * b);
+        const float d = f16_to_f32(B->dm[0]), mn = f16_to_f32(B->dm[1]);
+        const uint8_t* ql = B->qs;
+        const uint8_t* qh = B->qh;
+        const float* x = xr + 256 * b;
+        int is = 0;
+        uint8_t u1 = 1, u2 = 2;
+        for (int j = 0; j < 4; ++j) {
+            uint8_t sc0, m0, sc1, m1;
+            get_scale_min_k4(is + 0, B->scales, &sc0, &m0);
+            get_scale_min_k4(is + 1, B->scales, &sc1, &m1);
+            const float d1 = d * (float)sc0, f1 = mn * (float)m0;
+            const float d2 = d * (float)sc1, f2 = mn * (float)m1;
+            for (int l = 0; l < 32; ++l) {
+                const int v1 = (ql[l] & 0xF) + ((qh[l] & u1) ? 16 : 0);
+                const int v2 = (ql[l] >> 4) + ((qh[l] & u2) ? 16 : 0);
+                if (DEQ) {
+                    acc += (d1 * (float)v1 - f1) * x[l] + (d2 * (float)v2 - f2) * x[32 + l];
+                } else {
+                    acc += (float)v1 * 1e-9f * x[l] + (float)v2 * 1e-9f * x[32 + l];
+                }
+            }
+            ql += 32; is += 2; u1 <<= 2; u2 <<= 2;
+        }
+    }
+}
+
+template <bool DEQ>
+inline void row_q6_K(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_q6_K* B = (const block_q6_K*)(row + (size_t)210 * b);
+        const float d = f16_to_f32(B->d);
+        const uint8_t* ql = B->ql;
+        const uint8_t* qh = B->qh;
+        const int8_t* sc = B->scales;
+        const float* x = xr + 256 * b;
+        for (int n = 0; n < 2; ++n) {
+            const uint8_t* qln = ql + 64 * n;
+            const uint8_t* qhn = qh + 32 * n;
+            const int8_t* scn = sc + 8 * n;
+            for (int l = 0; l < 32; ++l) {
+                const int is = l / 16;
+                const int q1 = ((qln[l] & 0xF) | (((qhn[l] >> 0) & 3) << 4)) - 32;
+                const int q2 = ((qln[l + 32] & 0xF) | (((qhn[l] >> 2) & 3) << 4)) - 32;
+                const int q3 = ((qln[l] >> 4) | (((qhn[l] >> 4) & 3) << 4)) - 32;
+                const int q4 = ((qln[l + 32] >> 4) | (((qhn[l] >> 6) & 3) << 4)) - 32;
+                if (DEQ) {
+                    const float s0 = d * (float)scn[is + 0], s2 = d * (float)scn[is + 2];
+                    const float s4 = d * (float)scn[is + 4], s6 = d * (float)scn[is + 6];
+                    acc += s0 * (float)q1 * x[l] + s2 * (float)q2 * x[l + 32]
+                         + s4 * (float)q3 * x[l + 64] + s6 * (float)q4 * x[l + 96];
+                } else {
+                    acc += (float)q1 * 1e-9f * x[l] + (float)q2 * 1e-9f * x[l + 32]
+                         + (float)q3 * 1e-9f * x[l + 64] + (float)q4 * 1e-9f * x[l + 96];
+                }
+            }
+        }
+    }
+}
+
+template <bool DEQ>
+inline void row_iq2_xxs(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xxs* B = (const block_iq2_xxs*)(row + (size_t)66 * b);
+        const float d = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        const float* x = xr + 256 * b;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            // 8 bytes per 32-weight group: [4B grid indices][4B scale+signs]
+            const uint32_t lo = (uint32_t)qs[4 * ib32] | ((uint32_t)qs[4 * ib32 + 1] << 16);
+            const uint32_t hi = (uint32_t)qs[4 * ib32 + 2] | ((uint32_t)qs[4 * ib32 + 3] << 16);
+            const float db = d * (0.5f + (float)(hi >> 28)) * 0.25f;
+            for (int l = 0; l < 4; ++l) {
+                const uint8_t gidx = (uint8_t)(lo >> (8 * l));
+                const uint8_t* g = (const uint8_t*)(iq2xxs_grid + gidx);
+                const uint8_t signs = ksigns_iq2xs[(hi >> (7 * l)) & 127];
+                for (int j = 0; j < 8; ++j) {
+                    float w;
+                    if (DEQ) {
+                        w = db * (float)g[j];
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                    } else {
+                        w = (float)g[j] * 1e-9f;
+                    }
+                    acc += w * x[32 * ib32 + 8 * l + j];
+                }
+            }
+        }
+    }
+}
+
+template <bool DEQ>
+inline void row_iq2_xs(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xs* B = (const block_iq2_xs*)(row + (size_t)74 * b);
+        const float d = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        const float* x = xr + 256 * b;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint8_t s = B->scales[ib32];
+            const float db0 = d * (0.5f + (float)(s & 0xF)) * 0.25f;
+            const float db1 = d * (0.5f + (float)(s >> 4)) * 0.25f;
+            for (int l = 0; l < 4; ++l) {
+                const uint16_t v = qs[4 * ib32 + l];
+                const uint8_t* g = (const uint8_t*)(iq2xs_grid + (v & 511));
+                const uint8_t signs = ksigns_iq2xs[v >> 9];
+                const float db = (l < 2) ? db0 : db1;
+                for (int j = 0; j < 8; ++j) {
+                    float w;
+                    if (DEQ) {
+                        w = db * (float)g[j];
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                    } else {
+                        w = (float)g[j] * 1e-9f;
+                    }
+                    acc += w * x[32 * ib32 + 8 * l + j];
+                }
+            }
+        }
+    }
+}
+
+template <bool DEQ>
+inline void row_iq3_s(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq3_s* B = (const block_iq3_s*)(row + (size_t)110 * b);
+        const float d = f16_to_f32(B->d);
+        const uint8_t* qs = B->qs;
+        const uint8_t* qh = B->qh;
+        const uint8_t* signs = B->signs;
+        const float* x = xr + 256 * b;
+        // 4 iterations x 64 outputs; each: two 32-halves with 4-bit scales
+        for (int t = 0; t < 4; ++t) {
+            const float db1 = d * (1.f + 2.f * (float)(B->scales[t] & 0xf));
+            const float db2 = d * (1.f + 2.f * (float)(B->scales[t] >> 4));
+            const uint8_t* qs_t = qs + 16 * t;
+            const uint8_t* qh_t = qh + 2 * t;
+            const uint8_t* sg_t = signs + 8 * t;
+            for (int half = 0; half < 2; ++half) {
+                const float db = half ? db2 : db1;
+                const uint8_t* qs_h = qs_t + 8 * half;
+                const uint8_t qhb = qh_t[half];
+                const uint8_t* sg_h = sg_t + 4 * half;
+                for (int l = 0; l < 4; ++l) {
+                    const uint32_t i1 = qs_h[2 * l] | ((qhb << (8 - 2 * l)) & 256);
+                    const uint32_t i2 = qs_h[2 * l + 1] | ((qhb << (7 - 2 * l)) & 256);
+                    const uint8_t* g1 = (const uint8_t*)(iq3s_grid + i1);
+                    const uint8_t* g2 = (const uint8_t*)(iq3s_grid + i2);
+                    for (int j = 0; j < 4; ++j) {
+                        float w1 = (float)g1[j], w2 = (float)g2[j];
+                        if (DEQ) {
+                            if (sg_h[l] & kmask_iq2xs[j]) w1 = -w1;
+                            if (sg_h[l] & kmask_iq2xs[j + 4]) w2 = -w2;
+                            w1 *= db; w2 *= db;
+                        } else {
+                            w1 *= 1e-9f; w2 *= 1e-9f;
+                        }
+                        acc += w1 * x[64 * t + 32 * half + 8 * l + j]
+                             + w2 * x[64 * t + 32 * half + 8 * l + 4 + j];
+                    }
+                }
+            }
+        }
+    }
+}
+
+inline void row_fp32(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    const float* w = (const float*)row;
+    for (int b = 0; b < nblk; ++b) {
+        const float* wb = w + 256 * b;
+        const float* x = xr + 256 * b;
+        for (int l = 0; l < 256; ++l) acc += wb[l] * x[l];
+    }
+}
+
+template <bool DEQ, qbb::Fmt F>
+inline void row_dispatch(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    if constexpr (F == qbb::FMT_Q8_0)         row_q8_0<DEQ>(row, xr, nblk, acc);
+    else if constexpr (F == qbb::FMT_Q4_K)    row_q4_K<DEQ>(row, xr, nblk, acc);
+    else if constexpr (F == qbb::FMT_Q5_K)    row_q5_K<DEQ>(row, xr, nblk, acc);
+    else if constexpr (F == qbb::FMT_Q6_K)    row_q6_K<DEQ>(row, xr, nblk, acc);
+    else if constexpr (F == qbb::FMT_IQ2_XXS) row_iq2_xxs<DEQ>(row, xr, nblk, acc);
+    else if constexpr (F == qbb::FMT_IQ2_XS)  row_iq2_xs<DEQ>(row, xr, nblk, acc);
+    else if constexpr (F == qbb::FMT_IQ3_S)   row_iq3_s<DEQ>(row, xr, nblk, acc);
+    else                                      row_fp32(row, xr, nblk, acc);
+}
+
+// ---- fused (multi-token, shared weights): dequant once, FMA into B accs ----
+template <int B>
+inline void row_iq2_xxs_fused(const uint8_t* row, const float* const* xs, float* accs, int nblk) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xxs* Bl = (const block_iq2_xxs*)(row + (size_t)66 * b);
+        const float d = f16_to_f32(Bl->d);
+        const uint16_t* qs = Bl->qs;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            float w[32];
+            const uint32_t lo = (uint32_t)qs[4 * ib32] | ((uint32_t)qs[4 * ib32 + 1] << 16);
+            const uint32_t hi = (uint32_t)qs[4 * ib32 + 2] | ((uint32_t)qs[4 * ib32 + 3] << 16);
+            const float db = d * (0.5f + (float)(hi >> 28)) * 0.25f;
+            for (int l = 0; l < 4; ++l) {
+                const uint8_t gidx = (uint8_t)(lo >> (8 * l));
+                const uint8_t* g = (const uint8_t*)(iq2xxs_grid + gidx);
+                const uint8_t signs = ksigns_iq2xs[(hi >> (7 * l)) & 127];
+                for (int j = 0; j < 8; ++j) {
+                    float v = db * (float)g[j];
+                    if (signs & kmask_iq2xs[j]) v = -v;
+                    w[8 * l + j] = v;
+                }
+            }
+            const int kbase = 256 * b + 32 * ib32;
+            for (int t = 0; t < B; ++t) {
+                const float* x = xs[t] + kbase;
+#pragma unroll
+                for (int i = 0; i < 32; ++i) accs[t] += w[i] * x[i];
+            }
+        }
+    }
+}
+
+template <int B>
+inline void row_iq2_xs_fused(const uint8_t* row, const float* const* xs, float* accs, int nblk) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xs* Bl = (const block_iq2_xs*)(row + (size_t)74 * b);
+        const float d = f16_to_f32(Bl->d);
+        const uint16_t* qs = Bl->qs;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            float w[32];
+            const uint8_t s = Bl->scales[ib32];
+            const float db0 = d * (0.5f + (float)(s & 0xF)) * 0.25f;
+            const float db1 = d * (0.5f + (float)(s >> 4)) * 0.25f;
+            for (int l = 0; l < 4; ++l) {
+                const uint16_t v = qs[4 * ib32 + l];
+                const uint8_t* g = (const uint8_t*)(iq2xs_grid + (v & 511));
+                const uint8_t signs = ksigns_iq2xs[v >> 9];
+                const float db = (l < 2) ? db0 : db1;
+                for (int j = 0; j < 8; ++j) {
+                    float vv = db * (float)g[j];
+                    if (signs & kmask_iq2xs[j]) vv = -vv;
+                    w[8 * l + j] = vv;
+                }
+            }
+            const int kbase = 256 * b + 32 * ib32;
+            for (int t = 0; t < B; ++t) {
+                const float* x = xs[t] + kbase;
+#pragma unroll
+                for (int i = 0; i < 32; ++i) accs[t] += w[i] * x[i];
+            }
+        }
+    }
+}
+
+}  // namespace dev
+
+// ============================================================================
+// Host: shape registry (docs/MODEL.md tensor inventory, decode GEMV shapes)
+// ============================================================================
+struct ShapeDef {
+    std::string name;
+    int K, N;
+    qbb::Fmt fmt;
+    int per_token;       // instances per token (byte accounting)
+    std::string role;    // model role note
+    bool expert;         // routed-expert shape (gather/fused variants apply)
+};
+
+static std::vector<ShapeDef> shape_registry() {
+    using namespace qbb;
+    return {
+        // (a) routed experts — dominant decode cost; top-8 of 256, x41 layers
+        {"expert_gate_iq2xxs", 2048, 512, FMT_IQ2_XXS, 8, "ffn_gate_exps [2048,512]x256 x41L", true},
+        {"expert_up_iq2xxs",   2048, 512, FMT_IQ2_XXS, 8, "ffn_up_exps [2048,512]x256 x41L", true},
+        {"expert_down_iq2xs",   512, 2048, FMT_IQ2_XS,  8, "ffn_down_exps [512,2048]x256 x41L", true},
+        // (b) shared expert — Q8_0, x41 layers
+        {"shared_gu_q80",      2048,  512, FMT_Q8_0, 2, "ffn_gate/up_shexp [2048,512] x41L (gate+up)", false},
+        {"shared_down_q80",     512, 2048, FMT_Q8_0, 1, "ffn_down_shexp [512,2048] x41L", false},
+        // (c) projections
+        {"hc_up_q4k",           256, 8192, FMT_Q4_K, 2, "hc_*_up [256,8192] x2/L x41L", false},
+        {"hc_down_inject_q80", 8192,  260, FMT_Q8_0, 2, "hc_*_down_inject [8192,260] x2/L x41L", false},
+        {"ssm_out_q6k",        4096, 2048, FMT_Q6_K, 1, "ssm_out [4096,2048] x30 (SSM layers)", false},
+        {"attn_out_q6k",       4096, 2048, FMT_Q6_K, 1, "attn_output [4096,2048] x11 (same dims as ssm_out)", false},
+        {"qkv_gate_q4k",       2048, 12288, FMT_Q4_K, 1, "attn_qkv_gate [2048,12288] x30 (SSM layers)", false},
+        {"attn_q_q6k",         2048, 8192, FMT_Q6_K, 1, "attn_q [2048,8192] x11", false},
+        {"attn_kv_q6k",        2048,  512, FMT_Q6_K, 2, "attn_k/v [2048,512] x2/L x11", false},
+        {"router_f32",         2048,  256, FMT_FP32, 1, "ffn_gate_inp [2048,256] F32 x41", false},
+        // (d) logits head
+        {"logits_q5k",         2048, 248320, FMT_Q5_K, 1, "output.weight [2048,248320] Q5_K", false},
+        // (e) tier-A comparison rows (Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3: experts IQ3_S,
+        //     shared/attn/ssm Q5_K — dims assumed same family; stream/ceil only)
+        {"expert_gate_iq3s",   2048, 512, FMT_IQ3_S, 8, "TIER-A ffn_gate_exps IQ3_S [2048,512] (dims assumed)", false},
+        {"expert_up_iq3s",     2048, 512, FMT_IQ3_S, 8, "TIER-A ffn_up_exps IQ3_S [2048,512] (dims assumed)", false},
+        {"expert_down_iq3s",    512, 2048, FMT_IQ3_S, 8, "TIER-A ffn_down_exps IQ3_S [512,2048] (dims assumed)", false},
+        {"shared_gu_q5k",      2048, 512, FMT_Q5_K, 2, "TIER-A ffn_gate/up_shexp Q5_K (vs shared_gu_q80)", false},
+        {"ssm_out_q5k",        4096, 2048, FMT_Q5_K, 1, "TIER-A ssm_out Q5_K (vs ssm_out_q6k)", false},
+    };
+}
+
+// ============================================================================
+// Host: synthetic packers (format-valid random values; deterministic seeds)
+// ============================================================================
+static uint16_t rand_f16_normal(std::mt19937& rng) {
+    // normal-range fp16: exp in {12,13,14} => |d| in [0.125, 1.0), random sign/mantissa
+    std::uniform_int_distribution<int> e(12, 14), m(0, 1023), sg(0, 1);
+    return (uint16_t)((sg(rng) << 15) | (e(rng) << 10) | m(rng));
+}
+
+static void pack_matrix(qbb::Fmt fmt, uint8_t* W, int K, int N, std::mt19937& rng) {
+    const auto meta = qbb::fmt_meta(fmt);
+    const int nb = K / meta.blk_elems;  // blocks per row
+    std::uniform_int_distribution<uint32_t> r32(0, 0xFFFFFFFFu);
+    for (int n = 0; n < N; ++n) {
+        uint8_t* row = W + (size_t)n * row_bytes_of(fmt, K);
+        for (int b = 0; b < nb; ++b) {
+            uint8_t* blk = row + (size_t)b * meta.blk_bytes;
+            switch (fmt) {
+                case qbb::FMT_Q8_0: {
+                    auto* B = (qbb::block_q8_0*)blk;
+                    B->d = rand_f16_normal(rng);
+                    for (int l = 0; l < 32; ++l) B->qs[l] = (int8_t)(r32(rng) & 0xFF);
+                    break;
+                }
+                case qbb::FMT_Q4_K: {
+                    auto* B = (qbb::block_q4_K*)blk;
+                    B->dm[0] = rand_f16_normal(rng);
+                    B->dm[1] = rand_f16_normal(rng);
+                    for (int l = 0; l < 12; ++l) B->scales[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 128; ++l) B->qs[l] = (uint8_t)(r32(rng) & 0xFF);
+                    break;
+                }
+                case qbb::FMT_Q5_K: {
+                    auto* B = (qbb::block_q5_K*)blk;
+                    B->dm[0] = rand_f16_normal(rng);
+                    B->dm[1] = rand_f16_normal(rng);
+                    for (int l = 0; l < 12; ++l) B->scales[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 32; ++l) B->qh[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 128; ++l) B->qs[l] = (uint8_t)(r32(rng) & 0xFF);
+                    break;
+                }
+                case qbb::FMT_Q6_K: {
+                    auto* B = (qbb::block_q6_K*)blk;
+                    B->d = rand_f16_normal(rng);
+                    for (int l = 0; l < 128; ++l) B->ql[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 64; ++l) B->qh[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 16; ++l) B->scales[l] = (int8_t)(r32(rng) & 0x7F);
+                    break;
+                }
+                case qbb::FMT_IQ2_XXS: {
+                    auto* B = (qbb::block_iq2_xxs*)blk;
+                    B->d = rand_f16_normal(rng);
+                    for (int l = 0; l < 32; ++l) B->qs[l] = (uint16_t)(r32(rng) & 0xFFFF);
+                    break;
+                }
+                case qbb::FMT_IQ2_XS: {
+                    auto* B = (qbb::block_iq2_xs*)blk;
+                    B->d = rand_f16_normal(rng);
+                    for (int l = 0; l < 32; ++l) B->qs[l] = (uint16_t)(r32(rng) & 0xFFFF);
+                    for (int l = 0; l < 8; ++l) B->scales[l] = (uint8_t)(r32(rng) & 0xFF);
+                    break;
+                }
+                case qbb::FMT_IQ3_S: {
+                    auto* B = (qbb::block_iq3_s*)blk;
+                    B->d = rand_f16_normal(rng);
+                    for (int l = 0; l < 64; ++l) B->qs[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 8; ++l) B->qh[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 32; ++l) B->signs[l] = (uint8_t)(r32(rng) & 0xFF);
+                    for (int l = 0; l < 4; ++l) B->scales[l] = (uint8_t)(r32(rng) & 0xFF);
+                    break;
+                }
+                case qbb::FMT_FP32: {
+                    float* F = (float*)blk;
+                    for (int l = 0; l < 256; ++l) {
+                        uint32_t u = r32(rng);
+                        float f = (float)(int32_t)u * (1.0f / 2147483648.0f) - 0.5f;
+                        F[l] = f * 0.1f;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// ============================================================================
+// Host: CPU reference (exact dequant, double accumulation)
+// ============================================================================
+static void ref_dequant_row(qbb::Fmt fmt, const uint8_t* row, float* y, int K) {
+    const auto meta = qbb::fmt_meta(fmt);
+    const int nb = K / meta.blk_elems;
+    if (fmt == qbb::FMT_FP32) { memcpy(y, row, (size_t)K * 4); return; }
+    for (int b = 0; b < nb; ++b) {
+        const uint8_t* blk = row + (size_t)b * meta.blk_bytes;
+        float* out = y + 256 * b;
+        switch (fmt) {
+            case qbb::FMT_Q8_0: {
+                auto* B = (const qbb::block_q8_0*)blk;
+                float d = qbb::f16_to_f32(B->d);
+                for (int l = 0; l < 32; ++l) out[l] = d * (float)B->qs[l];
+                break;
+            }
+            case qbb::FMT_Q4_K: {
+                auto* B = (const qbb::block_q4_K*)blk;
+                float d = qbb::f16_to_f32(B->dm[0]), mn = qbb::f16_to_f32(B->dm[1]);
+                int is = 0;
+                for (int j = 0; j < 4; ++j) {
+                    uint8_t sc, m;
+                    qbb::get_scale_min_k4(is, B->scales, &sc, &m);
+                    float d1 = d * (float)sc, f1 = mn * (float)m;
+                    qbb::get_scale_min_k4(is + 1, B->scales, &sc, &m);
+                    float d2 = d * (float)sc, f2 = mn * (float)m;
+                    for (int l = 0; l < 32; ++l) out[l] = d1 * (float)(B->qs[l] & 0xF) - f1;
+                    for (int l = 0; l < 32; ++l) out[32 + l] = d2 * (float)(B->qs[l] >> 4) - f2;
+                    is += 2;
+                }
+                break;
+            }
+            case qbb::FMT_Q5_K: {
+                auto* B = (const qbb::block_q5_K*)blk;
+                float d = qbb::f16_to_f32(B->dm[0]), mn = qbb::f16_to_f32(B->dm[1]);
+                int is = 0; uint8_t u1 = 1, u2 = 2;
+                for (int j = 0; j < 4; ++j) {
+                    uint8_t sc, m;
+                    qbb::get_scale_min_k4(is, B->scales, &sc, &m);
+                    float d1 = d * (float)sc, f1 = mn * (float)m;
+                    qbb::get_scale_min_k4(is + 1, B->scales, &sc, &m);
+                    float d2 = d * (float)sc, f2 = mn * (float)m;
+                    for (int l = 0; l < 32; ++l)
+                        out[l] = d1 * (float)((B->qs[l] & 0xF) + ((B->qh[l] & u1) ? 16 : 0)) - f1;
+                    for (int l = 0; l < 32; ++l)
+                        out[32 + l] = d2 * (float)((B->qs[l] >> 4) + ((B->qh[l] & u2) ? 16 : 0)) - f2;
+                    is += 2; u1 <<= 2; u2 <<= 2;
+                }
+                break;
+            }
+            case qbb::FMT_Q6_K: {
+                auto* B = (const qbb::block_q6_K*)blk;
+                float d = qbb::f16_to_f32(B->d);
+                for (int n = 0; n < 2; ++n) {
+                    const uint8_t* ql = B->ql + 64 * n;
+                    const uint8_t* qh = B->qh + 32 * n;
+                    const int8_t* sc = B->scales + 8 * n;
+                    float* o = out + 128 * n;
+                    for (int l = 0; l < 32; ++l) {
+                        int is = l / 16;
+                        int q1 = ((ql[l] & 0xF) | (((qh[l] >> 0) & 3) << 4)) - 32;
+                        int q2 = ((ql[l + 32] & 0xF) | (((qh[l] >> 2) & 3) << 4)) - 32;
+                        int q3 = ((ql[l] >> 4) | (((qh[l] >> 4) & 3) << 4)) - 32;
+                        int q4 = ((ql[l + 32] >> 4) | (((qh[l] >> 6) & 3) << 4)) - 32;
+                        o[l]      = d * (float)sc[is + 0] * (float)q1;
+                        o[l + 32] = d * (float)sc[is + 2] * (float)q2;
+                        o[l + 64] = d * (float)sc[is + 4] * (float)q3;
+                        o[l + 96] = d * (float)sc[is + 6] * (float)q4;
+                    }
+                }
+                break;
+            }
+            case qbb::FMT_IQ2_XXS: {
+                auto* B = (const qbb::block_iq2_xxs*)blk;
+                float d = qbb::f16_to_f32(B->d);
+                uint32_t aux32[2];
+                const uint8_t* aux8 = (const uint8_t*)aux32;
+                for (int ib32 = 0; ib32 < 8; ++ib32) {
+                    memcpy(aux32, B->qs + 4 * ib32, 8);
+                    float db = d * (0.5f + (float)(aux32[1] >> 28)) * 0.25f;
+                    for (int l = 0; l < 4; ++l) {
+                        const uint8_t* grid = (const uint8_t*)(::iq2xxs_grid + aux8[l]);
+                        uint8_t signs = ::ksigns_iq2xs[(aux32[1] >> (7 * l)) & 127];
+                        for (int j = 0; j < 8; ++j)
+                            out[32 * ib32 + 8 * l + j] =
+                                db * (float)grid[j] * ((signs & ::kmask_iq2xs[j]) ? -1.f : 1.f);
+                    }
+                }
+                break;
+            }
+            case qbb::FMT_IQ2_XS: {
+                auto* B = (const qbb::block_iq2_xs*)blk;
+                float d = qbb::f16_to_f32(B->d);
+                for (int ib32 = 0; ib32 < 8; ++ib32) {
+                    float db[2];
+                    db[0] = d * (0.5f + (float)(B->scales[ib32] & 0xF)) * 0.25f;
+                    db[1] = d * (0.5f + (float)(B->scales[ib32] >> 4)) * 0.25f;
+                    for (int l = 0; l < 4; ++l) {
+                        uint16_t v = B->qs[4 * ib32 + l];
+                        const uint8_t* grid = (const uint8_t*)(::iq2xs_grid + (v & 511));
+                        uint8_t signs = ::ksigns_iq2xs[v >> 9];
+                        for (int j = 0; j < 8; ++j)
+                            out[32 * ib32 + 8 * l + j] =
+                                db[l / 2] * (float)grid[j] * ((signs & ::kmask_iq2xs[j]) ? -1.f : 1.f);
+                    }
+                }
+                break;
+            }
+            case qbb::FMT_IQ3_S: {
+                auto* B = (const qbb::block_iq3_s*)blk;
+                float d = qbb::f16_to_f32(B->d);
+                const uint8_t* qs = B->qs;
+                const uint8_t* qh = B->qh;
+                const uint8_t* signs = B->signs;
+                for (int t = 0; t < 4; ++t) {
+                    float db[2];
+                    db[0] = d * (1.f + 2.f * (float)(B->scales[t] & 0xf));
+                    db[1] = d * (1.f + 2.f * (float)(B->scales[t] >> 4));
+                    for (int half = 0; half < 2; ++half) {
+                        const uint8_t* qs_h = qs + 16 * t + 8 * half;
+                        const uint8_t qhb = qh[2 * t + half];
+                        const uint8_t* sg_h = signs + 8 * t + 4 * half;
+                        float* o = out + 64 * t + 32 * half;
+                        for (int l = 0; l < 4; ++l) {
+                            uint32_t i1 = qs_h[2 * l] | ((qhb << (8 - 2 * l)) & 256);
+                            uint32_t i2 = qs_h[2 * l + 1] | ((qhb << (7 - 2 * l)) & 256);
+                            const uint8_t* g1 = (const uint8_t*)(::iq3s_grid + i1);
+                            const uint8_t* g2 = (const uint8_t*)(::iq3s_grid + i2);
+                            for (int j = 0; j < 4; ++j) {
+                                o[8 * l + j]     = db[half] * (float)g1[j] * ((sg_h[l] & ::kmask_iq2xs[j]) ? -1.f : 1.f);
+                                o[8 * l + 4 + j] = db[half] * (float)g2[j] * ((sg_h[l] & ::kmask_iq2xs[j + 4]) ? -1.f : 1.f);
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+            default: break;
+        }
+    }
+}
+
+static void ref_gemv_all(qbb::Fmt fmt, const uint8_t* W, const float* x, float* y, int K, int N) {
+    std::vector<float> row(K);
+    for (int n = 0; n < N; ++n) {
+        ref_dequant_row(fmt, W + (size_t)n * row_bytes_of(fmt, K), row.data(), K);
+        double a = 0;
+        for (int k = 0; k < K; ++k) a += (double)row[k] * (double)x[k];
+        y[n] = (float)a;
+    }
+}
+
+// ============================================================================
+// Kernel launchers
+// ============================================================================
+static inline int64_t pad_to(int64_t n, int b) { return ((n + b - 1) / b) * b; }
+
+static inline int pick_split(int N, int nblk, int target_wi = 16384) {
+    if ((int64_t)N >= target_wi) return 1;
+    int best = 1;
+    for (int s = 2; s <= 64; s <<= 1)
+        if (nblk % s == 0 && (int64_t)N * s <= target_wi * 2) best = s;
+    return best;
+}
+
+template <bool DEQ, qbb::Fmt F>
+static void gemv_stream(queue& q, const uint8_t* W, const float* x, float* y, float* ypart,
+                        int K, int N, int split) {
+    const int nblk = nblk_of_shape(F, K);
+    const int rb = (int)row_bytes_of(F, K);
+    const int bb = qbb::fmt_meta(F).blk_bytes;
+    const int ksplit = K / split;
+    const int nbs = nblk / split;
+    const int total = N * split;
+    const int blk = 128;
+    q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int n = gid / split, s = gid % split;
+        const uint8_t* row = W + (size_t)n * rb + (size_t)s * nbs * bb;
+        float acc = 0.f;
+        dev::row_dispatch<DEQ, F>(row, x + (size_t)s * ksplit, nbs, acc);
+        if (split == 1) y[n] = acc;
+        else ypart[(size_t)n * split + s] = acc;
+    }).wait_and_throw();
+    if (split > 1) {
+        q.parallel_for(nd_range<1>(pad_to(N, blk), blk), [=](nd_item<1> it) {
+            int n = it.get_global_id(0);
+            if (n >= N) return;
+            float s = 0.f;
+            for (int i = 0; i < split; ++i) s += ypart[(size_t)n * split + i];
+            y[n] = s;
+        }).wait_and_throw();
+    }
+}
+
+static void run_gemv_variant(queue& q, const std::string& variant, qbb::Fmt F,
+                             const uint8_t* W, const float* x, float* y, float* ypart,
+                             int K, int N, int split) {
+    const bool deq = (variant != "ceil");
+    switch (F) {
+        case qbb::FMT_Q8_0:
+            if (deq) gemv_stream<true, qbb::FMT_Q8_0>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_Q8_0>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_Q4_K:
+            if (deq) gemv_stream<true, qbb::FMT_Q4_K>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_Q4_K>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_Q5_K:
+            if (deq) gemv_stream<true, qbb::FMT_Q5_K>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_Q5_K>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_Q6_K:
+            if (deq) gemv_stream<true, qbb::FMT_Q6_K>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_Q6_K>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_IQ2_XXS:
+            if (deq) gemv_stream<true, qbb::FMT_IQ2_XXS>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_IQ2_XXS>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_IQ2_XS:
+            if (deq) gemv_stream<true, qbb::FMT_IQ2_XS>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_IQ2_XS>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_IQ3_S:
+            if (deq) gemv_stream<true, qbb::FMT_IQ3_S>(q, W, x, y, ypart, K, N, split);
+            else     gemv_stream<false, qbb::FMT_IQ3_S>(q, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_FP32:
+            gemv_stream<true, qbb::FMT_FP32>(q, W, x, y, ypart, K, N, split);  // ceil==stream for fp32
+            break;
+    }
+}
+
+// ---- int8 (Q8_0): int8 x int8 block dots, fp32 rescale ----
+static void gemv_int8(queue& q, const uint8_t* W, const int8_t* xq, const float* xs,
+                      float* y, int K, int N, int split) {
+    const int nblk = K / 32;
+    const int rb = 34 * nblk;
+    const int nbs = nblk / split;
+    const int total = N * split;
+    const int blk = 128;
+    q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int n = gid / split, s = gid % split;
+        const uint8_t* row = W + (size_t)n * rb + (size_t)s * nbs * 34;
+        const int8_t* xqr = xq + (size_t)s * nbs * 32;
+        const float* xsr = xs + (size_t)s * nbs;
+        float acc = 0.f;
+        for (int b = 0; b < nbs; ++b) {
+            const qbb::block_q8_0* B = (const qbb::block_q8_0*)(row + (size_t)34 * b);
+            int32_t dot = 0;
+            for (int l = 0; l < 32; ++l) dot += (int32_t)B->qs[l] * (int32_t)xqr[32 * b + l];
+            acc += qbb::f16_to_f32(B->d) * xsr[b] * (float)dot;
+        }
+        y[n] = acc;
+    }).wait_and_throw();
+}
+
+// ---- expert gather: B tokens x top-8, per-token expert ids ----
+static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                          const float* x, float* y, int K, int N, int B) {
+    const size_t mb = mat_bytes_of(F, K, N);
+    const size_t rb = row_bytes_of(F, K);
+    const int nblk = nblk_of_shape(F, K);
+    const int total = B * 8 * N;
+    const int blk = 128;
+    if (F == qbb::FMT_IQ2_XXS) {
+        q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+            int gid = it.get_global_id(0);
+            if (gid >= total) return;
+            int b = gid / (8 * N), r2 = gid % (8 * N), s = r2 / N, r = r2 % N;
+            int e = eid[b * 8 + s];
+            const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb;
+            float acc = 0.f;
+            dev::row_iq2_xxs<true>(row, x + (size_t)b * K, nblk, acc);
+            y[(size_t)(b * 8 + s) * N + r] = acc;
+        }).wait_and_throw();
+    } else if (F == qbb::FMT_IQ2_XS) {
+        q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+            int gid = it.get_global_id(0);
+            if (gid >= total) return;
+            int b = gid / (8 * N), r2 = gid % (8 * N), s = r2 / N, r = r2 % N;
+            int e = eid[b * 8 + s];
+            const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb;
+            float acc = 0.f;
+            dev::row_iq2_xs<true>(row, x + (size_t)b * K, nblk, acc);
+            y[(size_t)(b * 8 + s) * N + r] = acc;
+        }).wait_and_throw();
+    }
+}
+
+// ---- fused expert: B tokens share one expert set; weights read once ----
+template <qbb::Fmt F, int B>
+static void expert_fused(queue& q, const uint8_t* W_full, const int32_t* eid_shared,
+                         const float* x, float* y, int K, int N) {
+    const size_t mb = mat_bytes_of(F, K, N);
+    const size_t rb = row_bytes_of(F, K);
+    const int nblk = nblk_of_shape(F, K);
+    const int total = 8 * N;
+    const int blk = 128;
+    q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int s = gid / N, r = gid % N;
+        int e = eid_shared[s];
+        const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb;
+        float accs[B];
+        const float* xptr[B];
+        for (int t = 0; t < B; ++t) { accs[t] = 0.f; xptr[t] = x + (size_t)t * K; }
+        if constexpr (F == qbb::FMT_IQ2_XXS) dev::row_iq2_xxs_fused<B>(row, xptr, accs, nblk);
+        else                                 dev::row_iq2_xs_fused<B>(row, xptr, accs, nblk);
+        for (int t = 0; t < B; ++t) y[(size_t)(t * 8 + s) * N + r] = accs[t];
+    }).wait_and_throw();
+}
+
+// ============================================================================
+// Timing harness
+// ============================================================================
+struct BenchResult {
+    std::string shape, variant, selector, device;
+    int reps = 0, split = 1, copies = 1;
+    double med_us = 0, mean_us = 0, std_us = 0, p5_us = 0, p95_us = 0;
+    double wall_us = 0;
+    double gbps = 0, gflops = 0, roof_pct = 0;
+    uint64_t weight_bytes = 0;
+    bool dev_time = false;
+};
+
+static std::vector<BenchResult> g_results;
+static std::string g_csv_path;
+
+static void stats_of(std::vector<double>& v, double& med, double& mean, double& sd, double& p5, double& p95) {
+    std::sort(v.begin(), v.end());
+    double s = 0; for (double x : v) s += x;
+    mean = s / (double)v.size();
+    double vv = 0; for (double x : v) vv += (x - mean) * (x - mean);
+    sd = std::sqrt(vv / (double)v.size());
+    med = v[v.size() / 2];
+    p5 = v[(size_t)(0.05 * (double)(v.size() - 1))];
+    p95 = v[(size_t)(0.95 * (double)(v.size() - 1))];
+}
+
+static void print_bench(const BenchResult& r) {
+    printf("%-22s %-8s reps=%-6d split=%-3d cpy=%-2d %s med=%9.2fus mean=%9.2f sd=%8.2f p5=%9.2f p95=%9.2f wall=%9.2fus  %8.1f GB/s (%5.1f%% roof) %9.1f GFLOPS  wbytes=%.2fMB\n",
+           r.shape.c_str(), r.variant.c_str(), r.reps, r.split, r.copies,
+           r.dev_time ? "dev " : "wall",
+           r.med_us, r.mean_us, r.std_us, r.p5_us, r.p95_us, r.wall_us,
+           r.gbps, r.roof_pct, r.gflops, (double)r.weight_bytes / 1048576.0);
+    fflush(stdout);
+    if (!g_csv_path.empty()) {
+        std::ofstream f(g_csv_path, std::ios::app);
+        f << "CSV," << r.shape << "," << r.variant << "," << r.selector << "," << r.device << ","
+          << r.reps << "," << r.split << "," << r.copies << "," << (r.dev_time ? "dev" : "wall") << ","
+          << r.med_us << "," << r.mean_us << "," << r.std_us << "," << r.p5_us << "," << r.p95_us << ","
+          << r.wall_us << "," << r.weight_bytes << "," << r.gbps << "," << r.gflops << "," << r.roof_pct << "\n";
+    }
+}
+
+// Times one (shape, variant) config. submit_one(rep) enqueues a single rep.
+static BenchResult bench_config(queue& q, const std::string& shape, const std::string& variant,
+                                const std::string& selector, const std::string& device,
+                                std::function<void(int)> submit_one,
+                                int copies, uint64_t weight_bytes, double flops,
+                                int reps_ms_target) {
+    BenchResult r;
+    r.shape = shape; r.variant = variant; r.selector = selector; r.device = device;
+    r.copies = copies; r.weight_bytes = weight_bytes;
+
+    // estimate single-rep cost
+    auto t0 = std::chrono::steady_clock::now();
+    submit_one(0);
+    printf("DBG:   submitted estimate rep\n"); fflush(stdout);
+    q.wait_and_throw();
+    printf("DBG:   estimate rep done (%.1f ms)\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count()); fflush(stdout);
+    auto t1 = std::chrono::steady_clock::now();
+    double est_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    if (est_ms <= 0) est_ms = 0.01;
+
+    int reps = (int)(reps_ms_target / est_ms);
+    reps = std::max(4, std::min(reps, 4096));
+    r.reps = reps;
+
+    // warmup
+    for (int i = 0; i < 2; ++i) { submit_one(i + 1); }
+    q.wait_and_throw();
+
+    // timed reps with per-rep events
+    std::vector<event> evs;
+    evs.reserve(reps);
+    auto tw0 = std::chrono::steady_clock::now();
+    for (int i = 0; i < reps; ++i) {
+        evs.push_back(q.submit([&](handler& h) { submit_one(i); }));
+    }
+    q.wait_and_throw();
+    auto tw1 = std::chrono::steady_clock::now();
+    double wall_total_us = std::chrono::duration<double, std::micro>(tw1 - tw0).count();
+    r.wall_us = wall_total_us / reps;
+
+    // device times from events (if profiling available)
+    std::vector<double> dev_us;
+    for (auto& e : evs) {
+        try {
+            uint64_t start = e.get_profiling_info<info::event_profiling::command_start>();
+            uint64_t end = e.get_profiling_info<info::event_profiling::command_end>();
+            if (end > start && start > 0) dev_us.push_back((double)(end - start) / 1000.0);
+        } catch (...) { break; }
+    }
+    if (dev_us.size() == evs.size() && !dev_us.empty()) {
+        r.dev_time = true;
+        stats_of(dev_us, r.med_us, r.mean_us, r.std_us, r.p5_us, r.p95_us);
+    } else {
+        r.dev_time = false;
+        std::vector<double> wallv(reps, r.wall_us);
+        stats_of(wallv, r.med_us, r.mean_us, r.std_us, r.p5_us, r.p95_us);
+    }
+    r.gbps = (double)weight_bytes / (r.med_us * 1e-6) / 1e9;
+    r.roof_pct = 100.0 * r.gbps / ROOFLINE_GBS;
+    r.gflops = flops / (r.med_us * 1e-6) / 1e9;
+    return r;
+}
+
+// ============================================================================
+// Correctness checks (small instances, kernel vs CPU reference)
+// ============================================================================
+static bool check_compare(const std::string& label, const float* gpu, const float* ref, int n) {
+    double max_abs = 0, max_ref = 0;
+    for (int i = 0; i < n; ++i) {
+        double d = std::fabs((double)gpu[i] - (double)ref[i]);
+        max_abs = std::max(max_abs, d);
+        max_ref = std::max(max_ref, std::fabs((double)ref[i]));
+    }
+    double tol = 1e-3 * max_ref + 1e-5;
+    bool pass = max_abs <= tol;
+    printf("CHECK %-34s max_abs_err=%.3e max_ref=%.3e tol=%.3e %s\n",
+           label.c_str(), max_abs, max_ref, tol, pass ? "PASS" : "FAIL");
+    fflush(stdout);
+    return pass;
+}
+
+static void run_checks(queue& q, const std::string& selector) {
+    std::mt19937 rng(1234567u);
+    const int K = 512, N = 64;
+    std::vector<float> x(K), y_gpu(N), y_ref(N);
+    std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
+    for (int i = 0; i < K; ++i) x[i] = ux(rng);
+
+    // device scratch (kernels must not see host pointers)
+    float* xd = (float*)malloc_device(sizeof(float) * K, q);
+    q.memcpy(xd, x.data(), sizeof(float) * K).wait();
+    float* yd = (float*)malloc_device(sizeof(float) * N, q);
+
+    const qbb::Fmt fmts[] = {qbb::FMT_Q8_0, qbb::FMT_Q4_K, qbb::FMT_Q5_K,
+                             qbb::FMT_Q6_K, qbb::FMT_IQ2_XXS, qbb::FMT_IQ2_XS,
+                             qbb::FMT_IQ3_S, qbb::FMT_FP32};
+    for (qbb::Fmt F : fmts) {
+        size_t mb = mat_bytes_of(F, K, N);
+        std::vector<uint8_t> W(mb);
+        pack_matrix(F, W.data(), K, N, rng);
+        uint8_t* Wd = (uint8_t*)malloc_device(mb, q);
+        q.memcpy(Wd, W.data(), mb).wait();
+        run_gemv_variant(q, "stream", F, Wd, xd, yd, nullptr, K, N, 1);
+        q.memcpy(y_gpu.data(), yd, sizeof(float) * N).wait();
+        ref_gemv_all(F, W.data(), x.data(), y_ref.data(), K, N);
+        char label[128];
+        snprintf(label, sizeof(label), "stream[%s %dx%d]", qbb::fmt_meta(F).name, K, N);
+        check_compare(label, y_gpu.data(), y_ref.data(), N);
+        free(Wd, q);
+    }
+    free(xd, q); free(yd, q);
+
+    // int8 path (Q8_0): quantize x per 32-block
+    {
+        qbb::Fmt F = qbb::FMT_Q8_0;
+        size_t mb = mat_bytes_of(F, K, N);
+        std::vector<uint8_t> W(mb);
+        pack_matrix(F, W.data(), K, N, rng);
+        int nblk = K / 32;
+        std::vector<int8_t> xq(K);
+        std::vector<float> xs(nblk);
+        for (int b = 0; b < nblk; ++b) {
+            float mx = 1e-8f;
+            for (int l = 0; l < 32; ++l) mx = std::max(mx, std::fabs(x[32 * b + l]));
+            float sc = mx / 127.f;
+            xs[b] = sc;
+            for (int l = 0; l < 32; ++l) xq[32 * b + l] = (int8_t)std::lround(x[32 * b + l] / sc);
+        }
+        uint8_t* Wd = (uint8_t*)malloc_device(mb, q);
+        q.memcpy(Wd, W.data(), mb).wait();
+        int8_t* xqd = (int8_t*)malloc_device(K, q);
+        q.memcpy(xqd, xq.data(), K).wait();
+        float* xsd = (float*)malloc_device(sizeof(float) * nblk, q);
+        q.memcpy(xsd, xs.data(), sizeof(float) * nblk).wait();
+        float* yd = (float*)malloc_device(sizeof(float) * N, q);
+        gemv_int8(q, Wd, xqd, xsd, yd, K, N, 1);
+        q.memcpy(y_gpu.data(), yd, sizeof(float) * N).wait();
+        // reference: dequantized weights x (xq*xs) in double
+        std::vector<float> row(K);
+        std::vector<double> y_ref2(N, 0);
+        for (int n = 0; n < N; ++n) {
+            ref_dequant_row(F, W.data() + (size_t)n * row_bytes_of(F, K), row.data(), K);
+            for (int b = 0; b < nblk; ++b) {
+                double a = 0;
+                for (int l = 0; l < 32; ++l)
+                    a += (double)row[32 * b + l] * (double)((float)xq[32 * b + l] * xs[b]);
+                y_ref2[n] += a;
+            }
+        }
+        for (int i = 0; i < N; ++i) y_ref[i] = (float)y_ref2[i];
+        check_compare("int8[Q8_0 512x64]", y_gpu.data(), y_ref.data(), N);
+        free(Wd, q); free(xqd, q); free(xsd, q); free(yd, q);
+    }
+
+    // expert gather + fused (mini 16-expert IQ2_XXS tensor)
+    {
+        const int KE = 512, NE = 64, NE_experts = 16, B = 4;
+        qbb::Fmt F = qbb::FMT_IQ2_XXS;
+        size_t mb = mat_bytes_of(F, KE, NE);
+        std::vector<uint8_t> Wf((size_t)mb * NE_experts);
+        for (int e = 0; e < NE_experts; ++e) pack_matrix(F, Wf.data() + (size_t)e * mb, KE, NE, rng);
+        std::vector<float> xB((size_t)B * KE);
+        for (auto& v : xB) v = ux(rng);
+        std::vector<int32_t> eid((size_t)B * 8), eid_sh(8);
+        std::uniform_int_distribution<int> ue(0, NE_experts - 1);
+        for (auto& v : eid) v = ue(rng);
+        for (int s = 0; s < 8; ++s) eid_sh[s] = ue(rng);
+
+        uint8_t* Wfd = (uint8_t*)malloc_device((size_t)mb * NE_experts, q);
+        q.memcpy(Wfd, Wf.data(), (size_t)mb * NE_experts).wait();
+        float* xbd = (float*)malloc_device(sizeof(float) * B * KE, q);
+        q.memcpy(xbd, xB.data(), sizeof(float) * B * KE).wait();
+        int32_t* eidd = (int32_t*)malloc_device(sizeof(int32_t) * B * 8, q);
+        q.memcpy(eidd, eid.data(), sizeof(int32_t) * B * 8).wait();
+        int32_t* eidsh = (int32_t*)malloc_device(sizeof(int32_t) * 8, q);
+        q.memcpy(eidsh, eid_sh.data(), sizeof(int32_t) * 8).wait();
+        float* yd = (float*)malloc_device(sizeof(float) * B * 8 * NE, q);
+
+        std::vector<float> y(B * 8 * NE, 0.f), yf(B * 8 * NE, 0.f);
+        expert_gather(q, F, Wfd, eidd, xbd, yd, KE, NE, B);
+        q.memcpy(y.data(), yd, sizeof(float) * B * 8 * NE).wait();
+        // reference for a sample of outputs
+        std::vector<float> row(KE);
+        double max_abs = 0, max_ref = 0;
+        std::uniform_int_distribution<int> us(0, B * 8 - 1);
+        for (int t = 0; t < 32; ++t) {
+            int idx = us(rng);
+            int b = idx / 8, s = idx % 8;
+            int e = eid[idx];
+            ref_dequant_row(F, Wf.data() + (size_t)e * mb, row.data(), KE);  // row 0
+            double a = 0;
+            for (int k = 0; k < KE; ++k) a += (double)row[k] * (double)xB[(size_t)b * KE + k];
+            max_abs = std::max(max_abs, std::fabs(a - (double)y[(size_t)idx * NE + 0]));
+            max_ref = std::max(max_ref, std::fabs(a));
+        }
+        bool pass = max_abs <= 1e-3 * max_ref + 1e-5;
+        printf("CHECK %-34s max_abs_err=%.3e max_ref=%.3e %s\n", "gather[iq2xxs mini]", max_abs, max_ref, pass ? "PASS" : "FAIL");
+
+        expert_fused<qbb::FMT_IQ2_XXS, B>(q, Wfd, eidsh, xbd, yd, KE, NE);
+        q.memcpy(yf.data(), yd, sizeof(float) * B * 8 * NE).wait();
+        max_abs = 0; max_ref = 0;
+        for (int t = 0; t < 32; ++t) {
+            int idx = us(rng);
+            int b = idx / 8, s = idx % 8;
+            int e = eid_sh[s];
+            ref_dequant_row(F, Wf.data() + (size_t)e * mb, row.data(), KE);
+            double a = 0;
+            for (int k = 0; k < KE; ++k) a += (double)row[k] * (double)xB[(size_t)b * KE + k];
+            max_abs = std::max(max_abs, std::fabs(a - (double)yf[(size_t)idx * NE + 0]));
+            max_ref = std::max(max_ref, std::fabs(a));
+        }
+        pass = max_abs <= 1e-3 * max_ref + 1e-5;
+        printf("CHECK %-34s max_abs_err=%.3e max_ref=%.3e %s\n", "fused[iq2xxs B=4 mini]", max_abs, max_ref, pass ? "PASS" : "FAIL");
+        fflush(stdout);
+        free(Wfd, q); free(xbd, q); free(eidd, q); free(eidsh, q); free(yd, q);
+    }
+}
+
+// ============================================================================
+// Probes: memcpy bandwidth, fp32 FMA compute ceiling, launch overhead
+// ============================================================================
+static void run_probes(queue& q, const std::string& selector, const std::string& device) {
+    printf("\n== PROBES (%s / %s) ==\n", selector.c_str(), device.c_str());
+
+    // --- memcpy ---
+    {
+        const size_t SZ = 256u << 20;
+        uint8_t *a = (uint8_t*)malloc_device(SZ, q), *b = (uint8_t*)malloc_device(SZ, q);
+        q.memset(a, 1, SZ); q.memset(b, 2, SZ);
+        q.wait_and_throw();
+        auto t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < 4; ++i) q.memcpy(b, a, SZ).wait();
+        auto t1 = std::chrono::steady_clock::now();
+        double s = std::chrono::duration<double>(t1 - t0).count();
+        printf("memcpy d2d      %6.1f GB/s (4 x %zu MB)\n", 4.0 * SZ / s / 1e9, SZ >> 20);
+
+        const size_t SZ2 = 64u << 20;
+        uint8_t* h = (uint8_t*)malloc_host(SZ2, q);  // pinned
+        memset(h, 3, SZ2);
+        t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < 4; ++i) q.memcpy(b, h, SZ2).wait();
+        t1 = std::chrono::steady_clock::now();
+        s = std::chrono::duration<double>(t1 - t0).count();
+        printf("memcpy h2d pin  %6.1f GB/s (4 x %zu MB)\n", 4.0 * SZ2 / s / 1e9, SZ2 >> 20);
+
+        std::vector<uint8_t> hp(SZ2);
+        t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < 4; ++i) q.memcpy(b, hp.data(), SZ2).wait();
+        t1 = std::chrono::steady_clock::now();
+        s = std::chrono::duration<double>(t1 - t0).count();
+        printf("memcpy h2d page %6.1f GB/s (4 x %zu MB)\n", 4.0 * SZ2 / s / 1e9, SZ2 >> 20);
+
+        t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < 4; ++i) q.memcpy(h, a, SZ2).wait();
+        t1 = std::chrono::steady_clock::now();
+        s = std::chrono::duration<double>(t1 - t0).count();
+        printf("memcpy d2h pin  %6.1f GB/s (4 x %zu MB)\n", 4.0 * SZ2 / s / 1e9, SZ2 >> 20);
+
+        free(a, q); free(b, q); free(h, q);
+    }
+
+    // --- fp32 FMA compute probe (register-resident, ILP=8 chains) ---
+    {
+        const int NWI = 4096, CHAINS = 8, ITERS = 200000;
+        double flops = (double)NWI * CHAINS * ITERS * 2.0;
+        float* sink_ptr = (float*)malloc_device(sizeof(float), q);
+        auto t0 = std::chrono::steady_clock::now();
+        q.parallel_for(nd_range<1>(pad_to(NWI, 128), 128), [=](nd_item<1> it) {
+            int gid = it.get_global_id(0);
+            if (gid >= NWI) return;
+            float acc[CHAINS];
+            for (int c = 0; c < CHAINS; ++c) acc[c] = 1.f + 0.001f * (float)(gid * CHAINS + c);
+            for (int i = 0; i < ITERS; ++i)
+                for (int c = 0; c < CHAINS; ++c)
+                    acc[c] = acc[c] * 1.0000001f + 0.5f;
+            float sink = 0;
+            for (int c = 0; c < CHAINS; ++c) sink += acc[c];
+            if (sink == 12345.f) *sink_ptr = sink;  // keep chain live, never true
+        }).wait_and_throw();
+        auto t1 = std::chrono::steady_clock::now();
+        double s = std::chrono::duration<double>(t1 - t0).count();
+        printf("fma32 probe     %6.2f TFLOPS (%.2f GFLOP in %.1f ms)\n", flops / s / 1e12, flops / 1e9, s * 1e3);
+        free(sink_ptr, q);
+    }
+
+    // --- launch overhead: empty kernel submit+wait ---
+    {
+        const int N = 200;
+        auto t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < N; ++i) q.single_task([=] { volatile int z = 0; (void)z; }).wait_and_throw();
+        auto t1 = std::chrono::steady_clock::now();
+        printf("launch overhead %6.2f us/empty-kernel (submit+wait, %d reps)\n",
+               std::chrono::duration<double, std::micro>(t1 - t0).count() / N, N);
+    }
+    fflush(stdout);
+}
+
+// ============================================================================
+// main
+// ============================================================================
+int main(int argc, char** argv) {
+    std::string device_str, csv_path = "gemv_bench.csv";
+    std::vector<std::string> shape_filter;
+    bool do_list = false, quick = false, do_correct = true;
+    int reps_ms = 400;
+
+    for (int i = 1; i < argc; ++i) {
+        std::string a = argv[i];
+        if (a == "--device" && i + 1 < argc) device_str = argv[++i];
+        else if (a == "--csv" && i + 1 < argc) csv_path = argv[++i];
+        else if (a == "--shape" && i + 1 < argc) shape_filter.push_back(argv[++i]);
+        else if (a == "--list") do_list = true;
+        else if (a == "--quick") quick = true;
+        else if (a == "--no-correct") do_correct = false;
+        else if (a == "--reps-ms" && i + 1 < argc) reps_ms = atoi(argv[++i]);
+        else { fprintf(stderr, "unknown arg: %s\n", a.c_str()); return 2; }
+    }
+    if (quick) reps_ms = std::min(reps_ms, 60);
+    setvbuf(stdout, nullptr, _IOLBF, 0);
+
+    auto shapes = shape_registry();
+    if (do_list) {
+        printf("%-22s %6s %7s %-8s %5s  role\n", "shape", "K", "N", "fmt", "tok");
+        for (auto& s : shapes)
+            printf("%-22s %6d %7d %-8s %5d  %s\n", s.name.c_str(), s.K, s.N,
+                   qbb::fmt_meta(s.fmt).name, s.per_token, s.role.c_str());
+        return 0;
+    }
+    if (device_str.empty()) { fprintf(stderr, "need --device <selector> (see sycl-ls)\n"); return 2; }
+
+    g_csv_path = csv_path;
+
+    // ---- device selection: manual enumeration (version-proof across
+    //      selector-API changes; spec = "<backend>[:gpu[:idx]]", idx is
+    //      0-based within that backend's GPU list; sycl-ls global ids like
+    //      "opencl:gpu:1" are also accepted by falling back to idx-1) ----
+    auto pick_device = [](const std::string& spec) -> device {
+        std::string backend = spec.substr(0, spec.find(':'));
+        size_t c2 = spec.find(':', backend.size() + 1);
+        int idx = (c2 == std::string::npos) ? 0 : atoi(spec.c_str() + c2 + 1);
+        sycl::backend be;
+        if (backend == "level_zero" || backend == "ext_oneapi_level_zero")
+            be = sycl::backend::ext_oneapi_level_zero;
+        else if (backend == "opencl")
+            be = sycl::backend::opencl;
+        else {
+            fprintf(stderr, "unknown backend '%s' (want level_zero|opencl)\n", backend.c_str());
+            throw std::runtime_error("bad backend: " + backend);
+        }
+        std::vector<device> matching;
+        for (auto& d : device::get_devices()) {
+            if (!d.is_gpu()) continue;
+            if (d.get_backend() != be) continue;
+            matching.push_back(d);
+        }
+        if (idx >= 0 && idx < (int)matching.size()) return matching[idx];
+        if (idx > 0 && idx - 1 < (int)matching.size()) return matching[idx - 1];  // sycl-ls global-id tolerance
+        fprintf(stderr, "no %s gpu #%d (found %zu)\n", backend.c_str(), idx, matching.size());
+        for (auto& d : device::get_devices())
+            fprintf(stderr, "  [%d] %s\n", (int)d.get_backend(),
+                    d.get_info<info::device::name>().c_str());
+        throw std::runtime_error("device not found: " + spec);
+    };
+    device dev_sel;
+    try {
+        dev_sel = pick_device(device_str);
+    } catch (std::exception& e) {
+        fprintf(stderr, "device select failed: %s\n", e.what());
+        return 3;
+    }
+    queue q{dev_sel, property::queue::enable_profiling{}};
+
+    auto dv = q.get_device();
+    auto dname = dv.get_info<info::device::name>();
+    printf("== gemv_bench (arc-infer kernel lab) ==\n");
+    printf("selector=%s device=\"%s\" driver=%s cu=%d gmem=%.1fGB lmem=%.0fMB ssg=[",
+           device_str.c_str(), dname.c_str(),
+           dv.get_info<info::device::driver_version>().c_str(),
+           dv.get_info<info::device::max_compute_units>(),
+           dv.get_info<info::device::global_mem_size>() / 1e9,
+           dv.get_info<info::device::local_mem_size>() / 1e6);
+    {
+        auto ssg = dv.get_info<info::device::sub_group_sizes>();
+        for (size_t i = 0; i < ssg.size(); ++i) printf("%s%u", i ? "," : "", (unsigned)ssg[i]);
+    }
+    printf("]\n");
+    printf("build: icx=%s %s %s | roofline=%.0f GB/s | reps_ms=%d\n",
+           GEMV_COMPILER_VER, __DATE__, __TIME__, ROOFLINE_GBS, reps_ms);
+    fflush(stdout);
+
+    if (do_correct) {
+        printf("\n== CORRECTNESS (small instances, kernel vs CPU ref) ==\n");
+        run_checks(q, device_str);
+    }
+
+    // ---- expert full tensors (shared by expert shapes) ----
+    std::vector<uint8_t*> expert_W;  // gate, up, down full 256-expert tensors
+    auto alloc_experts = [&](qbb::Fmt F, int K, int N, int nexp) {
+        size_t mb = mat_bytes_of(F, K, N);
+        uint8_t* p = (uint8_t*)malloc_device(mb * nexp, q);
+        std::vector<uint8_t> host(mb * nexp);
+        std::mt19937 rng(424242u + (uint32_t)mb);
+        pack_matrix(F, host.data(), K, N, rng);
+        // pack all experts with advancing rng
+        for (int e = 1; e < nexp; ++e) pack_matrix(F, host.data() + (size_t)e * mb, K, N, rng);
+        q.memcpy(p, host.data(), mb * nexp).wait();
+        expert_W.push_back(p);
+        return p;
+    };
+
+    // lazily allocate full expert tensors (needed by gather/fused variants)
+    bool need_experts = false;
+    for (auto& s : shapes)
+        if (s.expert && (shape_filter.empty() ||
+            std::find(shape_filter.begin(), shape_filter.end(), s.name) != shape_filter.end()))
+            need_experts = true;
+    if (need_experts) {
+        alloc_experts(qbb::FMT_IQ2_XXS, 2048, 512, 256);  // expert gate
+        alloc_experts(qbb::FMT_IQ2_XXS, 2048, 512, 256);  // expert up
+        alloc_experts(qbb::FMT_IQ2_XS, 512, 2048, 256);   // expert down
+    }
+
+    // ---- shape loop ----
+    for (auto& sd : shapes) {
+        if (!shape_filter.empty() &&
+            std::find(shape_filter.begin(), shape_filter.end(), sd.name) == shape_filter.end())
+            continue;
+        printf("\n== SHAPE %s [%s %d->%d] %s ==\n", sd.name.c_str(),
+               qbb::fmt_meta(sd.fmt).name, sd.K, sd.N, sd.role.c_str());
+
+        const size_t mb = mat_bytes_of(sd.fmt, sd.K, sd.N);
+        const int nblk = nblk_of_shape(sd.fmt, sd.K);
+        int split = pick_split(sd.N, nblk);
+        // rotating copies to defeat cross-rep cache residency for small matrices
+        int copies = (int)std::max<size_t>(1, std::min<size_t>(32, (256u << 20) / mb));
+        if (sd.expert) copies = std::min(copies, 8);  // expert single-matrix: keep mem sane
+
+        std::vector<uint8_t*> Wcop;
+        printf("DBG: alloc %d copies x %.2f MB (split=%d nblk=%d)\n", copies, (double)mb/1048576.0, split, nblk); fflush(stdout);
+        std::mt19937 rng(97531u + (uint32_t)(mb & 0xFFFF));
+        for (int c = 0; c < copies; ++c) {
+            uint8_t* p = (uint8_t*)malloc_device(mb, q);
+            std::vector<uint8_t> host(mb);
+            pack_matrix(sd.fmt, host.data(), sd.K, sd.N, rng);
+            q.memcpy(p, host.data(), mb).wait();
+            Wcop.push_back(p);
+        }
+        printf("DBG: copies packed\n"); fflush(stdout);
+        std::vector<float> x(sd.K), y(sd.N), ypart((size_t)sd.N * split + 16);
+        {
+            std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
+            for (auto& v : x) v = ux(rng);
+        }
+        uint8_t* xd = (uint8_t*)malloc_device(sizeof(float) * sd.K, q);
+        q.memcpy(xd, x.data(), sizeof(float) * sd.K).wait();
+        float* xdev = (float*)xd;
+        float* ydev = (float*)malloc_device(sizeof(float) * (sd.N + (size_t)sd.N * split + 16), q);
+
+        double flops1 = 2.0 * sd.K * sd.N;
+        uint64_t wb1 = mb;
+
+        printf("DBG: entering bench loop\n"); fflush(stdout);
+        // stream + ceil (+ int8 for Q8_0)
+        const char* variants[] = {"stream", "ceil"};
+        for (const char* v : variants) {
+            std::string variant = v;
+            if (variant == "ceil" && sd.fmt == qbb::FMT_FP32) continue;  // identical for fp32
+            auto fn = [&, variant](int rep) {
+                const uint8_t* W = Wcop[rep % copies];
+                run_gemv_variant(q, variant, sd.fmt, W, xdev, ydev, ydev + sd.N, sd.K, sd.N, split);
+            };
+            auto r = bench_config(q, sd.name, variant, device_str, dname, fn, copies, wb1, flops1, reps_ms);
+            r.split = split;
+            g_results.push_back(r);
+            print_bench(r);
+        }
+        if (sd.fmt == qbb::FMT_Q8_0) {
+            // int8 path: pre-quantize x per 32-block
+            int nblk32 = sd.K / 32;
+            std::vector<int8_t> xq(sd.K);
+            std::vector<float> xs(nblk32);
+            for (int b = 0; b < nblk32; ++b) {
+                float mx = 1e-8f;
+                for (int l = 0; l < 32; ++l) mx = std::max(mx, std::fabs(x[32 * b + l]));
+                float sc = mx / 127.f;
+                xs[b] = sc;
+                for (int l = 0; l < 32; ++l) xq[32 * b + l] = (int8_t)std::lround(x[32 * b + l] / sc);
+            }
+            int8_t* xqd = (int8_t*)malloc_device(sd.K, q);
+            float* xsd = (float*)malloc_device(sizeof(float) * nblk32, q);
+            q.memcpy(xqd, xq.data(), sd.K).wait();
+            q.memcpy(xsd, xs.data(), sizeof(float) * nblk32).wait();
+            auto fn = [&, xqd, xsd](int rep) {
+                const uint8_t* W = Wcop[rep % copies];
+                gemv_int8(q, W, xqd, xsd, ydev, sd.K, sd.N, split);
+            };
+            auto r = bench_config(q, sd.name, "int8", device_str, dname, fn, copies, wb1, flops1, reps_ms);
+            r.split = split;
+            g_results.push_back(r);
+            print_bench(r);
+            free(xqd, q); free(xsd, q);
+        }
+
+        // expert gather + fused variants (need full expert tensor)
+        if (sd.expert) {
+            // map shape -> which full tensor (index in expert_W): gate=0, up=1, down=2
+            int ti = -1;
+            if (sd.name == "expert_gate_iq2xxs") ti = 0;
+            else if (sd.name == "expert_up_iq2xxs") ti = 1;
+            else if (sd.name == "expert_down_iq2xs") ti = 2;
+            if (ti >= 0 && (int)expert_W.size() > ti && expert_W[ti]) {
+                const uint8_t* Wf = expert_W[ti];
+                std::vector<int32_t> eid(8), eid_sh(8);
+                std::mt19937 rng2(555 + ti);
+                std::uniform_int_distribution<int> ue(0, 255);
+                for (int b = 0; b < 8; ++b)
+                    for (int s = 0; s < 8; ++s) eid[b * 8 + s] = ue(rng2);
+                for (int s = 0; s < 8; ++s) eid_sh[s] = ue(rng2);
+                int32_t* eidd = (int32_t*)malloc_device(sizeof(int32_t) * 64, q);
+                q.memcpy(eidd, eid.data(), sizeof(int32_t) * 64).wait();
+                int32_t* eidsh = (int32_t*)malloc_device(sizeof(int32_t) * 8, q);
+                q.memcpy(eidsh, eid_sh.data(), sizeof(int32_t) * 8).wait();
+
+                for (int B : {1, 8}) {
+                    std::vector<float> xB((size_t)B * sd.K);
+                    { std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
+                      for (auto& v : xB) v = ux(rng2); }
+                    uint8_t* xbd = (uint8_t*)malloc_device(sizeof(float) * B * sd.K, q);
+                    q.memcpy(xbd, xB.data(), sizeof(float) * B * sd.K).wait();
+                    float* ybig = (float*)malloc_device(sizeof(float) * B * 8 * sd.N, q);
+                    uint64_t wb = (uint64_t)mb * 8 * B;  // each (token,slot) matrix read
+                    double fl = 2.0 * sd.K * sd.N * 8 * B;
+                    auto fn = [&, xbd, ybig](int rep) {
+                        expert_gather(q, sd.fmt, Wf, eidd, (float*)xbd, ybig, sd.K, sd.N, B);
+                    };
+                    char vname[32];
+                    snprintf(vname, sizeof(vname), "gatherB%d", B);
+                    auto r = bench_config(q, sd.name, vname, device_str, dname, fn, 1, wb, fl, reps_ms);
+                    g_results.push_back(r);
+                    print_bench(r);
+                    free(xbd, q); free(ybig, q);
+                }
+                for (int B : {2, 4, 8}) {
+                    std::vector<float> xB((size_t)B * sd.K);
+                    { std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
+                      for (auto& v : xB) v = ux(rng2); }
+                    uint8_t* xbd = (uint8_t*)malloc_device(sizeof(float) * B * sd.K, q);
+                    q.memcpy(xbd, xB.data(), sizeof(float) * B * sd.K).wait();
+                    float* ybig = (float*)malloc_device(sizeof(float) * B * 8 * sd.N, q);
+                    uint64_t wb = (uint64_t)mb * 8;  // shared experts: read once
+                    double fl = 2.0 * sd.K * sd.N * 8 * B;
+                    auto fn = [&, xbd, ybig, B](int rep) {
+                        // down shape is IQ2_XS; gate/up are IQ2_XXS
+                        if (sd.fmt == qbb::FMT_IQ2_XS) {
+                            if (B == 2) expert_fused<qbb::FMT_IQ2_XS, 2>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                            else if (B == 4) expert_fused<qbb::FMT_IQ2_XS, 4>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                            else expert_fused<qbb::FMT_IQ2_XS, 8>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                        } else {
+                            if (B == 2) expert_fused<qbb::FMT_IQ2_XXS, 2>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                            else if (B == 4) expert_fused<qbb::FMT_IQ2_XXS, 4>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                            else expert_fused<qbb::FMT_IQ2_XXS, 8>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                        }
+                    };
+                    char vname[32];
+                    snprintf(vname, sizeof(vname), "fusedB%d", B);
+                    auto r = bench_config(q, sd.name, vname, device_str, dname, fn, 1, wb, fl, reps_ms);
+                    g_results.push_back(r);
+                    print_bench(r);
+                    free(xbd, q); free(ybig, q);
+                }
+                free(eidd, q); free(eidsh, q);
+            }
+        }
+
+        // cleanup shape buffers
+        for (auto p : Wcop) free(p, q);
+        free(xd, q); free(ydev, q);
+    }
+
+    // expert full tensors
+    for (auto p : expert_W) if (p) free(p, q);
+
+    // ---- probes ----
+    run_probes(q, device_str, dname);
+
+    // ---- summary ----
+    printf("\n== SUMMARY (%s) ==\n", device_str.c_str());
+    double best = 0; std::string best_what;
+    for (auto& r : g_results)
+        if (r.gbps > best) { best = r.gbps; best_what = r.shape + "/" + r.variant; }
+    printf("best achieved: %.1f GB/s (%s) — %.1f%% of %.0f GB/s roofline\n",
+           best, best_what.c_str(), 100 * best / ROOFLINE_GBS, ROOFLINE_GBS);
+    printf("rows=%zu csv=%s\n", g_results.size(), csv_path.c_str());
+    return 0;
+}
