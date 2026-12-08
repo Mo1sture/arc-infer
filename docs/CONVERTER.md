@@ -1,0 +1,162 @@
+# Converter design — HF → GGUF-compatible engine artifacts (Phase 2)
+
+Status: **design doc, artifact-first**. The gating tooling EXISTS and is
+proven on the real target artifact (this PR); the HF→GGUF conversion stages
+are DESIGNED, not built — HF source weights are pending (see §2 scope
+decision). Honesty contract: §4 lists what exists vs what is designed; no
+stage below is claimed as working until it has a real-artifact run recorded
+in `results/`.
+
+Feeds: PLAN.md Phase 2 item "Weight artifact + converter"; decision log
+2026-12-08 (engine base = Option A-lean; weight format = GGUF-compatible,
+UD-style split topology); QUANT-CO-DESIGN.md memo recs #4/#5 (converter
+requirements + dispatch-coverage gating rule); docs/MODEL.md §Tensor
+inventory by role (target architecture ground truth).
+
+## 1. What the converter must produce (the contract)
+
+A GGUF-compatible artifact set that:
+
+1. **Loads on the pinned llama.cpp loader without surgery** — the loader
+   contract, verified against pin b12992-1-g0570c9701 source
+   (llama-model-loader.cpp) and encoded as checks C1–C12 in
+   `scripts/gguf_validate.py`:
+   - UD-style split topology: PLE-isolated part-2 (exactly one
+     `per_layer_token_embd.weight` in a PLE-only part — the loader's
+     `is_ple_only` path, llama-model-loader.cpp:645-648) + part-1 body
+     device-resident (11.06 GiB-class fits the B50; PLE 10.7 GiB stays
+     host-lazy by design — TENSOR_READ_LAZY → CPU_Mapped in ANY topology,
+     measured 2026-12-08, so isolation is a layout requirement, not a perf fix)
+   - exact `split.*` KV types: `split.no` UINT16(2), `split.count` UINT16(2),
+     `split.tensors.count` INT32(5) = TOTAL tensors across parts (loader
+     type-checks all three via get_key and throws otherwise)
+   - sibling expansion engages only when the passed file's KV carries
+     `split.count > 1`; the passed file must be split #0; every backbone
+     part's `split.no` must equal its filename position
+   - GGUF v3 physical layout: offsets data-section-relative (T0.off == 0),
+     tensor-info in file order == offset order (monotonic), data section at
+     align32(end of tensor-info), tensor data 32-aligned and contained
+2. **Passes dispatch-coverage vetting** — memo rec #5: every role class
+   (type × shape-class × op-family) carries a verdict from the production
+   kernel-rate matrix; `GAP`/`GAP-RISK` blocks adoption, `UNMEASURED` is
+   first-class (needs a rate-matrix row before the format is adopted for a
+   NEW artifact; the tool never invents rates). Rule: *format support ≠
+   format speed* — the VAL lesson (one bf16 [4,1,8192] GEMV = 1319× pathology,
+   83.9% of device time, while the same format was healthy at [2048,2048]).
+3. **Serves the engine's serving stack** — qwen4exp.* hparams KV complete
+   (ground truth: UD part-1's 70-key KV dump), MTP head tensors present
+   (nextn.*; stock MTP is net-negative until the fused draft-verify kernel
+   lands — Phase 2 kernel workstream), tokenizer/merges transferred.
+
+## 2. Scope decision: artifact-first (2026-12-08)
+
+**HF source weights are pending**: not on the host, and the host disk is at
+87% (32 G free) — a 35B-class bf16 HF checkpoint (~70 GB) does not fit
+alongside the current model set without a cleanup/download plan. Therefore:
+
+- **Build and prove the GATE now** against artifacts that exist: the
+  UD-style UD-IQ2_XXS split set (validator: VALID 19/0/0; vetter:
+  PASS-CONDITIONAL, 0 GAP — `results/converter-vetting/ud-iq2_xxs_vetting_20261208.md`), the
+  VAL-APEX single file + recast variant (surgery tooling proven end-to-end:
+  recast CONFIRMED 7.0× decode, Round 6), and synthetic fixtures for every
+  loader-contract violation the gate must catch (41-case test suite).
+- **Design the conversion stages now** (§3), implement them when source
+  weights + disk are available. The gate is invertible in the right way:
+  it validates any emitted artifact regardless of which stage produced it,
+  so building the converter later cannot retroactively weaken the gate.
+- Existing GGUF-surgery tooling already covers a real subset of converter
+  function on artifacts that exist: `scripts/val_split_ple.py` (single-file
+  → UD-style split with exact split KV), `scripts/recast_ple_conv1d.py`
+  (4-byte type flip BF16→F16, offsets/alignment untouched),
+  `scripts/gguf_model_info.py` (header-only dumps). The converter's split
+  emitter generalizes val_split_ple.py's proven byte layout.
+
+## 3. Pipeline stages (designed)
+
+```
+HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──► [S3 emit]──► [S4 GATE]──► [S5 verify]
+   (pending)        name/hparams/        per-role format         split topology   gguf_validate    load+bench+
+                    tokenizer            from rate matrix        + split.* KV     + vet_dispatch   ppl spot-check
+                                         (allowlist-driven)      (PLE part-2)     _coverage        (host, stamped)
+```
+
+- **S1 ingest + name mapping** (designed): HF safetensors → GGUF tensor
+  names/shapes per the qwen4exp architecture (docs/MODEL.md §Tensor
+  inventory by role is the mapping ground truth: experts
+  `blk.N.ffn_{gate,up,down}_exps` [2048/512,·,256], PLE table
+  `per_layer_token_embd.weight`, MTP head `blk.N.nextn.*`, hyper-connections
+  `hc_*`, indexer `indexer.*`). hparams → `qwen4exp.*` KV (diff against the
+  UD part-1 KV dump to catch missing keys); tokenizer/merges/specials →
+  tokenizer KV block. No new risk classes here — it is table work, but it
+  is the stage with the most silent-failure modes, hence S4/S5 gate it.
+- **S2 quantize/select** (designed): per-role format selection CONSTRAINED
+  BY THE RATE MATRIX, not by habit. The vetter's rule table is the
+  allowlist source: experts iq2/iq3 family (FAST-VERIFIED, byte-proportional),
+  qkv_gate q4_K (FAST 83 GB/s), vocab output q5_K/q6_K (FAST 148-150 GB/s),
+  ple_conv1d-class tiny-K GEMV roles **never bf16** (GAP; f16 twin FAST —
+  recast_ple_conv1d.py is the proven in-place fix for existing artifacts),
+  ssm_beta_alpha bf16 spike-tail class avoided or recast. Selection is a
+  data query against `scripts/vet_dispatch_coverage.py` RULES (+ per-tier
+  perplexity once the quality-axis harness exists — rec #7, open).
+- **S3 emit** (designed, layout proven): UD-style split topology — body
+  part-1 + PLE-only part-2, exact `split.*` KV, 32-aligned monotonic
+  offsets, align32 data-section base. Generalizes the byte layout proven by
+  val_split_ple.py (which produced a part-2 byte-identical in size to UD's).
+  Emission order: tensor-info → padding → data; offsets computed from block
+  sizes via the pin-stamped type table (`scripts/data/ggml_type_sizes.json`,
+  re-derived per engine version — type IDs drift).
+- **S4 GATE** (EXISTS — this PR): both tools run on the EMITTED artifact
+  (byte-level truth, not the source): `gguf_validate.py` must exit 0
+  (loader contract), then `vet_dispatch_coverage.py` must not report
+  GAP/GAP-RISK; UNMEASURED rows are recorded in the emitted report and
+  block adoption-as-new-format until a rate-matrix row exists (rec #5).
+  Gate outputs are committed under `results/converter-vetting/` per artifact
+  (the UD report is the template + proof).
+- **S5 verify** (designed; partial tooling exists): the load test is the
+  bench itself ("tensor X not found" at load = missing/mistyped split KV —
+  surgery ref checklist); stamped tg/pp benches on host; per-tier perplexity
+  spot-check vs reference when the eval harness exists (open item).
+
+## 4. Exists vs designed (honesty ledger)
+
+| component | state | evidence |
+|---|---|---|
+| loader-contract validator (gate #1) | **EXISTS** | `scripts/gguf_validate.py` @ ccffb42; real UD set VALID 19/0/0 on host; 12 fixture violation cases |
+| pin-stamped type-size table | **EXISTS** | `scripts/data/ggml_type_sizes.json` — C-probe derived from host libggml-base @ 0570c9701, provenance recorded |
+| dispatch-coverage vetter (gate #2) | **EXISTS** | `scripts/vet_dispatch_coverage.py` @ ab9a202; 10 encoded verdict rules (data); real UD run PASS-CONDITIONAL 0 GAP; 11 vetting-test cases |
+| fixture test suite | **EXISTS** | `scripts/test_converter_vetting.py` @ 09f75cc — 41/41 real-execution cases |
+| first real vetting report | **EXISTS** | `results/converter-vetting/ud-iq2_xxs_vetting_20261208.md` (host-stamped, both gates) |
+| split surgery / recast / header dumps | **EXISTS** | `scripts/val_split_ple.py`, `scripts/recast_ple_conv1d.py`, `scripts/gguf_model_info.py` (Phase 1, proven end-to-end incl. 7.0× recast confirmation) |
+| S1 HF ingest + name/hparams/tokenizer mapping | designed | — |
+| S2 rate-matrix-driven quant selection | designed | rule table exists; selection layer + quality axis do not |
+| S3 split emitter (generalized) | designed | byte layout proven by val_split_ple.py on one model |
+| S5 perplexity spot-check | designed | no eval harness on host (rec #7) |
+| MTP head treatment in converter | designed | nextn.* currently UNMEASURED in vetting; stock MTP net-negative; fused draft-verify = Phase 2 kernel item |
+
+## 5. Open items
+
+1. **HF source weights** — not on host; disk 87% / 32 G free. Needs a
+   download plan or user-owned cleanup (candidates on record: GSQ-RCO-IQ2_S
+   orphan part-1 13.4 GB unloadable; ngram-BF16 40.9 GB). Until then the
+   converter stays artifact-first (§2).
+2. **Quality axis** — per-tier perplexity unmeasured (rec #7); S2 selection
+   and S5 verification both want it.
+3. **Rate-matrix rebuild per engine version** — llama.cpp updates shift
+   kernel behavior; the vetting knowledge must be re-derived per pin (memo
+   §6: "ongoing tooling work on EITHER path"). Re-derive procedure: type
+   table via the C probe pattern; rules via a fresh optime campaign
+   (method + bias notes in optime/FINDINGS.md).
+4. **Upstream bf16-GEMV gate fix** — docs/UPSTREAM-BF16-GEMV-GATE.md (draft,
+   approved, blocked on a fresh github PAT). If it lands, the ple_conv1d bf16
+   GAP rule retires and the stopgap recast requirement loosens.
+5. **Host-recovery re-measure** — absolutes on the optime matrix are
+   depressed 2-4× (806 MHz vCPU cap + PLE mmap refaults, Round 5/6); ratios
+   stand. Re-run the campaign after the KVM host is fixed and refresh the
+   rule evidence strings.
+6. **Vision scope** (decision #3) and **multi-card** (decision #4) — out of
+   Phase 2 scope as recorded; converter stays text-only until decided.
+7. **Validator coverage of loader-extras topology** — the un-numbered
+   PLE-only "override extra" path (single-file model + separate PLE shard)
+   is loader-legal (llama-model-loader.cpp:707-731) but not yet a validated
+   topology in the gate's fixture set (INFO-level handling exists; add a
+   fixture case when a real artifact uses it).
