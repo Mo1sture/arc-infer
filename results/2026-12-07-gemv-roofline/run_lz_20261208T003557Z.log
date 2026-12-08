@@ -1,0 +1,122 @@
+== gemv_bench (arc-infer kernel lab) ==
+selector=level_zero:gpu:0 device="Intel(R) Arc(TM) Pro B50 Graphics" driver=1.18.40196+15 cu=128 gmem=17.1GB lmem=0MB ssg=[16,32]
+build: icx=2026.1.1 Dec  8 2026 00:30:42 | roofline=224 GB/s | reps_ms=400
+
+== CORRECTNESS (small instances, kernel vs CPU ref) ==
+CHECK stream[Q8_0 512x64]                max_abs_err=9.155e-05 max_ref=6.006e+02 tol=6.007e-01 PASS
+CHECK stream[Q4_K 512x64]                max_abs_err=1.709e-03 max_ref=3.429e+03 tol=3.429e+00 PASS
+CHECK stream[Q5_K 512x64]                max_abs_err=3.418e-03 max_ref=4.487e+03 tol=4.487e+00 PASS
+CHECK stream[Q6_K 512x64]                max_abs_err=3.906e-03 max_ref=1.409e+04 tol=1.409e+01 PASS
+CHECK stream[IQ2_XXS 512x64]             max_abs_err=4.272e-04 max_ref=6.803e+02 tol=6.803e-01 PASS
+CHECK stream[IQ2_XS 512x64]              max_abs_err=3.967e-04 max_ref=6.579e+02 tol=6.579e-01 PASS
+CHECK stream[IQ3_S 512x64]               max_abs_err=3.662e-04 max_ref=1.577e+03 tol=1.577e+00 PASS
+CHECK stream[FP32 512x64]                max_abs_err=7.153e-07 max_ref=1.137e+00 tol=1.147e-03 PASS
+CHECK int8[Q8_0 512x64]                  max_abs_err=6.104e-05 max_ref=5.528e+02 tol=5.529e-01 PASS
+CHECK gather[iq2xxs mini]                max_abs_err=6.153e-05 max_ref=3.007e+02 PASS
+CHECK fused[iq2xxs B=4 mini]             max_abs_err=1.881e-04 max_ref=4.100e+02 PASS
+
+== SHAPE expert_gate_iq2xxs [IQ2_XXS 2048->512] ffn_gate_exps [2048,512]x256 x41L ==
+expert_gate_iq2xxs     stream   reps=2860   split=8   cpy=8  dev  med=     9.06us mean=    11.97 sd=   16.99 p5=     8.12 p95=    20.31 wall=    24.84us      29.8 GB/s ( 13.3% roof)     231.4 GFLOPS  wbytes=0.26MB
+expert_gate_iq2xxs     ceil     reps=1578   split=8   cpy=8  dev  med=     9.06us mean=    11.18 sd=   19.46 p5=     8.02 p95=    11.15 wall=    18.79us      29.8 GB/s ( 13.3% roof)     231.4 GFLOPS  wbytes=0.26MB
+expert_gate_iq2xxs     gatherB1 reps=3669   split=1   cpy=1  dev  med=    39.17us mean=    39.74 sd=    4.13 p5=    38.65 p95=    40.00 wall=    39.86us      55.2 GB/s ( 24.7% roof)     428.4 GFLOPS  wbytes=2.06MB
+expert_gate_iq2xxs     gatherB8 reps=1217   split=1   cpy=1  dev  med=   297.19us mean=   294.43 sd=   23.84 p5=   239.06 p95=   329.06 wall=   294.27us      58.2 GB/s ( 26.0% roof)     451.6 GFLOPS  wbytes=16.50MB
+expert_gate_iq2xxs     fusedB2  reps=2502   split=1   cpy=1  dev  med=    41.77us mean=    42.86 sd=    3.37 p5=    41.46 p95=    47.19 wall=    43.00us      51.8 GB/s ( 23.1% roof)     803.3 GFLOPS  wbytes=2.06MB
+expert_gate_iq2xxs     fusedB4  reps=2320   split=1   cpy=1  dev  med=    60.94us mean=    61.13 sd=    3.58 p5=    60.83 p95=    61.15 wall=    61.17us      35.5 GB/s ( 15.8% roof)    1101.3 GFLOPS  wbytes=2.06MB
+expert_gate_iq2xxs     fusedB8  reps=557    split=1   cpy=1  dev  med=   172.92us mean=   173.40 sd=    4.25 p5=   172.71 p95=   173.65 wall=   172.63us      12.5 GB/s (  5.6% roof)     776.2 GFLOPS  wbytes=2.06MB
+
+== SHAPE expert_up_iq2xxs [IQ2_XXS 2048->512] ffn_up_exps [2048,512]x256 x41L ==
+expert_up_iq2xxs       stream   reps=4096   split=8   cpy=8  dev  med=     9.69us mean=    11.44 sd=   15.10 p5=     8.75 p95=    19.17 wall=    21.26us      27.9 GB/s ( 12.5% roof)     216.5 GFLOPS  wbytes=0.26MB
+expert_up_iq2xxs       ceil     reps=794    split=8   cpy=8  dev  med=     8.65us mean=     9.41 sd=    1.96 p5=     8.02 p95=    11.67 wall=    15.39us      31.3 GB/s ( 14.0% roof)     242.6 GFLOPS  wbytes=0.26MB
+expert_up_iq2xxs       gatherB1 reps=3786   split=1   cpy=1  dev  med=    39.27us mean=    39.63 sd=    3.81 p5=    38.65 p95=    39.79 wall=    39.77us      55.1 GB/s ( 24.6% roof)     427.2 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB8 reps=925    split=1   cpy=1  dev  med=   285.31us mean=   284.51 sd=   29.82 p5=   227.71 p95=   325.83 wall=   284.08us      60.6 GB/s ( 27.1% roof)     470.4 GFLOPS  wbytes=16.50MB
+expert_up_iq2xxs       fusedB2  reps=2397   split=1   cpy=1  dev  med=    41.56us mean=    43.19 sd=    5.88 p5=    41.35 p95=    48.33 wall=    43.29us      52.0 GB/s ( 23.2% roof)     807.3 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       fusedB4  reps=3119   split=1   cpy=1  dev  med=    60.83us mean=    60.87 sd=    0.72 p5=    60.73 p95=    60.94 wall=    61.03us      35.6 GB/s ( 15.9% roof)    1103.2 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       fusedB8  reps=1647   split=1   cpy=1  dev  med=   172.60us mean=   172.70 sd=    1.83 p5=   172.50 p95=   172.81 wall=   172.58us      12.5 GB/s (  5.6% roof)     777.6 GFLOPS  wbytes=2.06MB
+
+== SHAPE expert_down_iq2xs [IQ2_XS 512->2048] ffn_down_exps [512,2048]x256 x41L ==
+expert_down_iq2xs      stream   reps=4096   split=2   cpy=8  dev  med=     9.06us mean=     9.96 sd=   11.99 p5=     7.81 p95=    11.25 wall=    17.64us      33.4 GB/s ( 14.9% roof)     231.4 GFLOPS  wbytes=0.29MB
+expert_down_iq2xs      ceil     reps=781    split=2   cpy=8  dev  med=     8.75us mean=     9.41 sd=    2.42 p5=     8.33 p95=    10.62 wall=    17.07us      34.6 GB/s ( 15.5% roof)     239.7 GFLOPS  wbytes=0.29MB
+expert_down_iq2xs      gatherB1 reps=2831   split=1   cpy=1  dev  med=    33.23us mean=    34.03 sd=    4.84 p5=    31.15 p95=    36.46 wall=    34.17us      73.0 GB/s ( 32.6% roof)     504.9 GFLOPS  wbytes=2.31MB
+expert_down_iq2xs      gatherB8 reps=1229   split=1   cpy=1  dev  med=   286.25us mean=   290.66 sd=   27.55 p5=   244.17 p95=   345.73 wall=   290.91us      67.8 GB/s ( 30.3% roof)     468.9 GFLOPS  wbytes=18.50MB
+expert_down_iq2xs      fusedB2  reps=2836   split=1   cpy=1  dev  med=    30.00us mean=    31.01 sd=    5.38 p5=    28.33 p95=    36.15 wall=    31.13us      80.8 GB/s ( 36.1% roof)    1118.5 GFLOPS  wbytes=2.31MB
+expert_down_iq2xs      fusedB4  reps=2677   split=1   cpy=1  dev  med=    30.94us mean=    31.88 sd=    5.73 p5=    28.12 p95=    38.85 wall=    32.02us      78.4 GB/s ( 35.0% roof)    2169.2 GFLOPS  wbytes=2.31MB
+expert_down_iq2xs      fusedB8  reps=2445   split=1   cpy=1  dev  med=    56.25us mean=    57.53 sd=    6.79 p5=    54.06 p95=    63.96 wall=    57.66us      43.1 GB/s ( 19.2% roof)    2386.1 GFLOPS  wbytes=2.31MB
+
+== SHAPE shared_gu_q80 [Q8_0 2048->512] ffn_gate/up_shexp [2048,512] x41L (gate+up) ==
+shared_gu_q80          stream   reps=3738   split=64  cpy=32 dev  med=    22.92us mean=    23.17 sd=    1.92 p5=    22.08 p95=    24.06 wall=    23.43us      48.6 GB/s ( 21.7% roof)      91.5 GFLOPS  wbytes=1.06MB
+shared_gu_q80          ceil     reps=812    split=64  cpy=32 dev  med=    23.54us mean=    24.38 sd=    2.65 p5=    22.50 p95=    29.48 wall=    24.73us      47.3 GB/s ( 21.1% roof)      89.1 GFLOPS  wbytes=1.06MB
+shared_gu_q80          int8     reps=3955   split=64  cpy=32 dev  med=    21.67us mean=    22.26 sd=    3.11 p5=    20.83 p95=    24.27 wall=    22.53us      51.4 GB/s ( 23.0% roof)      96.8 GFLOPS  wbytes=1.06MB
+
+== SHAPE shared_down_q80 [Q8_0 512->2048] ffn_down_shexp [512,2048] x41L ==
+shared_down_q80        stream   reps=4096   split=16  cpy=32 dev  med=    20.10us mean=    20.31 sd=    2.04 p5=    18.75 p95=    21.67 wall=    20.58us      55.4 GB/s ( 24.7% roof)     104.3 GFLOPS  wbytes=1.06MB
+shared_down_q80        ceil     reps=896    split=16  cpy=32 dev  med=    19.79us mean=    20.32 sd=    2.42 p5=    18.85 p95=    23.12 wall=    20.64us      56.3 GB/s ( 25.1% roof)     106.0 GFLOPS  wbytes=1.06MB
+shared_down_q80        int8     reps=4096   split=16  cpy=32 dev  med=    18.65us mean=    19.08 sd=    2.90 p5=    17.60 p95=    20.11 wall=    19.49us      59.8 GB/s ( 26.7% roof)     112.5 GFLOPS  wbytes=1.06MB
+
+== SHAPE hc_up_q4k [Q4_K 256->8192] hc_*_up [256,8192] x2/L x41L ==
+hc_up_q4k              stream   reps=4096   split=1   cpy=32 dev  med=    11.14us mean=    11.13 sd=    0.91 p5=    10.62 p95=    11.46 wall=    11.36us     105.8 GB/s ( 47.3% roof)     376.3 GFLOPS  wbytes=1.12MB
+hc_up_q4k              ceil     reps=1715   split=1   cpy=32 dev  med=     9.79us mean=     9.75 sd=    0.35 p5=     9.17 p95=    10.21 wall=     9.97us     120.5 GB/s ( 53.8% roof)     428.4 GFLOPS  wbytes=1.12MB
+
+== SHAPE hc_down_inject_q80 [Q8_0 8192->260] hc_*_down_inject [8192,260] x2/L x41L ==
+hc_down_inject_q80     stream   reps=1932   split=64  cpy=32 dev  med=    38.02us mean=    38.38 sd=    2.65 p5=    36.67 p95=    39.79 wall=    38.68us      59.5 GB/s ( 26.6% roof)     112.0 GFLOPS  wbytes=2.16MB
+hc_down_inject_q80     ceil     reps=843    split=64  cpy=32 dev  med=    38.23us mean=    39.35 sd=    4.29 p5=    36.98 p95=    46.46 wall=    39.77us      59.2 GB/s ( 26.4% roof)     111.4 GFLOPS  wbytes=2.16MB
+hc_down_inject_q80     int8     reps=4096   split=64  cpy=32 dev  med=    37.40us mean=    38.04 sd=    4.38 p5=    35.11 p95=    39.69 wall=    38.34us      60.5 GB/s ( 27.0% roof)     113.9 GFLOPS  wbytes=2.16MB
+
+== SHAPE ssm_out_q6k [Q6_K 4096->2048] ssm_out [4096,2048] x30 (SSM layers) ==
+ssm_out_q6k            stream   reps=1047   split=16  cpy=32 dev  med=   168.75us mean=   169.29 sd=   10.97 p5=   154.27 p95=   193.65 wall=   169.69us      40.8 GB/s ( 18.2% roof)      99.4 GFLOPS  wbytes=6.56MB
+ssm_out_q6k            ceil     reps=609    split=16  cpy=32 dev  med=   124.58us mean=   126.74 sd=    9.16 p5=   118.75 p95=   148.12 wall=   127.22us      55.2 GB/s ( 24.7% roof)     134.7 GFLOPS  wbytes=6.56MB
+
+== SHAPE attn_out_q6k [Q6_K 4096->2048] attn_output [4096,2048] x11 (same dims as ssm_out) ==
+attn_out_q6k           stream   reps=1277   split=16  cpy=32 dev  med=   169.58us mean=   169.49 sd=   11.96 p5=   152.40 p95=   195.52 wall=   169.85us      40.6 GB/s ( 18.1% roof)      98.9 GFLOPS  wbytes=6.56MB
+attn_out_q6k           ceil     reps=629    split=16  cpy=32 dev  med=   124.48us mean=   126.01 sd=    8.82 p5=   117.60 p95=   142.71 wall=   126.50us      55.3 GB/s ( 24.7% roof)     134.8 GFLOPS  wbytes=6.56MB
+
+== SHAPE qkv_gate_q4k [Q4_K 2048->12288] attn_qkv_gate [2048,12288] x30 (SSM layers) ==
+qkv_gate_q4k           stream   reps=915    split=2   cpy=18 dev  med=   120.31us mean=   131.72 sd=   27.21 p5=   110.62 p95=   198.44 wall=   132.11us     117.7 GB/s ( 52.5% roof)     418.3 GFLOPS  wbytes=13.50MB
+qkv_gate_q4k           ceil     reps=927    split=2   cpy=18 dev  med=   102.50us mean=   104.94 sd=    8.81 p5=    98.12 p95=   124.69 wall=   105.32us     138.1 GB/s ( 61.7% roof)     491.0 GFLOPS  wbytes=13.50MB
+
+== SHAPE attn_q_q6k [Q6_K 2048->8192] attn_q [2048,8192] x11 ==
+attn_q_q6k             stream   reps=495    split=4   cpy=19 dev  med=   337.29us mean=   353.99 sd=   65.31 p5=   286.98 p95=   523.54 wall=   354.53us      40.8 GB/s ( 18.2% roof)      99.5 GFLOPS  wbytes=13.12MB
+attn_q_q6k             ceil     reps=1099   split=4   cpy=19 dev  med=   264.89us mean=   266.77 sd=    9.58 p5=   252.19 p95=   285.21 wall=   267.15us      52.0 GB/s ( 23.2% roof)     126.7 GFLOPS  wbytes=13.12MB
+
+== SHAPE attn_kv_q6k [Q6_K 2048->512] attn_k/v [2048,512] x2/L x11 ==
+attn_kv_q6k            stream   reps=4096   split=8   cpy=32 dev  med=    16.25us mean=    16.33 sd=    1.38 p5=    15.42 p95=    16.88 wall=    17.96us      52.9 GB/s ( 23.6% roof)     129.1 GFLOPS  wbytes=0.82MB
+attn_kv_q6k            ceil     reps=896    split=8   cpy=32 dev  med=    14.06us mean=    14.82 sd=    2.73 p5=    13.02 p95=    20.73 wall=    17.22us      61.2 GB/s ( 27.3% roof)     149.1 GFLOPS  wbytes=0.82MB
+
+== SHAPE router_f32 [FP32 2048->256] ffn_gate_inp [2048,256] F32 x41 ==
+router_f32             stream   reps=4096   split=8   cpy=32 dev  med=    13.12us mean=    13.44 sd=    2.14 p5=    12.81 p95=    13.75 wall=    17.42us     159.8 GB/s ( 71.3% roof)      79.9 GFLOPS  wbytes=2.00MB
+
+== SHAPE logits_q5k [Q5_K 2048->248320] output.weight [2048,248320] Q5_K ==
+logits_q5k             stream   reps=145    split=1   cpy=1  dev  med=  4229.58us mean=  4078.33 sd=  395.63 p5=  2926.25 p95=  4290.83 wall=  4072.58us      82.7 GB/s ( 36.9% roof)     240.5 GFLOPS  wbytes=333.44MB
+logits_q5k             ceil     reps=116    split=1   cpy=1  dev  med=  3488.33us mean=  3481.35 sd=   56.72 p5=  3358.96 p95=  3525.52 wall=  3470.85us     100.2 GB/s ( 44.7% roof)     291.6 GFLOPS  wbytes=333.44MB
+
+== SHAPE expert_gate_iq3s [IQ3_S 2048->512] TIER-A ffn_gate_exps IQ3_S [2048,512] (dims assumed) ==
+expert_gate_iq3s       stream   reps=4096   split=8   cpy=32 dev  med=    11.88us mean=    12.07 sd=    1.86 p5=    11.46 p95=    12.29 wall=    17.26us      37.9 GB/s ( 16.9% roof)     176.6 GFLOPS  wbytes=0.43MB
+expert_gate_iq3s       ceil     reps=814    split=8   cpy=32 dev  med=    10.52us mean=    11.55 sd=    3.05 p5=     9.38 p95=    15.62 wall=    15.86us      42.8 GB/s ( 19.1% roof)     199.3 GFLOPS  wbytes=0.43MB
+
+== SHAPE expert_up_iq3s [IQ3_S 2048->512] TIER-A ffn_up_exps IQ3_S [2048,512] (dims assumed) ==
+expert_up_iq3s         stream   reps=4096   split=8   cpy=32 dev  med=    11.77us mean=    12.04 sd=    1.75 p5=    11.46 p95=    12.29 wall=    16.30us      38.3 GB/s ( 17.1% roof)     178.2 GFLOPS  wbytes=0.43MB
+expert_up_iq3s         ceil     reps=1214   split=8   cpy=32 dev  med=     9.27us mean=     9.70 sd=    2.06 p5=     8.96 p95=    10.83 wall=    15.78us      48.6 GB/s ( 21.7% roof)     226.2 GFLOPS  wbytes=0.43MB
+
+== SHAPE expert_down_iq3s [IQ3_S 512->2048] TIER-A ffn_down_exps IQ3_S [512,2048] (dims assumed) ==
+expert_down_iq3s       stream   reps=4096   split=2   cpy=32 dev  med=    10.83us mean=    11.11 sd=    2.01 p5=    10.42 p95=    11.46 wall=    17.48us      41.6 GB/s ( 18.6% roof)     193.6 GFLOPS  wbytes=0.43MB
+expert_down_iq3s       ceil     reps=2035   split=2   cpy=32 dev  med=     9.48us mean=     9.89 sd=    2.32 p5=     8.96 p95=    11.46 wall=    18.44us      47.5 GB/s ( 21.2% roof)     221.2 GFLOPS  wbytes=0.43MB
+
+== SHAPE shared_gu_q5k [Q5_K 2048->512] TIER-A ffn_gate/up_shexp Q5_K (vs shared_gu_q80) ==
+shared_gu_q5k          stream   reps=4096   split=8   cpy=32 dev  med=    19.17us mean=    19.12 sd=    0.64 p5=    18.02 p95=    20.00 wall=    19.41us      37.6 GB/s ( 16.8% roof)     109.4 GFLOPS  wbytes=0.69MB
+shared_gu_q5k          ceil     reps=890    split=8   cpy=32 dev  med=    10.52us mean=    11.01 sd=    2.25 p5=     9.27 p95=    13.85 wall=    15.61us      68.5 GB/s ( 30.6% roof)     199.3 GFLOPS  wbytes=0.69MB
+
+== SHAPE ssm_out_q5k [Q5_K 4096->2048] TIER-A ssm_out Q5_K (vs ssm_out_q6k) ==
+ssm_out_q5k            stream   reps=1456   split=16  cpy=32 dev  med=    73.02us mean=    73.76 sd=    6.61 p5=    67.19 p95=    89.48 wall=    74.10us      79.0 GB/s ( 35.3% roof)     229.8 GFLOPS  wbytes=5.50MB
+ssm_out_q5k            ceil     reps=708    split=16  cpy=32 dev  med=    61.98us mean=    64.25 sd=    6.63 p5=    59.90 p95=    81.25 wall=    64.63us      93.1 GB/s ( 41.5% roof)     270.7 GFLOPS  wbytes=5.50MB
+
+== PROBES (level_zero:gpu:0 / Intel(R) Arc(TM) Pro B50 Graphics) ==
+memcpy d2d       310.2 GB/s (4 x 256 MB)
+memcpy h2d pin     1.7 GB/s (4 x 64 MB)
+memcpy h2d page    1.7 GB/s (4 x 64 MB)
+memcpy d2h pin     1.8 GB/s (4 x 64 MB)
+fma32 probe      41.21 TFLOPS (13.11 GFLOP in 0.3 ms)
+launch overhead  12.31 us/empty-kernel (submit+wait, 200 reps)
+
+== SUMMARY (level_zero:gpu:0) ==
+best achieved: 159.8 GB/s (router_f32/stream) — 71.3% of 224 GB/s roofline
+rows=55 csv=~/gemv-roofline-raw/gemv_lz.csv
+exit=0 log=~/gemv-roofline-raw/run_lz_20261208T003557Z.log

@@ -22,13 +22,39 @@ set +u
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
 
-# --- GPU preflight (wedged-device guard) ---
-if ! sycl-ls 2>/dev/null | grep -q ':gpu'; then
-  echo "PREFLIGHT FAIL: no GPU in sycl-ls (device wedged/absent?)" >&2
+# --- GPU preflight (wedged-device guard; retries tolerate transient driver
+#     states seen after xe engine resets — 2026-12-08 incident note) ---
+# NOTE: no `sycl-ls | grep -q` under pipefail — grep -q exits early, sycl-ls
+# gets SIGPIPE, pipefail reports failure though the GPU IS visible (observed
+# 2026-12-08). Capture, then bash-pattern match.
+GPU_OK=0
+for i in 1 2 3 4 5; do
+  LS_OUT="$(sycl-ls 2>/dev/null || true)"
+  if [[ "$LS_OUT" == *":gpu"* ]]; then GPU_OK=1; break; fi
+  echo "preflight attempt $i: no GPU in sycl-ls; retrying in 10s" >&2
+  sleep 10
+done
+if [ "$GPU_OK" != 1 ]; then
+  echo "PREFLIGHT FAIL: no GPU in sycl-ls after 5 attempts (device wedged/absent?)" >&2
   exit 1
 fi
 echo "preflight ok:"
-sycl-ls 2>/dev/null | grep -i gpu
+echo "$LS_OUT" | grep -i gpu
+
+# --- trivial-kernel run check (enumeration alone is insufficient: the device
+#     can hang while still enumerable — 2026-12-07/08 incident lesson) ---
+for sel in "$SEL_LZ" "$SEL_OCL"; do
+  if [ -x /tmp/sycl_min ]; then
+    MIN_OUT="$(timeout 90 /tmp/sycl_min "$sel" 2>/dev/null || true)"
+    if [[ "$MIN_OUT" != *ALL_OK* ]]; then
+      echo "PREFLIGHT FAIL: trivial kernel did not complete on $sel" >&2
+      exit 1
+    fi
+    echo "trivial-kernel ok: $sel"
+  else
+    echo "WARN: /tmp/sycl_min missing — skipping trivial-kernel preflight"
+  fi
+done
 
 # --- version stamp ---
 STAMP_FILE="$OUT/stack_$(date -u +%Y%m%dT%H%M%SZ).txt"

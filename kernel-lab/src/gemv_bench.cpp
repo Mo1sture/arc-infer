@@ -100,14 +100,15 @@ inline void row_q4_K(const uint8_t* row, const float* xr, int nblk, float& acc) 
             get_scale_min_k4(is + 1, B->scales, &sc1, &m1);
             const float d1 = d * (float)sc0, f1 = mn * (float)m0;
             const float d2 = d * (float)sc1, f2 = mn * (float)m1;
+            const float* xj = x + 64 * j;   // group j outputs live at 64j..64j+63
             for (int l = 0; l < 32; ++l) {
                 const uint8_t byte = q[l];
                 if (DEQ) {
-                    acc += (d1 * (float)(byte & 0xF) - f1) * x[l]
-                         + (d2 * (float)(byte >> 4) - f2) * x[32 + l];
+                    acc += (d1 * (float)(byte & 0xF) - f1) * xj[l]
+                         + (d2 * (float)(byte >> 4) - f2) * xj[32 + l];
                 } else {
-                    acc += (float)(byte & 0xF) * 1e-9f * x[l]
-                         + (float)(byte >> 4) * 1e-9f * x[32 + l];
+                    acc += (float)(byte & 0xF) * 1e-9f * xj[l]
+                         + (float)(byte >> 4) * 1e-9f * xj[32 + l];
                 }
             }
             q += 32; is += 2;
@@ -131,13 +132,14 @@ inline void row_q5_K(const uint8_t* row, const float* xr, int nblk, float& acc) 
             get_scale_min_k4(is + 1, B->scales, &sc1, &m1);
             const float d1 = d * (float)sc0, f1 = mn * (float)m0;
             const float d2 = d * (float)sc1, f2 = mn * (float)m1;
+            const float* xj = x + 64 * j;   // group j outputs live at 64j..64j+63
             for (int l = 0; l < 32; ++l) {
                 const int v1 = (ql[l] & 0xF) + ((qh[l] & u1) ? 16 : 0);
                 const int v2 = (ql[l] >> 4) + ((qh[l] & u2) ? 16 : 0);
                 if (DEQ) {
-                    acc += (d1 * (float)v1 - f1) * x[l] + (d2 * (float)v2 - f2) * x[32 + l];
+                    acc += (d1 * (float)v1 - f1) * xj[l] + (d2 * (float)v2 - f2) * xj[32 + l];
                 } else {
-                    acc += (float)v1 * 1e-9f * x[l] + (float)v2 * 1e-9f * x[32 + l];
+                    acc += (float)v1 * 1e-9f * xj[l] + (float)v2 * 1e-9f * xj[32 + l];
                 }
             }
             ql += 32; is += 2; u1 <<= 2; u2 <<= 2;
@@ -158,6 +160,7 @@ inline void row_q6_K(const uint8_t* row, const float* xr, int nblk, float& acc) 
             const uint8_t* qln = ql + 64 * n;
             const uint8_t* qhn = qh + 32 * n;
             const int8_t* scn = sc + 8 * n;
+            const float* xn = x + 128 * n;   // half n outputs live at 128n..128n+127
             for (int l = 0; l < 32; ++l) {
                 const int is = l / 16;
                 const int q1 = ((qln[l] & 0xF) | (((qhn[l] >> 0) & 3) << 4)) - 32;
@@ -167,11 +170,11 @@ inline void row_q6_K(const uint8_t* row, const float* xr, int nblk, float& acc) 
                 if (DEQ) {
                     const float s0 = d * (float)scn[is + 0], s2 = d * (float)scn[is + 2];
                     const float s4 = d * (float)scn[is + 4], s6 = d * (float)scn[is + 6];
-                    acc += s0 * (float)q1 * x[l] + s2 * (float)q2 * x[l + 32]
-                         + s4 * (float)q3 * x[l + 64] + s6 * (float)q4 * x[l + 96];
+                    acc += s0 * (float)q1 * xn[l] + s2 * (float)q2 * xn[l + 32]
+                         + s4 * (float)q3 * xn[l + 64] + s6 * (float)q4 * xn[l + 96];
                 } else {
-                    acc += (float)q1 * 1e-9f * x[l] + (float)q2 * 1e-9f * x[l + 32]
-                         + (float)q3 * 1e-9f * x[l + 64] + (float)q4 * 1e-9f * x[l + 96];
+                    acc += (float)q1 * 1e-9f * xn[l] + (float)q2 * 1e-9f * xn[l + 32]
+                         + (float)q3 * 1e-9f * xn[l + 64] + (float)q4 * 1e-9f * xn[l + 96];
                 }
             }
         }
@@ -508,7 +511,7 @@ static void ref_dequant_row(qbb::Fmt fmt, const uint8_t* row, float* y, int K) {
     if (fmt == qbb::FMT_FP32) { memcpy(y, row, (size_t)K * 4); return; }
     for (int b = 0; b < nb; ++b) {
         const uint8_t* blk = row + (size_t)b * meta.blk_bytes;
-        float* out = y + 256 * b;
+        float* out = y + (size_t)b * meta.blk_elems;  // Q8_0: 32/block; K-variants+IQ2/IQ3: 256
         switch (fmt) {
             case qbb::FMT_Q8_0: {
                 auto* B = (const qbb::block_q8_0*)blk;
@@ -519,6 +522,7 @@ static void ref_dequant_row(qbb::Fmt fmt, const uint8_t* row, float* y, int K) {
             case qbb::FMT_Q4_K: {
                 auto* B = (const qbb::block_q4_K*)blk;
                 float d = qbb::f16_to_f32(B->dm[0]), mn = qbb::f16_to_f32(B->dm[1]);
+                const uint8_t* q = B->qs;   // advances per 64-elem group (ggml semantics)
                 int is = 0;
                 for (int j = 0; j < 4; ++j) {
                     uint8_t sc, m;
@@ -526,15 +530,18 @@ static void ref_dequant_row(qbb::Fmt fmt, const uint8_t* row, float* y, int K) {
                     float d1 = d * (float)sc, f1 = mn * (float)m;
                     qbb::get_scale_min_k4(is + 1, B->scales, &sc, &m);
                     float d2 = d * (float)sc, f2 = mn * (float)m;
-                    for (int l = 0; l < 32; ++l) out[l] = d1 * (float)(B->qs[l] & 0xF) - f1;
-                    for (int l = 0; l < 32; ++l) out[32 + l] = d2 * (float)(B->qs[l] >> 4) - f2;
-                    is += 2;
+                    float* oj = out + 64 * j;   // group j outputs at 64j..
+                    for (int l = 0; l < 32; ++l) oj[l] = d1 * (float)(q[l] & 0xF) - f1;
+                    for (int l = 0; l < 32; ++l) oj[32 + l] = d2 * (float)(q[l] >> 4) - f2;
+                    q += 32; is += 2;
                 }
                 break;
             }
             case qbb::FMT_Q5_K: {
                 auto* B = (const qbb::block_q5_K*)blk;
                 float d = qbb::f16_to_f32(B->dm[0]), mn = qbb::f16_to_f32(B->dm[1]);
+                const uint8_t* ql = B->qs;  // advance per group (ggml semantics)
+                const uint8_t* qh = B->qh;
                 int is = 0; uint8_t u1 = 1, u2 = 2;
                 for (int j = 0; j < 4; ++j) {
                     uint8_t sc, m;
@@ -542,11 +549,12 @@ static void ref_dequant_row(qbb::Fmt fmt, const uint8_t* row, float* y, int K) {
                     float d1 = d * (float)sc, f1 = mn * (float)m;
                     qbb::get_scale_min_k4(is + 1, B->scales, &sc, &m);
                     float d2 = d * (float)sc, f2 = mn * (float)m;
+                    float* oj = out + 64 * j;   // group j outputs at 64j..
                     for (int l = 0; l < 32; ++l)
-                        out[l] = d1 * (float)((B->qs[l] & 0xF) + ((B->qh[l] & u1) ? 16 : 0)) - f1;
+                        oj[l] = d1 * (float)((ql[l] & 0xF) + ((qh[l] & u1) ? 16 : 0)) - f1;
                     for (int l = 0; l < 32; ++l)
-                        out[32 + l] = d2 * (float)((B->qs[l] >> 4) + ((B->qh[l] & u2) ? 16 : 0)) - f2;
-                    is += 2; u1 <<= 2; u2 <<= 2;
+                        oj[32 + l] = d2 * (float)((ql[l] >> 4) + ((qh[l] & u2) ? 16 : 0)) - f2;
+                    ql += 32; is += 2; u1 <<= 2; u2 <<= 2;  // qh does NOT advance (ggml semantics)
                 }
                 break;
             }
@@ -665,9 +673,11 @@ static inline int pick_split(int N, int nblk, int target_wi = 16384) {
     return best;
 }
 
+// ---- handler-based launches (no internal waits; queue wrappers for checks) ----
+
 template <bool DEQ, qbb::Fmt F>
-static void gemv_stream(queue& q, const uint8_t* W, const float* x, float* y, float* ypart,
-                        int K, int N, int split) {
+static void gemv_stream_h(handler& h, const uint8_t* W, const float* x, float* y, float* ypart,
+                          int K, int N, int split) {
     const int nblk = nblk_of_shape(F, K);
     const int rb = (int)row_bytes_of(F, K);
     const int bb = qbb::fmt_meta(F).blk_bytes;
@@ -675,7 +685,7 @@ static void gemv_stream(queue& q, const uint8_t* W, const float* x, float* y, fl
     const int nbs = nblk / split;
     const int total = N * split;
     const int blk = 128;
-    q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
         int gid = it.get_global_id(0);
         if (gid >= total) return;
         int n = gid / split, s = gid % split;
@@ -684,66 +694,76 @@ static void gemv_stream(queue& q, const uint8_t* W, const float* x, float* y, fl
         dev::row_dispatch<DEQ, F>(row, x + (size_t)s * ksplit, nbs, acc);
         if (split == 1) y[n] = acc;
         else ypart[(size_t)n * split + s] = acc;
-    }).wait_and_throw();
-    if (split > 1) {
-        q.parallel_for(nd_range<1>(pad_to(N, blk), blk), [=](nd_item<1> it) {
-            int n = it.get_global_id(0);
-            if (n >= N) return;
-            float s = 0.f;
-            for (int i = 0; i < split; ++i) s += ypart[(size_t)n * split + i];
-            y[n] = s;
-        }).wait_and_throw();
+    });
+}
+
+// split-K reduce: separate command group (SYCL: one action per command group)
+static void reduce_kernel_h(handler& h, const float* ypart, float* y, int N, int split) {
+    const int blk = 128;
+    h.parallel_for(nd_range<1>(pad_to(N, blk), blk), [=](nd_item<1> it) {
+        int n = it.get_global_id(0);
+        if (n >= N) return;
+        float s = 0.f;
+        for (int i = 0; i < split; ++i) s += ypart[(size_t)n * split + i];
+        y[n] = s;
+    });
+}
+
+static void run_gemv_variant_h(handler& h, const std::string& variant, qbb::Fmt F,
+                               const uint8_t* W, const float* x, float* y, float* ypart,
+                               int K, int N, int split) {
+    const bool deq = (variant != "ceil");
+    switch (F) {
+        case qbb::FMT_Q8_0:
+            if (deq) gemv_stream_h<true, qbb::FMT_Q8_0>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_Q8_0>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_Q4_K:
+            if (deq) gemv_stream_h<true, qbb::FMT_Q4_K>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_Q4_K>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_Q5_K:
+            if (deq) gemv_stream_h<true, qbb::FMT_Q5_K>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_Q5_K>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_Q6_K:
+            if (deq) gemv_stream_h<true, qbb::FMT_Q6_K>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_Q6_K>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_IQ2_XXS:
+            if (deq) gemv_stream_h<true, qbb::FMT_IQ2_XXS>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_IQ2_XXS>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_IQ2_XS:
+            if (deq) gemv_stream_h<true, qbb::FMT_IQ2_XS>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_IQ2_XS>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_IQ3_S:
+            if (deq) gemv_stream_h<true, qbb::FMT_IQ3_S>(h, W, x, y, ypart, K, N, split);
+            else     gemv_stream_h<false, qbb::FMT_IQ3_S>(h, W, x, y, ypart, K, N, split);
+            break;
+        case qbb::FMT_FP32:
+            gemv_stream_h<true, qbb::FMT_FP32>(h, W, x, y, ypart, K, N, split);  // ceil==stream for fp32
+            break;
     }
 }
 
 static void run_gemv_variant(queue& q, const std::string& variant, qbb::Fmt F,
                              const uint8_t* W, const float* x, float* y, float* ypart,
                              int K, int N, int split) {
-    const bool deq = (variant != "ceil");
-    switch (F) {
-        case qbb::FMT_Q8_0:
-            if (deq) gemv_stream<true, qbb::FMT_Q8_0>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_Q8_0>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_Q4_K:
-            if (deq) gemv_stream<true, qbb::FMT_Q4_K>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_Q4_K>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_Q5_K:
-            if (deq) gemv_stream<true, qbb::FMT_Q5_K>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_Q5_K>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_Q6_K:
-            if (deq) gemv_stream<true, qbb::FMT_Q6_K>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_Q6_K>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_IQ2_XXS:
-            if (deq) gemv_stream<true, qbb::FMT_IQ2_XXS>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_IQ2_XXS>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_IQ2_XS:
-            if (deq) gemv_stream<true, qbb::FMT_IQ2_XS>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_IQ2_XS>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_IQ3_S:
-            if (deq) gemv_stream<true, qbb::FMT_IQ3_S>(q, W, x, y, ypart, K, N, split);
-            else     gemv_stream<false, qbb::FMT_IQ3_S>(q, W, x, y, ypart, K, N, split);
-            break;
-        case qbb::FMT_FP32:
-            gemv_stream<true, qbb::FMT_FP32>(q, W, x, y, ypart, K, N, split);  // ceil==stream for fp32
-            break;
-    }
+    q.submit([&](handler& h) { run_gemv_variant_h(h, variant, F, W, x, y, ypart, K, N, split); })
+     .wait_and_throw();
 }
 
 // ---- int8 (Q8_0): int8 x int8 block dots, fp32 rescale ----
-static void gemv_int8(queue& q, const uint8_t* W, const int8_t* xq, const float* xs,
-                      float* y, int K, int N, int split) {
+static void gemv_int8_h(handler& h, const uint8_t* W, const int8_t* xq, const float* xs,
+                        float* y, float* ypart, int K, int N, int split) {
     const int nblk = K / 32;
     const int rb = 34 * nblk;
     const int nbs = nblk / split;
     const int total = N * split;
     const int blk = 128;
-    q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
         int gid = it.get_global_id(0);
         if (gid >= total) return;
         int n = gid / split, s = gid % split;
@@ -757,20 +777,25 @@ static void gemv_int8(queue& q, const uint8_t* W, const int8_t* xq, const float*
             for (int l = 0; l < 32; ++l) dot += (int32_t)B->qs[l] * (int32_t)xqr[32 * b + l];
             acc += qbb::f16_to_f32(B->d) * xsr[b] * (float)dot;
         }
-        y[n] = acc;
-    }).wait_and_throw();
+        if (split == 1) y[n] = acc;
+        else ypart[(size_t)n * split + s] = acc;
+    });
+}
+static void gemv_int8(queue& q, const uint8_t* W, const int8_t* xq, const float* xs,
+                      float* y, int K, int N, int split) {
+    q.submit([&](handler& h) { gemv_int8_h(h, W, xq, xs, y, nullptr, K, N, split); }).wait_and_throw();
 }
 
 // ---- expert gather: B tokens x top-8, per-token expert ids ----
-static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
-                          const float* x, float* y, int K, int N, int B) {
+static void expert_gather_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                            const float* x, float* y, int K, int N, int B) {
     const size_t mb = mat_bytes_of(F, K, N);
     const size_t rb = row_bytes_of(F, K);
     const int nblk = nblk_of_shape(F, K);
     const int total = B * 8 * N;
     const int blk = 128;
     if (F == qbb::FMT_IQ2_XXS) {
-        q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
             int gid = it.get_global_id(0);
             if (gid >= total) return;
             int b = gid / (8 * N), r2 = gid % (8 * N), s = r2 / N, r = r2 % N;
@@ -779,9 +804,9 @@ static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int
             float acc = 0.f;
             dev::row_iq2_xxs<true>(row, x + (size_t)b * K, nblk, acc);
             y[(size_t)(b * 8 + s) * N + r] = acc;
-        }).wait_and_throw();
+        });
     } else if (F == qbb::FMT_IQ2_XS) {
-        q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
             int gid = it.get_global_id(0);
             if (gid >= total) return;
             int b = gid / (8 * N), r2 = gid % (8 * N), s = r2 / N, r = r2 % N;
@@ -790,20 +815,24 @@ static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int
             float acc = 0.f;
             dev::row_iq2_xs<true>(row, x + (size_t)b * K, nblk, acc);
             y[(size_t)(b * 8 + s) * N + r] = acc;
-        }).wait_and_throw();
+        });
     }
+}
+static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                          const float* x, float* y, int K, int N, int B) {
+    q.submit([&](handler& h) { expert_gather_h(h, F, W_full, eid, x, y, K, N, B); }).wait_and_throw();
 }
 
 // ---- fused expert: B tokens share one expert set; weights read once ----
 template <qbb::Fmt F, int B>
-static void expert_fused(queue& q, const uint8_t* W_full, const int32_t* eid_shared,
-                         const float* x, float* y, int K, int N) {
+static void expert_fused_h(handler& h, const uint8_t* W_full, const int32_t* eid_shared,
+                           const float* x, float* y, int K, int N) {
     const size_t mb = mat_bytes_of(F, K, N);
     const size_t rb = row_bytes_of(F, K);
     const int nblk = nblk_of_shape(F, K);
     const int total = 8 * N;
     const int blk = 128;
-    q.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
         int gid = it.get_global_id(0);
         if (gid >= total) return;
         int s = gid / N, r = gid % N;
@@ -815,7 +844,39 @@ static void expert_fused(queue& q, const uint8_t* W_full, const int32_t* eid_sha
         if constexpr (F == qbb::FMT_IQ2_XXS) dev::row_iq2_xxs_fused<B>(row, xptr, accs, nblk);
         else                                 dev::row_iq2_xs_fused<B>(row, xptr, accs, nblk);
         for (int t = 0; t < B; ++t) y[(size_t)(t * 8 + s) * N + r] = accs[t];
-    }).wait_and_throw();
+    });
+}
+template <qbb::Fmt F, int B>
+static void expert_fused(queue& q, const uint8_t* W_full, const int32_t* eid_shared,
+                         const float* x, float* y, int K, int N) {
+    q.submit([&](handler& h) { expert_fused_h<F, B>(h, W_full, eid_shared, x, y, K, N); }).wait_and_throw();
+}
+
+// ---- rep submission: returns (first-event, last-event) bracketing one rep ----
+// split>1 reps = main kernel + depends_on reduce (two command groups, one rep).
+using RepEvents = std::pair<event, event>;
+
+static RepEvents submit_stream_rep(queue& q, const std::string& variant, qbb::Fmt F,
+                                   const uint8_t* W, const float* x, float* y, float* ypart,
+                                   int K, int N, int split) {
+    if (split == 1) {
+        auto e = q.submit([&](handler& h) { run_gemv_variant_h(h, variant, F, W, x, y, nullptr, K, N, 1); });
+        return {e, e};
+    }
+    auto e1 = q.submit([&](handler& h) { run_gemv_variant_h(h, variant, F, W, x, y, ypart, K, N, split); });
+    auto e2 = q.submit([&](handler& h) { h.depends_on(e1); reduce_kernel_h(h, ypart, y, N, split); });
+    return {e1, e2};
+}
+
+static RepEvents submit_int8_rep(queue& q, const uint8_t* W, const int8_t* xq, const float* xs,
+                                 float* y, float* ypart, int K, int N, int split) {
+    if (split == 1) {
+        auto e = q.submit([&](handler& h) { gemv_int8_h(h, W, xq, xs, y, nullptr, K, N, 1); });
+        return {e, e};
+    }
+    auto e1 = q.submit([&](handler& h) { gemv_int8_h(h, W, xq, xs, y, ypart, K, N, split); });
+    auto e2 = q.submit([&](handler& h) { h.depends_on(e1); reduce_kernel_h(h, ypart, y, N, split); });
+    return {e1, e2};
 }
 
 // ============================================================================
@@ -864,7 +925,7 @@ static void print_bench(const BenchResult& r) {
 // Times one (shape, variant) config. submit_one(rep) enqueues a single rep.
 static BenchResult bench_config(queue& q, const std::string& shape, const std::string& variant,
                                 const std::string& selector, const std::string& device,
-                                std::function<void(int)> submit_one,
+                                std::function<RepEvents(int)> submit_one,
                                 int copies, uint64_t weight_bytes, double flops,
                                 int reps_ms_target) {
     BenchResult r;
@@ -873,10 +934,7 @@ static BenchResult bench_config(queue& q, const std::string& shape, const std::s
 
     // estimate single-rep cost
     auto t0 = std::chrono::steady_clock::now();
-    submit_one(0);
-    printf("DBG:   submitted estimate rep\n"); fflush(stdout);
-    q.wait_and_throw();
-    printf("DBG:   estimate rep done (%.1f ms)\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count()); fflush(stdout);
+    submit_one(0).second.wait_and_throw();
     auto t1 = std::chrono::steady_clock::now();
     double est_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
     if (est_ms <= 0) est_ms = 0.01;
@@ -886,15 +944,16 @@ static BenchResult bench_config(queue& q, const std::string& shape, const std::s
     r.reps = reps;
 
     // warmup
-    for (int i = 0; i < 2; ++i) { submit_one(i + 1); }
-    q.wait_and_throw();
+    for (int i = 0; i < 2; ++i) submit_one(i + 1).second.wait_and_throw();
 
-    // timed reps with per-rep events
-    std::vector<event> evs;
-    evs.reserve(reps);
+    // timed reps: per-rep (first,last) event pairs; dev time = last.end - first.start
+    std::vector<event> evs_first, evs_last;
+    evs_first.reserve(reps); evs_last.reserve(reps);
     auto tw0 = std::chrono::steady_clock::now();
     for (int i = 0; i < reps; ++i) {
-        evs.push_back(q.submit([&](handler& h) { submit_one(i); }));
+        auto pr = submit_one(i);
+        evs_first.push_back(pr.first);
+        evs_last.push_back(pr.second);
     }
     q.wait_and_throw();
     auto tw1 = std::chrono::steady_clock::now();
@@ -903,14 +962,14 @@ static BenchResult bench_config(queue& q, const std::string& shape, const std::s
 
     // device times from events (if profiling available)
     std::vector<double> dev_us;
-    for (auto& e : evs) {
+    for (size_t i = 0; i < evs_first.size(); ++i) {
         try {
-            uint64_t start = e.get_profiling_info<info::event_profiling::command_start>();
-            uint64_t end = e.get_profiling_info<info::event_profiling::command_end>();
+            uint64_t start = evs_first[i].get_profiling_info<info::event_profiling::command_start>();
+            uint64_t end = evs_last[i].get_profiling_info<info::event_profiling::command_end>();
             if (end > start && start > 0) dev_us.push_back((double)(end - start) / 1000.0);
         } catch (...) { break; }
     }
-    if (dev_us.size() == evs.size() && !dev_us.empty()) {
+    if (dev_us.size() == evs_first.size() && !dev_us.empty()) {
         r.dev_time = true;
         stats_of(dev_us, r.med_us, r.mean_us, r.std_us, r.p5_us, r.p95_us);
     } else {
@@ -1080,6 +1139,62 @@ static void run_checks(queue& q, const std::string& selector) {
 }
 
 // ============================================================================
+// Deterministic K-family self-test (hand-computed expected values)
+// ============================================================================
+static void run_dbgK(queue& q) {
+    printf("\n== DBGK: deterministic K-family self-test ==\n");
+    const int K = 256, N = 1;
+    struct Case { qbb::Fmt F; const char* name; std::vector<uint8_t> blk; float expected; };
+    std::vector<Case> cases;
+    {   // Q4_K: d=1.0, dmin=0, scales=1, qs=0x11 -> w=1 for all -> y=256
+        std::vector<uint8_t> b(144, 0);
+        b[0] = 0x00; b[1] = 0x3C;             // d = fp16 1.0
+        b[2] = 0x00; b[3] = 0x00;             // dmin = 0.0
+        for (int i = 0; i < 12; ++i) b[4 + i] = 0x01;
+        for (int i = 0; i < 128; ++i) b[16 + i] = 0x11;
+        cases.push_back({qbb::FMT_Q4_K, "Q4_K", b, 256.0f});
+    }
+    {   // Q5_K: same, qh=0 -> w=1 -> y=256
+        std::vector<uint8_t> b(176, 0);
+        b[0] = 0x00; b[1] = 0x3C; b[2] = 0x00; b[3] = 0x00;
+        for (int i = 0; i < 12; ++i) b[4 + i] = 0x01;
+        for (int i = 0; i < 32; ++i) b[16 + i] = 0x00;   // qh
+        for (int i = 0; i < 128; ++i) b[48 + i] = 0x11;  // qs
+        cases.push_back({qbb::FMT_Q5_K, "Q5_K", b, 256.0f});
+    }
+    {   // Q6_K: d=1.0, ql=qh=0, scales=+1 -> q=-32, w=-32 -> y=-8192
+        std::vector<uint8_t> b(210, 0);
+        for (int i = 0; i < 16; ++i) b[192 + i] = 0x01;  // scales = +1
+        b[208] = 0x00; b[209] = 0x3C;                    // d = 1.0
+        cases.push_back({qbb::FMT_Q6_K, "Q6_K", b, -8192.0f});
+    }
+    for (auto& c : cases) {
+        std::vector<float> row(K), yref(N);
+        ref_dequant_row(c.F, c.blk.data(), row.data(), K);
+        double a = 0; for (int k = 0; k < K; ++k) a += (double)row[k];
+        yref[0] = (float)a;
+        uint8_t* Wd = (uint8_t*)malloc_device(c.blk.size(), q);
+        q.memcpy(Wd, c.blk.data(), c.blk.size()).wait();
+        std::vector<float> x(K, 1.0f);
+        float* xd = (float*)malloc_device(sizeof(float) * K, q);
+        q.memcpy(xd, x.data(), sizeof(float) * K).wait();
+        float* yd = (float*)malloc_device(sizeof(float) * N, q);
+        run_gemv_variant(q, "stream", c.F, Wd, xd, yd, nullptr, K, N, 1);
+        float ygot = 0;
+        q.memcpy(&ygot, yd, sizeof(float)).wait();
+        bool ok = std::fabs(ygot - c.expected) < 1e-2 && std::fabs((double)yref[0] - c.expected) < 1e-2;
+        int nz = 0; double rsum = 0;
+        for (int k = 0; k < K; ++k) { if (row[k] != 0.f) ++nz; rsum += row[k]; }
+        printf("DBGK %s: kernel=%.3f hand_expected=%.3f host_ref=%.3f w0=%.4f nz=%d rsum=%.1f"
+               " [w32=%.3f w64=%.3f w128=%.3f w255=%.3f] %s\n",
+               c.name, ygot, c.expected, (double)yref[0], row[0], nz, rsum,
+               row[32], row[64], row[128], row[255], ok ? "OK" : "MISMATCH");
+        fflush(stdout);
+        free(Wd, q); free(xd, q); free(yd, q);
+    }
+}
+
+// ============================================================================
 // Probes: memcpy bandwidth, fp32 FMA compute ceiling, launch overhead
 // ============================================================================
 static void run_probes(queue& q, const std::string& selector, const std::string& device) {
@@ -1164,7 +1279,7 @@ static void run_probes(queue& q, const std::string& selector, const std::string&
 int main(int argc, char** argv) {
     std::string device_str, csv_path = "gemv_bench.csv";
     std::vector<std::string> shape_filter;
-    bool do_list = false, quick = false, do_correct = true;
+    bool do_list = false, quick = false, do_correct = true, do_dbgK = false;
     int reps_ms = 400;
 
     for (int i = 1; i < argc; ++i) {
@@ -1175,6 +1290,7 @@ int main(int argc, char** argv) {
         else if (a == "--list") do_list = true;
         else if (a == "--quick") quick = true;
         else if (a == "--no-correct") do_correct = false;
+        else if (a == "--dbgK") do_dbgK = true;
         else if (a == "--reps-ms" && i + 1 < argc) reps_ms = atoi(argv[++i]);
         else { fprintf(stderr, "unknown arg: %s\n", a.c_str()); return 2; }
     }
@@ -1251,6 +1367,7 @@ int main(int argc, char** argv) {
            GEMV_COMPILER_VER, __DATE__, __TIME__, ROOFLINE_GBS, reps_ms);
     fflush(stdout);
 
+    if (do_dbgK) { run_dbgK(q); return 0; }
     if (do_correct) {
         printf("\n== CORRECTNESS (small instances, kernel vs CPU ref) ==\n");
         run_checks(q, device_str);
@@ -1299,7 +1416,6 @@ int main(int argc, char** argv) {
         if (sd.expert) copies = std::min(copies, 8);  // expert single-matrix: keep mem sane
 
         std::vector<uint8_t*> Wcop;
-        printf("DBG: alloc %d copies x %.2f MB (split=%d nblk=%d)\n", copies, (double)mb/1048576.0, split, nblk); fflush(stdout);
         std::mt19937 rng(97531u + (uint32_t)(mb & 0xFFFF));
         for (int c = 0; c < copies; ++c) {
             uint8_t* p = (uint8_t*)malloc_device(mb, q);
@@ -1308,7 +1424,6 @@ int main(int argc, char** argv) {
             q.memcpy(p, host.data(), mb).wait();
             Wcop.push_back(p);
         }
-        printf("DBG: copies packed\n"); fflush(stdout);
         std::vector<float> x(sd.K), y(sd.N), ypart((size_t)sd.N * split + 16);
         {
             std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
@@ -1322,15 +1437,14 @@ int main(int argc, char** argv) {
         double flops1 = 2.0 * sd.K * sd.N;
         uint64_t wb1 = mb;
 
-        printf("DBG: entering bench loop\n"); fflush(stdout);
         // stream + ceil (+ int8 for Q8_0)
         const char* variants[] = {"stream", "ceil"};
         for (const char* v : variants) {
             std::string variant = v;
             if (variant == "ceil" && sd.fmt == qbb::FMT_FP32) continue;  // identical for fp32
-            auto fn = [&, variant](int rep) {
+            auto fn = [&, variant](int rep) -> RepEvents {
                 const uint8_t* W = Wcop[rep % copies];
-                run_gemv_variant(q, variant, sd.fmt, W, xdev, ydev, ydev + sd.N, sd.K, sd.N, split);
+                return submit_stream_rep(q, variant, sd.fmt, W, xdev, ydev, ydev + sd.N, sd.K, sd.N, split);
             };
             auto r = bench_config(q, sd.name, variant, device_str, dname, fn, copies, wb1, flops1, reps_ms);
             r.split = split;
@@ -1353,9 +1467,9 @@ int main(int argc, char** argv) {
             float* xsd = (float*)malloc_device(sizeof(float) * nblk32, q);
             q.memcpy(xqd, xq.data(), sd.K).wait();
             q.memcpy(xsd, xs.data(), sizeof(float) * nblk32).wait();
-            auto fn = [&, xqd, xsd](int rep) {
+            auto fn = [&, xqd, xsd](int rep) -> RepEvents {
                 const uint8_t* W = Wcop[rep % copies];
-                gemv_int8(q, W, xqd, xsd, ydev, sd.K, sd.N, split);
+                return submit_int8_rep(q, W, xqd, xsd, ydev, ydev + sd.N, sd.K, sd.N, split);
             };
             auto r = bench_config(q, sd.name, "int8", device_str, dname, fn, copies, wb1, flops1, reps_ms);
             r.split = split;
@@ -1373,7 +1487,7 @@ int main(int argc, char** argv) {
             else if (sd.name == "expert_down_iq2xs") ti = 2;
             if (ti >= 0 && (int)expert_W.size() > ti && expert_W[ti]) {
                 const uint8_t* Wf = expert_W[ti];
-                std::vector<int32_t> eid(8), eid_sh(8);
+                std::vector<int32_t> eid(64), eid_sh(8);  // 8 tokens x 8 slots (gather B<=8)
                 std::mt19937 rng2(555 + ti);
                 std::uniform_int_distribution<int> ue(0, 255);
                 for (int b = 0; b < 8; ++b)
@@ -1393,8 +1507,11 @@ int main(int argc, char** argv) {
                     float* ybig = (float*)malloc_device(sizeof(float) * B * 8 * sd.N, q);
                     uint64_t wb = (uint64_t)mb * 8 * B;  // each (token,slot) matrix read
                     double fl = 2.0 * sd.K * sd.N * 8 * B;
-                    auto fn = [&, xbd, ybig](int rep) {
-                        expert_gather(q, sd.fmt, Wf, eidd, (float*)xbd, ybig, sd.K, sd.N, B);
+                    auto fn = [&, xbd, ybig](int rep) -> RepEvents {
+                        auto e = q.submit([&](handler& h) {
+                            expert_gather_h(h, sd.fmt, Wf, eidd, (float*)xbd, ybig, sd.K, sd.N, B);
+                        });
+                        return {e, e};
                     };
                     char vname[32];
                     snprintf(vname, sizeof(vname), "gatherB%d", B);
@@ -1412,17 +1529,20 @@ int main(int argc, char** argv) {
                     float* ybig = (float*)malloc_device(sizeof(float) * B * 8 * sd.N, q);
                     uint64_t wb = (uint64_t)mb * 8;  // shared experts: read once
                     double fl = 2.0 * sd.K * sd.N * 8 * B;
-                    auto fn = [&, xbd, ybig, B](int rep) {
-                        // down shape is IQ2_XS; gate/up are IQ2_XXS
-                        if (sd.fmt == qbb::FMT_IQ2_XS) {
-                            if (B == 2) expert_fused<qbb::FMT_IQ2_XS, 2>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
-                            else if (B == 4) expert_fused<qbb::FMT_IQ2_XS, 4>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
-                            else expert_fused<qbb::FMT_IQ2_XS, 8>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
-                        } else {
-                            if (B == 2) expert_fused<qbb::FMT_IQ2_XXS, 2>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
-                            else if (B == 4) expert_fused<qbb::FMT_IQ2_XXS, 4>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
-                            else expert_fused<qbb::FMT_IQ2_XXS, 8>(q, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
-                        }
+                    auto fn = [&, xbd, ybig, B](int rep) -> RepEvents {
+                        auto e = q.submit([&](handler& h) {
+                            // down shape is IQ2_XS; gate/up are IQ2_XXS
+                            if (sd.fmt == qbb::FMT_IQ2_XS) {
+                                if (B == 2) expert_fused_h<qbb::FMT_IQ2_XS, 2>(h, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                                else if (B == 4) expert_fused_h<qbb::FMT_IQ2_XS, 4>(h, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                                else expert_fused_h<qbb::FMT_IQ2_XS, 8>(h, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                            } else {
+                                if (B == 2) expert_fused_h<qbb::FMT_IQ2_XXS, 2>(h, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                                else if (B == 4) expert_fused_h<qbb::FMT_IQ2_XXS, 4>(h, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                                else expert_fused_h<qbb::FMT_IQ2_XXS, 8>(h, Wf, eidsh, (float*)xbd, ybig, sd.K, sd.N);
+                            }
+                        });
+                        return {e, e};
                     };
                     char vname[32];
                     snprintf(vname, sizeof(vname), "fusedB%d", B);
