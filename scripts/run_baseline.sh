@@ -19,6 +19,7 @@
 # Usage: ./run_baseline.sh <model.gguf> [tag]
 #   env: BACKEND=sycl|vulkan (default sycl), REPS=3, BIN=<override>, OUT_DIR=...,
 #        ARM_ORDER="fa_on fa_off ctx2k energy_tg_only energy_pp_only",
+#        BENCH_EXTRA="-ot per_layer_token_embd=CPU" (extra llama-bench args, word-split),
 #        ARM_TIMEOUT=1800, HWMON=<override>, VK_ICD_FILENAMES=<override>
 # Output: $OUT_DIR/<tag>_<backend>_<label>.log / .energy.csv / _stack.txt,
 #         appended rows in $OUT_DIR/baseline_index.csv
@@ -117,7 +118,7 @@ bench() { # <label> <extra llama-bench args...> — logs failures; rc=2 on timeo
   sampler_start "$label"
   local t0 t1 rc
   t0=$(date +%s)
-  timeout "$ARM_TIMEOUT" "$BIN/llama-bench" -m "$MODEL" -r "$REPS" "$@" \
+  timeout "$ARM_TIMEOUT" "$BIN/llama-bench" -m "$MODEL" -r "$REPS" ${BENCH_EXTRA:-} "$@" \
     > >(tee -a "$log") 2>&1 && rc=0 || rc=$?
   t1=$(date +%s)
   sampler_stop
