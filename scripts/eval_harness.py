@@ -4,12 +4,14 @@
 docs/ENGINE-SLICE.md §5 defines what "correctness-verified" means).
 
 PPL measurement path (documented choice, docs/ENGINE-SLICE.md §5.2):
-  llama-perplexity DIRECTLY — it exists in the pinned tree's builds
-  (build-sycl/bin/llama-perplexity for the SYCL arm; the CPU-only
-  build/bin/llama-perplexity, GGML_SYCL=OFF, as the reference arm).
-  Server-logprobs and llama-bench pp-pass alternatives were considered and
-  NOT needed (build-vulkan/bin has no llama-perplexity — Vulkan is not a
-  usable PPL reference on this host; CPU is). Tool semantics grounding:
+  llama-perplexity DIRECTLY — it exists in the pinned tree's build
+  (build-sycl/bin/llama-perplexity). Reference arm = the SAME pinned binary
+  with -ngl 0 (all-tensor CPU path; build-sycl is GGML_CPU=ON). The
+  dedicated CPU-only build/ dir is stale (pre-pin 2026-12-03, fails the
+  qwen4 tokenizer load — see results record) and build-vulkan/bin has no
+  llama-perplexity, so a second build is NOT the reference. Server-logprobs
+  and llama-bench pp-pass alternatives were considered and NOT needed.
+  Tool semantics grounding:
   tools/perplexity/perplexity.cpp @ b12992-1-g0570c9701 — requires
   tokens >= 2*n_ctx (:478-483), scores the second half of each n_ctx window
   (:528-540), per-chunk lines "[i]ppl," (:625-635), final line
@@ -79,8 +81,8 @@ def collect_stamp(extra=None):
     pin = _sh("git -C $HOME/llama.cpp_mainline describe --tags 2>/dev/null")
     if pin:
         st["llama_cpp_pin"] = pin
-    cr = _sh("dpkg-query -W -f='${Version}' compute-runtime 2>/dev/null "
-             "|| dpkg-query -W -f='${Version}' level-zero 2>/dev/null")
+    cr = _sh("dpkg-query -W -f='${Version}' libze-intel-gpu1 2>/dev/null "
+             "|| dpkg-query -W -f='${Version}' compute-runtime 2>/dev/null")
     if cr:
         st["compute_runtime"] = cr
     if extra:
@@ -95,6 +97,34 @@ def _sh(cmd):
         return out.stdout.strip() or None
     except Exception:
         return None
+
+
+_ONEAPI_ENV = None
+
+
+def oneapi_env():
+    """Env delta from sourcing oneAPI setvars.sh (if present), captured once.
+    build-sycl/bin binaries link oneAPI runtime libs (libsvml.so) and fail
+    rc=127 without it — the documented host pitfall (scripts/run_baseline.sh:41-45
+    guards the same source). Off-host / no oneAPI → empty dict (no-op)."""
+    global _ONEAPI_ENV
+    if _ONEAPI_ENV is not None:
+        return _ONEAPI_ENV
+    env = {}
+    sv = "/opt/intel/oneapi/setvars.sh"
+    if os.path.exists(sv):
+        try:
+            p = subprocess.run(
+                ["bash", "-c", f"source {sv} >/dev/null 2>&1; env -0"],
+                capture_output=True, text=True, timeout=120)
+            for item in p.stdout.split("\0"):
+                if "=" in item:
+                    k, v = item.split("=", 1)
+                    env[k] = v
+        except Exception:
+            env = {}
+    _ONEAPI_ENV = env
+    return env
 
 
 def new_record(record_type, status, stamp=None, detail=""):
@@ -225,9 +255,10 @@ def cmd_ppl(args):
     cmd += args.extra
     t0 = time.time()
     print("RUN:", " ".join(cmd), flush=True)
+    run_env = {**os.environ, **oneapi_env()} if oneapi_env() else None
     try:
         p = subprocess.run(cmd, capture_output=True, text=True,
-                           timeout=args.timeout)
+                           timeout=args.timeout, env=run_env)
         wall = time.time() - t0
         out = p.stdout + "\n" + p.stderr
     except subprocess.TimeoutExpired as e:
@@ -284,10 +315,12 @@ def http_post_json(url, payload, timeout=600):
 
 
 def run_greedy(url, prompt, n_predict, seed, timeout):
-    """One greedy completion via legacy /completion (tokens array in resp,
-    tools/server/server-task.cpp:332-336)."""
+    """One greedy completion via legacy /completion. return_tokens:true makes
+    the response carry the raw generated token ids in `tokens`
+    (tools/server/server-schema.cpp:36-37 → server-context.cpp:2139-2141 →
+    server-task.cpp:336); content is compared as a secondary signal."""
     body = {"prompt": prompt, "n_predict": n_predict, "temperature": 0,
-            "seed": seed, "cache_prompt": False}
+            "seed": seed, "cache_prompt": False, "return_tokens": True}
     d = http_post_json(url.rstrip("/") + "/completion", body, timeout=timeout)
     toks = d.get("tokens")
     return {"tokens": toks, "content": d.get("content"),
@@ -322,12 +355,17 @@ def cmd_determinism(args):
               {"runs": runs})
     shas = {r["tokens_sha"] for r in oks}
     cshas = {r["content_sha"] for r in oks}
-    identical = len(shas) == 1 and len(cshas) == 1 and oks[0]["tokens_sha"]
+    identical = (len(shas) == 1 and len(cshas) == 1
+                 and oks[0]["tokens_sha"] is not None)
     if identical:
         add_check(rec, "greedy_determinism", "PASS",
                   f"{len(oks)} repeated greedy runs token-identical "
                   f"(n={oks[0]['n_tokens']}, sha256 {list(shas)[0][:16]}…)",
                   {"tokens_sha256": list(shas)[0], "n_tokens": oks[0]["n_tokens"]})
+    elif oks[0]["tokens_sha"] is None:
+        add_check(rec, "greedy_determinism", "FAIL",
+                  "response carried no token ids (return_tokens not honored?) — "
+                  "determinism unverifiable at token level")
     else:
         add_check(rec, "greedy_determinism", "FAIL",
                   f"greedy runs DIVERGED: {len(shas)} distinct token-shas, "

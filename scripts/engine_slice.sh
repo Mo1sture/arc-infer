@@ -87,7 +87,8 @@ build_args() {
 stamp() {
   local pin cr lz
   pin="$(git -C "$TREE" describe --tags 2>/dev/null || echo unknown)"
-  cr="$(dpkg-query -W -f='${Version}' compute-runtime 2>/dev/null || echo unknown)"
+  # compute-runtime package name matches run_baseline.sh:88 (libze-intel-gpu1)
+  cr="$(dpkg-query -W -f='${Version}' libze-intel-gpu1 2>/dev/null || echo unknown)"
   lz="$(dpkg-query -W -f='${Version}' libze1 2>/dev/null || echo unknown)"
   echo "stack: backend=sycl llama.cpp=$pin compute-runtime=$cr level-zero=$lz kernel=$(uname -r) host=$(hostname) date=$(date -u +%FT%TZ) config=[ctx=$CTX np=1 b=2048 ub=512 mtp=$SLICE_MTP ngl=$SLICE_NGL port=$PORT]"
 }

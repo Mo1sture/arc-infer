@@ -254,14 +254,23 @@ all verified):
   the final line `Final estimate: PPL = %.4lf +/- %.5lf` (perplexity.cpp:640-647).
   The harness parses both.
 - **Vulkan is NOT a usable reference here**: `build-vulkan/bin` has no
-  llama-perplexity (verified by listing, 2026-12-08) — the reference is the
-  **CPU-only build** (also "free of GPU contention", task brief).
+  llama-perplexity (verified by listing, 2026-12-08). The dedicated CPU-only
+  `build/` directory is ALSO unusable as-is: configured 2026-12-03 (pre-pin
+  0570c9701 of 2026-12-04) and fails at model load with "unknown
+  pre-tokenizer type: 'qwen4'" (stale-tree artifact, recorded
+  results/2026-12-08-engine-slice/). The reference arm is therefore the
+  **same pinned build-sycl binary with `-ngl 0`** — all tensors on the
+  ggml-cpu backend (build-sycl is configured GGML_CPU=ON,
+  build-sycl/CMakeCache.txt), same pin, same tokenizer, backend-only delta.
+  This is strictly cleaner than a second build: the comparison isolates the
+  SYCL device path vs the CPU path with zero version confound, and it is
+  free of GPU contention (task brief).
 
 Protocol: same fixture, same `-c/-b/--chunks`, same `-ot`, `-fa off` on BOTH
 arms (FA-off keeps both backends on their shared non-FA path — FA kernels
 differ per backend and would confound the numerics comparison; the FA-on
-serving path is covered by §5.1/§5.3 instead), differing ONLY in binary +
-`-ngl 99` (SYCL) vs `-ngl 0` (CPU reference).
+serving path is covered by §5.1/§5.3 instead), differing ONLY in `-ngl 99`
+(SYCL device) vs `-ngl 0` (CPU reference) on the same binary.
 
 **Tolerance (documented, pre-registered):** PASS iff
 `|PPL_sycl − PPL_cpu| / PPL_cpu ≤ 0.02` (2% relative) on the final estimate,
@@ -365,9 +374,11 @@ run_baseline.sh v3 preflight kept). Sequence that keeps t/s measurements clean
 
 - **MTP is expected net-negative on stock** — recorded, not fixed here (§3.3,
   §5.3). The acceptance sample is a baseline for the fused draft-verify item.
-- **PPL reference is CPU-only** — Vulkan has no llama-perplexity build (§5.2);
-  a Vulkan PPL arm would need a server-logprobs path (documented alternative,
-  not run).
+- **PPL reference is CPU-path, not a separate build** — Vulkan has no
+  llama-perplexity and the dedicated `build/` dir is stale (pre-pin, fails
+  qwen4 tokenizer load); the reference is `-ngl 0` on the SAME pinned binary
+  (§5.2, updated after the host run exposed the stale build — recorded in
+  results/2026-12-08-engine-slice/).
 - **CPU PPL is slow on this host** (3 vCPU, mmap thrash potential) — bounded
   timeout + documented fallback (§5.2); wall time is part of the record.
 - **PPL runs with `-fa off`** by design (§5.2) — they verify weights/math/
