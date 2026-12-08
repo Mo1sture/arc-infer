@@ -272,6 +272,26 @@ reclaimed post-confirmation: val-split GGUFs (26.7 GB, disk 98%→87%);
 reproduce with `scripts/val_split_ple.py` + `scripts/recast_ple_conv1d.py`
 (~10 min total).
 
+### Round 6 addendum — host-recovery re-measure (2026-12-08T07:28Z): host
+still degraded; CPU-side, NOT RAM
+
+Idle-host UD re-measure (campaign fa_on arm, stock binary, nothing else
+running): **tg128 5.70 ± 0.31, pp512 463.94 ± 21.36** — below the morning
+control (8.07 / 472.4) and 5–6× under the recorded healthy baseline
+(30.4–35.8 / 673.5). Diagnostics stamped: pgmajfault delta during run =
+**0** (refault storm ruled out as the cause — the morning's RAM pressure
+was a symptom, not the driver); cpuinfo pinned 806.400 MHz pre AND post;
+`sha256sum` 1 GB probe = 16.15 s real / 8.71 s user (**64 MB/s, ~54% CPU
+utilization** — 5–10× under any sane x86 single-core rate; the real>user
+gap fits cgroup quota throttling); /proc/stat steal delta 3.4% of total
+(cumulative 781,923 ticks); no cpufreq sysfs in guest (QEMU, hypervisor
+flag set). Verdict: the vCPUs genuinely run ~806 MHz-class slow and/or are
+quota-throttled — **host-side** (KVM host governor/power cap, other-VM
+contention, or the VM's cpu.max quota). Action belongs to the KVM host
+owner; until recovered, absolutes on this stack are depressed 2–6× and only
+same-window ratios are valid. The recast confirmation (Round 6) stands —
+its VAL/UD comparison was same-window back-to-back.
+
 ## Implications (independent of final root cause)
 
 1. **Quant co-design (open PLAN item):** the bytes axis (+8.3% VAL traffic) is

@@ -5,7 +5,11 @@ bf16 GEMV dispatch gap on ple_conv1d — not quant-tier kernel immaturity) AND
 recast **CONFIRMED end-to-end** (Round 6: tg128 0.97→6.82 t/s same-day =
 7.0×, 84.5% of UD control; host degradation — 806 MHz vCPU cap + PLE mmap
 refaults — depresses absolutes 2–4×, re-measure after recovery). Remaining
-outbound: host-recovery re-measure + upstream bug-report link.
+outbound: upstream bug-report filing (BLOCKED on expired github PAT — draft
+approved, docs/UPSTREAM-BF16-GEMV-GATE.md). Host-recovery re-measure DONE
+2026-12-08T07:28Z: host still degraded, CPU-side (idle UD tg 5.70, zero
+majflt, 806.4 MHz cpuinfo, sha256 64 MB/s, ~54% CPU util) — investigation
+doc Round 6 addendum; ratios stand, absolutes await the host fix.
 Opened 2026-12-07 by the user: *"is there a world where this quant of qwen4
 isn't optimal for the hardware? should that be investigated?"* Extended
 2026-12-08 (user): *"if an off-the-shelf engine with a custom quant produced
