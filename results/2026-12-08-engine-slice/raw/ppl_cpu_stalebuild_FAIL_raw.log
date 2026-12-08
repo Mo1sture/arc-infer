@@ -1,0 +1,10 @@
+$ ~/llama.cpp_mainline/build/bin/llama-perplexity -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -f ~/arc-infer-engine-slice/scripts/tests/fixtures/ppl_sample.txt -c 512 -b 512 --chunks 2 --ppl-output-type 0 --no-warmup -ngl 0 -ot per_layer_token_embd=CPU -fa off
+wall_s=2.9 rc=1
+
+0.00.938.589 E llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'
+0.00.938.605 E llama_model_load_from_file_impl: failed to load model
+0.00.938.666 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to load model
+0.01.144.559 E llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'
+0.01.144.581 E llama_model_load_from_file_impl: failed to load model
+0.01.144.591 E cmn  common_init_: failed to load model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.01.144.599 E llama_perplexity: unable to load model

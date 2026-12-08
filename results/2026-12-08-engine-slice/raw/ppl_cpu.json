@@ -1,0 +1,45 @@
+{
+  "record_type": "engine_slice_ppl",
+  "schema_version": "1.0",
+  "status": "PASS",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-08T17:34:02Z",
+    "kernel": "7.0.0-44-generic",
+    "llama_cpp_pin": "b12992-1-g0570c9701",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "arm": "cpu-reference-ngl0"
+    }
+  },
+  "checks": [
+    {
+      "name": "run",
+      "status": "PASS",
+      "detail": "rc=0 wall=52.0s",
+      "numbers": {
+        "wall_s": 52.0
+      }
+    },
+    {
+      "name": "ppl_parse",
+      "status": "PASS",
+      "detail": "tokens_in_file=None chunks_parsed=2",
+      "numbers": {
+        "final_ppl": 1.1028,
+        "final_unc": 0.02427,
+        "chunks": {
+          "1": 1.1029,
+          "2": 1.1028
+        },
+        "n_tokens": null
+      }
+    },
+    {
+      "name": "ppl_sanity",
+      "status": "PASS",
+      "detail": "PPL 1.1028 within sanity bounds"
+    }
+  ],
+  "detail": "arm=cpu-reference-ngl0 bin=~/llama.cpp_mainline/build-sycl/bin/llama-perplexity ctx=512 batch=512 chunks=2 ngl=0 fa=off PPL=1.1028\u00b10.02427"
+}

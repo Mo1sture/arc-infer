@@ -1,0 +1,39 @@
+{
+  "record_type": "engine_slice_smoke",
+  "schema_version": "1.0",
+  "status": "PASS",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-08T17:09:32Z",
+    "kernel": "7.0.0-44-generic",
+    "llama_cpp_pin": "b12992-1-g0570c9701",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "url": "http://127.0.0.1:8100"
+    }
+  },
+  "checks": [
+    {
+      "name": "non_stream",
+      "status": "PASS",
+      "detail": "148 chars in 1.7s; usage={'completion_tokens': 32, 'prompt_tokens': 5, 'total_tokens': 37, 'prompt_tokens_details': {'cached_tokens': 0}}",
+      "numbers": {
+        "chars": 148,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 5,
+          "total_tokens": 37,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "stream",
+      "status": "PASS",
+      "detail": "32 token deltas streamed in 1.0s"
+    }
+  ],
+  "detail": "smoke vs http://127.0.0.1:8100: non-stream OK, 32 stream deltas"
+}

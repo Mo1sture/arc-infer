@@ -1,0 +1,39 @@
+{
+  "record_type": "engine_slice_compare",
+  "schema_version": "1.0",
+  "status": "PASS",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-08T17:36:25Z",
+    "kernel": "7.0.0-44-generic",
+    "llama_cpp_pin": "b12992-1-g0570c9701",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "a": "records/ppl_sycl.json",
+      "b": "records/ppl_cpu.json"
+    }
+  },
+  "checks": [
+    {
+      "name": "ppl_delta",
+      "status": "PASS",
+      "detail": "PPL a=1.1030 b=1.1028 rel_delta=0.0002 tol=0.02",
+      "numbers": {
+        "ppl_a": 1.103,
+        "ppl_b": 1.1028,
+        "rel_delta": 0.00018,
+        "tol": 0.02
+      }
+    },
+    {
+      "name": "per_chunk_delta",
+      "status": "PASS",
+      "detail": "2 shared chunks, worst rel delta 0.0005 at chunk 1 (tol 0.02)",
+      "numbers": {
+        "worst_rel_delta": 0.00054,
+        "worst_chunk": 1
+      }
+    }
+  ],
+  "detail": "PPL vs reference: a=records/ppl_sycl.json (1.1030) b=records/ppl_cpu.json (1.1028) rel=0.0002 tol=0.02 -> PASS"
+}
