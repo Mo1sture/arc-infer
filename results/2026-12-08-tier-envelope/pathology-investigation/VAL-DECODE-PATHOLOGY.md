@@ -165,17 +165,36 @@ raw UD debug log `round3_ud_debug.log`, 883,580 lines):
    #2 output q6_K (335 MB, same shape proven fast as q5_K in UD — type
    kernel swap); #3 ssm_out q5_K (166 MB); #4 hc q8_0-plain path (189 MB).
 
-## Round 4 (in flight): single-role CPU-offload probes + instrumented rebuild
+## Round 4 results (2026-12-08T04:36Z, complete) — suspects #2/#3/#4 eliminated
 
-Probes (`~/kernel-lab/role_probes.sh`, tg128 REPS=1 `-p 0`, baseline band
-~1.1–1.3 t/s): move ONE role group to CPU per run; a role whose device path
-is pathological (>PCIe+split cost) shows decode FASTER with it on CPU.
-Split overhead (~7–45 ms/boundary, measured round 2) contaminates multi-op
-probes — `^output\.weight` (1 op/tok) is the clean discriminator for #2;
-multi-op probes are directional only. If inconclusive: instrument ggml-sycl
-with opt-in per-op device timing (env-gated queue.wait + per-op µs logging),
-rebuild backend, re-run both models → exact per-role ms table (doubles as
-the production-kernel-rate dataset for the co-design memo).
+Single-role CPU-offload probes (tg128 REPS=1, `-p 0`; same-session baseline
+~1.1–1.3 t/s; logs `roleprobe_*.log` on host):
+
+| probe | role(s) moved to CPU | tg128 |
+|---|---|---|
+| out | `^output.weight` (q6_K logits, 1 op/tok) | 0.62 |
+| ssmout | ssm_out ×30 (q5_K) | 0.60 |
+| attnqkv | attn q/k/v ×10 (q5_K) | 0.72 |
+| shexp | shared experts ×120 (q5_K) | 0.49 |
+| hcup | hc_up ×80 (q8_0 plain path) | 0.47 |
+
+No role got faster on CPU — every probe landed ~2× SLOWER than baseline,
+within ~1.5× of each other. Reading: any `-ot` CPU placement incurs a large
+COMMON graph-partition penalty (~700 ms/token even for a 1-op move — far
+above round-2's 7–45 ms/op split estimate; the penalty scales with the
+reconfigured graph, not op count), and role-specific device cost is a
+second-order signal on top. No probe shows the signature of a >300 ms device
+pathology being removed (that would appear as a probe clearly faster than
+its siblings). Suspects #2 (output q6_K), #3 (ssm_out q5_K), #4 (hc
+q8_0-plain) eliminated as sole causes with medium-high confidence;
+**#1 (iq3-family expert mul_mat_id, 432 MB/tok) stands** — the only hot
+role unique to VAL and the one whose CPU probe was penalty-dominated
+(ot_exps: 0.16).
+
+Caveat: round-3 profiles were top-60-capped — output.weight lines may be
+absent from the diff; uncapped re-dump + kernel-path string diff on the raw
+logs in flight (host: /tmp/forensic.sh → *_op_profile_full.txt) to close
+that gap before final verdict.
 
 ## Implications (independent of final root cause)
 
