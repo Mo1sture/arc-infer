@@ -70,7 +70,12 @@ Microbenchmarks on real silicon, all with versions pinned:
       and `[opencl:gpu:1]` (OpenCL NEO 26.40.40196.15) — same device, two device
       selectors; `ggml-opencl` still in the b12992 tree (default OFF, Adreno-
       focused — generic Intel path needs verification); raw LZ via libze-dev
-      1.34.0 (docs/MODEL.md §Runtime paths).
+      1.34.0 (docs/MODEL.md §Runtime paths). VERDICT 2026-12-08 (measured,
+      55 configs × 2 selectors, results/2026-12-07-gemv-roofline.md):
+      **Level Zero** — 3.8–5.1× OpenCL on the dominant routed-expert gather,
+      1.2–2.5× on projections, 3.3× lower launch overhead (12.3 vs 40.5 µs),
+      lower variance; OCL ties only on large plain streams; no UR/LZ blocker on
+      any kernel. Item stays open pending raw-LZ + ggml-OpenCL paths.
 - [ ] GEMV/GEMM DPAS shapes for **Qwen4-35B-A3B** (target per 2026-12-07 decision;
       dims/quant roles grounded in docs/MODEL.md): routed-expert GEMV dominates —
       gate/up [2048→512]×256 experts top-8 + down [512→2048] (IQ2_XXS/IQ2_XS),
@@ -81,6 +86,12 @@ Microbenchmarks on real silicon, all with versions pinned:
       No MXFP4 chasing: BMG has no native BDPAS (triton-xpu #5634, closed as
       "not worth the effort"). Measure per-role active-byte traffic + achieved
       effective bandwidth vs 224 GB/s (docs/MODEL.md §Roofline framework).
+      STATUS 2026-12-08: decode shape matrix MEASURED (exact GGML dequant all
+      8 formats, 22/22 correctness PASS; results/2026-12-07-gemv-roofline.md):
+      per-role 40.6–159.8 GB/s (18–71% of roofline); decode weight-traffic-
+      bound at current kernel rates (implied 33.4 t/s ≈ llama.cpp measured);
+      3.7× headroom via kernel engineering. Remaining: prefill-side GEMM
+      shapes; feeds the XeTLA/oneDNN item below.
 - [ ] XeTLA / oneDNN GPU GEMM evaluation vs hand-rolled DPAS kernels.
 - [ ] Decode fusion prototypes: RMSNorm+proj, activation+proj, residual adds; measure
       kernel-launch overhead vs fused paths (the B70 handoff's diagnosed 8–9x gap).
@@ -100,7 +111,9 @@ Microbenchmarks on real silicon, all with versions pinned:
       instrumentation. Head confirmed present (nextn_predict_layers=1; nextn.*
       Q4_K/F32 tensors). Baseline context: stock llama-server draft-mtp measured
       net-negative (results/2026-12-07-baseline.md §MTP) — draft forwards must
-      not re-stream weights.
+      not re-stream weights. Amortization probe measured 2026-12-08: fused
+      shared-expert reads give 4.73×/token at B=8 (IQ2_XS down; 4.30× at B=4);
+      gate/up B=8 hits a fixable local-memory wall (results-doc follow-up F2).
 
 - [ ] Quant-format co-design study (opened 2026-12-07, user: "is this quant
       optimal for the hardware?"): IQ2-family formats are dequant-hostile on
@@ -119,6 +132,12 @@ Microbenchmarks on real silicon, all with versions pinned:
       MiB/token vs VAL 2095.8 MiB (+8.3%); implied 58.5–81.6 GB/s at measured
       t/s = ≤36% of roofline → decode is dequant/launch-bound, not bandwidth-
       bound — supports the co-design hypothesis pending microbench confirmation.
+      Microbench evidence 2026-12-08: dequant is NOT the primary limiter (IQ2
+      family +0–12% tax; Q6_K +27–36% worst; int8-accum +5–9% on Q8_0) —
+      memory pattern/occupancy dominate (most roles 18–33% of roofline).
+      Tier-A rows measured: IQ3_S 37.9–41.6 GB/s (16.9–18.6%), Q5_K ssm_out
+      79.0 (35.3%). System-level tier envelope (b): VAL-APEX campaign in
+      flight.
 
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),
