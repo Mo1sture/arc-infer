@@ -1,0 +1,67 @@
+== start 2026-12-08T15:43:19Z ==
+== phase 1/3: MTP probe (SYCL server, bounded) ==
+== MTP probe: with draft-mtp ==
+[mtp_on] prompt: 11 tok in 361 ms = 30.5 t/s
+[mtp_on] decode: 256 tok in 18770 ms = 13.6 t/s
+== MTP probe: control (no spec) ==
+[mtp_off] prompt: 11 tok in 228 ms = 48.2 t/s
+[mtp_off] decode: 256 tok in 7572 ms = 33.8 t/s
+== phase 2/3: Vulkan campaign (ctx2k LAST, ARM_TIMEOUT=900) ==
+preflight ok: GPU visible to vulkan
+power: enabled (/sys/class/drm/card1/device/hwmon/hwmon0)
+stack: backend=vulkan llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T15:45:03Z icd=/usr/share/vulkan/icd.d/intel_icd.json
+	deviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+	deviceName         = Intel(R) Arc(tm) Pro B50 Graphics (BMG G21)
+	driverName         = Intel open-source Mesa driver
+== bench energy_tg_only (vulkan): -ngl 99 -fa 1 -p 0 -n 512 (timeout 900s) ==
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) Pro B50 Graphics (BMG G21) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |           tg512 |         40.18 ± 0.14 |
+
+build: 0570c9701 (12993)
+exit=0 wall_s=69 end_epoch=1796744772
+== bench energy_pp_only (vulkan): -ngl 99 -fa 1 -p 512 -n 0 (timeout 900s) ==
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) Pro B50 Graphics (BMG G21) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |           pp512 |        600.79 ± 7.91 |
+
+build: 0570c9701 (12993)
+exit=0 wall_s=35 end_epoch=1796744807
+== bench fa_on (vulkan): -ngl 99 -fa 1 -p 512 -n 128 (timeout 900s) ==
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) Pro B50 Graphics (BMG G21) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |           pp512 |        611.97 ± 8.45 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |           tg128 |         40.15 ± 0.11 |
+
+build: 0570c9701 (12993)
+exit=0 wall_s=40 end_epoch=1796744847
+== bench fa_off (vulkan): -ngl 99 -fa 0 -p 512 -n 128 (timeout 900s) ==
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) Pro B50 Graphics (BMG G21) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   0 |           pp512 |       582.70 ± 47.45 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   0 |           tg128 |         40.08 ± 0.12 |
+
+build: 0570c9701 (12993)
+exit=0 wall_s=40 end_epoch=1796744887
+== bench ctx2k (vulkan): -ngl 99 -fa 1 -p 2048 -n 512 (timeout 900s) ==
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) Pro B50 Graphics (BMG G21) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |          pp2048 |        680.84 ± 2.29 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |           tg512 |         39.72 ± 0.30 |
+
+build: 0570c9701 (12993)
+exit=0 wall_s=78 end_epoch=1796744965
+done — raw logs + energy CSVs in ~/arc-infer-baseline (tag: qwen4-35b-a3b-ud-iq2_xxs_postreboot, backend: vulkan)
+== phase 3/3: collect (tag-scoped, both backends) ==
+wrote ~/arc-infer-baseline/summary_20261208.md (10 arms) and ~/arc-infer-baseline/summary_20261208.csv (16 rows)
+== end 2026-12-08T15:49:25Z ==
