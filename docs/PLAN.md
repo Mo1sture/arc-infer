@@ -173,6 +173,16 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
 - [ ] Weight artifact + converter (HF → engine format; **GGUF-compatible decided
       2026-12-08**: UD-style split topology — PLE-isolated part-2 + exact
       `split.*` KV types; ship dispatch-coverage vetting per memo rec #5).
+      > **2026-12-08 status (artifact-first scope, PR #26):** gate tooling
+      > LANDED — `scripts/gguf_validate.py` (loader-contract validator,
+      > C1-C12) + `scripts/vet_dispatch_coverage.py` (memo rec #5 gate,
+      > rules-as-data) + `docs/CONVERTER.md` (pipeline design) + first real
+      > report `results/converter-vetting/ud-iq2_xxs_vetting_20261208.md`
+      > (gate #1 VALID 19/0/0 on the real UD split set; gate #2
+      > PASS-CONDITIONAL: 67 role classes, 0 GAP, 50 UNMEASURED = knowledge
+      > gap to fill, not a defect). 41/41 fixture tests. HF→GGUF conversion
+      > itself stays open pending source weights (artifact-first decision
+      > above).
 - [ ] Single-stream decode + chunked prefill for **Qwen4-35B-A3B** (UD-IQ2_XXS
       baseline target; retargeted 2026-12-08 — the Qwen3.8-27B GGUF is off-host)
       on B50, correctness-verified (perplexity vs reference), MTP drafting enabled.
@@ -235,3 +245,12 @@ in-repo.
   **Qwen4-35B-A3B** (Qwen3.8-27B GGUF is off-host; Phase 2 text updated in
   place). Quality axis (per-tier perplexity) stays open. Phase 2 kickoff =
   fresh session with resume prompt (user's phase-boundary pattern).
+- **2026-12-08 — Phase 2 kickoff (user)**: converter proceeds **artifact-first**
+  (build validator + dispatch-coverage vetting + design against the on-disk
+  UD-IQ2_XXS artifact; HF source weights pending — not on host, 32G free).
+  Upstream bf16-GEMV bug-report filing **deferred** (user; needs fresh PAT).
+  Post-guest-reboot baseline re-measure recorded (results/
+  2026-12-08-postreboot-baseline/, PR #25): reboot did NOT clear the CPU-side
+  degradation — tg128 6.51 ± 0.41 = 18% of healthy 35.8; Vulkan arms + MTP
+  probe held pending user decision (complete record now vs re-run after the
+  KVM host is genuinely fixed).
