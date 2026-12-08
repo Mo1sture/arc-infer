@@ -1,0 +1,97 @@
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index 6fd21909a..8db729ef6 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -28,6 +28,7 @@
+ #include <vector>
+ #include <cmath>
+ #include <cstring>
++#include <chrono>
+ #include <iostream>
+ #include <fstream>
+ #include <stdio.h>
+@@ -6773,6 +6774,76 @@ static int ggml_sycl_try_gdn_cache_fusion(const ggml_cgraph * cgraph, int node_i
+     return skip;
+ }
+ 
++// ---------------------------------------------------------------------------
++// GGML_SYCL_OPTIME: opt-in per-op device timing (env GGML_SYCL_OPTIME=1).
++//
++// v2 (drain-based): the v1 empty-event bracket measured ~0 for every op on
++// this stack (dpct default_queue events do not order behind the op's kernels),
++// so each node's dispatch is wrapped in two queue drains:
++//   ctor: queue.wait_and_throw() (queue empty = all prior work done) -> t0
++//   dtor: queue.wait_and_throw() (this node's work done)             -> t1
++// and (t1-t0) is logged as the node's microseconds. This serializes the queue
++// per op; the window includes host kernel-launch (~10-20us) plus two drain
++// wakes (~20-40us each) per op -- ops with >=100us device work are measured
++// with <=10-20% bias; trivial ops show a ~50-70us floor. Zero behavior change
++// when the env var is unset. One stderr line per node:
++//   [SYCL][OPTIME] op=<op> s0=<src0 name> t=<src0 type> s0ne=... dnne=... us=<uS>
++// ---------------------------------------------------------------------------
++struct ggml_sycl_optime_guard {
++    ggml_backend_sycl_context * ctx;
++    ggml_tensor * node;
++    bool enabled;
++    std::chrono::steady_clock::time_point t_start;
++
++    explicit ggml_sycl_optime_guard(ggml_backend_sycl_context * c, ggml_tensor * n)
++            : ctx(c), node(n) {
++        static const bool env_on = [] {
++            const char * env = getenv("GGML_SYCL_OPTIME");
++            const bool on = env != nullptr && env[0] == '1';
++            if (on) {
++                fprintf(stderr, "[SYCL][OPTIME] per-op device timing ENABLED (drain-based, serialized)\n");
++            }
++            return on;
++        }();
++        enabled = env_on;
++        if (enabled) {
++            try {
++                ctx->stream()->wait_and_throw();
++                t_start = std::chrono::steady_clock::now();
++            } catch (const sycl::exception & e) {
++                enabled = false;
++                fprintf(stderr, "[SYCL][OPTIME] drain-begin error on op=%s: %s\n",
++                        ggml_op_name(node->op), e.what());
++            }
++        }
++    }
++
++    ~ggml_sycl_optime_guard() {
++        if (!enabled) {
++            return;
++        }
++        try {
++            ctx->stream()->wait_and_throw();
++            const std::chrono::steady_clock::time_point t_end = std::chrono::steady_clock::now();
++            const long long us = std::chrono::duration_cast<std::chrono::microseconds>(t_end - t_start).count();
++            ggml_tensor * s0 = node->src[0];
++            if (s0 != nullptr) {
++                fprintf(stderr,
++                        "[SYCL][OPTIME] op=%s s0=%s t=%s s0ne=%ld,%ld,%ld,%ld dnne=%ld,%ld,%ld,%ld us=%lld\n",
++                        ggml_op_name(node->op), s0->name, ggml_type_name(s0->type),
++                        (long) s0->ne[0], (long) s0->ne[1], (long) s0->ne[2], (long) s0->ne[3],
++                        (long) node->ne[0], (long) node->ne[1], (long) node->ne[2], (long) node->ne[3], us);
++            } else {
++                fprintf(stderr, "[SYCL][OPTIME] op=%s s0=- t=- s0ne=- dnne=- us=%lld\n",
++                        ggml_op_name(node->op), us);
++            }
++        } catch (const sycl::exception & e) {
++            fprintf(stderr, "[SYCL][OPTIME] error timing op=%s: %s\n",
++                    ggml_op_name(node->op), e.what());
++        }
++    }
++};
++
+ static void ggml_backend_sycl_graph_compute_impl(ggml_backend_sycl_context * sycl_ctx, ggml_cgraph * cgraph) {
+     ggml_sycl_conv_window_match conv_window;
+     for (int i = 0; i < cgraph->n_nodes; i++) {
+@@ -6783,6 +6854,7 @@ static void ggml_backend_sycl_graph_compute_impl(ggml_backend_sycl_context * syc
+         if ((node->flags & GGML_TENSOR_FLAG_COMPUTE) == 0) {
+             continue;
+         }
++        ggml_sycl_optime_guard optime_guard(sycl_ctx, node);
+ 
+         // Run the window and cache updates at the convolution.
+         if (conv_window.concat == nullptr && node->op == GGML_OP_CONCAT &&

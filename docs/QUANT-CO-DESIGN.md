@@ -1,146 +1,228 @@
-# Quant-format co-design study — recommendation memo (DRAFT)
+# Quant-format co-design study — recommendation memo
 
-Status: **draft 2026-12-08T05:00Z** — qualitative findings final; per-role
-production-kernel tables PENDING the instrumented rebuild
-(deleg_aa9281b2 → `results/2026-12-08-tier-envelope/pathology-investigation/`).
-Opened 2026-12-07 by the user's question: *"is there a world where this quant
-of qwen4 isn't optimal for the hardware? should that be investigated?"*
-Feeds: open decision #2 (weight format), Phase 2 converter design, Phase 3
-INT4/INT3 tiers.
+Status: **FINAL-DRAFT 2026-12-08T06:30Z.** Root cause RESOLVED (per-op device
+timing: bf16 GEMV dispatch gap on ple_conv1d — not quant-tier kernel
+immaturity). Outbound: recast confirmation bench (in flight, numbers to be
+appended) + host-baseline recovery re-measure (host anomalously depressed
+2–4× today: 806 MHz vCPU cap + PLE mmap refaults).
+Opened 2026-12-07 by the user: *"is there a world where this quant of qwen4
+isn't optimal for the hardware? should that be investigated?"* Extended
+2026-12-08 (user): *"if an off-the-shelf engine with a custom quant produced
+with arc xmx hardware capability in mind would be the solution, rather than
+building and maintaining an engine… how much faster can we get than the ~30
+tps UD is getting?"* → §6, §7. Feeds: open decision #2 (weight format /
+engine base), Phase 2 converter design, Phase 3 INT4/INT3 tiers.
 
-## TL;DR (answer so far)
+## TL;DR (final shape)
 
-Yes — and the axis is not the one the quant labels suggest. On this stack the
-**bytes/token axis is nearly irrelevant (±8%)** while the **per-format
-production-kernel maturity axis varies 10–40×**. The on-disk "higher-quality"
-variant (VAL-APEX-MiniPlus-V3, IQ3_S/IQ3_XXS experts, ~3.45 bpw) decodes
-**10–15× slower** than the lower-precision UD-IQ2_XXS variant (~2.65 bpw)
-despite carrying only +8.3% per-token weight traffic — same architecture,
-same shapes, same placement, same graph op counts, same kernel-path
-selection. The pathology investigation eliminated every structural
-explanation with stamped evidence; the residual explanation is
-type-specific kernel implementation speed (verdict + exact per-role numbers
-pending the instrumented rebuild).
+The bytes/token axis is nearly irrelevant (±8.3% UD vs VAL). The 10–15×
+decode gap was **not** tier-wide kernel immaturity — it was **one bf16 GEMV
+dispatch gap**: `blk.1.ple_conv1d.weight` ([4,1,8192], 64 KB) runs 637
+ms/token in VAL's bf16 form (83.9% of device time) vs 0.48 ms for UD's f16
+twin of the identical shape — a **1319× dispatch pathology** because the
+ggml-sycl GEMV fast-path chain (ggml-sycl.cpp:5256–5271) is gated on
+`src0->type == GGML_TYPE_F16`; non-contiguous bf16 weights fall to a generic
+per-element path. The iq3-family experts — the ranked suspect #1 — measure
+**healthy** (19.0 vs 15.5 ms/tok = 1.23×, matching the +8.3% byte delta;
+19–24 GB/s implied). VAL-minus-ple_conv1d ≈ UD's total: every other role
+already runs at UD-class rates. A 4-byte type recast (confirmation in flight)
+should restore VAL to UD-class decode on the stock stack.
 
-Practical consequences (draft):
-- **Stock-stack serving on B50 today:** the UD configuration (IQ2-family
-  experts + Q4_K/Q8_0 dense roles) is the proven-fast configuration; IQ3-tier
-  expert formats are a 10–15× decode tax on this stack regardless of their
-  quality/size tradeoff.
-- **arc-infer engine:** format choice should be driven by OUR kernel support
-  matrix, not by GGUF quant labels. kernel-lab shows IQ3_S shapes are capable
-  of 37.9–41.6 GB/s (17–19% of roofline) with our own kernels — i.e., with
-  engine-native dequant-GEMM the tier choice is free again, and the quant
-  decision becomes a pure bytes-vs-quality tradeoff.
-- **Converter (Phase 2):** must emit UD-style split topology (body part +
-  PLE-only part-2) with loader-exact `split.*` KV keys (types documented in
-  the surgery reference); weight formats must ship with per-format production
-  AND engine-kernel benchmarks.
-- **Repack experiment (item c, IQ2→DP4A-friendly blocks): DEPRIORITIZE** —
-  its premise (dequant dominance) was not confirmed: IQ2-family dequant tax
-  is 0–12% (kernel-lab); the dominant term is kernel path/occupancy, which
-  repacking does not address. Revisit only if the instrumented tables show
-  dequant-bound roles.
+What survives as the real co-design finding: **format support ≠ format
+speed** — dispatch coverage is shape-class-aware, and only per-op production
+timing reveals it (six hours of byte-budget forensics ranked suspects by
+bytes; the killer was a 64 KB latency bug, invisible to every bytes-ranked
+test). The production-kernel-rate matrix (§5) is the tool that fixes this —
+it is both the quant-vetting allowlist and the engine's kernel priority list.
 
 ## Evidence
 
-### 1. Bytes axis (small)
+### 1. Bytes axis (small) — docs/QWEN4-SEMANTICS.md
 
-docs/QWEN4-SEMANTICS.md (merged 2026-12-07): per-token active-weight traffic
-UD-IQ2_XXS 1936.1 MiB vs VAL-APEX 2095.8 MiB = **+8.3%**. Expert top-8 =
-6.44 MiB/layer (UD) vs ~10.8 MiB/layer (VAL, IQ3 family) — the tier difference
-is real but second-order.
+Per-token active-weight traffic: UD-IQ2_XXS 1936.1 MiB vs VAL-APEX 2095.8
+MiB = **+8.3%**. Expert top-8: 6.44 MiB/layer (UD, iq2) vs ~10.8 MiB/layer
+(VAL, iq3 family).
 
-### 2. System-level tier envelope (campaigns 2026-12-07/08, stamped)
+### 2. System-level tier envelope (stamped campaigns 2026-12-07/08)
 
-| tier | tg128 fa_on | tg128 fa_off | tg512@2k | pp512 | pp2048 | tok/J (tg arm) |
+| tier | tg128 fa_on | tg128 fa_off | tg512@2k | pp512 | pp2048 | tok/J |
 |---|---|---|---|---|---|---|
 | UD-IQ2_XXS (SYCL) | 35.8 ± 0.9 | 30.1 | 33.5 ± 1.8 | 673.5 ± 7.1 | 789.4 ± 1.9 | ~0.96 |
 | VAL-APEX IQ3 (SYCL) | 3.01 ± 0.46 | 3.00 ± 0.02 | 2.91 ± 0.05 | 515.6 ± 24.7 | 609.3 ± 11.5 | — |
-| VAL-APEX (server path) | 0.50 t/s | — | — | — | — | — |
+| VAL-APEX (server) | 0.50 t/s | — | — | — | — | — |
 
-Prefill degrades mildly (1.2–1.4×); decode collapses (10–15×). Context-length
-independent (tg128 ≈ tg512@2k) → not a KV/QSA-size effect.
+Context-length independent → not KV/QSA-size. (Host-state note: re-measures
+on 2026-12-08 under the 806 MHz vCPU cap + PLE refault anomaly gave UD 8.06–
+8.89 t/s and VAL 0.97 — both depressed 2–4×; ratios, not absolutes, are the
+valid comparisons until the host recovers.)
 
-### 3. Pathology investigation (summary — full record in
-results/2026-12-08-tier-envelope/pathology-investigation/VAL-DECODE-PATHOLOGY.md)
+### 3. Pathology investigation — RESOLVED (full record:
+results/2026-12-08-tier-envelope/pathology-investigation/)
 
-Nine hypotheses tested; eliminated with stamped evidence: PLE placement via
-`-ot`; host/disk streaming (majflt ~1/s, RSS 392 MB during decode); fused-op
-CPU fallback (disabled in both models); GGUF file topology (UD-style re-split
-surgery → 1.81 t/s, no recovery); weight placement/overflow (`-lv 4`:
-identical CPU_Mapped footprints, VAL body fully device-resident); hparams
-(36/39 `qwen4exp.*` KV identical); backend support/gating (runtime masks all
-on; dispatch gates identical for IQ2/IQ3 families); op volume (debug-log
-census: per-token op counts identical to 2 decimals; kernel-path selection
-string counts identical); env-knob path selectors (5 knobs, all converge on
-the same 1.08–1.30 t/s band). Single-role CPU-offload probes: every move
-~2× slower — a COMMON graph-partition penalty (~700 ms/token even for 1-op
-moves) swamps role signal; no >300 ms device pathology signature on output
-q6_K / ssm_out q5_K / attn q5_K / shared q5_K / hc q8_0-plain.
+Nine structural hypotheses eliminated with stamped evidence (placement, IO,
+fused-ops, file topology, hparams, backend gating, op volume, env knobs,
+-op role probes — each test + verdict in VAL-DECODE-PATHOLOGY.md). The
+missing measurement was per-op device time: GGML_SYCL_DEBUG census carries
+no durations, and no GGML_PERF exists in this tree → **GGML_SYCL_OPTIME
+instrumented rebuild** (per-node queue-drain timing, +73 lines, zero change
+when unset; v1 empty-event bracketing failed — dpct default_queue events do
+not order behind submitted kernels on oneAPI 2026.1 — preserved as evidence).
+Verdict (optime/FINDINGS.md, high confidence on attribution):
 
-**Remaining suspects (ranked):** #1 iq3_s/iq3_xxs expert `mul_mat_id`
-(432 MB/token, 120 calls/token — the only hot role unique to VAL; ~1.4 GB/s
-effective would exactly fit the observed 333–560 ms/token); #2 output.weight
-q6_K [2048→248320] (335 MB); #3 ssm_out q5_K (166 MB); #4 hc q8_0-plain path
-(189 MB). **Definitive attribution requires per-op device timing** — the
-debug logs carry no durations; instrumented ggml-sycl rebuild delegated
-(2026-12-08).
+- **Root cause: ple_conv1d bf16 GEMV, 637 ms/token median (n=129, every
+  call ≥314 ms) = 83.9% of VAL device time.** UD f16 twin: 483 µs median.
+  Mechanism: F16-only GEMV fast paths (mul_mat_vec_p021 / mul_mat_vec_nc /
+  batched to_fp16_nc) miss bf16 src0 → generic per-element path for the
+  non-contiguous [4,1,8192] shape. 637 ms ≈ 8192 × 78 µs.
+- **Expert hypothesis REFUTED by direct measurement** (iq3 = 1.23× iq2,
+  byte-proportional; 2.5% of device time).
+- Secondary bf16 item: ssm_beta_alpha [2048,64] ×30 — same gate miss,
+  spike-tail cost (mean 35.1 vs median 3.2 ms/tok).
+- Controls pass: qkv_gate q4_K identical role matches within 1.1× (83 GB/s);
+  output q6_K 148 GB/s healthy; VAL-minus-ple = 122.8 ms/tok ≈ UD 135.5.
 
-### 4. Kernel-lab rates (our harness, results/2026-12-07-gemv-roofline.md)
+### 4. Kernel-lab achievability (results/2026-12-07-gemv-roofline.md)
 
-Achievable rates (B50, LZ backend): IQ3_S expert GEMV 37.9–41.6 GB/s
-(16.9–18.6% of the 224 GB/s spec), IQ2_XXS gather 55–73 GB/s, Q6_K
-projections 40.6, Q5_K ssm_out 79.0, best GEMV 159.8 (71.3%), d2d memcpy
-310 GB/s (spec conservative). Dequant tax: IQ2 family 0–12%, Q5_K 18–21%,
-Q6_K 27–36%. The gap between these harness rates and production's implied
-rates IS the co-design target.
+Our harness rates: IQ3_S expert GEMV 37.9–41.6 GB/s, IQ2 gather 55–73, best
+GEMV 159.8 (71.3% of the 224 GB/s spec), d2d memcpy 310 GB/s (spec
+conservative). Dequant tax: IQ2 family 0–12%, Q5_K 18–21%, Q6_K 27–36%.
 
-### 5. Production-kernel-rate matrix [PENDING — agent tables]
+### 5. Production-kernel-rate matrix (the co-design dataset — MEASURED)
 
-Per role × type × model: calls/token, ms/token (median/p95), implied GB/s.
-This table answers "is format X optimal on hardware Y" per format instead of
-per model, and becomes the converter's format-support matrix.
+Per-role steady-state medians, tg128, instrumented runs (full tables:
+optime/agg_matrix.txt + agg_{VAL,UD}.{txt,csv}; method + bias notes:
+optime/FINDINGS.md — serialized-drain timing adds a ~20–80 µs/op common-mode
+floor; ratios robust, absolutes inflate ~1.2–2×):
 
-| role | UD type | UD ms/tok | UD GB/s | VAL type | VAL ms/tok | VAL GB/s |
-|---|---|---|---|---|---|---|
-| experts (mul_mat_id) | iq2_xxs/xxs | PENDING | | iq3_s/iq3_xxs | PENDING | |
-| output.weight | q5_K | PENDING | | q6_K | PENDING | |
-| qkv_gate (control) | q4_K | PENDING | | q4_K | PENDING | |
-| ssm_out | q6_K | PENDING | | q5_K | PENDING | |
-| attn q/k/v | q6_K | PENDING | | q5_K | PENDING | |
-| hc_up | q4_K (DMMV q8_1) | PENDING | | q8_0 (plain) | PENDING | |
-| shared experts | q8_0 | PENDING | | q5_K | PENDING | |
+| role | UD (type) | UD ms/tok | VAL (type) | VAL ms/tok | note |
+|---|---|---|---|---|---|
+| ple_conv1d | f16 | **0.48** | bf16 | **641.1** | ROOT CAUSE (1319×) |
+| ple_value | bf16 | 0.14 | bf16 | 0.117 | bf16 fine at [2048,2048] |
+| small-ops floor | — | 62.9 | — | 54.4 | common-mode timing floor |
+| router ffn_gate_inp | f32 ×40.3 | 19.9 | f32 ×40.3 | 15.9 | largest steady non-pathology cost, BOTH models — co-design target (~5 GB/s: latency-bound small GEMVs) |
+| experts mul_mat_id | iq2 ×120.9 | 15.5 | iq3 ×120.9 | 19.0 | 1.23× = byte-proportional, HEALTHY (19–24 GB/s) |
+| hc_up | q4_K-DMMV ×80.6 | 9.1 | q8_0-plain | 5.4 | UD-side DMMV inversion (investigate) |
+| hc_inject | q8_0 | 7.0 | q8_0 | 6.5 | ~1 |
+| shared experts | q8_0 | 6.8 | q5_K | 6.2 | ~1 |
+| qkv_gate | q4_K ×30.2 | 4.5 | q4_K | 5.0 | IDENTICAL control — passes (83 GB/s) |
+| ssm_beta_alpha | q8_0 | 2.3 | bf16 | 3.2 med / 35.1 mean | secondary bf16 spikes |
+| ssm_out | q6_K | 3.1 | q5_K | 2.9 | ~1 |
+| attn q/k/v | q6_K | 2.7 | q5_K | 2.4 | ~1 |
+| output.weight | q5_K | 1.7 | q6_K | 2.0 | 148–150 GB/s both, healthy |
+| **TOTAL** | | **136.1** | | **763.9** | serialized scale |
 
-Note the built-in controls: qkv_gate q4_K is byte-identical in both models —
-its production rate must match across them (sanity check on the whole table).
+Reading: the two big bandwidth roles (experts, qkv_gate) and the vocab GEMV
+are healthy in production; the low-GB/s classes (router ~5, hc_up ~6–11,
+small ops) are **latency/call-count bound** (100 µs-class per call × 40–120
+calls/tok) → the engine's biggest non-pathology lever is FUSION/call-count
+reduction, not bandwidth.
 
-## Recommendations (to finalize with §5 numbers)
+### 6. Strategic consideration (user-raised 2026-12-08): off-the-shelf engine + XMX-aware custom quant vs building an engine
 
-1. **Decision #2 (weight format), stock-stack interim:** serve UD-style IQ2
-   configurations on B50 until engine kernels exist; treat IQ3-tier expert
-   GGUFs as unusable on stock llama.cpp SYCL for decode-heavy workloads.
-2. **Engine kernel priority list (from §5 when complete):** rank production
-   rates by (ms/tok × role frequency); the top offenders are exactly the
-   kernels arc-infer must own first. Pre-registered expectation: iq3-family
-   expert mul_mat_id if the verdict confirms suspect #1.
-3. **Converter requirements (proven this session):** split topology with
-   PLE-only part-2 + exact `split.*` KV types (see skill reference
-   gguf-split-surgery.md); PLE table lazy/CPU_Mapped by design (TENSOR_READ_
-   LAZY is per-tensor — isolation is a layout requirement, not a perf fix,
-   measured).
-4. **Phase 3 INT4/INT3 tiers:** gate any new format on a production-kernel
-   benchmark row in §5's table before adoption (the VAL lesson: format
-   support ≠ format speed).
-5. **Quality axis (open):** per-tier perplexity unmeasured (no eval harness
-   on host); needed before a final bytes-vs-quality recommendation. Cheap
-   path: wiki-text-8bit style eval on the two on-disk variants + one
-   re-quantized IQ2_XXS of VAL's base if a checkpoint is available.
+**What this investigation proved about the off-the-shelf path:**
+- The VAL disaster was ONE bug, not tier immaturity — a 4-byte model-side
+  recast (confirmation in flight) should restore UD-class decode on stock
+  llama.cpp. The iq3 tax is real but small (1.23×).
+- A "custom quant with XMX capability in mind" is therefore viable **iff**
+  quantization is vetted against dispatch coverage — i.e., against a
+  production-kernel-rate matrix like §5. The vetting knowledge is the actual
+  asset: it must be rebuilt per engine version (llama.cpp updates shift
+  kernel behavior), which is ongoing tooling work on EITHER path.
+- Landmine risk is real and was expensive to find: the bf16 gap cost a
+  six-hour forensic campaign plus custom instrumentation to locate. Off-the-
+  shelf users experience such gaps only as "slow model" mysteries; every new
+  model×format combination can hide one.
+
+**Where off-the-shelf caps (measured, not speculative):**
+- Stock kernel rates: §5 shows production roles at 5–24 GB/s on latency-bound
+  shapes and 19–83 on bandwidth-bound ones, vs harness-achievable 37–160 GB/s
+  on the same shapes → 2–4× role-level headroom the stock stack does not
+  take (§7).
+- MTP speculation is net-negative on stock (12.7 vs 28.8 t/s despite 62.4%
+  acceptance — draft forwards re-stream weights); the 4.3–4.7×/token fused
+  amortization that fixes this is engine-side kernel work (kernel-lab F-line).
+- Sparse-FA/QSA is off by default on SYCL (GGML_SYCL_SPARSE_FA=0): dense FA
+  reads 2.7 GiB/token of KV at 140k ctx — the long-context wall is engine
+  kernel work.
+- Prefill/serving features (chunked prefill, prefix reuse) are outside
+  llama-bench-class tuning.
+
+**Middle path (what the evidence supports — input to decision #2):**
+Option A-lean: patched llama.cpp as the engine base, with (1) the stock
+stopgap shipped NOW (recast + format allowlist from §5-style vetting),
+(2) upstreamable backend fixes (the bf16 F16-only-gate bug — a small patch
+that also rescues stock serving for every bf16 artifact; good faith +
+upstream relationship), (3) engine kernel work scoped to the measured
+top-gap items (router/small-op fusion, expert-path maintenance, MTP fused
+draft-verify, sparse FA). This keeps off-the-shelf as a supported fallback
+and captures headroom incrementally, instead of a big-bank from-scratch bet
+(Option C) or a fork-and-migrate (Option B).
+
+**Verdict framing:** off-the-shelf + custom quant is a legitimate Phase-1.5
+stopgap that reaches ~30–36 t/s class on vetted artifacts — but it caps
+there. The engine case is the 3.7× roofline-class headroom (§7) + working
+MTP + long-context viability + owning the dispatch surface where landmines
+live. Nothing in the §5/§7 evidence base is wasted on either path.
+
+### 7. Headroom: how much faster than ~30 t/s?
+
+- **Roofline-class model: ~124 t/s decode = 3.7×** stock (kernel-lab:
+  per-role budget 1915.8 MiB/tok × 250 GB/s-class kernels; harness already
+  demonstrates 159.8 GB/s best GEMV = 71% of the 224 spec, and d2d at 310
+  GB/s says the spec is conservative). NOT a measured build — a modeled
+  ceiling from measured role rates.
+- **Latency-bound fusion:** router + hc + small ops burn 30–45 ms/tok in
+  100–350 µs-per-call GEMVs at 40–120 calls/tok (~5–11 GB/s effective).
+  Call-count reduction/fusion is the largest non-pathology engine lever
+  (§5 reading); realistic capture: tens of ms/tok → +20–40% class.
+- **MTP done right:** fused multi-token expert reads amortize 4.3–4.7×/token
+  at B=4–8 (measured); with 62.4% acceptance observed, a fused draft-verify
+  turns speculation positive → effective multiplier on top of kernel gains
+  for long/agentic outputs (order 1.5–2.5×, acceptance-dependent).
+- **Long context:** sparse-FA/QSA removes the 2.7 GiB/token KV wall at 140k
+  (stock dense-FA class) — keeps decode rates viable at depth where stock
+  degrades.
+- **Power:** decode is memory-bound; 3× t/s at similar package power ≈ 3×
+  tok/J (stock 0.96–1.18 tok/J) — the user's KPI moves with the t/s work.
+- **Staging:** (a) artifact-side stopgap → UD class on any vetted tier
+  (~1.2× over UD, this week); (b) upstream bf16-gate fix (stock rescue);
+  (c) engine kernels on top-gap roles → 60–90 t/s class; (d) fused MTP +
+  sparse FA → 100+ t/s class at depth. Prefill is a separate track (stock
+  673–789 t/s; engine = chunked + DPAS-tuned).
+- Caveats: absolutes pending host-baseline recovery (today's 806 MHz cap +
+  PLE refaults depress everything 2–4×); 124 t/s assumes 250 GB/s-class
+  kernels across roles (best measured 159.8 — the model is aggressive at the
+  margin); re-verify per role as kernels land.
+
+## Recommendations (revised with root cause)
+
+1. **Ship the stopgap:** vetted artifacts on stock — recast ple_conv1d-class
+   bf16 GEMV weights to f16 (or ban bf16 for non-contiguous GEMV roles),
+   watch ssm_beta_alpha-class spike tails; expect UD-class decode on tuned
+   tiers (confirmation bench pending).
+2. **Upstream the bug:** bf16 src0 misses the F16-only GEMV fast-path chain
+   (ggml-sycl.cpp:5256–5271 class) — file/patch upstream; rescues stock
+   serving for all bf16 artifacts.
+3. **Decision #2 input:** Option A-lean (§6 middle path) — stock stopgap +
+   upstream fixes + scoped engine kernels; revisit B/C only if A-lean stalls.
+4. **Converter requirements (proven):** split topology with PLE-only part-2
+   + exact `split.*` KV types (skill ref gguf-split-surgery.md); PLE lazy
+   CPU_Mapped by design.
+5. **Phase 3 gating rule:** every new format ships a dispatch-coverage row
+   in the rate-matrix format (shape-class-aware) before adoption — the VAL
+   lesson generalized: format support ≠ format speed.
+6. **Engine kernel priority (from §5):** router/small-op fusion first
+   (30–45 ms/tok, both models), then expert-path maintenance, then MTP
+   fused draft-verify + sparse FA.
+7. **Quality axis (open):** per-tier perplexity unmeasured (no eval harness
+   on host); needed before a final bytes-vs-quality recommendation.
 
 ## Provenance
 
-All numbers stamped: host gpu-host (B50, xe, oneAPI 2026.1, compute-
-runtime 26.40.40196.15, LZ 1.34.0, llama.cpp b12992/0570c9701, kernel
-7.0.0-44-generic). Raw evidence: results/2026-12-07-baseline/ (UD campaign),
-results/2026-12-08-tier-envelope/ (VAL campaigns + pathology investigation),
-results/2026-12-07-gemv-roofline.md (kernel-lab). Repo PRs #13–#18.
+Stamped: host gpu-host (B50, xe, oneAPI 2026.1, compute-runtime
+26.40.40196.15, LZ 1.34.0, llama.cpp b12992/0570c9701, kernel 7.0.0-44).
+Raw evidence: results/2026-12-07-baseline/, results/2026-12-08-tier-envelope/
+(pathology investigation + optime/ per-op tables), results/2026-12-07-
+gemv-roofline.md. Repo PRs #13–#19 + this memo's PR.
+**Pending append:** recast confirmation numbers (watcher-armed), host-
+recovery re-measure, upstream bug-report link.

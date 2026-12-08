@@ -1,0 +1,401 @@
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710031 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710031 minflt=190 majflt=1 rss_pages=416
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710032 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710032 minflt=17322 majflt=49 rss_pages=62970
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710033 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710033 minflt=42090 majflt=51 rss_pages=87074
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710034 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710034 minflt=50327 majflt=51 rss_pages=263454
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710035 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710035 minflt=58624 majflt=51 rss_pages=474398
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710037 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710037 minflt=72106 majflt=51 rss_pages=766241
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710038 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710038 minflt=86945 majflt=51 rss_pages=1070081
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710039 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710039 minflt=88674 majflt=51 rss_pages=1219421
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710040 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710040 minflt=94386 majflt=51 rss_pages=1343805
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710041 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710041 minflt=97970 majflt=51 rss_pages=1505059
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710042 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710042 minflt=104643 majflt=51 rss_pages=1602747
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710043 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710043 minflt=109969 majflt=51 rss_pages=1784878
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710044 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710044 minflt=114697 majflt=51 rss_pages=1644974
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710046 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710046 minflt=118686 majflt=51 rss_pages=1547412
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710047 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710047 minflt=121704 majflt=51 rss_pages=1515211
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710048 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710048 minflt=123920 majflt=51 rss_pages=1534547
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710049 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710049 minflt=128400 majflt=51 rss_pages=1571229
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710050 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710050 minflt=132279 majflt=51 rss_pages=1623964
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710051 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710051 minflt=134597 majflt=112 rss_pages=1633523
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710052 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710052 minflt=138884 majflt=132 rss_pages=1704448
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710054 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710054 minflt=142210 majflt=143 rss_pages=1796271
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710055 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710055 minflt=146448 majflt=167 rss_pages=1852172
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710056 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710056 minflt=149693 majflt=182 rss_pages=1917514
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710057 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710057 minflt=153444 majflt=205 rss_pages=1982027
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710058 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710058 minflt=156652 majflt=215 rss_pages=2049896
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710059 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710059 minflt=160526 majflt=227 rss_pages=2089900
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710060 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710060 minflt=166371 majflt=261 rss_pages=2117905
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710061 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710061 minflt=171882 majflt=282 rss_pages=2106778
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710062 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710062 minflt=177375 majflt=295 rss_pages=2093592
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710064 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710064 minflt=181539 majflt=328 rss_pages=2106669
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710065 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710065 minflt=184246 majflt=372 rss_pages=2098595
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710066 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710066 minflt=188616 majflt=384 rss_pages=2112708
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710067 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710067 minflt=192696 majflt=405 rss_pages=2108428
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710068 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710068 minflt=196571 majflt=425 rss_pages=2130873
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710069 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710069 minflt=202454 majflt=445 rss_pages=2111458
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710070 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710070 minflt=205652 majflt=477 rss_pages=2130105
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710071 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710071 minflt=207822 majflt=598 rss_pages=9108
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710072 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710072 minflt=213340 majflt=2536 rss_pages=17965
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710073 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710073 minflt=218429 majflt=2955 rss_pages=29344
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710075 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710075 minflt=220121 majflt=3023 rss_pages=32419
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710076 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710076 minflt=222447 majflt=3071 rss_pages=35146
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710077 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710077 minflt=223595 majflt=3085 rss_pages=36362
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710078 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710078 minflt=223695 majflt=3245 rss_pages=37729
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710079 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710079 minflt=223695 majflt=3245 rss_pages=37729
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710080 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710080 minflt=223789 majflt=3341 rss_pages=38961
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710081 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710081 minflt=231321 majflt=3341 rss_pages=46481
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710082 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710082 minflt=233910 majflt=3343 rss_pages=49073
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710083 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710083 minflt=233910 majflt=3343 rss_pages=49073
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710084 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710084 minflt=233942 majflt=3415 rss_pages=49425
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710085 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710085 minflt=233947 majflt=3418 rss_pages=49457
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710086 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710086 minflt=233947 majflt=3418 rss_pages=49457
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710087 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710087 minflt=233948 majflt=3418 rss_pages=49489
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710088 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710088 minflt=237775 majflt=3586 rss_pages=56472
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710089 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710089 minflt=237795 majflt=3614 rss_pages=56824
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710090 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710090 minflt=237796 majflt=3614 rss_pages=56824
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710092 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710092 minflt=237796 majflt=3614 rss_pages=56824
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710093 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710093 minflt=237814 majflt=3622 rss_pages=56984
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710094 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710094 minflt=237875 majflt=3709 rss_pages=57995
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710095 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710095 minflt=237993 majflt=3792 rss_pages=59521
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710096 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710096 minflt=238105 majflt=3875 rss_pages=60179
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710097 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710097 minflt=238501 majflt=3989 rss_pages=61013
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710098 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710098 minflt=238653 majflt=3994 rss_pages=61304
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710099 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710099 minflt=238825 majflt=3996 rss_pages=61595
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710100 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710100 minflt=238911 majflt=3998 rss_pages=61755
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710101 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710101 minflt=239046 majflt=4000 rss_pages=62000
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710102 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710102 minflt=239151 majflt=4001 rss_pages=62192
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710104 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710104 minflt=239255 majflt=4002 rss_pages=62384
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710105 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710105 minflt=239394 majflt=4005 rss_pages=62650
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710106 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710106 minflt=239564 majflt=4006 rss_pages=62939
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710107 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710107 minflt=239735 majflt=4006 rss_pages=63234
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710108 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710108 minflt=239923 majflt=4007 rss_pages=63534
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710109 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710109 minflt=240061 majflt=4007 rss_pages=63790
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710110 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710110 minflt=240214 majflt=4008 rss_pages=64047
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710111 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710111 minflt=240386 majflt=4008 rss_pages=64367
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710112 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710112 minflt=240577 majflt=4008 rss_pages=64722
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710113 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710113 minflt=243665 majflt=5744 rss_pages=57026
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710114 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710114 minflt=248444 majflt=7380 rss_pages=63458
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710115 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710115 minflt=253794 majflt=8549 rss_pages=68113
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710116 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710116 minflt=254871 majflt=9859 rss_pages=76029
++ sleep 1
++ kill -0 114231
+++ date +%s
++ awk -v t=1796710117 '{print t, "minflt="$10, "majflt="$12, "rss_pages="$24}' /proc/114231/stat
+1796710117 minflt=255625 majflt=11281 rss_pages=78316
++ sleep 1
++ kill -0 114231

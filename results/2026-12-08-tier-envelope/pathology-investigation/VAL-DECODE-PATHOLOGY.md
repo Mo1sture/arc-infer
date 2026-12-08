@@ -1,8 +1,12 @@
 # VAL-APEX decode pathology — investigation record (2026-12-08)
 
-Status: **investigation ongoing — 9 hypotheses on the board, 7 eliminated with
-stamped evidence; env-knob sweep found no workaround; round-3 UD op-census
-comparison in flight to discriminate the two survivors.** All tests stamped: host gpu-host (Arc Pro B50, xe driver,
+Status: **RESOLVED 2026-12-08 — root cause: bf16 GEMV dispatch gap on
+blk.1.ple_conv1d (637 ms/tok = 83.9% of VAL device time; 1319× UD's f16 twin
+at 0.48 ms). Expert hypothesis REFUTED by per-op timing (iq3 = 1.23× iq2,
+healthy). Verdict + mechanism + rate matrix: optime/FINDINGS.md (pulled to
+this directory) + docs/QUANT-CO-DESIGN.md §3/§5. Recast confirmation bench
+in flight.** Investigation history below (9 hypotheses, 7 eliminated en
+route) retained as the method record. All tests stamped: host gpu-host (Arc Pro B50, xe driver,
 oneAPI 2026.1, compute-runtime 26.40.40196.15, Level Zero 1.34.0, llama.cpp
 pin b12992 build 0570c9701, kernel 7.0.0-44-generic).
 
@@ -195,6 +199,50 @@ Caveat: round-3 profiles were top-60-capped — output.weight lines may be
 absent from the diff; uncapped re-dump + kernel-path string diff on the raw
 logs in flight (host: /tmp/forensic.sh → *_op_profile_full.txt) to close
 that gap before final verdict.
+
+## Round 5 — VERDICT (2026-12-08T06:00Z): GGML_SYCL_OPTIME instrumented rebuild
+
+Per-op device timing added to ggml-sycl (env-gated RAII drain guard in
+ggml_backend_sycl_graph_compute_impl, +73 lines, zero change when unset;
+v1 empty-event bracketing failed — dpct default_queue events do not order
+behind submitted kernels on oneAPI 2026.1 — preserved as evidence). tg128
+runs on both models, GPU exclusive. Full record: optime/FINDINGS.md.
+
+**Root cause: `blk.1.ple_conv1d.weight` — ONE bf16 MUL_MAT (GEMV) per token,
+src0 [4,1,8192] → dst [1,1,8192] (64 KB): median 637 ms/token = 83.9% of
+VAL's steady-state device time (763.9 ms/tok). UD's f16 twin of the
+identical shape: 483 µs — 1319×.** Mechanism: the GEMV fast-path chain
+(ggml-sycl.cpp:5256–5271: mul_mat_vec_p021 / mul_mat_vec_nc / batched
+to_fp16_nc) is gated on `src0->type == GGML_TYPE_F16`; the non-contiguous
+bf16 weight falls to a generic per-element path (637 ms ≈ 8192 × 78 µs).
+bf16 is NOT universally slow (ple_value [2048,2048] bf16 = 117 µs) — it is
+the [4,1,8192] non-contiguous GEMV shape class.
+
+**Expert hypothesis REFUTED:** iq3_s/iq3_xxs mul_mat_id = 19.0 ms/tok steady
+(19–24 GB/s implied on 432 MiB) vs UD iq2 15.5 — 1.23× = the byte-traffic
+delta + IQ3 dequant tax; 2.5% of device time. VAL-minus-ple = 122.8 ms/tok ≈
+UD's 135.5 (common-mode floor) → every other VAL role already runs at UD-class
+rates. Controls pass (qkv_gate q4_K 5.0 vs 4.5; output q6_K 148 GB/s).
+Secondary bf16 item: ssm_beta_alpha [2048,64] ×30 spike tail (mean 35.1 vs
+median 3.2 ms/tok). Prior eliminations explained: op-count census blind
+(identical 1 call/token — a RATE diff at identical shape/count); -ot PLE
+probes masked (single small tensor under the ~700 ms/token split penalty);
+bytes-ranked suspect lists cannot see a 64 KB latency bug.
+
+Host-state anomaly (documented by the run): prod re-runs same day gave VAL
+0.97 / UD 8.06–8.89 t/s vs recorded 1.8–3.0 / 30–36 — BOTH depressed 2–4×
+(majflt ~1400/s PLE mmap refault from NVMe + /proc/cpuinfo pinned 806.4 MHz
+idle AND under load — host vCPU cap or frozen reporting in the KVM guest;
+9.4 GB RAM vs 23–27 GB models, kswapd active). Ratios from back-to-back
+same-instrument runs are robust; absolutes need re-measure after host
+baseline recovery. dmesg clean (no xe faults).
+
+Fix hierarchy: (1) model-side 4-byte recast BF16→F16 on ple_conv1d
+(scripts/recast_ple_conv1d.py — type field is u32 in tensor-info; both types
+2 B/elem so offsets/alignment untouched; applied to val-split part-1,
+verified type=F16; confirmation bench in flight); (2) upstreamable backend
+gate fix (extend F16-only GEMV fast paths to BF16 or route around them);
+(3) engine-side dispatch-coverage vetting (rate matrix = allowlist tool).
 
 ## Implications (independent of final root cause)
 

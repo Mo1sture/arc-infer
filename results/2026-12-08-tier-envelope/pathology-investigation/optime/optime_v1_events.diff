@@ -1,0 +1,89 @@
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index 6fd21909a..b075de68e 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -28,6 +28,7 @@
+ #include <vector>
+ #include <cmath>
+ #include <cstring>
++#include <chrono>
+ #include <iostream>
+ #include <fstream>
+ #include <stdio.h>
+@@ -6773,6 +6774,68 @@ static int ggml_sycl_try_gdn_cache_fusion(const ggml_cgraph * cgraph, int node_i
+     return skip;
+ }
+ 
++// ---------------------------------------------------------------------------
++// GGML_SYCL_OPTIME: opt-in per-op device timing (env GGML_SYCL_OPTIME=1).
++//
++// Wraps each graph node's dispatch with empty SYCL events on the main stream:
++//   ev_start queued before the node's work, ev_end after; then
++//   ev_start.wait() -> t0 -> ev_end.wait() -> t1, logging (t1-t0) as the
++// node's device microseconds. Serializes the queue per op (bias: event wake
++// latency, ~us per op, charged inside the window); zero behavior change when
++// the env var is unset. One stderr line per node:
++//   [SYCL][OPTIME] op=<op> s0=<src0 name> t=<src0 type> s0ne=... dnne=... us=<uS>
++// ---------------------------------------------------------------------------
++struct ggml_sycl_optime_guard {
++    ggml_backend_sycl_context * ctx;
++    ggml_tensor * node;
++    bool enabled;
++    sycl::event ev_start;
++
++    explicit ggml_sycl_optime_guard(ggml_backend_sycl_context * c, ggml_tensor * n)
++            : ctx(c), node(n) {
++        static const bool env_on = [] {
++            const char * env = getenv("GGML_SYCL_OPTIME");
++            const bool on = env != nullptr && env[0] == '1';
++            if (on) {
++                fprintf(stderr, "[SYCL][OPTIME] per-op device timing ENABLED (per-op serialized events)\n");
++            }
++            return on;
++        }();
++        enabled = env_on;
++        if (enabled) {
++            ev_start = ctx->stream()->submit([](sycl::handler &) {});
++        }
++    }
++
++    ~ggml_sycl_optime_guard() {
++        if (!enabled) {
++            return;
++        }
++        try {
++            sycl::event ev_end = ctx->stream()->submit([](sycl::handler &) {});
++            ev_start.wait();
++            const std::chrono::steady_clock::time_point t_start = std::chrono::steady_clock::now();
++            ev_end.wait();
++            const std::chrono::steady_clock::time_point t_end = std::chrono::steady_clock::now();
++            const long long us = std::chrono::duration_cast<std::chrono::microseconds>(t_end - t_start).count();
++            ggml_tensor * s0 = node->src[0];
++            if (s0 != nullptr) {
++                fprintf(stderr,
++                        "[SYCL][OPTIME] op=%s s0=%s t=%s s0ne=%ld,%ld,%ld,%ld dnne=%ld,%ld,%ld,%ld us=%lld\n",
++                        ggml_op_name(node->op), s0->name, ggml_type_name(s0->type),
++                        (long) s0->ne[0], (long) s0->ne[1], (long) s0->ne[2], (long) s0->ne[3],
++                        (long) node->ne[0], (long) node->ne[1], (long) node->ne[2], (long) node->ne[3], us);
++            } else {
++                fprintf(stderr, "[SYCL][OPTIME] op=%s s0=- t=- s0ne=- dnne=- us=%lld\n",
++                        ggml_op_name(node->op), us);
++            }
++        } catch (const sycl::exception & e) {
++            fprintf(stderr, "[SYCL][OPTIME] error timing op=%s: %s\n",
++                    ggml_op_name(node->op), e.what());
++        }
++    }
++};
++
+ static void ggml_backend_sycl_graph_compute_impl(ggml_backend_sycl_context * sycl_ctx, ggml_cgraph * cgraph) {
+     ggml_sycl_conv_window_match conv_window;
+     for (int i = 0; i < cgraph->n_nodes; i++) {
+@@ -6783,6 +6846,7 @@ static void ggml_backend_sycl_graph_compute_impl(ggml_backend_sycl_context * syc
+         if ((node->flags & GGML_TENSOR_FLAG_COMPUTE) == 0) {
+             continue;
+         }
++        ggml_sycl_optime_guard optime_guard(sycl_ctx, node);
+ 
+         // Run the window and cache updates at the convolution.
+         if (conv_window.concat == nullptr && node->op == GGML_OP_CONCAT &&
