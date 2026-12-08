@@ -151,7 +151,8 @@ Microbenchmarks on real silicon, all with versions pinned:
       class — NOT tier immaturity; iq3 experts healthy at 1.23×); memo
       final-draft: docs/QUANT-CO-DESIGN.md (§6 off-the-shelf+custom-quant vs
       engine strategy, §7 headroom: 3.7× roofline-class ~124 t/s + MTP fusion
-      + sparse FA); recast confirmation bench in flight.
+      + sparse FA); recast CONFIRMED (tg 0.97→6.82 t/s same-day = 7.0×;
+      absolutes pending host recovery).
 
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),

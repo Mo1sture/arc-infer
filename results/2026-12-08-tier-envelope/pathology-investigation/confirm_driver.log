@@ -1,0 +1,10 @@
+=== VAL-fixed (recast ple_conv1d->f16), campaign fa_on arm, stock binary ===
+2026-12-08T06:18:19Z
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           pp512 |       229.60 ± 84.27 |
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          0.97 ± 0.02 |
+=== UD same-day control, identical protocol ===
+2026-12-08T06:24:25Z
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       472.37 ± 12.07 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |          8.07 ± 0.04 |
+CONFIRM_DONE
+2026-12-08T06:26:21Z

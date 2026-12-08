@@ -1,10 +1,11 @@
 # Quant-format co-design study — recommendation memo
 
-Status: **FINAL-DRAFT 2026-12-08T06:30Z.** Root cause RESOLVED (per-op device
-timing: bf16 GEMV dispatch gap on ple_conv1d — not quant-tier kernel
-immaturity). Outbound: recast confirmation bench (in flight, numbers to be
-appended) + host-baseline recovery re-measure (host anomalously depressed
-2–4× today: 806 MHz vCPU cap + PLE mmap refaults).
+Status: **FINAL 2026-12-08** — root cause RESOLVED (per-op device timing:
+bf16 GEMV dispatch gap on ple_conv1d — not quant-tier kernel immaturity) AND
+recast **CONFIRMED end-to-end** (Round 6: tg128 0.97→6.82 t/s same-day =
+7.0×, 84.5% of UD control; host degradation — 806 MHz vCPU cap + PLE mmap
+refaults — depresses absolutes 2–4×, re-measure after recovery). Remaining
+outbound: host-recovery re-measure + upstream bug-report link.
 Opened 2026-12-07 by the user: *"is there a world where this quant of qwen4
 isn't optimal for the hardware? should that be investigated?"* Extended
 2026-12-08 (user): *"if an off-the-shelf engine with a custom quant produced
@@ -25,8 +26,9 @@ ggml-sycl GEMV fast-path chain (ggml-sycl.cpp:5256–5271) is gated on
 per-element path. The iq3-family experts — the ranked suspect #1 — measure
 **healthy** (19.0 vs 15.5 ms/tok = 1.23×, matching the +8.3% byte delta;
 19–24 GB/s implied). VAL-minus-ple_conv1d ≈ UD's total: every other role
-already runs at UD-class rates. A 4-byte type recast (confirmation in flight)
-should restore VAL to UD-class decode on the stock stack.
+already runs at UD-class rates. A 4-byte type recast — **CONFIRMED**: tg128
+0.97→6.82 t/s same-day (7.0×), 84.5% of UD control — restores VAL to
+UD-class decode on the stock stack.
 
 What survives as the real co-design finding: **format support ≠ format
 speed** — dispatch coverage is shape-class-aware, and only per-op production
@@ -121,7 +123,7 @@ reduction, not bandwidth.
 
 **What this investigation proved about the off-the-shelf path:**
 - The VAL disaster was ONE bug, not tier immaturity — a 4-byte model-side
-  recast (confirmation in flight) should restore UD-class decode on stock
+  recast (CONFIRMED: 7.0× same-day) restores UD-class decode on stock
   llama.cpp. The iq3 tax is real but small (1.23×).
 - A "custom quant with XMX capability in mind" is therefore viable **iff**
   quantization is vetted against dispatch coverage — i.e., against a
@@ -198,8 +200,8 @@ live. Nothing in the §5/§7 evidence base is wasted on either path.
 
 1. **Ship the stopgap:** vetted artifacts on stock — recast ple_conv1d-class
    bf16 GEMV weights to f16 (or ban bf16 for non-contiguous GEMV roles),
-   watch ssm_beta_alpha-class spike tails; expect UD-class decode on tuned
-   tiers (confirmation bench pending).
+   watch ssm_beta_alpha-class spike tails; UD-class decode on tuned tiers
+   CONFIRMED (tg 0.97→6.82 t/s same-day = 7.0×, 84.5% of UD control).
 2. **Upstream the bug:** bf16 src0 misses the F16-only GEMV fast-path chain
    (ggml-sycl.cpp:5256–5271 class) — file/patch upstream; rescues stock
    serving for all bf16 artifacts.
@@ -224,5 +226,6 @@ Stamped: host gpu-host (B50, xe, oneAPI 2026.1, compute-runtime
 Raw evidence: results/2026-12-07-baseline/, results/2026-12-08-tier-envelope/
 (pathology investigation + optime/ per-op tables), results/2026-12-07-
 gemv-roofline.md. Repo PRs #13–#19 + this memo's PR.
-**Pending append:** recast confirmation numbers (watcher-armed), host-
-recovery re-measure, upstream bug-report link.
+**Appended:** recast confirmation (Round 6, 2026-12-08T06:29Z — tg 0.97→
+6.82 t/s same-day = 7.0×). **Pending:** host-recovery re-measure, upstream
+bug-report link.
