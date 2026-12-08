@@ -1,0 +1,9 @@
+arm,avg_W_card,avg_W_pkg,backend,energy_J_card,energy_J_pkg,exit,fa,model,ngl,params,rt,size,tag,test,tok_per_J_pkg,tps,tps_dev,wall_s,window_s
+ctx2k,48.03,32.88,sycl,4367.4,2989.9,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,pp2048,,795.59,1.59,91,90.9
+ctx2k,48.03,32.88,sycl,4367.4,2989.9,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,tg512,1.014,33.34,1.43,91,90.9
+energy_pp_only,24.3,15.97,sycl,871.4,572.6,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,pp512,,684.15,11.97,36,35.9
+energy_tg_only,45.22,30.82,sycl,3540.8,2412.9,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,tg512,1.109,34.17,1.49,79,78.3
+fa_off,31.57,20.95,sycl,1509.9,1001.9,0,0,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,pp512,,674.45,16.68,48,47.8
+fa_off,31.57,20.95,sycl,1509.9,1001.9,0,0,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,tg128,1.586,33.22,0.49,48,47.8
+fa_on,32.15,21.12,sycl,1344.4,883.0,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,pp512,,613.22,144.38,43,41.8
+fa_on,32.15,21.12,sycl,1344.4,883.0,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,qwen4-35b-a3b-ud-iq2_xxs_quiet1208,tg128,1.651,34.87,2.57,43,41.8
