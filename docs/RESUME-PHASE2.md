@@ -13,8 +13,8 @@ Read first, in order: the arc-infer skill (skill_view name='arc-infer'),
 docs/PLAN.md (decision log 2026-12-08 = Phase 1 exit), docs/QUANT-CO-DESIGN.md
 (final memo — §5 production kernel-rate matrix, §6 strategy, §7 headroom),
 results/2026-12-08-tier-envelope/pathology-investigation/VAL-DECODE-PATHOLOGY.md
-(closed investigation; Rounds 5-6 = verdict + confirmation), and this file's
-git context (git log -5).
+(closed investigation; Rounds 5-6 = verdict + confirmation), and the repo's
+recent git context (git log -5).
 
 State at handoff:
 - Phase 1 EXITED. Runtime = Level Zero (55-config bake-off,
@@ -33,10 +33,15 @@ State at handoff:
 - Host gpu-host (B50, KVM guest): governance = unilateral reboots OK
   when all in-flight jobs are committed/pushed; GPU exclusive windows stand
   for benchmark campaigns. Baseline absolutes on record 2026-12-07 (UD tg
-  30.4-35.8 t/s, 0.96-1.18 tok/J). 2026-12-08 ran under a host anomaly
-  (806 MHz cpuinfo cap + PLE mmap refault storm) depressing absolutes 2-4x —
-  a recovery re-measure was in flight at handoff (check /tmp/recovery_driver.log
-  on host; if stale, re-run scripts/run_baseline.sh protocol on UD).
+  30.4-35.8 t/s, 0.96-1.18 tok/J). Host-recovery re-measure DONE
+  2026-12-08T07:28Z: host STILL degraded — idle UD tg128 5.70±0.31, zero
+  majflt during run, cpuinfo 806.4 MHz pre/post, sha256sum 1GB = 16.1 s
+  (64 MB/s, ~54% CPU util) → CPU-side host problem (governor/power cap,
+  contention, or VM cpu.max quota — real>user gap fits throttling); stamped
+  diagnostic in the investigation doc's Round 6 addendum. Until the KVM
+  host is fixed, absolutes are depressed 2-6x — only same-window ratios are
+  valid; re-establish baselines after host recovery (ask the user about the
+  KVM host side).
 - Host disk 87% (32G free). Val-split artifacts deleted post-confirmation
   (reproduce in ~10 min: scripts/val_split_ple.py + scripts/recast_ple_conv1d.py).
 - Open items: quality axis (per-tier perplexity — needs an eval harness on
