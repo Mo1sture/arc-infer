@@ -1,0 +1,14 @@
+2026-12-08T20:01:51Z sha_probe[pre-D]: 6.16 5.50 0.66
+2026-12-08T20:01:51Z launched pid=164575, waiting health…
+2026-12-08T20:02:21Z healthy — firing 3× no-seed + 1× temp0 control
+[d1_noseed] 256 tok in 7146 ms = 35.8 t/s (wall 7.4s) text='\\n\\nHere are the numbers from one to forty, one number per lin'
+[d2_noseed] 256 tok in 6037 ms = 42.4 t/s (wall 6.3s) text='\\n\\n1, 2, 3, 4, 5, 6, 7, 8, 9, 10,  \\n11, 12, 13, 14, 15, 16, 1'
+[d3_noseed] 256 tok in 5627 ms = 45.5 t/s (wall 5.9s) text='\\n\\nHere are the numbers from one to forty, each on its own li'
+[d4_temp0_ctl] 256 tok in 6320 ms = 40.5 t/s (wall 6.6s) text='\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n12\\n13\\n14\\n15\\n16\\n17\\n18\\n19\\n20\\n21\\n22\\n2'
+2026-12-08T20:02:47Z samples rc=0
+== all acceptance lines ==
+0.36.973.962 I slot print_timing: id  0 | task 0 | draft acceptance = 0.61674 (  140 accepted /   227 generated), mean len =  2.23
+0.43.253.276 I slot print_timing: id  0 | task 118 | draft acceptance = 0.70952 (  149 accepted /   210 generated), mean len =  2.42
+0.49.131.801 I slot print_timing: id  0 | task 227 | draft acceptance = 0.79592 (  156 accepted /   196 generated), mean len =  2.59
+0.55.709.897 I slot print_timing: id  0 | task 329 | draft acceptance = 0.64414 (  143 accepted /   222 generated), mean len =  2.29
+2026-12-08T20:02:49Z arm D done (stray: 0)
