@@ -146,9 +146,12 @@ Microbenchmarks on real silicon, all with versions pinned:
       kernel path (~1.5 GB/s effective implied by arithmetic); SYCL env-knob
       sweep + per-op profiling in flight. Full record:
       results/2026-12-08-tier-envelope/pathology-investigation/
-      VAL-DECODE-PATHOLOGY.md. Co-design answer taking shape: per-format
-      production-kernel maturity dominates the bytes axis — feeds the (d)
-      memo and the Phase 2 converter's format-support matrix.
+      VAL-DECODE-PATHOLOGY.md. Co-design answer RESOLVED 2026-12-08:
+      root cause = bf16 GEMV dispatch gap on ple_conv1d (1319× on one shape
+      class — NOT tier immaturity; iq3 experts healthy at 1.23×); memo
+      final-draft: docs/QUANT-CO-DESIGN.md (§6 off-the-shelf+custom-quant vs
+      engine strategy, §7 headroom: 3.7× roofline-class ~124 t/s + MTP fusion
+      + sparse FA); recast confirmation bench in flight.
 
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),
