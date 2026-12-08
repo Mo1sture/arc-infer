@@ -96,3 +96,34 @@ clock cap.
 Record note: the host-side `~/arc-infer-baseline/summary_20261208.{md,csv}`
 were overwritten by this tag-scoped collect run; the repo's tier-envelope
 summaries (results/2026-12-08-tier-envelope/) are untouched.
+
+## AMENDMENT (2026-12-08T16:1xZ, same day — completion campaign + quiescence probe)
+
+The verdict above ("reboot did NOT clear the CPU-side host degradation") was
+correct for the SYCL arms' window (07:54-08:12Z) but is **SUPERSEDED**: the
+completion campaign (user decision "1 now") ran 15:43-15:49Z in a QUIET host
+window — Vulkan tg128 40.15 ± 0.11 @ 1.632 tok/J, SYCL-server decode 33.8
+t/s (MTP control) — and the 15:58Z quiescence probe showed the SYCL bench path
+recovered as well (tg128 36.98, sha256 5.83 s). The degradation is
+WINDOW-TRANSIENT co-tenant contention on the shared N100 KVM host, not a
+permanent property of the box.
+
+This directory now also carries the completion campaign's raw artifacts:
+
+- `*_vulkan_*` — 5-arm Vulkan campaign (ICD-pinned, ctx2k last): tg128
+  40.15 ± 0.11, tg512 39.7-40.2, pp512 582-612, pp2048 680.8; tok/J up to
+  1.632 — best decode AND best tok/J recorded on this box to date
+- `mtp_server_mtp_{on,off}.log` + `mtp_gen_mtp_{on,off}.json` — MTP probe
+  (healthy window): draft-mtp decode 13.6 vs control 33.8 t/s = 0.40× —
+  stock MTP net-negative confirmed independent of host window (healthy-era
+  2026-12-07: 0.44×)
+- `postreboot_finish.log` — completion driver log
+- `postreboot_finish_summary_20261208.{md,csv}` — regenerated 10-arm
+  tag-scoped summary (resolves the "Record note" overwrite: the host-side
+  summary was transiently replaced by the quiet-tag collect; this restores
+  the full postreboot-tag view)
+- `postreboot_index_rows.csv` — updated to 10 rows (SYCL + Vulkan arms)
+
+The quiet-window OPERATIONAL baseline supersedes this record's SYCL numbers:
+results/2026-12-08-quiet-window-baseline/ (host-truth + methodology rules
+there; docs/HOST.md carries the permanent section).

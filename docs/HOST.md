@@ -71,3 +71,26 @@ via stock SYCL.
 5. **Power measurement**: inside a VM, wall-meter is not accessible; use
    `intel_gpu_top` sensor readout (verify B50 power reporting under xe) + document
    methodology as an estimate, or ask the host owner for wall-plug numbers.
+
+## Host truth — 2026-12-08 (measured + user-confirmed; supersedes assumptions above)
+
+- The KVM host is a **shared N100 4-core box**: this VM gets 3 vCPU, oversold
+  with a home media server. **No predictable quiet window** (user-confirmed).
+- Host CPU state swings 5-6× within a day, unpredictably. CONTENDED windows
+  depress CPU-dispatch-bound paths hard (SYCL bench tg128 5.7-6.5 t/s = 18% of
+  healthy; sha256 1GB 9-16 s); QUIET windows restore them (SYCL bench
+  34.9-37.0; sha256 5.8 s). Vulkan decode measured ~40 t/s in a quiet window;
+  Vulkan-in-contended-window is UNMEASURED (open question — one bounded probe
+  when a bad window shows up).
+- `/proc/cpuinfo` "806.4 MHz" is a **frozen vCPU artifact** (unchanged across
+  reboot and load) — never evidence; throughput probes are the only CPU truth.
+- Discipline (permanent): health-probe before/after every campaign (sha256
+  1GB + 1-arm bench gate, abort < 15 t/s); same-window A/B only; stamp every
+  run with time + window state; never mix eras in one verdict.
+- Engine implication: the per-token host dispatch loop (~1,900 ops/token
+  stock) is what contention bites — dispatch-light serving (router/small-op
+  fusion, graph capture; kernel-backlog priorities 1-2) should hold most of
+  its GPU-side rate in bad windows. That is the product truth on this box.
+- Records: results/2026-12-08-postreboot-baseline/ (two-window truth +
+  AMENDMENT) and results/2026-12-08-quiet-window-baseline/ (operational
+  baseline).

@@ -254,3 +254,15 @@ in-repo.
   degradation — tg128 6.51 ± 0.41 = 18% of healthy 35.8; Vulkan arms + MTP
   probe held pending user decision (complete record now vs re-run after the
   KVM host is genuinely fixed).
+- **2026-12-08 (later, user: "1 now") — host-window truth + baseline
+  re-established**: the morning degradation verdict is AMENDED — it is
+  WINDOW-TRANSIENT (shared N100 4-core KVM host; this VM's 3 vCPUs oversold
+  with a home media server; quiet windows exist but are unschedulable;
+  cpuinfo 806.4 MHz = frozen vCPU artifact). Quiet-window captures (15:43-
+  16:09Z): Vulkan tg128 40.15 ± 0.11 @ 1.63 tok/J (best decode on this box),
+  SYCL bench recovered 34.9-37.0, pp2048 795.6. OPERATIONAL BASELINE =
+  results/2026-12-08-quiet-window-baseline/; best-incumbent anchor ≈ 40 t/s
+  → Phase 2 "≥2× incumbent" exit = ~70-80 t/s class (memo §7 staging 60-90
+  coherent). Stock MTP net-negative re-confirmed quiet-window (13.6 vs 33.8
+  = 0.40×). Health-probe discipline permanent (sha256 + gated arm, abort
+  < 15 t/s). Postreboot record amended in place (two-window truth).
