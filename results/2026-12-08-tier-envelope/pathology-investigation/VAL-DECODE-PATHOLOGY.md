@@ -134,6 +134,49 @@ it); if UD's graph is materially smaller, the extra ops ARE the pathology.
 Tools: host-scripts/op_profile.py + round3.sh (host: /tmp/op_profile.py,
 ~/kernel-lab/round3.sh).
 
+## Round 3 results (2026-12-08T04:05Z, complete) — hypothesis 9 REJECTED
+
+Op census comparison (profiles: `val_op_profile.txt`, `ud_op_profile.txt`;
+raw UD debug log `round3_ud_debug.log`, 883,580 lines):
+
+1. **Per-token op counts are IDENTICAL** (mul_mat 439.41/tok, mul_mat_id
+   120.94/tok, scale 204.59, sigmoid 152.18, add 125.98, HC fused 80.62×2,
+   … — equal to 2 decimals; UD's 41st block is the idle MTP head without
+   spec flags). UD runs ~1,900 ops/token at 30–36 t/s (≈0.017 ms/op); VAL
+   runs the same count at 0.18–0.45 ms/op. Op volume is not the
+   differentiator → **hypothesis 9 rejected**.
+2. **Debug-run timing decomposition** (both runs log-floor-dominated,
+   ~875K lines × ~40µs ≈ 35–39 s): UD total 39.3 s → device ≈ 31 ms/token
+   (healthy ✓); VAL total 106.7 s → device ≈ **560 ms/token (pathology
+   confirmed independently of campaign numbers)**.
+3. **Triple-level diff (role/type/path)** — all role differences are pure
+   type swaps at identical shapes and op counts, plus two path changes:
+   - experts: iq2_xxs/iq2_xs → **iq3_s/iq3_xxs** mul_mat_id, 432 MB/tok
+   - output.weight (logits): q5_K → **q6_K** [2048→248320], 335 MB/tok
+   - ssm_out ×30: q6_K → q5_K (166 MB); attn q/k/v ×10: q6_K → q5_K (81 MB)
+   - hc_up ×80: UD q4_K via `quantize_row_q8_1` DMMV → VAL q8_0 plain mul_mat
+   - shared-expert up: both `mul_mat_glu_dmmv_esimd`, q8_0 → q5_K
+   - ssm_beta_alpha: UD q8_0 plain → VAL **bf16 via `to_fp16_sycl` DMMV**
+     (small, ~2.6 MB/tok)
+   - UD-only utility ops: fill[515]/cpy[259] @10/tok (indexer-related)
+
+   Candidate ranking by (bytes × suspicion): #1 iq3 experts (432 MB, only
+   hot role unique to VAL, mul_mat_id path unproven for iq3 in production);
+   #2 output q6_K (335 MB, same shape proven fast as q5_K in UD — type
+   kernel swap); #3 ssm_out q5_K (166 MB); #4 hc q8_0-plain path (189 MB).
+
+## Round 4 (in flight): single-role CPU-offload probes + instrumented rebuild
+
+Probes (`~/kernel-lab/role_probes.sh`, tg128 REPS=1 `-p 0`, baseline band
+~1.1–1.3 t/s): move ONE role group to CPU per run; a role whose device path
+is pathological (>PCIe+split cost) shows decode FASTER with it on CPU.
+Split overhead (~7–45 ms/boundary, measured round 2) contaminates multi-op
+probes — `^output\.weight` (1 op/tok) is the clean discriminator for #2;
+multi-op probes are directional only. If inconclusive: instrument ggml-sycl
+with opt-in per-op device timing (env-gated queue.wait + per-op µs logging),
+rebuild backend, re-run both models → exact per-role ms table (doubles as
+the production-kernel-rate dataset for the co-design memo).
+
 ## Implications (independent of final root cause)
 
 1. **Quant co-design (open PLAN item):** the bytes axis (+8.3% VAL traffic) is
