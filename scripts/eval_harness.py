@@ -724,7 +724,9 @@ def main():
 
     p = sub.add_parser("mtp-sample", help="bounded generation + acceptance parse")
     p.add_argument("--url", required=True)
-    p.add_argument("--log", required=True, help="server log to parse acceptance from")
+    p.add_argument("--log", default=None,
+                   help="server log to parse acceptance from (omit for the "
+                        "MTP-off control arm → acceptance recorded as INFO)")
     p.add_argument("--prompt", default="Count from one to forty, one number per line.")
     p.add_argument("--n-predict", type=int, default=256)
     p.add_argument("--seed", type=int, default=1234)

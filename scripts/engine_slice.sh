@@ -126,20 +126,26 @@ preflight() {
 }
 
 wait_health() { # <timeout_s>
-  local t="${1:-600}" i=0
+  local t="${1:-600}" i=0 code body
   while [ "$i" -lt "$t" ]; do
-    if curl -s --max-time 3 "$URL/health" 2>/dev/null | grep -qi ok; then
+    code="$(curl -s -o /tmp/_eh_body -w '%{http_code}' --max-time 3 "$URL/health" 2>/dev/null)" || code=000
+    body="$(cat /tmp/_eh_body 2>/dev/null)"
+    # HTTP 200, or a body carrying "ok" (version-dependent /health payload)
+    if [ "$code" = 200 ] || printf '%s' "$body" | grep -qi ok; then
+      rm -f /tmp/_eh_body
       return 0
     fi
     if [ -f "$PID_FILE" ] && ! kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
       echo "server process died during startup; last log lines:" >&2
       tail -8 "$LOG_FILE" >&2
+      rm -f /tmp/_eh_body
       return 1
     fi
     sleep 2; i=$((i+2))
   done
   echo "server not healthy within ${t}s" >&2
   tail -8 "$LOG_FILE" >&2
+  rm -f /tmp/_eh_body
   return 1
 }
 
@@ -153,12 +159,24 @@ do_serve() {
   echo "log: $LOG_FILE  pid-file: $PID_FILE"
   ( cd "$OUT_DIR"
     setsid nohup "$BIN/llama-server" "${args[@]}" > "$LOG_FILE" 2>&1 < /dev/null &
-    echo $! > "$PID_FILE" )
-  local spid
-  spid="$(cat "$PID_FILE")"
-  echo "launched pid=$spid — waiting for /health (bounded 600s)…"
+    echo $! > "$PID_FILE.raw" )
+  # Resolve the REAL server PID: setsid may or may not fork depending on
+  # process-group state; verify /proc/$raw/cmdline, else fall back to a scan
+  # for our model path. (Explicit-PID discipline: never pkill.)
+  local raw rp
+  raw="$(cat "$PID_FILE.raw" 2>/dev/null)"
+  rp=""
+  if [ -n "$raw" ] && tr '\0' ' ' < "/proc/$raw/cmdline" 2>/dev/null | grep -q llama-server; then
+    rp="$raw"
+  else
+    rp="$(ps -eo pid=,args= | grep "[l]lama-server" | grep -F "$MODEL" | awk '{print $1}' | head -1)"
+  fi
+  [ -n "$rp" ] || { echo "could not resolve server PID after launch" >&2; return 1; }
+  echo "$rp" > "$PID_FILE"
+  rm -f "$PID_FILE.raw"
+  echo "launched pid=$rp — waiting for /health (bounded 600s)…"
   wait_health 600 || { stop_server; return 1; }
-  echo "READY: $URL (pid $spid)"
+  echo "READY: $URL (pid $rp)"
 }
 
 stop_server() {
