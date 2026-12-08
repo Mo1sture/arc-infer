@@ -1,0 +1,1 @@
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T00:58:59Z icd=default

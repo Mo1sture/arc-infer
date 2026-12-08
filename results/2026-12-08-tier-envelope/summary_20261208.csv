@@ -1,0 +1,9 @@
+arm,avg_W_card,avg_W_pkg,backend,energy_J_card,energy_J_pkg,exit,fa,model,ngl,params,rt,size,tag,test,tok_per_J_pkg,tps,tps_dev,wall_s,window_s
+ctx2k,41.82,30.15,sycl,23894.6,17226.9,0,1,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,pp2048,,609.26,11.47,572,571.3
+ctx2k,41.82,30.15,sycl,23894.6,17226.9,0,1,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,tg512,0.097,2.91,0.05,572,571.3
+energy_pp_only,26.95,18.09,sycl,1406.8,944.4,0,1,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,pp512,,205.18,29.49,53,52.2
+energy_tg_only,41.06,29.56,sycl,23584.1,16976.4,0,1,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,tg512,0.096,2.84,0.03,575,574.4
+fa_off,39.89,28.37,sycl,6184.5,4399.2,0,0,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,pp512,,518.77,24.9,155,155.1
+fa_off,39.89,28.37,sycl,6184.5,4399.2,0,0,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,tg128,0.106,3.0,0.02,155,155.1
+fa_on,38.54,25.87,sycl,6185.3,4151.8,0,1,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,pp512,,515.62,24.66,161,160.5
+fa_on,38.54,25.87,sycl,6185.3,4151.8,0,1,qwen4exp 35B.A3B Q4_0,99,55.52 B,SYCL,24.89 GiB,qwen4-35b-a3b-val-apex,tg128,0.116,3.01,0.06,161,160.5
