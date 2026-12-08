@@ -46,7 +46,8 @@ State at handoff:
   (reproduce in ~10 min: scripts/val_split_ple.py + scripts/recast_ple_conv1d.py).
 - Open items: quality axis (per-tier perplexity — needs an eval harness on
   host), vision scope (decision #3), multi-card (decision #4), upstream
-  filing, host-recovery re-measure, user-owned disk cleanup candidates
+  filing (needs a fresh github PAT), post-host-recovery baseline
+  re-establishment, user-owned disk cleanup candidates
   (GSQ-RCO-IQ2_S orphan part-1 13.4 GB unloadable; ngram-BF16 40.9 GB).
 
 Phase 2 scope (PLAN.md): converter (HF → GGUF-compatible split artifact with
