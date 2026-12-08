@@ -1,0 +1,15 @@
+=== ot_exps: -ot ffn_(gate|up|down)_exps=CPU ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 | ffn_(gate|up|down)_exps=CPU |           tg128 |          0.16 ± 0.00 |
+=== ot_xxs: -ot blk\.(1[0-9]|2[0-9])\..*_exps=CPU ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 | blk\.(1[0-9]|2[0-9])\..*_exps=CPU |           tg128 |          0.79 ± 0.00 |
+=== ot_sband: -ot blk\.([0-9]|3[0-9])\..*_exps=CPU ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 | blk\.([0-9]|3[0-9])\..*_exps=CPU |           tg128 |          0.81 ± 0.00 |
+=== memtrace: GGML_SYCL_MEMTRACE=1 ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          1.22 ± 0.00 |
+memtrace lines: 65
+3
+=== sycldebug ===
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          0.98 ± 0.00 |
+sycldebug lines: 870582
+ROUND2_DONE
+2026-12-08T03:53:20Z
