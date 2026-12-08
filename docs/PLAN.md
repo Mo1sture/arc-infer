@@ -198,6 +198,9 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > on both samples) — contradicts the 12-07 stock net-negative;
       > attribution UNVERIFIED (slice config vs window conditions, n=2/arm);
       > fused draft-verify kernel stays backlog either way.
+      > (UPDATE same day: attribution probed — config and window RULED OUT; 9/9
+      > MTP-on runs healthy today; collapse mode correlates with GPU-state context,
+      > mechanism unverified — results/2026-12-08-mtp-attribution/.)
 - [ ] Serving layer: OpenAI-compatible API, streaming, prefix/exact-cache reuse,
       context tiers (device KV + host RAM/SSD state) — ninfer/arcint feature parity
       minus vision initially.
@@ -284,3 +287,12 @@ in-repo.
   enabled). MTP attribution question opened: stock MTP net-positive under
   slice config (12-08 quiet window, n=2/arm) vs net-negative on 12-07 stock
   conditions — config A/B pending; kernel-backlog priority unaffected.
+- **2026-12-08 (later 2, user: "start 1 then 2") — MTP attribution CLOSED:**
+  4-arm config A/B + 2 refinement arms, one sha-gated quiet window: config,
+  window, sampling/trajectory, fresh-server-first-gen all RULED OUT; 9/9
+  MTP-on runs healthy (+18-52% over controls, acceptance 0.52-0.80); the two
+  historical collapses (12-07, 15:44Z) share only GPU-state-anomaly context
+  (post-unbind/bind; post-7.5h-idle) — mechanism unverified, repro protocol
+  documented. Stock MTP shippable with pinned sampling + tail-risk note;
+  fused draft-verify priority unchanged. Record:
+  results/2026-12-08-mtp-attribution/.
