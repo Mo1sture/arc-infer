@@ -2,8 +2,8 @@
 
 Status: **design doc, artifact-first**. The gating tooling EXISTS and is
 proven on the real target artifact (this PR); the HF→GGUF conversion stages
-are DESIGNED, not built — HF source weights are pending (see §2 scope
-decision). Honesty contract: §4 lists what exists vs what is designed; no
+are DESIGNED, not built — HF source CONFIRMED 2026-12-08 (official
+Qwen/Qwen4-35B-A3B; download in flight — see §2). Honesty contract: §4 lists what exists vs what is designed; no
 stage below is claimed as working until it has a real-artifact run recorded
 in `results/`.
 
@@ -50,9 +50,16 @@ A GGUF-compatible artifact set that:
 
 ## 2. Scope decision: artifact-first (2026-12-08)
 
-**HF source weights are pending**: not on the host, and the host disk is at
-87% (32 G free) — a 35B-class bf16 HF checkpoint (~70 GB) does not fit
-alongside the current model set without a cleanup/download plan. Therefore:
+**HF source CONFIRMED 2026-12-08 (user: "go with default proposal")**: official
+`Qwen/Qwen4-35B-A3B` (apache-2.0; the unsloth mirror carries the same weights;
+UD GGUF metadata: quantized_by=Unsloth of this family). 113.6 GB / 33
+safetensors shards, download running detached to `~/models/hf/Qwen4-35B-A3B/`
+(huggingface_hub snapshot_download — resume-capable, completion+verify markers,
+watcher). Disk: guest root expanded +256 GB this session (two +128 G rounds;
+`/` now 501 G, 271 G free at expansion) — **shards are KEPT after conversion**
+(multi-tier re-quant from one source → quality-axis enablement, §5 item 2).
+Original pending rationale, superseded: not on host + 32 G free meant no-fit.
+Therefore:
 
 - **Build and prove the GATE now** against artifacts that exist: the
   UD-style UD-IQ2_XXS split set (validator: VALID 19/0/0; vetter:
@@ -135,12 +142,20 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
 
 ## 5. Open items
 
-1. **HF source weights** — not on host; disk 87% / 32 G free. Needs a
-   download plan or user-owned cleanup (candidates on record: GSQ-RCO-IQ2_S
-   orphan part-1 13.4 GB unloadable; ngram-BF16 40.9 GB). Until then the
-   converter stays artifact-first (§2).
+1. **HF source weights** — IN FLIGHT (2026-12-08): official
+   `Qwen/Qwen4-35B-A3B` downloading to `~/models/hf/Qwen4-35B-A3B/`
+   (113.6 GB, resume-capable, verify markers + watcher; shard-KEEP policy).
+   Converter stays artifact-first (§2) until S1–S5 land. Disk-cleanup
+   candidates remain user-owned (GSQ-RCO-IQ2_S orphan part-1 13.4 GB;
+   ngram-BF16 40.9 GB) but are no longer blocking.
 2. **Quality axis** — per-tier perplexity unmeasured (rec #7); S2 selection
-   and S5 verification both want it.
+   and S5 verification both want it. Disk-unblocked 2026-12-08: with the HF
+   source kept (113.6 GB), multi-tier re-quant from one source is feasible
+   (UD-class IQ2_XXS parity tier + higher tiers, ~23-27 GB each) → per-tier
+   PPL via `eval_harness.py ppl` mode. Remaining: conversion env (host
+   py3.14, no torch yet — CPU-torch install or RPi-side conversion; 9.1 GiB
+   RAM fine for streaming conversion, tight for imatrix generation) + the
+   tier-conversion runs themselves.
 3. **Rate-matrix rebuild per engine version** — llama.cpp updates shift
    kernel behavior; the vetting knowledge must be re-derived per pin (memo
    §6: "ongoing tooling work on EITHER path"). Re-derive procedure: type
