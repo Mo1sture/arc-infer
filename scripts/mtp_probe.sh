@@ -18,7 +18,13 @@ source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
 # preflight: the 12-07 wedge incident made llama-server die with
 # "can not find preferred GPU platform" — fail fast with a clear message.
-sycl-ls 2>/dev/null | grep -q ":gpu" || { echo "MTP probe PREFLIGHT FAIL: no GPU in sycl-ls (wedged?)"; exit 1; }
+# Capture-then-match (grep -q under pipefail can SIGPIPE-false-fail; see
+# run_baseline.sh).
+SL="$(sycl-ls 2>/dev/null)" || true
+case "$SL" in
+  *":gpu"*) ;;
+  *) echo "MTP probe PREFLIGHT FAIL: no GPU in sycl-ls (wedged?)"; exit 1 ;;
+esac
 
 serve() { # <label> <extra server args...>
   local label="$1"; shift

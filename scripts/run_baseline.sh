@@ -56,12 +56,21 @@ if [ "$BACKEND" = vulkan ] && [ -z "${VK_ICD_FILENAMES:-}" ]; then
 fi
 
 # --- GPU preflight: fail fast on a wedged/absent GPU ---
+# Capture-then-match, NOT `cmd | grep -q`: grep -q exits on first match and can
+# SIGPIPE the producer; under pipefail that false-fails the preflight (observed
+# 2026-12-08 on the sycl path — same bug class the kernel-lab runner fixed).
 if [ "$BACKEND" = vulkan ]; then
-  vulkaninfo --summary 2>/dev/null | grep -q "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU" \
-    || { echo "PREFLIGHT FAIL: no discrete GPU visible to Vulkan (device wedged?)"; exit 1; }
+  VI="$(vulkaninfo --summary 2>/dev/null)" || true
+  case "$VI" in
+    *PHYSICAL_DEVICE_TYPE_DISCRETE_GPU*) ;;
+    *) echo "PREFLIGHT FAIL: no discrete GPU visible to Vulkan (device wedged?)"; exit 1 ;;
+  esac
 else
-  sycl-ls 2>/dev/null | grep -q ":gpu" \
-    || { echo "PREFLIGHT FAIL: no GPU in sycl-ls (device wedged?)"; exit 1; }
+  SL="$(sycl-ls 2>/dev/null)" || true
+  case "$SL" in
+    *":gpu"*) ;;
+    *) echo "PREFLIGHT FAIL: no GPU in sycl-ls (device wedged?)"; exit 1 ;;
+  esac
 fi
 echo "preflight ok: GPU visible to $BACKEND"
 
