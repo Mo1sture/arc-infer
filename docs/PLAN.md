@@ -183,9 +183,21 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > gap to fill, not a defect). 41/41 fixture tests. HF→GGUF conversion
       > itself stays open pending source weights (artifact-first decision
       > above).
-- [ ] Single-stream decode + chunked prefill for **Qwen4-35B-A3B** (UD-IQ2_XXS
+- [x] Single-stream decode + chunked prefill for **Qwen4-35B-A3B** (UD-IQ2_XXS
       baseline target; retargeted 2026-12-08 — the Qwen3.8-27B GGUF is off-host)
       on B50, correctness-verified (perplexity vs reference), MTP drafting enabled.
+      > **2026-12-08 status (PR #29): VERIFIED** via the engine slice on the
+      > stock pinned base (Option A-lean stopgap). Spec of record
+      > `docs/ENGINE-SLICE.md` (every flag cited to b12992 source); harness
+      > `scripts/eval_harness.py` + launch `scripts/engine_slice.sh`; record
+      > `results/2026-12-08-engine-slice/`: smoke PASS, greedy determinism PASS
+      > (3×64 token-identical under full config incl. MTP), PPL SYCL 1.1030 vs
+      > CPU-reference 1.1028 (rel-delta 0.0002, tol 0.02) PASS, MTP acceptance
+      > 0.655 recorded. FINDING: stock MTP measured NET-POSITIVE under the
+      > slice config in a quiet window (+23-31% over control, acceptance 0.655
+      > on both samples) — contradicts the 12-07 stock net-negative;
+      > attribution UNVERIFIED (slice config vs window conditions, n=2/arm);
+      > fused draft-verify kernel stays backlog either way.
 - [ ] Serving layer: OpenAI-compatible API, streaming, prefix/exact-cache reuse,
       context tiers (device KV + host RAM/SSD state) — ninfer/arcint feature parity
       minus vision initially.
@@ -266,3 +278,9 @@ in-repo.
   coherent). Stock MTP net-negative re-confirmed quiet-window (13.6 vs 33.8
   = 0.40×). Health-probe discipline permanent (sha256 + gated arm, abort
   < 15 t/s). Postreboot record amended in place (two-window truth).
+- **2026-12-08 (later, PR #29) — Phase 2 item #2 closed**: engine slice
+  VERIFIED on the stock pinned base (correctness harness + serving config of
+  record; single-stream, chunked prefill -b 2048 -ub 512, MTP drafting
+  enabled). MTP attribution question opened: stock MTP net-positive under
+  slice config (12-08 quiet window, n=2/arm) vs net-negative on 12-07 stock
+  conditions — config A/B pending; kernel-backlog priority unaffected.
