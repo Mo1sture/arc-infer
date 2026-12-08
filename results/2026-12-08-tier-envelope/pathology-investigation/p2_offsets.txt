@@ -1,0 +1,8 @@
+file: ~/models/val-split/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-00002-of-00002.gguf
+magic: b'GGUF' version: 3 tensors: 1 kv: 3
+== metadata ==
+  split.no = 1
+  split.count = 2
+  split.tensors.count = 882
+T 0 off=0 type=IQ4_NL dims=[128, 160003584] name=per_layer_token_embd.weight
+INFO_END=106 FILE_SIZE=11520258240

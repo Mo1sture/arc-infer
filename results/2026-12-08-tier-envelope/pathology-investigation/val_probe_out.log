@@ -1,0 +1,72 @@
+== drm mem nodes ==
+(none)
+server pid=45811
+== health ok after ~100s ==
+== placement lines ==
+5:1.07.293.675 W resolve_fused_ops: layer 3 is assigned to device SYCL0 but fused top-k mask is assigned to device CPU (usually due to missing support)
+vram node: none
+== generation (n_predict 64) ==
+timings: {'cache_n': 0, 'prompt_n': 6, 'prompt_ms': 5247.9, 'prompt_per_token_ms': 874.7, 'prompt_per_second': 1.1, 'predicted_n': 55, 'predicted_ms': 107465.4, 'predicted_per_token_ms': 1990.1, 'predicted_per_second': 0.5}
+decode: 0.51 t/s
+wall: 112.8s
+== samples during decode window ==
+1796695777 vram=NA majflt=6072 minflt=310125 rss=390MB
+1796695778 vram=NA majflt=6072 minflt=310125 rss=390MB
+1796695780 vram=NA majflt=6073 minflt=310142 rss=390MB
+1796695781 vram=NA majflt=6073 minflt=310142 rss=390MB
+1796695782 vram=NA majflt=6073 minflt=310158 rss=390MB
+1796695783 vram=NA majflt=6073 minflt=310158 rss=390MB
+1796695784 vram=NA majflt=6074 minflt=310175 rss=390MB
+1796695785 vram=NA majflt=6074 minflt=310175 rss=390MB
+1796695786 vram=NA majflt=6074 minflt=310192 rss=390MB
+1796695788 vram=NA majflt=6074 minflt=310192 rss=390MB
+1796695789 vram=NA majflt=6076 minflt=310208 rss=390MB
+1796695790 vram=NA majflt=6076 minflt=310208 rss=390MB
+1796695791 vram=NA majflt=6076 minflt=310208 rss=390MB
+1796695792 vram=NA majflt=6076 minflt=310225 rss=390MB
+1796695793 vram=NA majflt=6077 minflt=310242 rss=390MB
+1796695794 vram=NA majflt=6077 minflt=310258 rss=390MB
+1796695795 vram=NA majflt=6077 minflt=310258 rss=390MB
+1796695797 vram=NA majflt=6079 minflt=310275 rss=390MB
+1796695798 vram=NA majflt=6080 minflt=310308 rss=391MB
+1796695799 vram=NA majflt=6080 minflt=310308 rss=391MB
+1796695800 vram=NA majflt=6082 minflt=310340 rss=391MB
+1796695801 vram=NA majflt=6082 minflt=310340 rss=391MB
+1796695802 vram=NA majflt=6082 minflt=310356 rss=391MB
+1796695803 vram=NA majflt=6084 minflt=310372 rss=391MB
+1796695804 vram=NA majflt=6084 minflt=310388 rss=391MB
+1796695805 vram=NA majflt=6086 minflt=310404 rss=391MB
+1796695806 vram=NA majflt=6086 minflt=310404 rss=391MB
+1796695808 vram=NA majflt=6086 minflt=310420 rss=391MB
+1796695809 vram=NA majflt=6086 minflt=310420 rss=391MB
+1796695810 vram=NA majflt=6086 minflt=310438 rss=391MB
+1796695811 vram=NA majflt=6086 minflt=310438 rss=391MB
+1796695812 vram=NA majflt=6086 minflt=310454 rss=391MB
+1796695813 vram=NA majflt=6087 minflt=310471 rss=392MB
+1796695814 vram=NA majflt=6087 minflt=310487 rss=392MB
+1796695816 vram=NA majflt=6087 minflt=310487 rss=392MB
+1796695817 vram=NA majflt=6088 minflt=310504 rss=392MB
+1796695818 vram=NA majflt=6088 minflt=310520 rss=392MB
+1796695819 vram=NA majflt=6090 minflt=310538 rss=392MB
+1796695820 vram=NA majflt=6090 minflt=310554 rss=392MB
+1796695821 vram=NA majflt=6090 minflt=310572 rss=392MB
+1796695822 vram=NA majflt=6091 minflt=310605 rss=392MB
+1796695823 vram=NA majflt=6091 minflt=310621 rss=392MB
+1796695824 vram=NA majflt=6092 minflt=310636 rss=392MB
+1796695825 vram=NA majflt=6093 minflt=310661 rss=393MB
+1796695826 vram=NA majflt=6094 minflt=310678 rss=393MB
+1796695827 vram=NA majflt=6095 minflt=310695 rss=393MB
+1796695829 vram=NA majflt=6095 minflt=310714 rss=393MB
+1796695830 vram=NA majflt=6096 minflt=310731 rss=393MB
+1796695831 vram=NA majflt=6101 minflt=310738 rss=393MB
+1796695832 vram=NA majflt=6101 minflt=310738 rss=393MB
+== server.log tail ==
+1.49.614.689 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.49.617.066 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+3.42.330.599 I slot print_timing: id  0 | task 0 | prompt eval time =    5247.90 ms /     6 tokens (  874.65 ms per token,     1.14 tokens per second)
+3.42.330.623 I slot print_timing: id  0 | task 0 |        eval time =  107465.41 ms /    55 tokens ( 1990.10 ms per token,     0.50 tokens per second)
+3.42.330.624 I slot print_timing: id  0 | task 0 |       total time =  112713.31 ms /    61 tokens
+3.42.330.634 I slot print_timing: id  0 | task 0 |    graphs reused =         54
+3.42.330.635 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+3.42.350.620 I slot      release: id  0 | task 0 | stop processing: n_tokens = 60, truncated = 0
+PROBE_DONE

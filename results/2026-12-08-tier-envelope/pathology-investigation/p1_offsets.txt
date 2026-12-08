@@ -1,0 +1,960 @@
+file: ~/models/val-split/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-00001-of-00002.gguf
+magic: b'GGUF' version: 3 tensors: 881 kv: 73
+== metadata ==
+  general.architecture = qwen4exp
+  general.type = model
+  general.sampling.top_k = 20
+  general.sampling.top_p = 0.949999988079071
+  general.sampling.temp = 1.0
+  general.name = Qwen4 35B A3B
+  general.basename = Qwen4
+  general.size_label = 35B-A3B
+  general.license = apache-2.0
+  general.tags = ['image-text-to-text']
+  qwen4exp.block_count = 40
+  qwen4exp.context_length = 1048576
+  qwen4exp.embedding_length = 2048
+  qwen4exp.attention.head_count = 16
+  qwen4exp.attention.head_count_kv = 2
+  qwen4exp.rope.dimension_sections = [11, 11, 10, 0]
+  qwen4exp.rope.freq_base = 10000000.0
+  qwen4exp.attention.layer_norm_rms_epsilon = 9.999999974752427e-07
+  qwen4exp.expert_count = 256
+  qwen4exp.expert_used_count = 8
+  qwen4exp.attention.key_length = 256
+  qwen4exp.attention.value_length = 256
+  qwen4exp.expert_feed_forward_length = 512
+  qwen4exp.expert_shared_feed_forward_length = 512
+  qwen4exp.ssm.conv_kernel = 4
+  qwen4exp.ssm.state_size = 128
+  qwen4exp.ssm.group_count = 16
+  qwen4exp.ssm.time_step_rank = 32
+  qwen4exp.ssm.inner_size = 4096
+  qwen4exp.attention.recurrent_layers = [True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False,...
+  qwen4exp.full_attention_interval = 4
+  qwen4exp.rope.dimension_count = 64
+  qwen4exp.hyper_connection.count = 4
+  qwen4exp.hyper_connection.low_rank = 256
+  qwen4exp.attention.indexer.head_count = 4
+  qwen4exp.attention.indexer.key_length = 128
+  qwen4exp.attention.indexer.top_k = 2048
+  qwen4exp.attention.compress_ratios = [0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4]
+  qwen4exp.ple.layers = [1]
+  qwen4exp.ple.ngram_size = 3
+  qwen4exp.ple.heads_per_ngram = 8
+  qwen4exp.ple.conv_kernel = 4
+  qwen4exp.ple.eos_token_id = 248044
+  qwen4exp.ple.image_token_id = 248056
+  qwen4exp.embedding_length_per_layer_input = 128
+  qwen4exp.ple.layer_multipliers = [23703573157769, 20109073645365, 8052911324071]
+  qwen4exp.ple.head_offsets = [0, 10000019, 20000098, 30000201, 40000322, 50000461, 60000602, 70000771, 80000960, 90001183, 100001412, 110001659, 120001912, 130002173, 140002444, 150002747]
+  qwen4exp.ple.head_vocab_sizes = [10000019, 10000079, 10000103, 10000121, 10000139, 10000141, 10000169, 10000189, 10000223, 10000229, 10000247, 10000253, 10000261, 10000271, 10000303, 10000339]
+  tokenizer.ggml.model = gpt2
+  tokenizer.ggml.pre = qwen4
+  tokenizer.ggml.tokens = ['!', '"', '#', '$', '%', '&', "'", '(', ')', '*', '+', ',', '-', '.', '/', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ':', ';', '<', '=', '>', '?', '@', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',...
+  tokenizer.ggml.token_type = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1...
+  tokenizer.ggml.merges = ['Ġ Ġ', 'ĠĠ ĠĠ', 'i n', 'Ġ t', 'ĠĠĠĠ ĠĠĠĠ', 'e r', 'ĠĠ Ġ', 'o n', 'Ġ a', 'r e', 'a t', 's t', 'e n', 'o r', 'Ġt h', 'Ċ Ċ', 'Ġ c', 'l e', 'Ġ s', 'i t', 'a n', 'a r', 'a l', 'Ġth e', 'Ġ p', 'Ġ f', 'o u'...
+  tokenizer.ggml.eos_token_id = 248046
+  tokenizer.ggml.padding_token_id = 248044
+  tokenizer.ggml.add_bos_token = False
+  tokenizer.ggml.add_eos_token = False
+  tokenizer.ggml.clean_spaces = False
+  tokenizer.chat_template = {#- Qwen4 Jinja chat template for compatibility only. Deliberate omissions:
+    - tool-result ordering is limited to text-only runs with explicit tool_call_id.
+      Media runs keep input order: HF co...
+  general.organization = Qwen
+  general.base_model.count = 1
+  general.base_model.0.name = Qwen4 35B A3B
+  general.base_model.0.organization = Qwen
+  general.base_model.0.repo_url = https://huggingface.co/Qwen/Qwen4-35B-A3B
+  general.quantization_version = 2
+  general.file_type = 2
+  quantize.imatrix.file = imatrix_unsloth.gguf_file
+  quantize.imatrix.dataset = unsloth_calibration_Qwen4-35B-A3B.txt
+  quantize.imatrix.entries_count = 632
+  quantize.imatrix.chunks_count = 93
+  split.no = 0
+  split.tensors.count = 882
+  split.count = 2
+T 0 off=0 type=Q6_K dims=[2048, 248320] name=output.weight
+T 1 off=417177600 type=Q8_0 dims=[8192, 256] name=output_hc_down.weight
+T 2 off=419405824 type=F32 dims=[8192] name=output_hc_norm.weight
+T 3 off=419438592 type=Q8_0 dims=[256, 8192] name=output_hc_up.weight
+T 4 off=421666816 type=Q4_K dims=[2048, 248320] name=token_embd.weight
+T 5 off=707731456 type=Q4_K dims=[2048, 12288] name=blk.0.attn_qkv_gate.weight
+T 6 off=721887232 type=IQ3_S dims=[512, 2048, 256] name=blk.0.ffn_down_exps.weight
+T 7 off=837230592 type=Q5_K dims=[512, 2048] name=blk.0.ffn_down_shexp.weight
+T 8 off=837951488 type=IQ3_S dims=[2048, 512, 256] name=blk.0.ffn_gate_exps.weight
+T 9 off=953294848 type=F32 dims=[2048, 256] name=blk.0.ffn_gate_inp.weight
+T 10 off=955392000 type=F32 dims=[2048] name=blk.0.ffn_gate_inp_shexp.weight
+T 11 off=955400192 type=Q5_K dims=[2048, 512] name=blk.0.ffn_gate_shexp.weight
+T 12 off=956121088 type=IQ3_S dims=[2048, 512, 256] name=blk.0.ffn_up_exps.weight
+T 13 off=1071464448 type=Q5_K dims=[2048, 512] name=blk.0.ffn_up_shexp.weight
+T 14 off=1072185344 type=Q8_0 dims=[8192, 260] name=blk.0.hc_attn_down_inject.weight
+T 15 off=1074448384 type=F32 dims=[8192] name=blk.0.hc_attn_norm.weight
+T 16 off=1074481152 type=Q8_0 dims=[256, 8192] name=blk.0.hc_attn_up.weight
+T 17 off=1076709376 type=Q8_0 dims=[8192, 260] name=blk.0.hc_ffn_down_inject.weight
+T 18 off=1078972416 type=F32 dims=[8192] name=blk.0.hc_ffn_norm.weight
+T 19 off=1079005184 type=Q8_0 dims=[256, 8192] name=blk.0.hc_ffn_up.weight
+T 20 off=1081233408 type=F32 dims=[32] name=blk.0.ssm_a
+T 21 off=1081233536 type=BF16 dims=[2048, 64] name=blk.0.ssm_beta_alpha.weight
+T 22 off=1081495680 type=F32 dims=[4, 8192] name=blk.0.ssm_conv1d.weight
+T 23 off=1081626752 type=F32 dims=[32] name=blk.0.ssm_dt.bias
+T 24 off=1081626880 type=F32 dims=[128] name=blk.0.ssm_norm.weight
+T 25 off=1081627392 type=Q5_K dims=[4096, 2048] name=blk.0.ssm_out.weight
+T 26 off=1087394560 type=Q4_K dims=[2048, 12288] name=blk.1.attn_qkv_gate.weight
+T 27 off=1101550336 type=IQ3_S dims=[512, 2048, 256] name=blk.1.ffn_down_exps.weight
+T 28 off=1216893696 type=Q5_K dims=[512, 2048] name=blk.1.ffn_down_shexp.weight
+T 29 off=1217614592 type=IQ3_S dims=[2048, 512, 256] name=blk.1.ffn_gate_exps.weight
+T 30 off=1332957952 type=F32 dims=[2048, 256] name=blk.1.ffn_gate_inp.weight
+T 31 off=1335055104 type=F32 dims=[2048] name=blk.1.ffn_gate_inp_shexp.weight
+T 32 off=1335063296 type=Q5_K dims=[2048, 512] name=blk.1.ffn_gate_shexp.weight
+T 33 off=1335784192 type=IQ3_S dims=[2048, 512, 256] name=blk.1.ffn_up_exps.weight
+T 34 off=1451127552 type=Q5_K dims=[2048, 512] name=blk.1.ffn_up_shexp.weight
+T 35 off=1451848448 type=Q8_0 dims=[8192, 260] name=blk.1.hc_attn_down_inject.weight
+T 36 off=1454111488 type=F32 dims=[8192] name=blk.1.hc_attn_norm.weight
+T 37 off=1454144256 type=Q8_0 dims=[256, 8192] name=blk.1.hc_attn_up.weight
+T 38 off=1456372480 type=Q8_0 dims=[8192, 260] name=blk.1.hc_ffn_down_inject.weight
+T 39 off=1458635520 type=F32 dims=[8192] name=blk.1.hc_ffn_norm.weight
+T 40 off=1458668288 type=Q8_0 dims=[256, 8192] name=blk.1.hc_ffn_up.weight
+T 41 off=1460896512 type=BF16 dims=[4, 8192] name=blk.1.ple_conv1d.weight
+T 42 off=1460962048 type=BF16 dims=[2048, 8192] name=blk.1.ple_key.weight
+T 43 off=1494516480 type=F32 dims=[8192] name=blk.1.ple_norm_conv.weight
+T 44 off=1494549248 type=F32 dims=[8192] name=blk.1.ple_norm_key.weight
+T 45 off=1494582016 type=F32 dims=[8192] name=blk.1.ple_norm_query.weight
+T 46 off=1494614784 type=BF16 dims=[2048, 2048] name=blk.1.ple_value.weight
+T 47 off=1503003392 type=F32 dims=[32] name=blk.1.ssm_a
+T 48 off=1503003520 type=BF16 dims=[2048, 64] name=blk.1.ssm_beta_alpha.weight
+T 49 off=1503265664 type=F32 dims=[4, 8192] name=blk.1.ssm_conv1d.weight
+T 50 off=1503396736 type=F32 dims=[32] name=blk.1.ssm_dt.bias
+T 51 off=1503396864 type=F32 dims=[128] name=blk.1.ssm_norm.weight
+T 52 off=1503397376 type=Q5_K dims=[4096, 2048] name=blk.1.ssm_out.weight
+T 53 off=1509164544 type=Q4_K dims=[2048, 12288] name=blk.2.attn_qkv_gate.weight
+T 54 off=1523320320 type=IQ3_S dims=[512, 2048, 256] name=blk.2.ffn_down_exps.weight
+T 55 off=1638663680 type=Q5_K dims=[512, 2048] name=blk.2.ffn_down_shexp.weight
+T 56 off=1639384576 type=IQ3_S dims=[2048, 512, 256] name=blk.2.ffn_gate_exps.weight
+T 57 off=1754727936 type=F32 dims=[2048, 256] name=blk.2.ffn_gate_inp.weight
+T 58 off=1756825088 type=F32 dims=[2048] name=blk.2.ffn_gate_inp_shexp.weight
+T 59 off=1756833280 type=Q5_K dims=[2048, 512] name=blk.2.ffn_gate_shexp.weight
+T 60 off=1757554176 type=IQ3_S dims=[2048, 512, 256] name=blk.2.ffn_up_exps.weight
+T 61 off=1872897536 type=Q5_K dims=[2048, 512] name=blk.2.ffn_up_shexp.weight
+T 62 off=1873618432 type=Q8_0 dims=[8192, 260] name=blk.2.hc_attn_down_inject.weight
+T 63 off=1875881472 type=F32 dims=[8192] name=blk.2.hc_attn_norm.weight
+T 64 off=1875914240 type=Q8_0 dims=[256, 8192] name=blk.2.hc_attn_up.weight
+T 65 off=1878142464 type=Q8_0 dims=[8192, 260] name=blk.2.hc_ffn_down_inject.weight
+T 66 off=1880405504 type=F32 dims=[8192] name=blk.2.hc_ffn_norm.weight
+T 67 off=1880438272 type=Q8_0 dims=[256, 8192] name=blk.2.hc_ffn_up.weight
+T 68 off=1882666496 type=F32 dims=[32] name=blk.2.ssm_a
+T 69 off=1882666624 type=BF16 dims=[2048, 64] name=blk.2.ssm_beta_alpha.weight
+T 70 off=1882928768 type=F32 dims=[4, 8192] name=blk.2.ssm_conv1d.weight
+T 71 off=1883059840 type=F32 dims=[32] name=blk.2.ssm_dt.bias
+T 72 off=1883059968 type=F32 dims=[128] name=blk.2.ssm_norm.weight
+T 73 off=1883060480 type=Q5_K dims=[4096, 2048] name=blk.2.ssm_out.weight
+T 74 off=1888827648 type=Q5_K dims=[2048, 512] name=blk.3.attn_k.weight
+T 75 off=1889548544 type=F32 dims=[256] name=blk.3.attn_k_norm.weight
+T 76 off=1889549568 type=Q6_K dims=[4096, 2048] name=blk.3.attn_output.weight
+T 77 off=1896430848 type=Q5_K dims=[2048, 8192] name=blk.3.attn_q.weight
+T 78 off=1907965184 type=F32 dims=[256] name=blk.3.attn_q_norm.weight
+T 79 off=1907966208 type=Q5_K dims=[2048, 512] name=blk.3.attn_v.weight
+T 80 off=1908687104 type=IQ3_S dims=[512, 2048, 256] name=blk.3.ffn_down_exps.weight
+T 81 off=2024030464 type=Q5_K dims=[512, 2048] name=blk.3.ffn_down_shexp.weight
+T 82 off=2024751360 type=IQ3_S dims=[2048, 512, 256] name=blk.3.ffn_gate_exps.weight
+T 83 off=2140094720 type=F32 dims=[2048, 256] name=blk.3.ffn_gate_inp.weight
+T 84 off=2142191872 type=F32 dims=[2048] name=blk.3.ffn_gate_inp_shexp.weight
+T 85 off=2142200064 type=Q5_K dims=[2048, 512] name=blk.3.ffn_gate_shexp.weight
+T 86 off=2142920960 type=IQ3_S dims=[2048, 512, 256] name=blk.3.ffn_up_exps.weight
+T 87 off=2258264320 type=Q5_K dims=[2048, 512] name=blk.3.ffn_up_shexp.weight
+T 88 off=2258985216 type=Q8_0 dims=[8192, 260] name=blk.3.hc_attn_down_inject.weight
+T 89 off=2261248256 type=F32 dims=[8192] name=blk.3.hc_attn_norm.weight
+T 90 off=2261281024 type=Q8_0 dims=[256, 8192] name=blk.3.hc_attn_up.weight
+T 91 off=2263509248 type=Q8_0 dims=[8192, 260] name=blk.3.hc_ffn_down_inject.weight
+T 92 off=2265772288 type=F32 dims=[8192] name=blk.3.hc_ffn_norm.weight
+T 93 off=2265805056 type=Q8_0 dims=[256, 8192] name=blk.3.hc_ffn_up.weight
+T 94 off=2268033280 type=F32 dims=[128] name=blk.3.indexer.k_norm.weight
+T 95 off=2268033792 type=BF16 dims=[2048, 128] name=blk.3.indexer.k_proj.weight
+T 96 off=2268558080 type=F32 dims=[128] name=blk.3.indexer.q_norm.weight
+T 97 off=2268558592 type=BF16 dims=[2048, 512] name=blk.3.indexer.q_proj.weight
+T 98 off=2270655744 type=Q4_K dims=[2048, 12288] name=blk.4.attn_qkv_gate.weight
+T 99 off=2284811520 type=IQ3_S dims=[512, 2048, 256] name=blk.4.ffn_down_exps.weight
+T 100 off=2400154880 type=Q5_K dims=[512, 2048] name=blk.4.ffn_down_shexp.weight
+T 101 off=2400875776 type=IQ3_S dims=[2048, 512, 256] name=blk.4.ffn_gate_exps.weight
+T 102 off=2516219136 type=F32 dims=[2048, 256] name=blk.4.ffn_gate_inp.weight
+T 103 off=2518316288 type=F32 dims=[2048] name=blk.4.ffn_gate_inp_shexp.weight
+T 104 off=2518324480 type=Q5_K dims=[2048, 512] name=blk.4.ffn_gate_shexp.weight
+T 105 off=2519045376 type=IQ3_S dims=[2048, 512, 256] name=blk.4.ffn_up_exps.weight
+T 106 off=2634388736 type=Q5_K dims=[2048, 512] name=blk.4.ffn_up_shexp.weight
+T 107 off=2635109632 type=Q8_0 dims=[8192, 260] name=blk.4.hc_attn_down_inject.weight
+T 108 off=2637372672 type=F32 dims=[8192] name=blk.4.hc_attn_norm.weight
+T 109 off=2637405440 type=Q8_0 dims=[256, 8192] name=blk.4.hc_attn_up.weight
+T 110 off=2639633664 type=Q8_0 dims=[8192, 260] name=blk.4.hc_ffn_down_inject.weight
+T 111 off=2641896704 type=F32 dims=[8192] name=blk.4.hc_ffn_norm.weight
+T 112 off=2641929472 type=Q8_0 dims=[256, 8192] name=blk.4.hc_ffn_up.weight
+T 113 off=2644157696 type=F32 dims=[32] name=blk.4.ssm_a
+T 114 off=2644157824 type=BF16 dims=[2048, 64] name=blk.4.ssm_beta_alpha.weight
+T 115 off=2644419968 type=F32 dims=[4, 8192] name=blk.4.ssm_conv1d.weight
+T 116 off=2644551040 type=F32 dims=[32] name=blk.4.ssm_dt.bias
+T 117 off=2644551168 type=F32 dims=[128] name=blk.4.ssm_norm.weight
+T 118 off=2644551680 type=Q5_K dims=[4096, 2048] name=blk.4.ssm_out.weight
+T 119 off=2650318848 type=Q4_K dims=[2048, 12288] name=blk.5.attn_qkv_gate.weight
+T 120 off=2664474624 type=IQ3_S dims=[512, 2048, 256] name=blk.5.ffn_down_exps.weight
+T 121 off=2779817984 type=Q5_K dims=[512, 2048] name=blk.5.ffn_down_shexp.weight
+T 122 off=2780538880 type=IQ3_S dims=[2048, 512, 256] name=blk.5.ffn_gate_exps.weight
+T 123 off=2895882240 type=F32 dims=[2048, 256] name=blk.5.ffn_gate_inp.weight
+T 124 off=2897979392 type=F32 dims=[2048] name=blk.5.ffn_gate_inp_shexp.weight
+T 125 off=2897987584 type=Q5_K dims=[2048, 512] name=blk.5.ffn_gate_shexp.weight
+T 126 off=2898708480 type=IQ3_S dims=[2048, 512, 256] name=blk.5.ffn_up_exps.weight
+T 127 off=3014051840 type=Q5_K dims=[2048, 512] name=blk.5.ffn_up_shexp.weight
+T 128 off=3014772736 type=Q8_0 dims=[8192, 260] name=blk.5.hc_attn_down_inject.weight
+T 129 off=3017035776 type=F32 dims=[8192] name=blk.5.hc_attn_norm.weight
+T 130 off=3017068544 type=Q8_0 dims=[256, 8192] name=blk.5.hc_attn_up.weight
+T 131 off=3019296768 type=Q8_0 dims=[8192, 260] name=blk.5.hc_ffn_down_inject.weight
+T 132 off=3021559808 type=F32 dims=[8192] name=blk.5.hc_ffn_norm.weight
+T 133 off=3021592576 type=Q8_0 dims=[256, 8192] name=blk.5.hc_ffn_up.weight
+T 134 off=3023820800 type=F32 dims=[32] name=blk.5.ssm_a
+T 135 off=3023820928 type=BF16 dims=[2048, 64] name=blk.5.ssm_beta_alpha.weight
+T 136 off=3024083072 type=F32 dims=[4, 8192] name=blk.5.ssm_conv1d.weight
+T 137 off=3024214144 type=F32 dims=[32] name=blk.5.ssm_dt.bias
+T 138 off=3024214272 type=F32 dims=[128] name=blk.5.ssm_norm.weight
+T 139 off=3024214784 type=Q5_K dims=[4096, 2048] name=blk.5.ssm_out.weight
+T 140 off=3029981952 type=Q4_K dims=[2048, 12288] name=blk.6.attn_qkv_gate.weight
+T 141 off=3044137728 type=IQ3_S dims=[512, 2048, 256] name=blk.6.ffn_down_exps.weight
+T 142 off=3159481088 type=Q5_K dims=[512, 2048] name=blk.6.ffn_down_shexp.weight
+T 143 off=3160201984 type=IQ3_S dims=[2048, 512, 256] name=blk.6.ffn_gate_exps.weight
+T 144 off=3275545344 type=F32 dims=[2048, 256] name=blk.6.ffn_gate_inp.weight
+T 145 off=3277642496 type=F32 dims=[2048] name=blk.6.ffn_gate_inp_shexp.weight
+T 146 off=3277650688 type=Q5_K dims=[2048, 512] name=blk.6.ffn_gate_shexp.weight
+T 147 off=3278371584 type=IQ3_S dims=[2048, 512, 256] name=blk.6.ffn_up_exps.weight
+T 148 off=3393714944 type=Q5_K dims=[2048, 512] name=blk.6.ffn_up_shexp.weight
+T 149 off=3394435840 type=Q8_0 dims=[8192, 260] name=blk.6.hc_attn_down_inject.weight
+T 150 off=3396698880 type=F32 dims=[8192] name=blk.6.hc_attn_norm.weight
+T 151 off=3396731648 type=Q8_0 dims=[256, 8192] name=blk.6.hc_attn_up.weight
+T 152 off=3398959872 type=Q8_0 dims=[8192, 260] name=blk.6.hc_ffn_down_inject.weight
+T 153 off=3401222912 type=F32 dims=[8192] name=blk.6.hc_ffn_norm.weight
+T 154 off=3401255680 type=Q8_0 dims=[256, 8192] name=blk.6.hc_ffn_up.weight
+T 155 off=3403483904 type=F32 dims=[32] name=blk.6.ssm_a
+T 156 off=3403484032 type=BF16 dims=[2048, 64] name=blk.6.ssm_beta_alpha.weight
+T 157 off=3403746176 type=F32 dims=[4, 8192] name=blk.6.ssm_conv1d.weight
+T 158 off=3403877248 type=F32 dims=[32] name=blk.6.ssm_dt.bias
+T 159 off=3403877376 type=F32 dims=[128] name=blk.6.ssm_norm.weight
+T 160 off=3403877888 type=Q5_K dims=[4096, 2048] name=blk.6.ssm_out.weight
+T 161 off=3409645056 type=Q5_K dims=[2048, 512] name=blk.7.attn_k.weight
+T 162 off=3410365952 type=F32 dims=[256] name=blk.7.attn_k_norm.weight
+T 163 off=3410366976 type=Q6_K dims=[4096, 2048] name=blk.7.attn_output.weight
+T 164 off=3417248256 type=Q5_K dims=[2048, 8192] name=blk.7.attn_q.weight
+T 165 off=3428782592 type=F32 dims=[256] name=blk.7.attn_q_norm.weight
+T 166 off=3428783616 type=Q5_K dims=[2048, 512] name=blk.7.attn_v.weight
+T 167 off=3429504512 type=IQ3_S dims=[512, 2048, 256] name=blk.7.ffn_down_exps.weight
+T 168 off=3544847872 type=Q5_K dims=[512, 2048] name=blk.7.ffn_down_shexp.weight
+T 169 off=3545568768 type=IQ3_S dims=[2048, 512, 256] name=blk.7.ffn_gate_exps.weight
+T 170 off=3660912128 type=F32 dims=[2048, 256] name=blk.7.ffn_gate_inp.weight
+T 171 off=3663009280 type=F32 dims=[2048] name=blk.7.ffn_gate_inp_shexp.weight
+T 172 off=3663017472 type=Q5_K dims=[2048, 512] name=blk.7.ffn_gate_shexp.weight
+T 173 off=3663738368 type=IQ3_S dims=[2048, 512, 256] name=blk.7.ffn_up_exps.weight
+T 174 off=3779081728 type=Q5_K dims=[2048, 512] name=blk.7.ffn_up_shexp.weight
+T 175 off=3779802624 type=Q8_0 dims=[8192, 260] name=blk.7.hc_attn_down_inject.weight
+T 176 off=3782065664 type=F32 dims=[8192] name=blk.7.hc_attn_norm.weight
+T 177 off=3782098432 type=Q8_0 dims=[256, 8192] name=blk.7.hc_attn_up.weight
+T 178 off=3784326656 type=Q8_0 dims=[8192, 260] name=blk.7.hc_ffn_down_inject.weight
+T 179 off=3786589696 type=F32 dims=[8192] name=blk.7.hc_ffn_norm.weight
+T 180 off=3786622464 type=Q8_0 dims=[256, 8192] name=blk.7.hc_ffn_up.weight
+T 181 off=3788850688 type=F32 dims=[128] name=blk.7.indexer.k_norm.weight
+T 182 off=3788851200 type=BF16 dims=[2048, 128] name=blk.7.indexer.k_proj.weight
+T 183 off=3789375488 type=F32 dims=[128] name=blk.7.indexer.q_norm.weight
+T 184 off=3789376000 type=BF16 dims=[2048, 512] name=blk.7.indexer.q_proj.weight
+T 185 off=3791473152 type=Q4_K dims=[2048, 12288] name=blk.8.attn_qkv_gate.weight
+T 186 off=3805628928 type=IQ3_S dims=[512, 2048, 256] name=blk.8.ffn_down_exps.weight
+T 187 off=3920972288 type=Q5_K dims=[512, 2048] name=blk.8.ffn_down_shexp.weight
+T 188 off=3921693184 type=IQ3_S dims=[2048, 512, 256] name=blk.8.ffn_gate_exps.weight
+T 189 off=4037036544 type=F32 dims=[2048, 256] name=blk.8.ffn_gate_inp.weight
+T 190 off=4039133696 type=F32 dims=[2048] name=blk.8.ffn_gate_inp_shexp.weight
+T 191 off=4039141888 type=Q5_K dims=[2048, 512] name=blk.8.ffn_gate_shexp.weight
+T 192 off=4039862784 type=IQ3_S dims=[2048, 512, 256] name=blk.8.ffn_up_exps.weight
+T 193 off=4155206144 type=Q5_K dims=[2048, 512] name=blk.8.ffn_up_shexp.weight
+T 194 off=4155927040 type=Q8_0 dims=[8192, 260] name=blk.8.hc_attn_down_inject.weight
+T 195 off=4158190080 type=F32 dims=[8192] name=blk.8.hc_attn_norm.weight
+T 196 off=4158222848 type=Q8_0 dims=[256, 8192] name=blk.8.hc_attn_up.weight
+T 197 off=4160451072 type=Q8_0 dims=[8192, 260] name=blk.8.hc_ffn_down_inject.weight
+T 198 off=4162714112 type=F32 dims=[8192] name=blk.8.hc_ffn_norm.weight
+T 199 off=4162746880 type=Q8_0 dims=[256, 8192] name=blk.8.hc_ffn_up.weight
+T 200 off=4164975104 type=F32 dims=[32] name=blk.8.ssm_a
+T 201 off=4164975232 type=BF16 dims=[2048, 64] name=blk.8.ssm_beta_alpha.weight
+T 202 off=4165237376 type=F32 dims=[4, 8192] name=blk.8.ssm_conv1d.weight
+T 203 off=4165368448 type=F32 dims=[32] name=blk.8.ssm_dt.bias
+T 204 off=4165368576 type=F32 dims=[128] name=blk.8.ssm_norm.weight
+T 205 off=4165369088 type=Q5_K dims=[4096, 2048] name=blk.8.ssm_out.weight
+T 206 off=4171136256 type=Q4_K dims=[2048, 12288] name=blk.9.attn_qkv_gate.weight
+T 207 off=4185292032 type=IQ3_S dims=[512, 2048, 256] name=blk.9.ffn_down_exps.weight
+T 208 off=4300635392 type=Q5_K dims=[512, 2048] name=blk.9.ffn_down_shexp.weight
+T 209 off=4301356288 type=IQ3_S dims=[2048, 512, 256] name=blk.9.ffn_gate_exps.weight
+T 210 off=4416699648 type=F32 dims=[2048, 256] name=blk.9.ffn_gate_inp.weight
+T 211 off=4418796800 type=F32 dims=[2048] name=blk.9.ffn_gate_inp_shexp.weight
+T 212 off=4418804992 type=Q5_K dims=[2048, 512] name=blk.9.ffn_gate_shexp.weight
+T 213 off=4419525888 type=IQ3_S dims=[2048, 512, 256] name=blk.9.ffn_up_exps.weight
+T 214 off=4534869248 type=Q5_K dims=[2048, 512] name=blk.9.ffn_up_shexp.weight
+T 215 off=4535590144 type=Q8_0 dims=[8192, 260] name=blk.9.hc_attn_down_inject.weight
+T 216 off=4537853184 type=F32 dims=[8192] name=blk.9.hc_attn_norm.weight
+T 217 off=4537885952 type=Q8_0 dims=[256, 8192] name=blk.9.hc_attn_up.weight
+T 218 off=4540114176 type=Q8_0 dims=[8192, 260] name=blk.9.hc_ffn_down_inject.weight
+T 219 off=4542377216 type=F32 dims=[8192] name=blk.9.hc_ffn_norm.weight
+T 220 off=4542409984 type=Q8_0 dims=[256, 8192] name=blk.9.hc_ffn_up.weight
+T 221 off=4544638208 type=F32 dims=[32] name=blk.9.ssm_a
+T 222 off=4544638336 type=BF16 dims=[2048, 64] name=blk.9.ssm_beta_alpha.weight
+T 223 off=4544900480 type=F32 dims=[4, 8192] name=blk.9.ssm_conv1d.weight
+T 224 off=4545031552 type=F32 dims=[32] name=blk.9.ssm_dt.bias
+T 225 off=4545031680 type=F32 dims=[128] name=blk.9.ssm_norm.weight
+T 226 off=4545032192 type=Q5_K dims=[4096, 2048] name=blk.9.ssm_out.weight
+T 227 off=4550799360 type=Q4_K dims=[2048, 12288] name=blk.10.attn_qkv_gate.weight
+T 228 off=4564955136 type=IQ3_XXS dims=[512, 2048, 256] name=blk.10.ffn_down_exps.weight
+T 229 off=4667715584 type=Q5_K dims=[512, 2048] name=blk.10.ffn_down_shexp.weight
+T 230 off=4668436480 type=IQ3_XXS dims=[2048, 512, 256] name=blk.10.ffn_gate_exps.weight
+T 231 off=4771196928 type=F32 dims=[2048, 256] name=blk.10.ffn_gate_inp.weight
+T 232 off=4773294080 type=F32 dims=[2048] name=blk.10.ffn_gate_inp_shexp.weight
+T 233 off=4773302272 type=Q5_K dims=[2048, 512] name=blk.10.ffn_gate_shexp.weight
+T 234 off=4774023168 type=IQ3_XXS dims=[2048, 512, 256] name=blk.10.ffn_up_exps.weight
+T 235 off=4876783616 type=Q5_K dims=[2048, 512] name=blk.10.ffn_up_shexp.weight
+T 236 off=4877504512 type=Q8_0 dims=[8192, 260] name=blk.10.hc_attn_down_inject.weight
+T 237 off=4879767552 type=F32 dims=[8192] name=blk.10.hc_attn_norm.weight
+T 238 off=4879800320 type=Q8_0 dims=[256, 8192] name=blk.10.hc_attn_up.weight
+T 239 off=4882028544 type=Q8_0 dims=[8192, 260] name=blk.10.hc_ffn_down_inject.weight
+T 240 off=4884291584 type=F32 dims=[8192] name=blk.10.hc_ffn_norm.weight
+T 241 off=4884324352 type=Q8_0 dims=[256, 8192] name=blk.10.hc_ffn_up.weight
+T 242 off=4886552576 type=F32 dims=[32] name=blk.10.ssm_a
+T 243 off=4886552704 type=BF16 dims=[2048, 64] name=blk.10.ssm_beta_alpha.weight
+T 244 off=4886814848 type=F32 dims=[4, 8192] name=blk.10.ssm_conv1d.weight
+T 245 off=4886945920 type=F32 dims=[32] name=blk.10.ssm_dt.bias
+T 246 off=4886946048 type=F32 dims=[128] name=blk.10.ssm_norm.weight
+T 247 off=4886946560 type=Q5_K dims=[4096, 2048] name=blk.10.ssm_out.weight
+T 248 off=4892713728 type=Q5_K dims=[2048, 512] name=blk.11.attn_k.weight
+T 249 off=4893434624 type=F32 dims=[256] name=blk.11.attn_k_norm.weight
+T 250 off=4893435648 type=Q6_K dims=[4096, 2048] name=blk.11.attn_output.weight
+T 251 off=4900316928 type=Q5_K dims=[2048, 8192] name=blk.11.attn_q.weight
+T 252 off=4911851264 type=F32 dims=[256] name=blk.11.attn_q_norm.weight
+T 253 off=4911852288 type=Q5_K dims=[2048, 512] name=blk.11.attn_v.weight
+T 254 off=4912573184 type=IQ3_XXS dims=[512, 2048, 256] name=blk.11.ffn_down_exps.weight
+T 255 off=5015333632 type=Q5_K dims=[512, 2048] name=blk.11.ffn_down_shexp.weight
+T 256 off=5016054528 type=IQ3_XXS dims=[2048, 512, 256] name=blk.11.ffn_gate_exps.weight
+T 257 off=5118814976 type=F32 dims=[2048, 256] name=blk.11.ffn_gate_inp.weight
+T 258 off=5120912128 type=F32 dims=[2048] name=blk.11.ffn_gate_inp_shexp.weight
+T 259 off=5120920320 type=Q5_K dims=[2048, 512] name=blk.11.ffn_gate_shexp.weight
+T 260 off=5121641216 type=IQ3_XXS dims=[2048, 512, 256] name=blk.11.ffn_up_exps.weight
+T 261 off=5224401664 type=Q5_K dims=[2048, 512] name=blk.11.ffn_up_shexp.weight
+T 262 off=5225122560 type=Q8_0 dims=[8192, 260] name=blk.11.hc_attn_down_inject.weight
+T 263 off=5227385600 type=F32 dims=[8192] name=blk.11.hc_attn_norm.weight
+T 264 off=5227418368 type=Q8_0 dims=[256, 8192] name=blk.11.hc_attn_up.weight
+T 265 off=5229646592 type=Q8_0 dims=[8192, 260] name=blk.11.hc_ffn_down_inject.weight
+T 266 off=5231909632 type=F32 dims=[8192] name=blk.11.hc_ffn_norm.weight
+T 267 off=5231942400 type=Q8_0 dims=[256, 8192] name=blk.11.hc_ffn_up.weight
+T 268 off=5234170624 type=F32 dims=[128] name=blk.11.indexer.k_norm.weight
+T 269 off=5234171136 type=BF16 dims=[2048, 128] name=blk.11.indexer.k_proj.weight
+T 270 off=5234695424 type=F32 dims=[128] name=blk.11.indexer.q_norm.weight
+T 271 off=5234695936 type=BF16 dims=[2048, 512] name=blk.11.indexer.q_proj.weight
+T 272 off=5236793088 type=Q4_K dims=[2048, 12288] name=blk.12.attn_qkv_gate.weight
+T 273 off=5250948864 type=IQ3_XXS dims=[512, 2048, 256] name=blk.12.ffn_down_exps.weight
+T 274 off=5353709312 type=Q5_K dims=[512, 2048] name=blk.12.ffn_down_shexp.weight
+T 275 off=5354430208 type=IQ3_XXS dims=[2048, 512, 256] name=blk.12.ffn_gate_exps.weight
+T 276 off=5457190656 type=F32 dims=[2048, 256] name=blk.12.ffn_gate_inp.weight
+T 277 off=5459287808 type=F32 dims=[2048] name=blk.12.ffn_gate_inp_shexp.weight
+T 278 off=5459296000 type=Q5_K dims=[2048, 512] name=blk.12.ffn_gate_shexp.weight
+T 279 off=5460016896 type=IQ3_XXS dims=[2048, 512, 256] name=blk.12.ffn_up_exps.weight
+T 280 off=5562777344 type=Q5_K dims=[2048, 512] name=blk.12.ffn_up_shexp.weight
+T 281 off=5563498240 type=Q8_0 dims=[8192, 260] name=blk.12.hc_attn_down_inject.weight
+T 282 off=5565761280 type=F32 dims=[8192] name=blk.12.hc_attn_norm.weight
+T 283 off=5565794048 type=Q8_0 dims=[256, 8192] name=blk.12.hc_attn_up.weight
+T 284 off=5568022272 type=Q8_0 dims=[8192, 260] name=blk.12.hc_ffn_down_inject.weight
+T 285 off=5570285312 type=F32 dims=[8192] name=blk.12.hc_ffn_norm.weight
+T 286 off=5570318080 type=Q8_0 dims=[256, 8192] name=blk.12.hc_ffn_up.weight
+T 287 off=5572546304 type=F32 dims=[32] name=blk.12.ssm_a
+T 288 off=5572546432 type=BF16 dims=[2048, 64] name=blk.12.ssm_beta_alpha.weight
+T 289 off=5572808576 type=F32 dims=[4, 8192] name=blk.12.ssm_conv1d.weight
+T 290 off=5572939648 type=F32 dims=[32] name=blk.12.ssm_dt.bias
+T 291 off=5572939776 type=F32 dims=[128] name=blk.12.ssm_norm.weight
+T 292 off=5572940288 type=Q5_K dims=[4096, 2048] name=blk.12.ssm_out.weight
+T 293 off=5578707456 type=Q4_K dims=[2048, 12288] name=blk.13.attn_qkv_gate.weight
+T 294 off=5592863232 type=IQ3_XXS dims=[512, 2048, 256] name=blk.13.ffn_down_exps.weight
+T 295 off=5695623680 type=Q5_K dims=[512, 2048] name=blk.13.ffn_down_shexp.weight
+T 296 off=5696344576 type=IQ3_XXS dims=[2048, 512, 256] name=blk.13.ffn_gate_exps.weight
+T 297 off=5799105024 type=F32 dims=[2048, 256] name=blk.13.ffn_gate_inp.weight
+T 298 off=5801202176 type=F32 dims=[2048] name=blk.13.ffn_gate_inp_shexp.weight
+T 299 off=5801210368 type=Q5_K dims=[2048, 512] name=blk.13.ffn_gate_shexp.weight
+T 300 off=5801931264 type=IQ3_XXS dims=[2048, 512, 256] name=blk.13.ffn_up_exps.weight
+T 301 off=5904691712 type=Q5_K dims=[2048, 512] name=blk.13.ffn_up_shexp.weight
+T 302 off=5905412608 type=Q8_0 dims=[8192, 260] name=blk.13.hc_attn_down_inject.weight
+T 303 off=5907675648 type=F32 dims=[8192] name=blk.13.hc_attn_norm.weight
+T 304 off=5907708416 type=Q8_0 dims=[256, 8192] name=blk.13.hc_attn_up.weight
+T 305 off=5909936640 type=Q8_0 dims=[8192, 260] name=blk.13.hc_ffn_down_inject.weight
+T 306 off=5912199680 type=F32 dims=[8192] name=blk.13.hc_ffn_norm.weight
+T 307 off=5912232448 type=Q8_0 dims=[256, 8192] name=blk.13.hc_ffn_up.weight
+T 308 off=5914460672 type=F32 dims=[32] name=blk.13.ssm_a
+T 309 off=5914460800 type=BF16 dims=[2048, 64] name=blk.13.ssm_beta_alpha.weight
+T 310 off=5914722944 type=F32 dims=[4, 8192] name=blk.13.ssm_conv1d.weight
+T 311 off=5914854016 type=F32 dims=[32] name=blk.13.ssm_dt.bias
+T 312 off=5914854144 type=F32 dims=[128] name=blk.13.ssm_norm.weight
+T 313 off=5914854656 type=Q5_K dims=[4096, 2048] name=blk.13.ssm_out.weight
+T 314 off=5920621824 type=Q4_K dims=[2048, 12288] name=blk.14.attn_qkv_gate.weight
+T 315 off=5934777600 type=IQ3_XXS dims=[512, 2048, 256] name=blk.14.ffn_down_exps.weight
+T 316 off=6037538048 type=Q5_K dims=[512, 2048] name=blk.14.ffn_down_shexp.weight
+T 317 off=6038258944 type=IQ3_XXS dims=[2048, 512, 256] name=blk.14.ffn_gate_exps.weight
+T 318 off=6141019392 type=F32 dims=[2048, 256] name=blk.14.ffn_gate_inp.weight
+T 319 off=6143116544 type=F32 dims=[2048] name=blk.14.ffn_gate_inp_shexp.weight
+T 320 off=6143124736 type=Q5_K dims=[2048, 512] name=blk.14.ffn_gate_shexp.weight
+T 321 off=6143845632 type=IQ3_XXS dims=[2048, 512, 256] name=blk.14.ffn_up_exps.weight
+T 322 off=6246606080 type=Q5_K dims=[2048, 512] name=blk.14.ffn_up_shexp.weight
+T 323 off=6247326976 type=Q8_0 dims=[8192, 260] name=blk.14.hc_attn_down_inject.weight
+T 324 off=6249590016 type=F32 dims=[8192] name=blk.14.hc_attn_norm.weight
+T 325 off=6249622784 type=Q8_0 dims=[256, 8192] name=blk.14.hc_attn_up.weight
+T 326 off=6251851008 type=Q8_0 dims=[8192, 260] name=blk.14.hc_ffn_down_inject.weight
+T 327 off=6254114048 type=F32 dims=[8192] name=blk.14.hc_ffn_norm.weight
+T 328 off=6254146816 type=Q8_0 dims=[256, 8192] name=blk.14.hc_ffn_up.weight
+T 329 off=6256375040 type=F32 dims=[32] name=blk.14.ssm_a
+T 330 off=6256375168 type=BF16 dims=[2048, 64] name=blk.14.ssm_beta_alpha.weight
+T 331 off=6256637312 type=F32 dims=[4, 8192] name=blk.14.ssm_conv1d.weight
+T 332 off=6256768384 type=F32 dims=[32] name=blk.14.ssm_dt.bias
+T 333 off=6256768512 type=F32 dims=[128] name=blk.14.ssm_norm.weight
+T 334 off=6256769024 type=Q5_K dims=[4096, 2048] name=blk.14.ssm_out.weight
+T 335 off=6262536192 type=Q5_K dims=[2048, 512] name=blk.15.attn_k.weight
+T 336 off=6263257088 type=F32 dims=[256] name=blk.15.attn_k_norm.weight
+T 337 off=6263258112 type=Q6_K dims=[4096, 2048] name=blk.15.attn_output.weight
+T 338 off=6270139392 type=Q5_K dims=[2048, 8192] name=blk.15.attn_q.weight
+T 339 off=6281673728 type=F32 dims=[256] name=blk.15.attn_q_norm.weight
+T 340 off=6281674752 type=Q5_K dims=[2048, 512] name=blk.15.attn_v.weight
+T 341 off=6282395648 type=IQ3_XXS dims=[512, 2048, 256] name=blk.15.ffn_down_exps.weight
+T 342 off=6385156096 type=Q5_K dims=[512, 2048] name=blk.15.ffn_down_shexp.weight
+T 343 off=6385876992 type=IQ3_XXS dims=[2048, 512, 256] name=blk.15.ffn_gate_exps.weight
+T 344 off=6488637440 type=F32 dims=[2048, 256] name=blk.15.ffn_gate_inp.weight
+T 345 off=6490734592 type=F32 dims=[2048] name=blk.15.ffn_gate_inp_shexp.weight
+T 346 off=6490742784 type=Q5_K dims=[2048, 512] name=blk.15.ffn_gate_shexp.weight
+T 347 off=6491463680 type=IQ3_XXS dims=[2048, 512, 256] name=blk.15.ffn_up_exps.weight
+T 348 off=6594224128 type=Q5_K dims=[2048, 512] name=blk.15.ffn_up_shexp.weight
+T 349 off=6594945024 type=Q8_0 dims=[8192, 260] name=blk.15.hc_attn_down_inject.weight
+T 350 off=6597208064 type=F32 dims=[8192] name=blk.15.hc_attn_norm.weight
+T 351 off=6597240832 type=Q8_0 dims=[256, 8192] name=blk.15.hc_attn_up.weight
+T 352 off=6599469056 type=Q8_0 dims=[8192, 260] name=blk.15.hc_ffn_down_inject.weight
+T 353 off=6601732096 type=F32 dims=[8192] name=blk.15.hc_ffn_norm.weight
+T 354 off=6601764864 type=Q8_0 dims=[256, 8192] name=blk.15.hc_ffn_up.weight
+T 355 off=6603993088 type=F32 dims=[128] name=blk.15.indexer.k_norm.weight
+T 356 off=6603993600 type=BF16 dims=[2048, 128] name=blk.15.indexer.k_proj.weight
+T 357 off=6604517888 type=F32 dims=[128] name=blk.15.indexer.q_norm.weight
+T 358 off=6604518400 type=BF16 dims=[2048, 512] name=blk.15.indexer.q_proj.weight
+T 359 off=6606615552 type=Q4_K dims=[2048, 12288] name=blk.16.attn_qkv_gate.weight
+T 360 off=6620771328 type=IQ3_XXS dims=[512, 2048, 256] name=blk.16.ffn_down_exps.weight
+T 361 off=6723531776 type=Q5_K dims=[512, 2048] name=blk.16.ffn_down_shexp.weight
+T 362 off=6724252672 type=IQ3_XXS dims=[2048, 512, 256] name=blk.16.ffn_gate_exps.weight
+T 363 off=6827013120 type=F32 dims=[2048, 256] name=blk.16.ffn_gate_inp.weight
+T 364 off=6829110272 type=F32 dims=[2048] name=blk.16.ffn_gate_inp_shexp.weight
+T 365 off=6829118464 type=Q5_K dims=[2048, 512] name=blk.16.ffn_gate_shexp.weight
+T 366 off=6829839360 type=IQ3_XXS dims=[2048, 512, 256] name=blk.16.ffn_up_exps.weight
+T 367 off=6932599808 type=Q5_K dims=[2048, 512] name=blk.16.ffn_up_shexp.weight
+T 368 off=6933320704 type=Q8_0 dims=[8192, 260] name=blk.16.hc_attn_down_inject.weight
+T 369 off=6935583744 type=F32 dims=[8192] name=blk.16.hc_attn_norm.weight
+T 370 off=6935616512 type=Q8_0 dims=[256, 8192] name=blk.16.hc_attn_up.weight
+T 371 off=6937844736 type=Q8_0 dims=[8192, 260] name=blk.16.hc_ffn_down_inject.weight
+T 372 off=6940107776 type=F32 dims=[8192] name=blk.16.hc_ffn_norm.weight
+T 373 off=6940140544 type=Q8_0 dims=[256, 8192] name=blk.16.hc_ffn_up.weight
+T 374 off=6942368768 type=F32 dims=[32] name=blk.16.ssm_a
+T 375 off=6942368896 type=BF16 dims=[2048, 64] name=blk.16.ssm_beta_alpha.weight
+T 376 off=6942631040 type=F32 dims=[4, 8192] name=blk.16.ssm_conv1d.weight
+T 377 off=6942762112 type=F32 dims=[32] name=blk.16.ssm_dt.bias
+T 378 off=6942762240 type=F32 dims=[128] name=blk.16.ssm_norm.weight
+T 379 off=6942762752 type=Q5_K dims=[4096, 2048] name=blk.16.ssm_out.weight
+T 380 off=6948529920 type=Q4_K dims=[2048, 12288] name=blk.17.attn_qkv_gate.weight
+T 381 off=6962685696 type=IQ3_XXS dims=[512, 2048, 256] name=blk.17.ffn_down_exps.weight
+T 382 off=7065446144 type=Q5_K dims=[512, 2048] name=blk.17.ffn_down_shexp.weight
+T 383 off=7066167040 type=IQ3_XXS dims=[2048, 512, 256] name=blk.17.ffn_gate_exps.weight
+T 384 off=7168927488 type=F32 dims=[2048, 256] name=blk.17.ffn_gate_inp.weight
+T 385 off=7171024640 type=F32 dims=[2048] name=blk.17.ffn_gate_inp_shexp.weight
+T 386 off=7171032832 type=Q5_K dims=[2048, 512] name=blk.17.ffn_gate_shexp.weight
+T 387 off=7171753728 type=IQ3_XXS dims=[2048, 512, 256] name=blk.17.ffn_up_exps.weight
+T 388 off=7274514176 type=Q5_K dims=[2048, 512] name=blk.17.ffn_up_shexp.weight
+T 389 off=7275235072 type=Q8_0 dims=[8192, 260] name=blk.17.hc_attn_down_inject.weight
+T 390 off=7277498112 type=F32 dims=[8192] name=blk.17.hc_attn_norm.weight
+T 391 off=7277530880 type=Q8_0 dims=[256, 8192] name=blk.17.hc_attn_up.weight
+T 392 off=7279759104 type=Q8_0 dims=[8192, 260] name=blk.17.hc_ffn_down_inject.weight
+T 393 off=7282022144 type=F32 dims=[8192] name=blk.17.hc_ffn_norm.weight
+T 394 off=7282054912 type=Q8_0 dims=[256, 8192] name=blk.17.hc_ffn_up.weight
+T 395 off=7284283136 type=F32 dims=[32] name=blk.17.ssm_a
+T 396 off=7284283264 type=BF16 dims=[2048, 64] name=blk.17.ssm_beta_alpha.weight
+T 397 off=7284545408 type=F32 dims=[4, 8192] name=blk.17.ssm_conv1d.weight
+T 398 off=7284676480 type=F32 dims=[32] name=blk.17.ssm_dt.bias
+T 399 off=7284676608 type=F32 dims=[128] name=blk.17.ssm_norm.weight
+T 400 off=7284677120 type=Q5_K dims=[4096, 2048] name=blk.17.ssm_out.weight
+T 401 off=7290444288 type=Q4_K dims=[2048, 12288] name=blk.18.attn_qkv_gate.weight
+T 402 off=7304600064 type=IQ3_XXS dims=[512, 2048, 256] name=blk.18.ffn_down_exps.weight
+T 403 off=7407360512 type=Q5_K dims=[512, 2048] name=blk.18.ffn_down_shexp.weight
+T 404 off=7408081408 type=IQ3_XXS dims=[2048, 512, 256] name=blk.18.ffn_gate_exps.weight
+T 405 off=7510841856 type=F32 dims=[2048, 256] name=blk.18.ffn_gate_inp.weight
+T 406 off=7512939008 type=F32 dims=[2048] name=blk.18.ffn_gate_inp_shexp.weight
+T 407 off=7512947200 type=Q5_K dims=[2048, 512] name=blk.18.ffn_gate_shexp.weight
+T 408 off=7513668096 type=IQ3_XXS dims=[2048, 512, 256] name=blk.18.ffn_up_exps.weight
+T 409 off=7616428544 type=Q5_K dims=[2048, 512] name=blk.18.ffn_up_shexp.weight
+T 410 off=7617149440 type=Q8_0 dims=[8192, 260] name=blk.18.hc_attn_down_inject.weight
+T 411 off=7619412480 type=F32 dims=[8192] name=blk.18.hc_attn_norm.weight
+T 412 off=7619445248 type=Q8_0 dims=[256, 8192] name=blk.18.hc_attn_up.weight
+T 413 off=7621673472 type=Q8_0 dims=[8192, 260] name=blk.18.hc_ffn_down_inject.weight
+T 414 off=7623936512 type=F32 dims=[8192] name=blk.18.hc_ffn_norm.weight
+T 415 off=7623969280 type=Q8_0 dims=[256, 8192] name=blk.18.hc_ffn_up.weight
+T 416 off=7626197504 type=F32 dims=[32] name=blk.18.ssm_a
+T 417 off=7626197632 type=BF16 dims=[2048, 64] name=blk.18.ssm_beta_alpha.weight
+T 418 off=7626459776 type=F32 dims=[4, 8192] name=blk.18.ssm_conv1d.weight
+T 419 off=7626590848 type=F32 dims=[32] name=blk.18.ssm_dt.bias
+T 420 off=7626590976 type=F32 dims=[128] name=blk.18.ssm_norm.weight
+T 421 off=7626591488 type=Q5_K dims=[4096, 2048] name=blk.18.ssm_out.weight
+T 422 off=7632358656 type=Q5_K dims=[2048, 512] name=blk.19.attn_k.weight
+T 423 off=7633079552 type=F32 dims=[256] name=blk.19.attn_k_norm.weight
+T 424 off=7633080576 type=Q6_K dims=[4096, 2048] name=blk.19.attn_output.weight
+T 425 off=7639961856 type=Q5_K dims=[2048, 8192] name=blk.19.attn_q.weight
+T 426 off=7651496192 type=F32 dims=[256] name=blk.19.attn_q_norm.weight
+T 427 off=7651497216 type=Q5_K dims=[2048, 512] name=blk.19.attn_v.weight
+T 428 off=7652218112 type=IQ3_XXS dims=[512, 2048, 256] name=blk.19.ffn_down_exps.weight
+T 429 off=7754978560 type=Q5_K dims=[512, 2048] name=blk.19.ffn_down_shexp.weight
+T 430 off=7755699456 type=IQ3_XXS dims=[2048, 512, 256] name=blk.19.ffn_gate_exps.weight
+T 431 off=7858459904 type=F32 dims=[2048, 256] name=blk.19.ffn_gate_inp.weight
+T 432 off=7860557056 type=F32 dims=[2048] name=blk.19.ffn_gate_inp_shexp.weight
+T 433 off=7860565248 type=Q5_K dims=[2048, 512] name=blk.19.ffn_gate_shexp.weight
+T 434 off=7861286144 type=IQ3_XXS dims=[2048, 512, 256] name=blk.19.ffn_up_exps.weight
+T 435 off=7964046592 type=Q5_K dims=[2048, 512] name=blk.19.ffn_up_shexp.weight
+T 436 off=7964767488 type=Q8_0 dims=[8192, 260] name=blk.19.hc_attn_down_inject.weight
+T 437 off=7967030528 type=F32 dims=[8192] name=blk.19.hc_attn_norm.weight
+T 438 off=7967063296 type=Q8_0 dims=[256, 8192] name=blk.19.hc_attn_up.weight
+T 439 off=7969291520 type=Q8_0 dims=[8192, 260] name=blk.19.hc_ffn_down_inject.weight
+T 440 off=7971554560 type=F32 dims=[8192] name=blk.19.hc_ffn_norm.weight
+T 441 off=7971587328 type=Q8_0 dims=[256, 8192] name=blk.19.hc_ffn_up.weight
+T 442 off=7973815552 type=F32 dims=[128] name=blk.19.indexer.k_norm.weight
+T 443 off=7973816064 type=BF16 dims=[2048, 128] name=blk.19.indexer.k_proj.weight
+T 444 off=7974340352 type=F32 dims=[128] name=blk.19.indexer.q_norm.weight
+T 445 off=7974340864 type=BF16 dims=[2048, 512] name=blk.19.indexer.q_proj.weight
+T 446 off=7976438016 type=Q4_K dims=[2048, 12288] name=blk.20.attn_qkv_gate.weight
+T 447 off=7990593792 type=IQ3_XXS dims=[512, 2048, 256] name=blk.20.ffn_down_exps.weight
+T 448 off=8093354240 type=Q5_K dims=[512, 2048] name=blk.20.ffn_down_shexp.weight
+T 449 off=8094075136 type=IQ3_XXS dims=[2048, 512, 256] name=blk.20.ffn_gate_exps.weight
+T 450 off=8196835584 type=F32 dims=[2048, 256] name=blk.20.ffn_gate_inp.weight
+T 451 off=8198932736 type=F32 dims=[2048] name=blk.20.ffn_gate_inp_shexp.weight
+T 452 off=8198940928 type=Q5_K dims=[2048, 512] name=blk.20.ffn_gate_shexp.weight
+T 453 off=8199661824 type=IQ3_XXS dims=[2048, 512, 256] name=blk.20.ffn_up_exps.weight
+T 454 off=8302422272 type=Q5_K dims=[2048, 512] name=blk.20.ffn_up_shexp.weight
+T 455 off=8303143168 type=Q8_0 dims=[8192, 260] name=blk.20.hc_attn_down_inject.weight
+T 456 off=8305406208 type=F32 dims=[8192] name=blk.20.hc_attn_norm.weight
+T 457 off=8305438976 type=Q8_0 dims=[256, 8192] name=blk.20.hc_attn_up.weight
+T 458 off=8307667200 type=Q8_0 dims=[8192, 260] name=blk.20.hc_ffn_down_inject.weight
+T 459 off=8309930240 type=F32 dims=[8192] name=blk.20.hc_ffn_norm.weight
+T 460 off=8309963008 type=Q8_0 dims=[256, 8192] name=blk.20.hc_ffn_up.weight
+T 461 off=8312191232 type=F32 dims=[32] name=blk.20.ssm_a
+T 462 off=8312191360 type=BF16 dims=[2048, 64] name=blk.20.ssm_beta_alpha.weight
+T 463 off=8312453504 type=F32 dims=[4, 8192] name=blk.20.ssm_conv1d.weight
+T 464 off=8312584576 type=F32 dims=[32] name=blk.20.ssm_dt.bias
+T 465 off=8312584704 type=F32 dims=[128] name=blk.20.ssm_norm.weight
+T 466 off=8312585216 type=Q5_K dims=[4096, 2048] name=blk.20.ssm_out.weight
+T 467 off=8318352384 type=Q4_K dims=[2048, 12288] name=blk.21.attn_qkv_gate.weight
+T 468 off=8332508160 type=IQ3_XXS dims=[512, 2048, 256] name=blk.21.ffn_down_exps.weight
+T 469 off=8435268608 type=Q5_K dims=[512, 2048] name=blk.21.ffn_down_shexp.weight
+T 470 off=8435989504 type=IQ3_XXS dims=[2048, 512, 256] name=blk.21.ffn_gate_exps.weight
+T 471 off=8538749952 type=F32 dims=[2048, 256] name=blk.21.ffn_gate_inp.weight
+T 472 off=8540847104 type=F32 dims=[2048] name=blk.21.ffn_gate_inp_shexp.weight
+T 473 off=8540855296 type=Q5_K dims=[2048, 512] name=blk.21.ffn_gate_shexp.weight
+T 474 off=8541576192 type=IQ3_XXS dims=[2048, 512, 256] name=blk.21.ffn_up_exps.weight
+T 475 off=8644336640 type=Q5_K dims=[2048, 512] name=blk.21.ffn_up_shexp.weight
+T 476 off=8645057536 type=Q8_0 dims=[8192, 260] name=blk.21.hc_attn_down_inject.weight
+T 477 off=8647320576 type=F32 dims=[8192] name=blk.21.hc_attn_norm.weight
+T 478 off=8647353344 type=Q8_0 dims=[256, 8192] name=blk.21.hc_attn_up.weight
+T 479 off=8649581568 type=Q8_0 dims=[8192, 260] name=blk.21.hc_ffn_down_inject.weight
+T 480 off=8651844608 type=F32 dims=[8192] name=blk.21.hc_ffn_norm.weight
+T 481 off=8651877376 type=Q8_0 dims=[256, 8192] name=blk.21.hc_ffn_up.weight
+T 482 off=8654105600 type=F32 dims=[32] name=blk.21.ssm_a
+T 483 off=8654105728 type=BF16 dims=[2048, 64] name=blk.21.ssm_beta_alpha.weight
+T 484 off=8654367872 type=F32 dims=[4, 8192] name=blk.21.ssm_conv1d.weight
+T 485 off=8654498944 type=F32 dims=[32] name=blk.21.ssm_dt.bias
+T 486 off=8654499072 type=F32 dims=[128] name=blk.21.ssm_norm.weight
+T 487 off=8654499584 type=Q5_K dims=[4096, 2048] name=blk.21.ssm_out.weight
+T 488 off=8660266752 type=Q4_K dims=[2048, 12288] name=blk.22.attn_qkv_gate.weight
+T 489 off=8674422528 type=IQ3_XXS dims=[512, 2048, 256] name=blk.22.ffn_down_exps.weight
+T 490 off=8777182976 type=Q5_K dims=[512, 2048] name=blk.22.ffn_down_shexp.weight
+T 491 off=8777903872 type=IQ3_XXS dims=[2048, 512, 256] name=blk.22.ffn_gate_exps.weight
+T 492 off=8880664320 type=F32 dims=[2048, 256] name=blk.22.ffn_gate_inp.weight
+T 493 off=8882761472 type=F32 dims=[2048] name=blk.22.ffn_gate_inp_shexp.weight
+T 494 off=8882769664 type=Q5_K dims=[2048, 512] name=blk.22.ffn_gate_shexp.weight
+T 495 off=8883490560 type=IQ3_XXS dims=[2048, 512, 256] name=blk.22.ffn_up_exps.weight
+T 496 off=8986251008 type=Q5_K dims=[2048, 512] name=blk.22.ffn_up_shexp.weight
+T 497 off=8986971904 type=Q8_0 dims=[8192, 260] name=blk.22.hc_attn_down_inject.weight
+T 498 off=8989234944 type=F32 dims=[8192] name=blk.22.hc_attn_norm.weight
+T 499 off=8989267712 type=Q8_0 dims=[256, 8192] name=blk.22.hc_attn_up.weight
+T 500 off=8991495936 type=Q8_0 dims=[8192, 260] name=blk.22.hc_ffn_down_inject.weight
+T 501 off=8993758976 type=F32 dims=[8192] name=blk.22.hc_ffn_norm.weight
+T 502 off=8993791744 type=Q8_0 dims=[256, 8192] name=blk.22.hc_ffn_up.weight
+T 503 off=8996019968 type=F32 dims=[32] name=blk.22.ssm_a
+T 504 off=8996020096 type=BF16 dims=[2048, 64] name=blk.22.ssm_beta_alpha.weight
+T 505 off=8996282240 type=F32 dims=[4, 8192] name=blk.22.ssm_conv1d.weight
+T 506 off=8996413312 type=F32 dims=[32] name=blk.22.ssm_dt.bias
+T 507 off=8996413440 type=F32 dims=[128] name=blk.22.ssm_norm.weight
+T 508 off=8996413952 type=Q5_K dims=[4096, 2048] name=blk.22.ssm_out.weight
+T 509 off=9002181120 type=Q5_K dims=[2048, 512] name=blk.23.attn_k.weight
+T 510 off=9002902016 type=F32 dims=[256] name=blk.23.attn_k_norm.weight
+T 511 off=9002903040 type=Q6_K dims=[4096, 2048] name=blk.23.attn_output.weight
+T 512 off=9009784320 type=Q5_K dims=[2048, 8192] name=blk.23.attn_q.weight
+T 513 off=9021318656 type=F32 dims=[256] name=blk.23.attn_q_norm.weight
+T 514 off=9021319680 type=Q5_K dims=[2048, 512] name=blk.23.attn_v.weight
+T 515 off=9022040576 type=IQ3_XXS dims=[512, 2048, 256] name=blk.23.ffn_down_exps.weight
+T 516 off=9124801024 type=Q5_K dims=[512, 2048] name=blk.23.ffn_down_shexp.weight
+T 517 off=9125521920 type=IQ3_XXS dims=[2048, 512, 256] name=blk.23.ffn_gate_exps.weight
+T 518 off=9228282368 type=F32 dims=[2048, 256] name=blk.23.ffn_gate_inp.weight
+T 519 off=9230379520 type=F32 dims=[2048] name=blk.23.ffn_gate_inp_shexp.weight
+T 520 off=9230387712 type=Q5_K dims=[2048, 512] name=blk.23.ffn_gate_shexp.weight
+T 521 off=9231108608 type=IQ3_XXS dims=[2048, 512, 256] name=blk.23.ffn_up_exps.weight
+T 522 off=9333869056 type=Q5_K dims=[2048, 512] name=blk.23.ffn_up_shexp.weight
+T 523 off=9334589952 type=Q8_0 dims=[8192, 260] name=blk.23.hc_attn_down_inject.weight
+T 524 off=9336852992 type=F32 dims=[8192] name=blk.23.hc_attn_norm.weight
+T 525 off=9336885760 type=Q8_0 dims=[256, 8192] name=blk.23.hc_attn_up.weight
+T 526 off=9339113984 type=Q8_0 dims=[8192, 260] name=blk.23.hc_ffn_down_inject.weight
+T 527 off=9341377024 type=F32 dims=[8192] name=blk.23.hc_ffn_norm.weight
+T 528 off=9341409792 type=Q8_0 dims=[256, 8192] name=blk.23.hc_ffn_up.weight
+T 529 off=9343638016 type=F32 dims=[128] name=blk.23.indexer.k_norm.weight
+T 530 off=9343638528 type=BF16 dims=[2048, 128] name=blk.23.indexer.k_proj.weight
+T 531 off=9344162816 type=F32 dims=[128] name=blk.23.indexer.q_norm.weight
+T 532 off=9344163328 type=BF16 dims=[2048, 512] name=blk.23.indexer.q_proj.weight
+T 533 off=9346260480 type=Q4_K dims=[2048, 12288] name=blk.24.attn_qkv_gate.weight
+T 534 off=9360416256 type=IQ3_XXS dims=[512, 2048, 256] name=blk.24.ffn_down_exps.weight
+T 535 off=9463176704 type=Q5_K dims=[512, 2048] name=blk.24.ffn_down_shexp.weight
+T 536 off=9463897600 type=IQ3_XXS dims=[2048, 512, 256] name=blk.24.ffn_gate_exps.weight
+T 537 off=9566658048 type=F32 dims=[2048, 256] name=blk.24.ffn_gate_inp.weight
+T 538 off=9568755200 type=F32 dims=[2048] name=blk.24.ffn_gate_inp_shexp.weight
+T 539 off=9568763392 type=Q5_K dims=[2048, 512] name=blk.24.ffn_gate_shexp.weight
+T 540 off=9569484288 type=IQ3_XXS dims=[2048, 512, 256] name=blk.24.ffn_up_exps.weight
+T 541 off=9672244736 type=Q5_K dims=[2048, 512] name=blk.24.ffn_up_shexp.weight
+T 542 off=9672965632 type=Q8_0 dims=[8192, 260] name=blk.24.hc_attn_down_inject.weight
+T 543 off=9675228672 type=F32 dims=[8192] name=blk.24.hc_attn_norm.weight
+T 544 off=9675261440 type=Q8_0 dims=[256, 8192] name=blk.24.hc_attn_up.weight
+T 545 off=9677489664 type=Q8_0 dims=[8192, 260] name=blk.24.hc_ffn_down_inject.weight
+T 546 off=9679752704 type=F32 dims=[8192] name=blk.24.hc_ffn_norm.weight
+T 547 off=9679785472 type=Q8_0 dims=[256, 8192] name=blk.24.hc_ffn_up.weight
+T 548 off=9682013696 type=F32 dims=[32] name=blk.24.ssm_a
+T 549 off=9682013824 type=BF16 dims=[2048, 64] name=blk.24.ssm_beta_alpha.weight
+T 550 off=9682275968 type=F32 dims=[4, 8192] name=blk.24.ssm_conv1d.weight
+T 551 off=9682407040 type=F32 dims=[32] name=blk.24.ssm_dt.bias
+T 552 off=9682407168 type=F32 dims=[128] name=blk.24.ssm_norm.weight
+T 553 off=9682407680 type=Q5_K dims=[4096, 2048] name=blk.24.ssm_out.weight
+T 554 off=9688174848 type=Q4_K dims=[2048, 12288] name=blk.25.attn_qkv_gate.weight
+T 555 off=9702330624 type=IQ3_XXS dims=[512, 2048, 256] name=blk.25.ffn_down_exps.weight
+T 556 off=9805091072 type=Q5_K dims=[512, 2048] name=blk.25.ffn_down_shexp.weight
+T 557 off=9805811968 type=IQ3_XXS dims=[2048, 512, 256] name=blk.25.ffn_gate_exps.weight
+T 558 off=9908572416 type=F32 dims=[2048, 256] name=blk.25.ffn_gate_inp.weight
+T 559 off=9910669568 type=F32 dims=[2048] name=blk.25.ffn_gate_inp_shexp.weight
+T 560 off=9910677760 type=Q5_K dims=[2048, 512] name=blk.25.ffn_gate_shexp.weight
+T 561 off=9911398656 type=IQ3_XXS dims=[2048, 512, 256] name=blk.25.ffn_up_exps.weight
+T 562 off=10014159104 type=Q5_K dims=[2048, 512] name=blk.25.ffn_up_shexp.weight
+T 563 off=10014880000 type=Q8_0 dims=[8192, 260] name=blk.25.hc_attn_down_inject.weight
+T 564 off=10017143040 type=F32 dims=[8192] name=blk.25.hc_attn_norm.weight
+T 565 off=10017175808 type=Q8_0 dims=[256, 8192] name=blk.25.hc_attn_up.weight
+T 566 off=10019404032 type=Q8_0 dims=[8192, 260] name=blk.25.hc_ffn_down_inject.weight
+T 567 off=10021667072 type=F32 dims=[8192] name=blk.25.hc_ffn_norm.weight
+T 568 off=10021699840 type=Q8_0 dims=[256, 8192] name=blk.25.hc_ffn_up.weight
+T 569 off=10023928064 type=F32 dims=[32] name=blk.25.ssm_a
+T 570 off=10023928192 type=BF16 dims=[2048, 64] name=blk.25.ssm_beta_alpha.weight
+T 571 off=10024190336 type=F32 dims=[4, 8192] name=blk.25.ssm_conv1d.weight
+T 572 off=10024321408 type=F32 dims=[32] name=blk.25.ssm_dt.bias
+T 573 off=10024321536 type=F32 dims=[128] name=blk.25.ssm_norm.weight
+T 574 off=10024322048 type=Q5_K dims=[4096, 2048] name=blk.25.ssm_out.weight
+T 575 off=10030089216 type=Q4_K dims=[2048, 12288] name=blk.26.attn_qkv_gate.weight
+T 576 off=10044244992 type=IQ3_XXS dims=[512, 2048, 256] name=blk.26.ffn_down_exps.weight
+T 577 off=10147005440 type=Q5_K dims=[512, 2048] name=blk.26.ffn_down_shexp.weight
+T 578 off=10147726336 type=IQ3_XXS dims=[2048, 512, 256] name=blk.26.ffn_gate_exps.weight
+T 579 off=10250486784 type=F32 dims=[2048, 256] name=blk.26.ffn_gate_inp.weight
+T 580 off=10252583936 type=F32 dims=[2048] name=blk.26.ffn_gate_inp_shexp.weight
+T 581 off=10252592128 type=Q5_K dims=[2048, 512] name=blk.26.ffn_gate_shexp.weight
+T 582 off=10253313024 type=IQ3_XXS dims=[2048, 512, 256] name=blk.26.ffn_up_exps.weight
+T 583 off=10356073472 type=Q5_K dims=[2048, 512] name=blk.26.ffn_up_shexp.weight
+T 584 off=10356794368 type=Q8_0 dims=[8192, 260] name=blk.26.hc_attn_down_inject.weight
+T 585 off=10359057408 type=F32 dims=[8192] name=blk.26.hc_attn_norm.weight
+T 586 off=10359090176 type=Q8_0 dims=[256, 8192] name=blk.26.hc_attn_up.weight
+T 587 off=10361318400 type=Q8_0 dims=[8192, 260] name=blk.26.hc_ffn_down_inject.weight
+T 588 off=10363581440 type=F32 dims=[8192] name=blk.26.hc_ffn_norm.weight
+T 589 off=10363614208 type=Q8_0 dims=[256, 8192] name=blk.26.hc_ffn_up.weight
+T 590 off=10365842432 type=F32 dims=[32] name=blk.26.ssm_a
+T 591 off=10365842560 type=BF16 dims=[2048, 64] name=blk.26.ssm_beta_alpha.weight
+T 592 off=10366104704 type=F32 dims=[4, 8192] name=blk.26.ssm_conv1d.weight
+T 593 off=10366235776 type=F32 dims=[32] name=blk.26.ssm_dt.bias
+T 594 off=10366235904 type=F32 dims=[128] name=blk.26.ssm_norm.weight
+T 595 off=10366236416 type=Q5_K dims=[4096, 2048] name=blk.26.ssm_out.weight
+T 596 off=10372003584 type=Q5_K dims=[2048, 512] name=blk.27.attn_k.weight
+T 597 off=10372724480 type=F32 dims=[256] name=blk.27.attn_k_norm.weight
+T 598 off=10372725504 type=Q6_K dims=[4096, 2048] name=blk.27.attn_output.weight
+T 599 off=10379606784 type=Q5_K dims=[2048, 8192] name=blk.27.attn_q.weight
+T 600 off=10391141120 type=F32 dims=[256] name=blk.27.attn_q_norm.weight
+T 601 off=10391142144 type=Q5_K dims=[2048, 512] name=blk.27.attn_v.weight
+T 602 off=10391863040 type=IQ3_XXS dims=[512, 2048, 256] name=blk.27.ffn_down_exps.weight
+T 603 off=10494623488 type=Q5_K dims=[512, 2048] name=blk.27.ffn_down_shexp.weight
+T 604 off=10495344384 type=IQ3_XXS dims=[2048, 512, 256] name=blk.27.ffn_gate_exps.weight
+T 605 off=10598104832 type=F32 dims=[2048, 256] name=blk.27.ffn_gate_inp.weight
+T 606 off=10600201984 type=F32 dims=[2048] name=blk.27.ffn_gate_inp_shexp.weight
+T 607 off=10600210176 type=Q5_K dims=[2048, 512] name=blk.27.ffn_gate_shexp.weight
+T 608 off=10600931072 type=IQ3_XXS dims=[2048, 512, 256] name=blk.27.ffn_up_exps.weight
+T 609 off=10703691520 type=Q5_K dims=[2048, 512] name=blk.27.ffn_up_shexp.weight
+T 610 off=10704412416 type=Q8_0 dims=[8192, 260] name=blk.27.hc_attn_down_inject.weight
+T 611 off=10706675456 type=F32 dims=[8192] name=blk.27.hc_attn_norm.weight
+T 612 off=10706708224 type=Q8_0 dims=[256, 8192] name=blk.27.hc_attn_up.weight
+T 613 off=10708936448 type=Q8_0 dims=[8192, 260] name=blk.27.hc_ffn_down_inject.weight
+T 614 off=10711199488 type=F32 dims=[8192] name=blk.27.hc_ffn_norm.weight
+T 615 off=10711232256 type=Q8_0 dims=[256, 8192] name=blk.27.hc_ffn_up.weight
+T 616 off=10713460480 type=F32 dims=[128] name=blk.27.indexer.k_norm.weight
+T 617 off=10713460992 type=BF16 dims=[2048, 128] name=blk.27.indexer.k_proj.weight
+T 618 off=10713985280 type=F32 dims=[128] name=blk.27.indexer.q_norm.weight
+T 619 off=10713985792 type=BF16 dims=[2048, 512] name=blk.27.indexer.q_proj.weight
+T 620 off=10716082944 type=Q4_K dims=[2048, 12288] name=blk.28.attn_qkv_gate.weight
+T 621 off=10730238720 type=IQ3_XXS dims=[512, 2048, 256] name=blk.28.ffn_down_exps.weight
+T 622 off=10832999168 type=Q5_K dims=[512, 2048] name=blk.28.ffn_down_shexp.weight
+T 623 off=10833720064 type=IQ3_XXS dims=[2048, 512, 256] name=blk.28.ffn_gate_exps.weight
+T 624 off=10936480512 type=F32 dims=[2048, 256] name=blk.28.ffn_gate_inp.weight
+T 625 off=10938577664 type=F32 dims=[2048] name=blk.28.ffn_gate_inp_shexp.weight
+T 626 off=10938585856 type=Q5_K dims=[2048, 512] name=blk.28.ffn_gate_shexp.weight
+T 627 off=10939306752 type=IQ3_XXS dims=[2048, 512, 256] name=blk.28.ffn_up_exps.weight
+T 628 off=11042067200 type=Q5_K dims=[2048, 512] name=blk.28.ffn_up_shexp.weight
+T 629 off=11042788096 type=Q8_0 dims=[8192, 260] name=blk.28.hc_attn_down_inject.weight
+T 630 off=11045051136 type=F32 dims=[8192] name=blk.28.hc_attn_norm.weight
+T 631 off=11045083904 type=Q8_0 dims=[256, 8192] name=blk.28.hc_attn_up.weight
+T 632 off=11047312128 type=Q8_0 dims=[8192, 260] name=blk.28.hc_ffn_down_inject.weight
+T 633 off=11049575168 type=F32 dims=[8192] name=blk.28.hc_ffn_norm.weight
+T 634 off=11049607936 type=Q8_0 dims=[256, 8192] name=blk.28.hc_ffn_up.weight
+T 635 off=11051836160 type=F32 dims=[32] name=blk.28.ssm_a
+T 636 off=11051836288 type=BF16 dims=[2048, 64] name=blk.28.ssm_beta_alpha.weight
+T 637 off=11052098432 type=F32 dims=[4, 8192] name=blk.28.ssm_conv1d.weight
+T 638 off=11052229504 type=F32 dims=[32] name=blk.28.ssm_dt.bias
+T 639 off=11052229632 type=F32 dims=[128] name=blk.28.ssm_norm.weight
+T 640 off=11052230144 type=Q5_K dims=[4096, 2048] name=blk.28.ssm_out.weight
+T 641 off=11057997312 type=Q4_K dims=[2048, 12288] name=blk.29.attn_qkv_gate.weight
+T 642 off=11072153088 type=IQ3_XXS dims=[512, 2048, 256] name=blk.29.ffn_down_exps.weight
+T 643 off=11174913536 type=Q5_K dims=[512, 2048] name=blk.29.ffn_down_shexp.weight
+T 644 off=11175634432 type=IQ3_XXS dims=[2048, 512, 256] name=blk.29.ffn_gate_exps.weight
+T 645 off=11278394880 type=F32 dims=[2048, 256] name=blk.29.ffn_gate_inp.weight
+T 646 off=11280492032 type=F32 dims=[2048] name=blk.29.ffn_gate_inp_shexp.weight
+T 647 off=11280500224 type=Q5_K dims=[2048, 512] name=blk.29.ffn_gate_shexp.weight
+T 648 off=11281221120 type=IQ3_XXS dims=[2048, 512, 256] name=blk.29.ffn_up_exps.weight
+T 649 off=11383981568 type=Q5_K dims=[2048, 512] name=blk.29.ffn_up_shexp.weight
+T 650 off=11384702464 type=Q8_0 dims=[8192, 260] name=blk.29.hc_attn_down_inject.weight
+T 651 off=11386965504 type=F32 dims=[8192] name=blk.29.hc_attn_norm.weight
+T 652 off=11386998272 type=Q8_0 dims=[256, 8192] name=blk.29.hc_attn_up.weight
+T 653 off=11389226496 type=Q8_0 dims=[8192, 260] name=blk.29.hc_ffn_down_inject.weight
+T 654 off=11391489536 type=F32 dims=[8192] name=blk.29.hc_ffn_norm.weight
+T 655 off=11391522304 type=Q8_0 dims=[256, 8192] name=blk.29.hc_ffn_up.weight
+T 656 off=11393750528 type=F32 dims=[32] name=blk.29.ssm_a
+T 657 off=11393750656 type=BF16 dims=[2048, 64] name=blk.29.ssm_beta_alpha.weight
+T 658 off=11394012800 type=F32 dims=[4, 8192] name=blk.29.ssm_conv1d.weight
+T 659 off=11394143872 type=F32 dims=[32] name=blk.29.ssm_dt.bias
+T 660 off=11394144000 type=F32 dims=[128] name=blk.29.ssm_norm.weight
+T 661 off=11394144512 type=Q5_K dims=[4096, 2048] name=blk.29.ssm_out.weight
+T 662 off=11399911680 type=Q4_K dims=[2048, 12288] name=blk.30.attn_qkv_gate.weight
+T 663 off=11414067456 type=IQ3_S dims=[512, 2048, 256] name=blk.30.ffn_down_exps.weight
+T 664 off=11529410816 type=Q5_K dims=[512, 2048] name=blk.30.ffn_down_shexp.weight
+T 665 off=11530131712 type=IQ3_S dims=[2048, 512, 256] name=blk.30.ffn_gate_exps.weight
+T 666 off=11645475072 type=F32 dims=[2048, 256] name=blk.30.ffn_gate_inp.weight
+T 667 off=11647572224 type=F32 dims=[2048] name=blk.30.ffn_gate_inp_shexp.weight
+T 668 off=11647580416 type=Q5_K dims=[2048, 512] name=blk.30.ffn_gate_shexp.weight
+T 669 off=11648301312 type=IQ3_S dims=[2048, 512, 256] name=blk.30.ffn_up_exps.weight
+T 670 off=11763644672 type=Q5_K dims=[2048, 512] name=blk.30.ffn_up_shexp.weight
+T 671 off=11764365568 type=Q8_0 dims=[8192, 260] name=blk.30.hc_attn_down_inject.weight
+T 672 off=11766628608 type=F32 dims=[8192] name=blk.30.hc_attn_norm.weight
+T 673 off=11766661376 type=Q8_0 dims=[256, 8192] name=blk.30.hc_attn_up.weight
+T 674 off=11768889600 type=Q8_0 dims=[8192, 260] name=blk.30.hc_ffn_down_inject.weight
+T 675 off=11771152640 type=F32 dims=[8192] name=blk.30.hc_ffn_norm.weight
+T 676 off=11771185408 type=Q8_0 dims=[256, 8192] name=blk.30.hc_ffn_up.weight
+T 677 off=11773413632 type=F32 dims=[32] name=blk.30.ssm_a
+T 678 off=11773413760 type=BF16 dims=[2048, 64] name=blk.30.ssm_beta_alpha.weight
+T 679 off=11773675904 type=F32 dims=[4, 8192] name=blk.30.ssm_conv1d.weight
+T 680 off=11773806976 type=F32 dims=[32] name=blk.30.ssm_dt.bias
+T 681 off=11773807104 type=F32 dims=[128] name=blk.30.ssm_norm.weight
+T 682 off=11773807616 type=Q5_K dims=[4096, 2048] name=blk.30.ssm_out.weight
+T 683 off=11779574784 type=Q5_K dims=[2048, 512] name=blk.31.attn_k.weight
+T 684 off=11780295680 type=F32 dims=[256] name=blk.31.attn_k_norm.weight
+T 685 off=11780296704 type=Q6_K dims=[4096, 2048] name=blk.31.attn_output.weight
+T 686 off=11787177984 type=Q5_K dims=[2048, 8192] name=blk.31.attn_q.weight
+T 687 off=11798712320 type=F32 dims=[256] name=blk.31.attn_q_norm.weight
+T 688 off=11798713344 type=Q5_K dims=[2048, 512] name=blk.31.attn_v.weight
+T 689 off=11799434240 type=IQ3_S dims=[512, 2048, 256] name=blk.31.ffn_down_exps.weight
+T 690 off=11914777600 type=Q5_K dims=[512, 2048] name=blk.31.ffn_down_shexp.weight
+T 691 off=11915498496 type=IQ3_S dims=[2048, 512, 256] name=blk.31.ffn_gate_exps.weight
+T 692 off=12030841856 type=F32 dims=[2048, 256] name=blk.31.ffn_gate_inp.weight
+T 693 off=12032939008 type=F32 dims=[2048] name=blk.31.ffn_gate_inp_shexp.weight
+T 694 off=12032947200 type=Q5_K dims=[2048, 512] name=blk.31.ffn_gate_shexp.weight
+T 695 off=12033668096 type=IQ3_S dims=[2048, 512, 256] name=blk.31.ffn_up_exps.weight
+T 696 off=12149011456 type=Q5_K dims=[2048, 512] name=blk.31.ffn_up_shexp.weight
+T 697 off=12149732352 type=Q8_0 dims=[8192, 260] name=blk.31.hc_attn_down_inject.weight
+T 698 off=12151995392 type=F32 dims=[8192] name=blk.31.hc_attn_norm.weight
+T 699 off=12152028160 type=Q8_0 dims=[256, 8192] name=blk.31.hc_attn_up.weight
+T 700 off=12154256384 type=Q8_0 dims=[8192, 260] name=blk.31.hc_ffn_down_inject.weight
+T 701 off=12156519424 type=F32 dims=[8192] name=blk.31.hc_ffn_norm.weight
+T 702 off=12156552192 type=Q8_0 dims=[256, 8192] name=blk.31.hc_ffn_up.weight
+T 703 off=12158780416 type=F32 dims=[128] name=blk.31.indexer.k_norm.weight
+T 704 off=12158780928 type=BF16 dims=[2048, 128] name=blk.31.indexer.k_proj.weight
+T 705 off=12159305216 type=F32 dims=[128] name=blk.31.indexer.q_norm.weight
+T 706 off=12159305728 type=BF16 dims=[2048, 512] name=blk.31.indexer.q_proj.weight
+T 707 off=12161402880 type=Q4_K dims=[2048, 12288] name=blk.32.attn_qkv_gate.weight
+T 708 off=12175558656 type=IQ3_S dims=[512, 2048, 256] name=blk.32.ffn_down_exps.weight
+T 709 off=12290902016 type=Q5_K dims=[512, 2048] name=blk.32.ffn_down_shexp.weight
+T 710 off=12291622912 type=IQ3_S dims=[2048, 512, 256] name=blk.32.ffn_gate_exps.weight
+T 711 off=12406966272 type=F32 dims=[2048, 256] name=blk.32.ffn_gate_inp.weight
+T 712 off=12409063424 type=F32 dims=[2048] name=blk.32.ffn_gate_inp_shexp.weight
+T 713 off=12409071616 type=Q5_K dims=[2048, 512] name=blk.32.ffn_gate_shexp.weight
+T 714 off=12409792512 type=IQ3_S dims=[2048, 512, 256] name=blk.32.ffn_up_exps.weight
+T 715 off=12525135872 type=Q5_K dims=[2048, 512] name=blk.32.ffn_up_shexp.weight
+T 716 off=12525856768 type=Q8_0 dims=[8192, 260] name=blk.32.hc_attn_down_inject.weight
+T 717 off=12528119808 type=F32 dims=[8192] name=blk.32.hc_attn_norm.weight
+T 718 off=12528152576 type=Q8_0 dims=[256, 8192] name=blk.32.hc_attn_up.weight
+T 719 off=12530380800 type=Q8_0 dims=[8192, 260] name=blk.32.hc_ffn_down_inject.weight
+T 720 off=12532643840 type=F32 dims=[8192] name=blk.32.hc_ffn_norm.weight
+T 721 off=12532676608 type=Q8_0 dims=[256, 8192] name=blk.32.hc_ffn_up.weight
+T 722 off=12534904832 type=F32 dims=[32] name=blk.32.ssm_a
+T 723 off=12534904960 type=BF16 dims=[2048, 64] name=blk.32.ssm_beta_alpha.weight
+T 724 off=12535167104 type=F32 dims=[4, 8192] name=blk.32.ssm_conv1d.weight
+T 725 off=12535298176 type=F32 dims=[32] name=blk.32.ssm_dt.bias
+T 726 off=12535298304 type=F32 dims=[128] name=blk.32.ssm_norm.weight
+T 727 off=12535298816 type=Q5_K dims=[4096, 2048] name=blk.32.ssm_out.weight
+T 728 off=12541065984 type=Q4_K dims=[2048, 12288] name=blk.33.attn_qkv_gate.weight
+T 729 off=12555221760 type=IQ3_S dims=[512, 2048, 256] name=blk.33.ffn_down_exps.weight
+T 730 off=12670565120 type=Q5_K dims=[512, 2048] name=blk.33.ffn_down_shexp.weight
+T 731 off=12671286016 type=IQ3_S dims=[2048, 512, 256] name=blk.33.ffn_gate_exps.weight
+T 732 off=12786629376 type=F32 dims=[2048, 256] name=blk.33.ffn_gate_inp.weight
+T 733 off=12788726528 type=F32 dims=[2048] name=blk.33.ffn_gate_inp_shexp.weight
+T 734 off=12788734720 type=Q5_K dims=[2048, 512] name=blk.33.ffn_gate_shexp.weight
+T 735 off=12789455616 type=IQ3_S dims=[2048, 512, 256] name=blk.33.ffn_up_exps.weight
+T 736 off=12904798976 type=Q5_K dims=[2048, 512] name=blk.33.ffn_up_shexp.weight
+T 737 off=12905519872 type=Q8_0 dims=[8192, 260] name=blk.33.hc_attn_down_inject.weight
+T 738 off=12907782912 type=F32 dims=[8192] name=blk.33.hc_attn_norm.weight
+T 739 off=12907815680 type=Q8_0 dims=[256, 8192] name=blk.33.hc_attn_up.weight
+T 740 off=12910043904 type=Q8_0 dims=[8192, 260] name=blk.33.hc_ffn_down_inject.weight
+T 741 off=12912306944 type=F32 dims=[8192] name=blk.33.hc_ffn_norm.weight
+T 742 off=12912339712 type=Q8_0 dims=[256, 8192] name=blk.33.hc_ffn_up.weight
+T 743 off=12914567936 type=F32 dims=[32] name=blk.33.ssm_a
+T 744 off=12914568064 type=BF16 dims=[2048, 64] name=blk.33.ssm_beta_alpha.weight
+T 745 off=12914830208 type=F32 dims=[4, 8192] name=blk.33.ssm_conv1d.weight
+T 746 off=12914961280 type=F32 dims=[32] name=blk.33.ssm_dt.bias
+T 747 off=12914961408 type=F32 dims=[128] name=blk.33.ssm_norm.weight
+T 748 off=12914961920 type=Q5_K dims=[4096, 2048] name=blk.33.ssm_out.weight
+T 749 off=12920729088 type=Q4_K dims=[2048, 12288] name=blk.34.attn_qkv_gate.weight
+T 750 off=12934884864 type=IQ3_S dims=[512, 2048, 256] name=blk.34.ffn_down_exps.weight
+T 751 off=13050228224 type=Q5_K dims=[512, 2048] name=blk.34.ffn_down_shexp.weight
+T 752 off=13050949120 type=IQ3_S dims=[2048, 512, 256] name=blk.34.ffn_gate_exps.weight
+T 753 off=13166292480 type=F32 dims=[2048, 256] name=blk.34.ffn_gate_inp.weight
+T 754 off=13168389632 type=F32 dims=[2048] name=blk.34.ffn_gate_inp_shexp.weight
+T 755 off=13168397824 type=Q5_K dims=[2048, 512] name=blk.34.ffn_gate_shexp.weight
+T 756 off=13169118720 type=IQ3_S dims=[2048, 512, 256] name=blk.34.ffn_up_exps.weight
+T 757 off=13284462080 type=Q5_K dims=[2048, 512] name=blk.34.ffn_up_shexp.weight
+T 758 off=13285182976 type=Q8_0 dims=[8192, 260] name=blk.34.hc_attn_down_inject.weight
+T 759 off=13287446016 type=F32 dims=[8192] name=blk.34.hc_attn_norm.weight
+T 760 off=13287478784 type=Q8_0 dims=[256, 8192] name=blk.34.hc_attn_up.weight
+T 761 off=13289707008 type=Q8_0 dims=[8192, 260] name=blk.34.hc_ffn_down_inject.weight
+T 762 off=13291970048 type=F32 dims=[8192] name=blk.34.hc_ffn_norm.weight
+T 763 off=13292002816 type=Q8_0 dims=[256, 8192] name=blk.34.hc_ffn_up.weight
+T 764 off=13294231040 type=F32 dims=[32] name=blk.34.ssm_a
+T 765 off=13294231168 type=BF16 dims=[2048, 64] name=blk.34.ssm_beta_alpha.weight
+T 766 off=13294493312 type=F32 dims=[4, 8192] name=blk.34.ssm_conv1d.weight
+T 767 off=13294624384 type=F32 dims=[32] name=blk.34.ssm_dt.bias
+T 768 off=13294624512 type=F32 dims=[128] name=blk.34.ssm_norm.weight
+T 769 off=13294625024 type=Q5_K dims=[4096, 2048] name=blk.34.ssm_out.weight
+T 770 off=13300392192 type=Q5_K dims=[2048, 512] name=blk.35.attn_k.weight
+T 771 off=13301113088 type=F32 dims=[256] name=blk.35.attn_k_norm.weight
+T 772 off=13301114112 type=Q6_K dims=[4096, 2048] name=blk.35.attn_output.weight
+T 773 off=13307995392 type=Q5_K dims=[2048, 8192] name=blk.35.attn_q.weight
+T 774 off=13319529728 type=F32 dims=[256] name=blk.35.attn_q_norm.weight
+T 775 off=13319530752 type=Q5_K dims=[2048, 512] name=blk.35.attn_v.weight
+T 776 off=13320251648 type=IQ3_S dims=[512, 2048, 256] name=blk.35.ffn_down_exps.weight
+T 777 off=13435595008 type=Q5_K dims=[512, 2048] name=blk.35.ffn_down_shexp.weight
+T 778 off=13436315904 type=IQ3_S dims=[2048, 512, 256] name=blk.35.ffn_gate_exps.weight
+T 779 off=13551659264 type=F32 dims=[2048, 256] name=blk.35.ffn_gate_inp.weight
+T 780 off=13553756416 type=F32 dims=[2048] name=blk.35.ffn_gate_inp_shexp.weight
+T 781 off=13553764608 type=Q5_K dims=[2048, 512] name=blk.35.ffn_gate_shexp.weight
+T 782 off=13554485504 type=IQ3_S dims=[2048, 512, 256] name=blk.35.ffn_up_exps.weight
+T 783 off=13669828864 type=Q5_K dims=[2048, 512] name=blk.35.ffn_up_shexp.weight
+T 784 off=13670549760 type=Q8_0 dims=[8192, 260] name=blk.35.hc_attn_down_inject.weight
+T 785 off=13672812800 type=F32 dims=[8192] name=blk.35.hc_attn_norm.weight
+T 786 off=13672845568 type=Q8_0 dims=[256, 8192] name=blk.35.hc_attn_up.weight
+T 787 off=13675073792 type=Q8_0 dims=[8192, 260] name=blk.35.hc_ffn_down_inject.weight
+T 788 off=13677336832 type=F32 dims=[8192] name=blk.35.hc_ffn_norm.weight
+T 789 off=13677369600 type=Q8_0 dims=[256, 8192] name=blk.35.hc_ffn_up.weight
+T 790 off=13679597824 type=F32 dims=[128] name=blk.35.indexer.k_norm.weight
+T 791 off=13679598336 type=BF16 dims=[2048, 128] name=blk.35.indexer.k_proj.weight
+T 792 off=13680122624 type=F32 dims=[128] name=blk.35.indexer.q_norm.weight
+T 793 off=13680123136 type=BF16 dims=[2048, 512] name=blk.35.indexer.q_proj.weight
+T 794 off=13682220288 type=Q4_K dims=[2048, 12288] name=blk.36.attn_qkv_gate.weight
+T 795 off=13696376064 type=IQ3_S dims=[512, 2048, 256] name=blk.36.ffn_down_exps.weight
+T 796 off=13811719424 type=Q5_K dims=[512, 2048] name=blk.36.ffn_down_shexp.weight
+T 797 off=13812440320 type=IQ3_S dims=[2048, 512, 256] name=blk.36.ffn_gate_exps.weight
+T 798 off=13927783680 type=F32 dims=[2048, 256] name=blk.36.ffn_gate_inp.weight
+T 799 off=13929880832 type=F32 dims=[2048] name=blk.36.ffn_gate_inp_shexp.weight
+T 800 off=13929889024 type=Q5_K dims=[2048, 512] name=blk.36.ffn_gate_shexp.weight
+T 801 off=13930609920 type=IQ3_S dims=[2048, 512, 256] name=blk.36.ffn_up_exps.weight
+T 802 off=14045953280 type=Q5_K dims=[2048, 512] name=blk.36.ffn_up_shexp.weight
+T 803 off=14046674176 type=Q8_0 dims=[8192, 260] name=blk.36.hc_attn_down_inject.weight
+T 804 off=14048937216 type=F32 dims=[8192] name=blk.36.hc_attn_norm.weight
+T 805 off=14048969984 type=Q8_0 dims=[256, 8192] name=blk.36.hc_attn_up.weight
+T 806 off=14051198208 type=Q8_0 dims=[8192, 260] name=blk.36.hc_ffn_down_inject.weight
+T 807 off=14053461248 type=F32 dims=[8192] name=blk.36.hc_ffn_norm.weight
+T 808 off=14053494016 type=Q8_0 dims=[256, 8192] name=blk.36.hc_ffn_up.weight
+T 809 off=14055722240 type=F32 dims=[32] name=blk.36.ssm_a
+T 810 off=14055722368 type=BF16 dims=[2048, 64] name=blk.36.ssm_beta_alpha.weight
+T 811 off=14055984512 type=F32 dims=[4, 8192] name=blk.36.ssm_conv1d.weight
+T 812 off=14056115584 type=F32 dims=[32] name=blk.36.ssm_dt.bias
+T 813 off=14056115712 type=F32 dims=[128] name=blk.36.ssm_norm.weight
+T 814 off=14056116224 type=Q5_K dims=[4096, 2048] name=blk.36.ssm_out.weight
+T 815 off=14061883392 type=Q4_K dims=[2048, 12288] name=blk.37.attn_qkv_gate.weight
+T 816 off=14076039168 type=IQ3_S dims=[512, 2048, 256] name=blk.37.ffn_down_exps.weight
+T 817 off=14191382528 type=Q5_K dims=[512, 2048] name=blk.37.ffn_down_shexp.weight
+T 818 off=14192103424 type=IQ3_S dims=[2048, 512, 256] name=blk.37.ffn_gate_exps.weight
+T 819 off=14307446784 type=F32 dims=[2048, 256] name=blk.37.ffn_gate_inp.weight
+T 820 off=14309543936 type=F32 dims=[2048] name=blk.37.ffn_gate_inp_shexp.weight
+T 821 off=14309552128 type=Q5_K dims=[2048, 512] name=blk.37.ffn_gate_shexp.weight
+T 822 off=14310273024 type=IQ3_S dims=[2048, 512, 256] name=blk.37.ffn_up_exps.weight
+T 823 off=14425616384 type=Q5_K dims=[2048, 512] name=blk.37.ffn_up_shexp.weight
+T 824 off=14426337280 type=Q8_0 dims=[8192, 260] name=blk.37.hc_attn_down_inject.weight
+T 825 off=14428600320 type=F32 dims=[8192] name=blk.37.hc_attn_norm.weight
+T 826 off=14428633088 type=Q8_0 dims=[256, 8192] name=blk.37.hc_attn_up.weight
+T 827 off=14430861312 type=Q8_0 dims=[8192, 260] name=blk.37.hc_ffn_down_inject.weight
+T 828 off=14433124352 type=F32 dims=[8192] name=blk.37.hc_ffn_norm.weight
+T 829 off=14433157120 type=Q8_0 dims=[256, 8192] name=blk.37.hc_ffn_up.weight
+T 830 off=14435385344 type=F32 dims=[32] name=blk.37.ssm_a
+T 831 off=14435385472 type=BF16 dims=[2048, 64] name=blk.37.ssm_beta_alpha.weight
+T 832 off=14435647616 type=F32 dims=[4, 8192] name=blk.37.ssm_conv1d.weight
+T 833 off=14435778688 type=F32 dims=[32] name=blk.37.ssm_dt.bias
+T 834 off=14435778816 type=F32 dims=[128] name=blk.37.ssm_norm.weight
+T 835 off=14435779328 type=Q5_K dims=[4096, 2048] name=blk.37.ssm_out.weight
+T 836 off=14441546496 type=Q4_K dims=[2048, 12288] name=blk.38.attn_qkv_gate.weight
+T 837 off=14455702272 type=IQ3_S dims=[512, 2048, 256] name=blk.38.ffn_down_exps.weight
+T 838 off=14571045632 type=Q5_K dims=[512, 2048] name=blk.38.ffn_down_shexp.weight
+T 839 off=14571766528 type=IQ3_S dims=[2048, 512, 256] name=blk.38.ffn_gate_exps.weight
+T 840 off=14687109888 type=F32 dims=[2048, 256] name=blk.38.ffn_gate_inp.weight
+T 841 off=14689207040 type=F32 dims=[2048] name=blk.38.ffn_gate_inp_shexp.weight
+T 842 off=14689215232 type=Q5_K dims=[2048, 512] name=blk.38.ffn_gate_shexp.weight
+T 843 off=14689936128 type=IQ3_S dims=[2048, 512, 256] name=blk.38.ffn_up_exps.weight
+T 844 off=14805279488 type=Q5_K dims=[2048, 512] name=blk.38.ffn_up_shexp.weight
+T 845 off=14806000384 type=Q8_0 dims=[8192, 260] name=blk.38.hc_attn_down_inject.weight
+T 846 off=14808263424 type=F32 dims=[8192] name=blk.38.hc_attn_norm.weight
+T 847 off=14808296192 type=Q8_0 dims=[256, 8192] name=blk.38.hc_attn_up.weight
+T 848 off=14810524416 type=Q8_0 dims=[8192, 260] name=blk.38.hc_ffn_down_inject.weight
+T 849 off=14812787456 type=F32 dims=[8192] name=blk.38.hc_ffn_norm.weight
+T 850 off=14812820224 type=Q8_0 dims=[256, 8192] name=blk.38.hc_ffn_up.weight
+T 851 off=14815048448 type=F32 dims=[32] name=blk.38.ssm_a
+T 852 off=14815048576 type=BF16 dims=[2048, 64] name=blk.38.ssm_beta_alpha.weight
+T 853 off=14815310720 type=F32 dims=[4, 8192] name=blk.38.ssm_conv1d.weight
+T 854 off=14815441792 type=F32 dims=[32] name=blk.38.ssm_dt.bias
+T 855 off=14815441920 type=F32 dims=[128] name=blk.38.ssm_norm.weight
+T 856 off=14815442432 type=Q5_K dims=[4096, 2048] name=blk.38.ssm_out.weight
+T 857 off=14821209600 type=Q5_K dims=[2048, 512] name=blk.39.attn_k.weight
+T 858 off=14821930496 type=F32 dims=[256] name=blk.39.attn_k_norm.weight
+T 859 off=14821931520 type=Q6_K dims=[4096, 2048] name=blk.39.attn_output.weight
+T 860 off=14828812800 type=Q5_K dims=[2048, 8192] name=blk.39.attn_q.weight
+T 861 off=14840347136 type=F32 dims=[256] name=blk.39.attn_q_norm.weight
+T 862 off=14840348160 type=Q5_K dims=[2048, 512] name=blk.39.attn_v.weight
+T 863 off=14841069056 type=IQ3_S dims=[512, 2048, 256] name=blk.39.ffn_down_exps.weight
+T 864 off=14956412416 type=Q5_K dims=[512, 2048] name=blk.39.ffn_down_shexp.weight
+T 865 off=14957133312 type=IQ3_S dims=[2048, 512, 256] name=blk.39.ffn_gate_exps.weight
+T 866 off=15072476672 type=F32 dims=[2048, 256] name=blk.39.ffn_gate_inp.weight
+T 867 off=15074573824 type=F32 dims=[2048] name=blk.39.ffn_gate_inp_shexp.weight
+T 868 off=15074582016 type=Q5_K dims=[2048, 512] name=blk.39.ffn_gate_shexp.weight
+T 869 off=15075302912 type=IQ3_S dims=[2048, 512, 256] name=blk.39.ffn_up_exps.weight
+T 870 off=15190646272 type=Q5_K dims=[2048, 512] name=blk.39.ffn_up_shexp.weight
+T 871 off=15191367168 type=Q8_0 dims=[8192, 260] name=blk.39.hc_attn_down_inject.weight
+T 872 off=15193630208 type=F32 dims=[8192] name=blk.39.hc_attn_norm.weight
+T 873 off=15193662976 type=Q8_0 dims=[256, 8192] name=blk.39.hc_attn_up.weight
+T 874 off=15195891200 type=Q8_0 dims=[8192, 260] name=blk.39.hc_ffn_down_inject.weight
+T 875 off=15198154240 type=F32 dims=[8192] name=blk.39.hc_ffn_norm.weight
+T 876 off=15198187008 type=Q8_0 dims=[256, 8192] name=blk.39.hc_ffn_up.weight
+T 877 off=15200415232 type=F32 dims=[128] name=blk.39.indexer.k_norm.weight
+T 878 off=15200415744 type=BF16 dims=[2048, 128] name=blk.39.indexer.k_proj.weight
+T 879 off=15200940032 type=F32 dims=[128] name=blk.39.indexer.q_norm.weight
+T 880 off=15200940544 type=BF16 dims=[2048, 512] name=blk.39.indexer.q_proj.weight
+INFO_END=10948569 FILE_SIZE=15214042784

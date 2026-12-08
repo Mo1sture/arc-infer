@@ -136,8 +136,19 @@ Microbenchmarks on real silicon, all with versions pinned:
       family +0–12% tax; Q6_K +27–36% worst; int8-accum +5–9% on Q8_0) —
       memory pattern/occupancy dominate (most roles 18–33% of roofline).
       Tier-A rows measured: IQ3_S 37.9–41.6 GB/s (16.9–18.6%), Q5_K ssm_out
-      79.0 (35.3%). System-level tier envelope (b): VAL-APEX campaign in
-      flight.
+      79.0 (35.3%). System-level tier envelope (b): both campaigns run
+      2026-12-08 — UD-IQ2_XXS stamped (tg 30.4–35.8 t/s, 0.96–1.18 tok/J);
+      VAL-APEX exposed a decode pathology: tg 1.8–3.0 t/s (10–15× below UD)
+      despite only +8.3% per-token traffic. Eight-hypothesis elimination
+      chain complete with stamped evidence (weight placement, host/disk IO,
+      fused-op fallback, GGUF file topology, hparams, backend support gating
+      all ruled out); surviving hypothesis = production IQ3-family expert
+      kernel path (~1.5 GB/s effective implied by arithmetic); SYCL env-knob
+      sweep + per-op profiling in flight. Full record:
+      results/2026-12-08-tier-envelope/pathology-investigation/
+      VAL-DECODE-PATHOLOGY.md. Co-design answer taking shape: per-format
+      production-kernel maturity dominates the bytes axis — feeds the (d)
+      memo and the Phase 2 converter's format-support matrix.
 
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),

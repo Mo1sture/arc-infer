@@ -1,0 +1,20 @@
+0.00.896.923 I srv  llama_server: initializing ...
+0.00.897.222 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.900.312 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.904.161 I srv    load_model: loading model '~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf'
+1.07.293.675 W resolve_fused_ops: layer 3 is assigned to device SYCL0 but fused top-k mask is assigned to device CPU (usually due to missing support)
+1.07.293.724 W resolve_fused_ops: fused top-k mask not supported, set to disabled
+1.07.369.752 I cmn          init: llama threadpool init, n_threads = 3
+1.44.709.186 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+1.45.892.933 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+1.45.894.645 I srv  server_run_i: model loaded
+1.45.895.854 I srv  server_on_li: listening on http://127.0.0.1:8099
+1.49.614.689 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.49.617.066 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+3.42.330.599 I slot print_timing: id  0 | task 0 | prompt eval time =    5247.90 ms /     6 tokens (  874.65 ms per token,     1.14 tokens per second)
+3.42.330.623 I slot print_timing: id  0 | task 0 |        eval time =  107465.41 ms /    55 tokens ( 1990.10 ms per token,     0.50 tokens per second)
+3.42.330.624 I slot print_timing: id  0 | task 0 |       total time =  112713.31 ms /    61 tokens
+3.42.330.634 I slot print_timing: id  0 | task 0 |    graphs reused =         54
+3.42.330.635 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+3.42.350.620 I slot      release: id  0 | task 0 | stop processing: n_tokens = 60, truncated = 0
+3.44.594.072 I srv    operator(): operator(): cleaning up before exit...
