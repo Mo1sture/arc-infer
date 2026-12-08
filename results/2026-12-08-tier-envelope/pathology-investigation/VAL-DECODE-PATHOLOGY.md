@@ -51,20 +51,51 @@ pin b12992 build 0570c9701, kernel 7.0.0-44-generic).
   production llama.cpp SYCL kernels for this type are implied ~10× slower
   ("enabled" ≠ "optimized" in the fused-gemm/mmid dispatch for iq3_s layouts).
 
-## In flight / next steps
+## Env-knob sweep results (2026-12-08T03:21Z, complete)
 
-1. **Env-knob sweep** (5 configs × tg128 REPS=2 on VAL single file,
-   `~/kernel-lab/envsweep.sh`, driver log `/tmp/envsweep_driver.log`):
-   `GGML_SYCL_PRIORITIZE_DMMV=1`, `GGML_SYCL_MMID_ESIMD=0`,
-   `GGML_SYCL_MMVQ_WIDE=0`, `GGML_SYCL_DYNAMIC_PRECISION=BF16`,
-   `GGML_SYCL_XMX_GATHER_SHAPES=0`. Any config restoring 25–35 t/s = root
-   cause + free workaround.
-2. If inconclusive: `GGML_SYCL_DEBUG` / `GGML_SYCL_MEMTRACE` runs; rebuild with
-   per-op profiling (GGML_PERF) for definitive per-role timing; reproduce the
-   production mmid kernel in kernel-lab for the exact iq3_s layout.
-3. Full knob list available for round 2: `GGML_SYCL_MMID_SCHED` (unbounded
-   bit), `GGML_SYCL_ENABLE_FUSION`, `GGML_SYCL_ENABLE_DNN`, `GGML_SYCL_USM_SYSTEM`,
-   `GGML_SYCL_ENABLE_VMM`, `GGML_SYCL_XMX_MAX_COLS`, `GGML_SYCL_BMG_VRAM_CHECK`.
+5 configs × tg128 REPS=2, VAL single file, `-p 0 -n 128` (logs:
+`envsweep_*.log` in this directory):
+
+| config | tg128 (t/s) |
+|---|---|
+| baseline band (campaign/split runs, `-p 512`) | 1.8–3.0 |
+| `GGML_SYCL_PRIORITIZE_DMMV=1` | 1.28 ± 0.10 |
+| `GGML_SYCL_MMID_ESIMD=0` | 1.30 ± 0.00 |
+| `GGML_SYCL_MMVQ_WIDE=0` | 1.14 ± 0.02 |
+| `GGML_SYCL_DYNAMIC_PRECISION=BF16` | 1.19 ± 0.04 |
+| `GGML_SYCL_XMX_GATHER_SHAPES=0` | 1.08 ± 0.07 |
+
+**No recovery from any knob** — all five expert-path selectors converge on the
+same ~830 ms/token band (tight σ). Two readings: (a) every IQ3_S expert-kernel
+implementation on this stack is equally slow, or (b) the bottleneck is not the
+expert kernel selection at all. The slightly lower band vs campaign runs is
+consistent with `-p 0` (no prefill context) vs `-p 512`, or session drift;
+it does not affect the verdict. No env workaround exists among these five.
+
+Control check: `Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf` is NOT a valid IQ3_S
+control — `inkling2_loop` architecture with Q2_0/IQ1_S experts (the IQ3_S in
+its name applies elsewhere); different graph and formats.
+
+## Round 2 (in flight): -ot format-band bisection + traces
+
+Directional logic: moving a role group to CPU leaves time ~unchanged iff that
+group was already ~PCIe-class slow on device; a fast group moved to CPU makes
+decode 25%+ slower. Runs (`~/kernel-lab/round2.sh`, REPS=1):
+- `ot_exps`: ALL experts → CPU (`ffn_(gate|up|down)_exps=CPU`)
+- `ot_xxs`: IQ3_XXS band (blk.10–29) experts → CPU
+- `ot_sband`: IQ3_S band (blk.0–9, 30–39) experts → CPU
+- `memtrace`: `GGML_SYCL_MEMTRACE=1` capture
+- `sycldebug`: `GGML_SYCL_DEBUG=1 GGML_SYCL_DEV_DEBUG=1` capture
+
+GGML_PERF/LLAMA_PERF do NOT exist as cmake options in this tree (checked
+2026-12-08); if bisection is inconclusive, definitive per-op timing needs
+custom instrumentation (patch ggml-sycl event timing around MUL_MAT_ID, or
+link production backend ops into a kernel-lab harness).
+
+Knobs still untested (round 3 if needed): `GGML_SYCL_MMID_SCHED` (unbounded
+bit), `GGML_SYCL_ENABLE_FUSION=0`, `GGML_SYCL_ENABLE_DNN`, `GGML_SYCL_USM_SYSTEM`,
+`GGML_SYCL_ENABLE_VMM=0`, `GGML_SYCL_XMX_MAX_COLS`, `GGML_SYCL_ENABLE_GRAPH=1`
+(default 0!), `GGML_SYCL_BMG_VRAM_CHECK`.
 
 ## Implications (independent of final root cause)
 
