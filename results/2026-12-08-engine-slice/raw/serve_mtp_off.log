@@ -1,0 +1,32 @@
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T17:15:58Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=off ngl=99 port=8100]
+log: ~/arc-infer-engine-slice/server.log  pid-file: ~/arc-infer-engine-slice/server.pid
+launched pid=140133 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8100 (pid 140133)

@@ -1,0 +1,3 @@
+RUN: ~/llama.cpp_mainline/build-sycl/bin/llama-perplexity -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -f ~/arc-infer-engine-slice/scripts/tests/fixtures/ppl_sample.txt -c 512 -b 512 --chunks 2 --ppl-output-type 0 --no-warmup -ngl 99 -ot per_layer_token_embd=CPU -fa off
+wrote records/ppl_sycl.json
+wrote records/ppl_sycl.md
