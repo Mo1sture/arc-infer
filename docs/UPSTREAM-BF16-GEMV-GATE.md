@@ -1,0 +1,95 @@
+# Upstream bug report draft — bf16 GEMV dispatch gap (ggml-sycl)
+
+Status: **APPROVED for filing 2026-12-08 (user interview) — filing BLOCKED on
+github creds:** the stored PAT (~/.git-credentials, user x-access-token,
+ghp_ 40-char) returns 401 Bad credentials from api.github.com (expired or
+revoked); gh CLI not installed on this host. Options: fresh PAT → file via
+REST in one command, or manual paste-filing from this draft. Record the
+filed link in docs/QUANT-CO-DESIGN.md provenance (recommendation #2).
+Numbers and code refs are stamped from the 2026-12-08 investigation (all raw
+evidence in results/2026-12-08-tier-envelope/pathology-investigation/).
+
+## Proposed issue title
+
+    [SYCL] bf16 src0 misses the F16-only GEMV fast-path chain — up to ~1300x
+    slowdown on small non-contiguous weights (Qwen4-A3B ple_conv1d)
+
+## Environment (stamped)
+
+- llama.cpp b12992 / build 0570c9701 (12993), SYCL backend, stock build flags
+  (GGML_SYCL_DNNL / F16 / SUPPORT_XMX / GRAPH = yes)
+- Intel Arc Pro B50 (BMG G21), 16 GB, xe driver 1.18.40196+15
+- oneAPI 2026.1 (icx 2026.1.1 b20260724), Level Zero 1.34.0,
+  compute-runtime 26.40.40196.15
+- Host: KVM guest, Ubuntu 26.04.1, kernel 7.0.0-44-generic
+- Discovered 2026-12-08 with per-op instrumented timing (env-gated
+  queue-drain patch, +73 lines, zero change when unset; measurement-only,
+  not part of any proposed fix)
+
+## Summary
+
+GEMV (mul_mat_vec) ops whose src0 weight is **BF16** and small/non-contiguous
+(measured case: [4,1,8192] -> [1,1,8192], 64 KB) execute ~**1319x slower**
+than the identical shape in **F16**. The GEMV fast-path chain in
+ggml-sycl.cpp (~lines 5256-5271: mul_mat_vec_p021, mul_mat_vec_nc, batched
+to_fp16_nc) is gated on `src0->type == GGML_TYPE_F16`; BF16 src0 falls
+through to the generic per-element path. End-to-end effect on a real model:
+one such op per token (Qwen4-A3B `blk.1.ple_conv1d.weight`) costs
+637 ms/token = **83.9% of total decode device time**; the model decodes at
+roughly 1/10 of its expected rate — silently (no error, no warning).
+
+## Measured numbers (tg128, per-op device timing, GPU exclusive)
+
+| op | type | shape | median/call | note |
+|---|---|---|---|---|
+| ple_conv1d GEMV | bf16 | [4,1,8192] | 637 ms (n=129, every call >= 314 ms) | 83.9% of device time |
+| ple_conv1d GEMV | f16 | identical shape | 0.483 ms | 1319x faster |
+
+- 637 ms ~= 8192 x 78 us — consistent with per-element execution.
+- BF16 is NOT universally slow: ple_value bf16 [2048,2048] = 117 us
+  (different shape class / path). The gap is the F16-only gate on the
+  vec/batched GEMV fast paths hitting small non-contiguous weights.
+- Same-class second instance: ssm_beta_alpha bf16 [2048,64] x30/token —
+  spike-tail cost (mean 35.1 vs median 3.2 ms/token).
+- End-to-end confirmation: recasting only that tensor's GGUF type field
+  BF16->F16 (4-byte header edit; both types are 2 B/elem — no data motion,
+  no requantization) moved tg128 0.97 -> 6.82 t/s same-day (**7.0x**;
+  pp512 1.9x), reaching 84.5% of the F16-tier control model's same-day
+  rate. (Same-day host was anomalously degraded — 806 MHz vCPU reading +
+  mmap refaults; ratios robust, absolutes depressed 2-4x.)
+
+## Impact
+
+Any GGUF artifact carrying BF16 weights in small/odd shapes (this family:
+Qwen4-A3B PLE conv weights [4,1,8192]) silently decodes at a fraction of
+speed on the SYCL backend. Model-side workarounds exist (recast the type
+field) but every artifact publisher will hit this silently, and the failure
+mode is invisible to users ("this model is just slow").
+
+## Proposed fix directions (either rescues it)
+
+1. Extend the F16-only gates in the GEMV fast-path chain to BF16 — a
+   BF16->FP16 conversion is cheap on the DPAS path (or add native BF16 vec
+   kernel variants).
+2. Route non-contiguous BF16 GEMV shapes to a fast path (bulk convert +
+   vec kernel) instead of the per-element generic path.
+
+## Reproduction
+
+- Micro: ggml-sycl GEMV with src0 BF16 [4,1,8192] (non-contiguous) vs F16
+  same shape — time per call; expect the ~1000x class gap.
+- Real artifact: Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3 GGUF (~26.7 GB;
+  available from the authors on request). Observe ple_conv1d's share with
+  per-op timing, or end-to-end tg128 against the UD-IQ2_XXS build (its
+  F16 ple_conv1d twin is the control).
+- Measurement recipe (env-gated drain timing + aggregation): arc-infer repo,
+  results/2026-12-08-tier-envelope/pathology-investigation/optime/.
+
+## Notes for filing
+
+- Found during arc-infer (B50 XMX-native engine project); full investigation
+  record: 9-hypothesis elimination chain + production kernel-rate matrix,
+  all stamped with config + driver/runtime versions.
+- Model-side recast tool + verification: arc-infer scripts/recast_ple_conv1d.py.
+- Tone check before filing: state measurements, offer the repro artifact,
+  propose both fix directions without prescribing implementation.

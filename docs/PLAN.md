@@ -115,7 +115,7 @@ Microbenchmarks on real silicon, all with versions pinned:
       shared-expert reads give 4.73×/token at B=8 (IQ2_XS down; 4.30× at B=4);
       gate/up B=8 hits a fixable local-memory wall (results-doc follow-up F2).
 
-- [ ] Quant-format co-design study (opened 2026-12-07, user: "is this quant
+- [x] Quant-format co-design study (opened 2026-12-07, user: "is this quant
       optimal for the hardware?"): IQ2-family formats are dequant-hostile on
       DPAS/XMX (no native path; the SYCL-vs-Vulkan 30% spread on identical
       weights evidences path sensitivity) while minimizing bytes/token — the
@@ -158,18 +158,30 @@ Microbenchmarks on real silicon, all with versions pinned:
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),
 B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
 
+> **2026-12-08 status: PHASE 1 EXITED.** Runtime decided (Level Zero,
+> 55-config bake-off, results/2026-12-07-gemv-roofline.md); kernel set
+> measured (decode shape matrix 22/22 PASS + production kernel-rate matrix,
+> optime/FINDINGS.md); written decision recorded (decision log 2026-12-08:
+> Option A-lean). Remaining Phase-1 lab items (XeTLA/oneDNN eval, decode
+> fusion prototypes, graph capture, GDN/SSM+GQA kernels, Qwen4-specific
+> paths, prefill-side GEMM shapes) transfer to the Phase 2 kernel workstream
+> as the scoped engine-kernel backlog. Co-design study CLOSED (root cause +
+> memo + recast confirmation; quality axis open).
+
 ## Phase 2 — Engine vertical slice
 
-- [ ] Weight artifact + converter (HF → engine format; ninfer v3 artifact layout or
-      GGUF-compatible, decided in Phase 1).
-- [ ] Single-stream decode + chunked prefill for Qwen3.8-27B on B50, correctness-
-      verified (perplexity vs reference), MTP drafting enabled.
+- [ ] Weight artifact + converter (HF → engine format; **GGUF-compatible decided
+      2026-12-08**: UD-style split topology — PLE-isolated part-2 + exact
+      `split.*` KV types; ship dispatch-coverage vetting per memo rec #5).
+- [ ] Single-stream decode + chunked prefill for **Qwen4-35B-A3B** (UD-IQ2_XXS
+      baseline target; retargeted 2026-12-08 — the Qwen3.8-27B GGUF is off-host)
+      on B50, correctness-verified (perplexity vs reference), MTP drafting enabled.
 - [ ] Serving layer: OpenAI-compatible API, streaming, prefix/exact-cache reuse,
       context tiers (device KV + host RAM/SSD state) — ninfer/arcint feature parity
       minus vision initially.
 - [ ] Structured output / tool-call parsing parity check against ninfer behavior.
 
-**Exit:** B50 serves Qwen3.8-27B at ≥ 2× the best incumbent decode tok/s at equal
+**Exit:** B50 serves Qwen4-35B-A3B at ≥ 2× the best incumbent decode tok/s at equal
 quality, with MTP acceptance recorded, and a power-attributed tok/s/W number published
 in-repo.
 
@@ -184,8 +196,9 @@ in-repo.
 
 ## Open decisions (tracked)
 
-1. Engine base A/B/C — deferred to Phase 1 exit by design.
-2. Weight format: GGUF-compatible vs ninfer-v3-style vs custom packed.
+1. ~~Engine base A/B/C~~ — **DECIDED 2026-12-08: Option A-lean** (decision log).
+2. ~~Weight format~~ — **DECIDED 2026-12-08: GGUF-compatible**, UD-style split
+   topology (decision log).
 3. Vision support: in or out of scope (ninfer has it; B50 16 GB makes it expensive).
 4. Multi-card: B50 is slot-powered and PCIe5 x8 — pipeline-parallel two-card serving
    is a later option, not a Phase 2 requirement.
@@ -208,3 +221,17 @@ in-repo.
   overrides) loads and benches UD-IQ2_XXS on the B50: pp128 441.0 t/s, tg32
   37.7 t/s (REPS=1). Build flags in effect: GGML_SYCL_DNNL / F16 / SUPPORT_XMX /
   GRAPH = yes. Stamped campaign numbers follow in results/.
+- **2026-12-08 — Phase 1 exit + decisions #1/#2 (user interview)**: engine
+  base = **Option A-lean** (patched llama.cpp base; stock stopgap now: recast
+  + dispatch-coverage allowlist; upstream the bf16-GEMV gate fix — draft
+  docs/UPSTREAM-BF16-GEMV-GATE.md; engine kernel work scoped to measured top
+  gaps: router/small-op fusion → expert path → MTP fused draft-verify → sparse
+  FA; off-the-shelf + vetted quant = supported fallback). Weight format =
+  **GGUF-compatible** (converter emits UD-style split topology: PLE-isolated
+  part-2 + exact `split.*` KV types — proven by the investigation tooling).
+  Host governance: **unilateral reboots OK when all in-flight jobs are
+  committed/pushed; GPU exclusive windows stand for benchmark campaigns**
+  (supersedes the open 2026-12-08 reboot question). Phase 2 retargeted to
+  **Qwen4-35B-A3B** (Qwen3.8-27B GGUF is off-host; Phase 2 text updated in
+  place). Quality axis (per-tier perplexity) stays open. Phase 2 kickoff =
+  fresh session with resume prompt (user's phase-boundary pattern).
