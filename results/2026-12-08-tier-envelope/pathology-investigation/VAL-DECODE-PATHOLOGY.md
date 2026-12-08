@@ -240,9 +240,37 @@ baseline recovery. dmesg clean (no xe faults).
 Fix hierarchy: (1) model-side 4-byte recast BF16→F16 on ple_conv1d
 (scripts/recast_ple_conv1d.py — type field is u32 in tensor-info; both types
 2 B/elem so offsets/alignment untouched; applied to val-split part-1,
-verified type=F16; confirmation bench in flight); (2) upstreamable backend
+verified type=F16; CONFIRMED — Round 6 below); (2) upstreamable backend
 gate fix (extend F16-only GEMV fast paths to BF16 or route around them);
 (3) engine-side dispatch-coverage vetting (rate matrix = allowlist tool).
+
+## Round 6 — CONFIRMATION (2026-12-08T06:29Z): the recast fixes the pathology
+
+4-byte recast (`ple_conv1d` BF16→F16 on val-split part-1; verified
+type=F16) + campaign-protocol benches on the stock binary, same degraded-host
+day, back-to-back with an UD control:
+
+| run | pp512 | tg128 |
+|---|---|---|
+| VAL unmodified (bf16 conv) | 229.60 ± 84.27 | 0.97 ± 0.02 |
+| **VAL recast (f16 conv)** | **433.59 ± 91.61** | **6.82 ± 0.47** |
+| UD control (same day) | 472.37 ± 12.07 | 8.07 ± 0.04 |
+
+**tg 0.97 → 6.82 t/s = 7.0× from the recast alone** (prefill 1.9×). VAL-recast
+reaches 84.5% of UD's same-day decode (consistent with VAL's +8.3% byte
+traffic) and 92% of UD's same-day prefill. The per-op measurement's
+prediction — "fixing ple_conv1d alone restores VAL to ~UD-class rates" — is
+**CONFIRMED**. Host-state caveat: every number is depressed 2–4× today
+(806 MHz vCPU cap + PLE mmap refault storm, Round 5); the healthy-host
+expectation for VAL-recast is UD-class (~30 t/s) — re-measure after host
+recovery.
+
+Record hygiene: the first "VAL-fixed" log is actually the UNMODIFIED file
+(an scp slip at launch mislabeled it — renamed `confirm_val_unmodified.log`);
+the true recast run is `confirm_val_recast.log`. Investigation artifacts
+reclaimed post-confirmation: val-split GGUFs (26.7 GB, disk 98%→87%);
+reproduce with `scripts/val_split_ple.py` + `scripts/recast_ple_conv1d.py`
+(~10 min total).
 
 ## Implications (independent of final root cause)
 

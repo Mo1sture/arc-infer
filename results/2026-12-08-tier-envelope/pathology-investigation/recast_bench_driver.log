@@ -1,0 +1,6 @@
+=== VAL-recast bench (ple_conv1d f16), campaign fa_on arm, stock binary ===
+2026-12-08T06:26:55Z
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           pp512 |       433.59 ± 91.61 |
+| qwen4exp 35B.A3B Q4_0          |  24.89 GiB |    55.52 B | SYCL       |  99 |   1 |           tg128 |          6.82 ± 0.47 |
+RECAST_BENCH_DONE
+2026-12-08T06:29:24Z
