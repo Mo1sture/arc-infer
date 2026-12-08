@@ -1,7 +1,8 @@
 # VAL-APEX decode pathology — investigation record (2026-12-08)
 
-Status: **root cause narrowed to one survivor hypothesis; confirmation sweep in
-flight.** All tests stamped: host gpu-host (Arc Pro B50, xe driver,
+Status: **investigation ongoing — 9 hypotheses on the board, 7 eliminated with
+stamped evidence; env-knob sweep found no workaround; round-3 UD op-census
+comparison in flight to discriminate the two survivors.** All tests stamped: host gpu-host (Arc Pro B50, xe driver,
 oneAPI 2026.1, compute-runtime 26.40.40196.15, Level Zero 1.34.0, llama.cpp
 pin b12992 build 0570c9701, kernel 7.0.0-44-generic).
 
@@ -76,26 +77,62 @@ Control check: `Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf` is NOT a valid IQ3_S
 control — `inkling2_loop` architecture with Q2_0/IQ1_S experts (the IQ3_S in
 its name applies elsewhere); different graph and formats.
 
-## Round 2 (in flight): -ot format-band bisection + traces
+## Round 2 results (2026-12-08T03:53Z, complete)
 
-Directional logic: moving a role group to CPU leaves time ~unchanged iff that
-group was already ~PCIe-class slow on device; a fast group moved to CPU makes
-decode 25%+ slower. Runs (`~/kernel-lab/round2.sh`, REPS=1):
-- `ot_exps`: ALL experts → CPU (`ffn_(gate|up|down)_exps=CPU`)
-- `ot_xxs`: IQ3_XXS band (blk.10–29) experts → CPU
-- `ot_sband`: IQ3_S band (blk.0–9, 30–39) experts → CPU
-- `memtrace`: `GGML_SYCL_MEMTRACE=1` capture
-- `sycldebug`: `GGML_SYCL_DEBUG=1 GGML_SYCL_DEV_DEBUG=1` capture
+### -ot format-band bisection (tg128 REPS=1, `-p 0`; same-session baseline ~1.1–1.3)
 
-GGML_PERF/LLAMA_PERF do NOT exist as cmake options in this tree (checked
-2026-12-08); if bisection is inconclusive, definitive per-op timing needs
-custom instrumentation (patch ggml-sycl event timing around MUL_MAT_ID, or
-link production backend ops into a kernel-lab harness).
+| run | moved to CPU | tg128 (t/s) |
+|---|---|---|
+| ot_exps | ALL experts (40 layers) | **0.16 ± 0.00** |
+| ot_xxs | IQ3_XXS band (blk.10–29) | 0.79 ± 0.00 |
+| ot_sband | IQ3_S band (blk.0–9,30–39) | 0.81 ± 0.00 |
 
-Knobs still untested (round 3 if needed): `GGML_SYCL_MMID_SCHED` (unbounded
-bit), `GGML_SYCL_ENABLE_FUSION=0`, `GGML_SYCL_ENABLE_DNN`, `GGML_SYCL_USM_SYSTEM`,
-`GGML_SYCL_ENABLE_VMM=0`, `GGML_SYCL_XMX_MAX_COLS`, `GGML_SYCL_ENABLE_GRAPH=1`
-(default 0!), `GGML_SYCL_BMG_VRAM_CHECK`.
+Moving expert tensors to CPU is catastrophic (5–7× slower) — far beyond what
+PCIe bandwidth alone explains (432 MB/token ÷ 1.7 GB/s ≈ 254 ms). Each
+cross-device expert boundary costs ~7+ ms of graph-split/sync overhead (all
+experts: ~120 ops/token × ~45 ms ≈ 5.4 s/token ≈ the observed 6.25 s).
+Consequence: `-ot` bisection cannot exonerate OR convict the on-device expert
+kernels — CPU-side cost swamps the signal. Expert placement is not a tunable.
+
+### Traces
+
+- `GGML_SYCL_MEMTRACE=1`: emits no per-transfer lines (65-line log = runtime
+  env dump + results only). Valuable side-effect: full runtime knob state
+  captured (`round2_memtrace.log`) — XMX_GATHER_TYPES=-1 (all on) and
+  SHAPES=255 confirmed live; ENABLE_GRAPH=0 despite GGML_SYCL_GRAPH compiled
+  in; SPARSE_FA=0; DYNAMIC_PRECISION=F16 (F16 build); MMID_SCHED=1;
+  XMX_MAX_COLS=80; oneDNN/MKL FA on; BMG_VRAM_CHECK=1; USM_SYSTEM=0.
+- `GGML_SYCL_DEBUG=1 GGML_SYCL_DEV_DEBUG=1`: 101 MB / 870,582 lines for one
+  tg128 run (raw stays on host: /tmp/round2_sycldebug.log). Line-shape census
+  → per-token op volume (via host-scripts/op_profile.py):
+
+  | op | /token |
+  |---|---|
+  | mul_mat | ~439 |
+  | scale | ~204 |
+  | UNARY | ~165 |
+  | dsv4_hc_pre/post (HC fused ops) | ~161 |
+  | sigmoid | ~152 |
+  | add | ~126 |
+  | **mul_mat_id (expert routing)** | **~121** (= 40 layers × 3 projections ✓) |
+  | cpy / mul / silu | ~95 / ~94 / ~83 |
+  | concat / fill / set_rows | ~61 / ~51 / ~50 |
+  | dequantize_mul_mat_vec (DMMV) | ~52 |
+
+  ≈ **1,854 op calls per token** → at the observed ~830 ms/token that is
+  ~0.45 ms per op.
+
+## Hypothesis 9 (new): per-token op volume / host dispatch overhead
+
+VAL's graph executes ~1,854 ops/token. If per-op host-side cost (dispatch,
+event sync, buffer management) is ~0.45 ms, that alone accounts for ~830
+ms/token — no slow kernel required. Discriminator (round 3, in flight):
+same census on UD-IQ2_XXS. If UD also runs ~1,854 ops/token at 30+ t/s
+(≈0.018 ms/op), op volume is NOT the differentiator and the cost sits in
+specific VAL kernels (the shape/type-level profile comparison then localizes
+it); if UD's graph is materially smaller, the extra ops ARE the pathology.
+Tools: host-scripts/op_profile.py + round3.sh (host: /tmp/op_profile.py,
+~/kernel-lab/round3.sh).
 
 ## Implications (independent of final root cause)
 
