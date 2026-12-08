@@ -716,3 +716,27 @@ fault from disk; the prefetch call mitigates, and the page cache absorbs repeats
 - Not established from source alone (flagged as derived where used): the per-forward time
   decomposition of the net-negative MTP result (§5 — needs profiling), and exact compute-buffer
   sizes (backend-internal). Everything else is source- or GGUF-grounded.
+
+---
+
+## Verification note (parent review, 2026-12-08, post host power-cycle)
+
+Spot-checked against the host tree (~/llama.cpp_mainline @ b12992): **Q1
+confirmed exactly** (src/models/qwen4exp.cpp:281 `create_merged(LLM_TENSOR_ATTN_QKV_GATE, ...)`,
+build_qkvz "one matmul" comment at :681-690); **Q7 confirmed in substance**
+(llama-model-loader.cpp:648 single-tensor-split detector for
+per_layer_token_embd.weight — matches part 2 exactly; lazy_read CPU buft +
+tensor-override logic within the cited :1177-1210/:1386-1420 ranges);
+**Q5 confirmed at type level** (LLAMA_CONTEXT_TYPE_MTP at llama-context.cpp:116,
+1669, 4623; llama-batch.cpp:1279; MTP draft-context filter in
+llama-memory-recurrent.cpp:240).
+
+**Citation caveat (Q5):** the "speculative.cpp:1925-2455,3278-3289" line
+references do not resolve — the only speculative.cpp in the tree is
+examples/speculative/speculative.cpp (680 lines). The driver-loop mechanism
+claims (verify + catch-up + sequential draft forwards, host sampling, logits
+D2H) remain plausible and consistent with the context-type code, but the exact
+loop location must be re-derived (likely common/speculative.h + llama-context/
+llama-batch scheduling) before kernel design depends on it. Traffic-table
+arithmetic independently consistent (head 337.72 MiB = 19.8% of the 1936 MiB
+control token).

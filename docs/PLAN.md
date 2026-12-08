@@ -52,6 +52,12 @@ arcint-if-portable.
 
 Microbenchmarks on real silicon, all with versions pinned:
 
+> Reference semantics for kernel design: docs/QWEN4-SEMANTICS.md — per-token
+> active-weight traffic UD-IQ2_XXS 1936.1 MiB vs VAL-APEX 2095.8 MiB (+8.3%);
+> implied 58.5–81.6 GB/s at measured t/s = ≤36% of the 224 GB/s roofline →
+> dequant/GEMV/launch-bound; body VRAM-resident (10.78 GiB), PLE lazy host-read;
+> QSA/sparse-FA disabled by default on SYCL — top kernel-lab target.
+
 - [ ] Runtime selection bake-off: SYCL-over-Level-Zero vs SYCL/OpenCL vs raw Level Zero
       vs ggml-OpenCL-style paths. Known data points to reproduce/challenge: the B70
       ninfer handoff hit `UR_RESULT_ERROR_UNSUPPORTED_FEATURE` on LZ and shipped on
@@ -109,6 +115,10 @@ Microbenchmarks on real silicon, all with versions pinned:
       by (a); (d) recommendation memo feeding open decision #2 (weight format),
       the Phase 2 converter design, and Phase 3 INT4/INT3 tiers. Quality axis
       (perplexity per tier) to be addressed where on-disk variants allow.
+      Semantics-derived evidence (docs/QWEN4-SEMANTICS.md, merged): UD 1936.1
+      MiB/token vs VAL 2095.8 MiB (+8.3%); implied 58.5–81.6 GB/s at measured
+      t/s = ≤36% of roofline → decode is dequant/launch-bound, not bandwidth-
+      bound — supports the co-design hypothesis pending microbench confirmation.
 
 **Exit:** chosen runtime + kernel set with measured tok/s/byte efficiency vs the
 224 GB/s roofline, and a written decision: engine base = Option A (patched llama.cpp),
