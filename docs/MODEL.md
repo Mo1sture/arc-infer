@@ -81,6 +81,11 @@ decode at only tens of GB/s equivalent").
 
 ## Open questions → reference implementations (host: ~/llama.cpp_mainline)
 
+> **Status 2026-12-08: all seven answered** with file:line citations in
+> docs/QWEN4-SEMANTICS.md (merged) — incl. per-token traffic tables for both
+> variants + placement analysis. One Q5 citation caveat recorded there.
+> Questions retained below as the record of what was asked.
+
 1. `attn_qkv_gate` semantics on the 30 SSM layers ([2048,12288] = 6×hidden —
    what does it gate? 4 hyper streams × q/k/v?) — src/llama-model.cpp, llama-graph.cpp
 2. `compress_ratios=4` mechanics on full-attn layers (KV compression? which
