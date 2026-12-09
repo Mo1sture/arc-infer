@@ -205,7 +205,7 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       context tiers (device KV + host RAM/SSD state) — ninfer/arcint feature parity
       minus vision initially.
       > **2026-12-08 status: DESIGN OF RECORD + DEV INCREMENT landed (PR
-      > pending, feature/serving-layer).** docs/SERVING.md = architecture of
+      > #33, merged 2026-12-08).** docs/SERVING.md = architecture of
       > record over the Option A-lean base (stock-surface map w/ pin citations
       > vs engine delta; ninfer/arcint parity checklist minus vision; exists-vs-
       > designed honesty ledger; OpenAI-compat proxy argued AGAINST — §8).
@@ -217,9 +217,22 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > FINDING (source-verified): --cache-reuse KV-shift is a NO-OP for
       > qwen4exp (IMROPE → n_pos_per_embd()=4 → can_shift=false; exact-prefix
       > cache_prompt reuse unaffected) — engine-work item. MTP sampling/warmup/
-      > tail-risk policy wired per attribution record. HOST VALIDATION PENDING
+      > tail-risk policy wired per attribution record. HOST VALIDATION PARTIAL
       > (sibling owns GPU): bounded handoff protocol = docs/SERVING.md §9 /
       > serving_dev.sh handoff.
+      > **2026-12-09 update (host-validation increment, quiet-campaign resume):**
+      > serving-dev serve + smoke + mtp-sample PASS on-host in a QUIET window
+      > (acceptance 0.788 = 156/198, serving decode 47.3 t/s post-recovery;
+      > results/2026-12-09-quiet-campaign/ §6.2). Two findings: (1) first
+      > determinism invocation sent `{"prompt": null}` → HTTP 400 (campaign
+      > call lacked --prompt-file; harness fail-fast guard PR #40) —
+      > fixture-protocol re-run PENDING (quiet-window MTP-on determinism is
+      > the untested cell per ENGINE-SLICE caveat 2); (2) slot-state
+      > save/erase/restore contract mismatch — pinned server answers 400
+      > "Invalid action" to the campaign's /slots/0 calls → handoff step 7
+      > (SSD slot checkpoint) UNVERIFIED, engine-work item (re-derive the
+      > contract from the pinned tree). serving_dev.sh warmup unbound-variable
+      > kill fixed (PR #39) — it had cost the original run's S3/S4 entirely.
 - [ ] Structured output / tool-call parsing parity check against ninfer behavior.
 
 **Exit:** B50 serves Qwen4-35B-A3B at ≥ 2× the best incumbent decode tok/s at equal
@@ -339,3 +352,36 @@ in-repo.
   warmup lead + tail-risk note; enforcement in config rules). Host
   validation deferred to handoff protocol (sibling owns GPU window);
   no host number claimed.
+- **2026-12-09 — quiet campaign: S2 VERDICT-GRADE fused-router +7.4%, host
+  fully recovered (new machine-best decode), S3/S4 failure→fix→resume**
+  (parent record: results/2026-12-09-quiet-campaign/):
+  (1) quiet20261209 campaign (06:42-07:03Z, first truly quiet window after
+  the co-tenant guests came down): S1a/S1b baselines + **S2 fused-router
+  A-B-A VERDICT-GRADE: tg128 +7.4% (controls 39.65/38.20, fused 41.81,
+  drift 3.7%)** — closes the B.iv addendum thread; the contended-window
+  +29-34% was amplification, the honest healthy-window product number is
+  +7.4%. (2) Host lost ~07:04Z mid-S5-retry, back 07:49Z (kernel
+  7.0.0-44→-48): **fully recovered — SYCL tg128 42.41±0.16 = new
+  machine-best decode** (previous best incumbent Vulkan 40.15 → the ≥2×
+  exit-anchor class moves to ~85 t/s; re-anchor = user decision, deferred),
+  tg512 42.31, tok/J 2.019 at stable pkg power (fa_on arm 21.01 W ≈ 12-08's
+  21.12 W → decode gain is real); pp2048 692.65 BELOW the 12-08 window's
+  795.6 — mixed-era split (kernel delta an unverified candidate), stamped,
+  not mixed. Vulkan flat (40.26). (3) Original S3/S4/S5 lost to ONE root
+  cause: serving_dev.sh:236 unbound-variable kill (warmup pipeline assigned
+  $out in a pipeline-left subshell; set -u aborted AFTER READY) — PR #39
+  (f572edf); S4's failure path orphaned servers → S5 VAL load OOM'd (not an
+  artifact defect); resume script adds stop-on-fail hardening. (4) Resume
+  campaign quiet20261209r (08:00:38Z): S4 graph A/B serving-side **PASS —
+  NEUTRAL (+1.29% vs single control, arm drift 0.44%) → ENGINE-SLICE
+  KEEP-OFF serving recommendation stands** (the +10-15% graph effect is
+  bench-path only); S3 serve/smoke/mtp PASS (**acceptance 0.788**, 47.3
+  t/s serving decode — MTP serving at bench-class rates post-recovery) +
+  **slot-state API contract mismatch** (pinned server 400 "Invalid action"
+  on /slots/0 save/erase/restore → handoff step 7 UNVERIFIED, engine-work
+  item) + determinism invocation bug (null prompt → 400; harness guard
+  PR #40 a7e1d42 + fixture invocation fix in this PR's scripts).
+  (5) At record time: S5 VAL quiet-arm + S3 determinism fixture-protocol
+  re-run in flight/pending — the re-run fills the quiet-window MTP-on
+  determinism cell (ENGINE-SLICE caveat 2) either way. HF source weights
+  confirmed complete on host (117 G, PR #35) — converter unblocked.

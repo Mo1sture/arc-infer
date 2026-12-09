@@ -1,0 +1,6 @@
+[2026-12-09T06:45:23Z] stage-gate: window quiet (probe 5.30s)
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |        692.41 ± 6.96 |
+
+build: 55bee63c5 (12997)
+exit=0 wall_s=32 end_epoch=1796798972
+done — raw logs + energy CSVs in ~/arc-infer-campaign/quiet20261209/out/baseline_sycl (tag: quiet20261209-sycl, backend: sycl)

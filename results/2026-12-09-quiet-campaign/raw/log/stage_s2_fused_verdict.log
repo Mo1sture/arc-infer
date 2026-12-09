@@ -1,0 +1,2 @@
+[2026-12-09T06:53:51Z] stage-gate: window quiet (probe 5.32s)
+S2 verdict: controls=39.65/38.2 fused=41.81 mean_c=38.92 drift=3.7% ratio=+7.4% => VERDICT-GRADE
