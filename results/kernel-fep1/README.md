@@ -9,21 +9,73 @@ verdict-grade tg128 A-B-A + tok/J measurement on UD-IQ2_XXS.
 **Branch**: `feature/kernel-fep1-integration` (off master 3d42add).
 **Host tree**: `~/llama.cpp_mainline` branch `fep1-mmvq-iq2xxs` @ `3f185857e`
 (engine-op series 5/5 `c0589dc8c` + F-EP1 1/1).
-**Date**: 2026-12-09/10 · **Host**: ubuntuai@gpu-host (B50 KVM guest).
+**Date**: 2026-12-09 · **Host**: ubuntuai@gpu-host (B50 KVM guest).
 
 Status legend (kernel-expert-path convention): MEASURED = tool-backed number
 with a committed evidence file · DERIVED = arithmetic from MEASURED inputs ·
 UNMEASURED/DEFERRED = marked as such, never papered over.
 
-> **STATE (record-in-progress)**: this record is written incrementally; every
-> `PENDING` marker is resolved before the PR, or the section states the
-> deferral explicitly.
+> **STATE: COMPLETE (2026-12-09)** — every section MEASURED with committed
+> evidence; the recorded follow-ups in §5 are deferrals by policy (honesty
+> / time-box clause), not unfinished measurement.
 
 ---
 
 ## 0. Plain-English summary (user-facing)
 
-PENDING — written last (the section the user reads).
+**What was asked:** take the faster kernel the lab proved (+21-25% on the
+model's "expert" sub-network shapes, measured in a dedicated microbenchmark)
+and put it into the production engine, then measure whether the real model
+actually gets faster — with the same correctness bar the previous engine
+patches set.
+
+**What was done:**
+1. **Found the exact production spot** (source-verified, file:line in §1):
+   decode-time expert math runs through one quantized "dot product" function
+   (`vec_dot_iq2_xxs_q8_1`). The lab's winning trick — load each 8-byte
+   lookup-table entry ONCE and unpack it in registers instead of eight
+   separate 1-byte memory reads — was a 2-line, 1-file change. The in-tree
+   sibling function (IQ2_XS) already used this pattern, so the patch follows
+   an in-file precedent.
+2. **Chose the safest variant on evidence:** the bitwise-exact one. The
+   lab's second, faster-but-slightly-reordered variant ("v3b") turns out to
+   have NOTHING to port: production's integer math already applies scales
+   once per group (exactly the structure v3b approximates on the floating
+   point path). So: no re-association noise, **bit-for-bit identical
+   outputs** — proven, not claimed: 160/160 output files sha256-identical
+   pre vs post patch on production shapes, both backends.
+3. **Correctness (all PASS, engine-op bar):** op-level harness on the real
+   production expert shapes (40 instances × gate/up + down, SYCL and CPU
+   backends, NMSE ~8e-5 vs the 5e-4 class); the existing op-test suite shows
+   zero regressions in the patched family (3670 checks, identical pre/post;
+   the suite's full-run crash + 11 bf16 tolerance fails were PROVEN
+   pre-existing on the pre-patch libs — recorded, not fixed, out of scope);
+   perplexity spot-check 1.1034 vs the 1.1030 reference (rel delta 0.0004,
+   tolerance 0.02).
+4. **The product number — E2E tg128 A-B-A, verdict-grade quiet window**
+   (probes 5.4-6.4 s vs the 13-30 s contended class; 6 arms, mirrored
+   passes; gates: controls ≥15 t/s ✓, drift 2.9% ≤10% ✓):
+   **control 40.93 t/s mean → patched 41.68 t/s mean = +1.8%**, with every
+   patched arm beating every control arm (6/6 separation, patched cluster
+   spread 0.3%). First-ever tok/J measurement for this path: 2.05 → 2.10
+   tok/J (+2.3%, same direction; power flat).
+
+**The honest bottom line:** +1.8% is a REAL, well-measured gain in the
+expected direction — but it is **smaller than the +3-4% projection**, which
+assumed the lab's kernel-level +21-25% would transfer 1:1 to production. It
+doesn't fully: production's integer dot product already avoids part of the
+work the lab's floating-point baseline paid (it scales once per group, not
+per weight), so there is less tax left for this restructure to remove. The
+expert-path record said "measure, don't assume" — measured, recorded as a
+legitimate sub-expectation verdict, and **stopped there per the task's
+honesty clause**: the bigger prize (a different arithmetic — int8/XMX-style —
+worth up to +63-67% at the kernel level per the lab's ceiling probes) is
+recorded as follow-up **F-EP2**, not chased in this run.
+
+**What lands:** a 1-commit patch series (repo-committed, applied to the host
+engine tree, built + verified), the correctness + E2E evidence under
+`results/kernel-fep1/`, and docs status updates. Decode output is
+token-identical pre/post patch (bitwise-exact kernel change).
 
 ## 1. Integration RE — pointer verification + patch design (file:line)
 
@@ -110,7 +162,9 @@ signal, stamped as such (NOT verdict-grade).
   citing this record.
 - Applied to the host tree; incremental rebuild via
   `scripts/fep1_build.sh` (targets llama-bench + llama-perplexity +
-  test-backend-ops; ggml-sycl is their dependency): PENDING — build stamp.
+  test-backend-ops; ggml-sycl is their dependency): **RC=0, 2026-12-09T22:05:55Z**
+  (raw/build-fep1.log; pin b12992-7-g3f185857e; ~28 min — the header change
+  forces the fattn TU wave, ccache-cold for vecdotq.hpp consumers).
 - Control snapshot (pre-patch, for the A/B): `~/arc-infer-fep1/control/`
   (llama-bench + llama-perplexity + all bin/*.so*, SHA256SUMS + stack.txt:
   pin b12992-6-gc0589dc8c, kernel 7.0.0-48-generic, taken 2026-12-09T21:26:53Z).
@@ -231,26 +285,132 @@ prefill/non-MMVQ MUL_MAT_ID paths; the patched DECODE dot (MMVQ T=1) is
 gated by §3.1 (bitwise pre/post, 160/160) + §4 (E2E tg128) — PPL is the
 model-pipeline sanity gate as specified, not the decode-path gate.
 
-## 4. E2E verdict-grade tg128 A-B-A + tok/J
+## 4. E2E verdict-grade tg128 A-B-A + tok/J — MEASURED (quiet window)
 
-PENDING — driver `scripts/fep1_perf_ab.sh` (fused_perf_ab.sh discipline:
-probe-gated sha256-1GB per arm + campaign, gate regex dry-run against real
-llama-bench pipe-format lines BEFORE launch — done, and the gate arithmetic
-reproduces the quiet-campaign S2 verdict numbers exactly: controls
-39.65/38.20 + fused 41.81 → drift 3.7%, +7.4%, VERDICT-GRADE). Arms:
-ctrl = control snapshot (flat dir, LD_LIBRARY_PATH-prepended), treat =
-post-patch tree. UD-IQ2_XXS, `-r REPS -ngl 99 -fa 1 -p 0 -n 128` (plain
--ngl 99 bench convention). Gates pre-registered: controls ≥ 15 t/s AND
-control drift ≤ 10% ⇒ VERDICT-GRADE else NOT (data kept + labelled).
-tok/J = tg128 t/s ÷ mean pkg W (energy2_input = pkg rail, µJ counters, 1 Hz
-sampling; quiet-campaign collect_results.py convention — whole-window mean
-includes model load, an estimate, stamped). Mirrored second pass per
-MIRRORS=2 if the window holds.
+**Campaign**: 2026-12-09T22:20:09-22:25Z (host clock) · driver
+`scripts/fep1_perf_ab.sh` (fused_perf_ab.sh discipline: per-arm sha256-1GB
+probes + pre-registered gates; gate regex dry-run against real llama-bench
+pipe-format lines BEFORE launch — done, and the gate arithmetic reproduces
+the quiet-campaign S2 verdict numbers exactly: controls 39.65/38.20 +
+fused 41.81 → drift 3.7%, +7.4%, VERDICT-GRADE). UD-IQ2_XXS,
+`-r 3 -ngl 99 -fa 1 -p 0 -n 128` (plain -ngl 99 bench convention),
+MIRRORS=2 → 6 arms (ctrl-1, treat-1, ctrl-2, treat-2, ctrl-3, treat-3).
+ctrl = pre-patch control snapshot (flat dir, LD_LIBRARY_PATH-prepended);
+treat = post-patch tree.
+
+**Window (stamped)**: **QUIET** — sha256-1GB probes: campaign pre/post
+5.38/5.59 s; per-arm 5.35-5.59 s except treat-2 pre 6.43 s (band edge,
+< 7.0 gate); load 0.17 (1-min) at launch. Stack: kernel 7.0.0-48-generic ·
+CR/LZ 1.34.0-1~26.04~ppa1 (driver stamp line) · pin b12992-7-g3f185857e
+(treat) / b12992-6-gc0589dc8c (ctrl) · libggml-sycl.so.1.2.0 sha256
+`8ad47a34…` (treat) / `6c273f55…` (ctrl) · llama-bench `52d955d2…` BOTH
+(host binary identical — the patch is device-side; the libs differ) ·
+arm→lib mapping demonstrated post-hoc with the arms' exact LD_LIBRARY_PATH
+env (ldd: ctrl env → control/libggml-sycl.so.1; tree env →
+bin/libggml-sycl.so.1) + the §3.1.1 /proc/maps precedent.
+
+**Results (tg128 t/s = 3-rep arm means; raw/e2e/arm_index.csv + arm logs +
+energy CSVs committed)**:
+
+| arm | tg128 t/s | probes pre/post (s) | rc | W_pkg | tok/J (pkg) |
+|---|---|---|---|---|---|
+| ctrl-1  | 40.28 ± 1.98 | 5.35/5.46 | 0 | 19.44 | 2.072 |
+| treat-1 | 41.63 ± 1.45 | 5.39/5.49 | 0 | 19.47 | 2.139 |
+| ctrl-2  | 41.04 | 5.59/5.52 | 0 | 19.95 | 2.058 |
+| treat-2 | 41.66 | 6.43/5.38 | 0 | 19.71 | 2.113 |
+| ctrl-3  | 41.46 | 5.52/5.36 | 0 | 20.45 | 2.027 |
+| treat-3 | 41.76 | 5.52/5.39 | 0 | 20.38 | 2.049 |
+
+Gates (pre-registered): controls ≥ 15 t/s ✓ (40.28-41.46) · control drift
+≤ 10% ✓ (**2.9%** = (max−min)/mean) → driver's own verdict line:
+**VERDICT-GRADE**.
+
+**Effect**: treat mean 41.68 vs ctrl mean 40.93 = **+1.8% t/s** (+1.6% vs
+ctrl median 41.04; +0.5% vs ctrl max 41.46). Direction: **6/6 arm
+separation** (every treat > every control); treat cluster spread 0.3%
+(41.63-41.76) vs control spread 2.9% (ctrl-1 the low outlier; controls
+trend upward across the campaign) — the two mirrored passes agree. Rep-level
+dev tails (±1.4-2.0 t/s) are the same order as the effect: **direction
+robust, magnitude sub-expectation** (stamped, not spun).
+
+**tok/J (pkg rail) — FIRST production measurement for this workstream** (the
+lab deferred tok/J here: no token stream in a microbench): method = tg128
+t/s ÷ mean pkg W over the arm window (energy2_input = pkg rail, µJ counters,
+1 Hz sampling; whole-window mean includes model load — quiet-campaign
+collect_results.py convention, an ESTIMATE, stamped). ctrl mean **2.052**
+(2.027-2.072), treat mean **2.100** (2.049-2.139) = **+2.3% tok/J class,
+same direction as t/s**; power comparable (W_pkg 19.4-20.5 both arms — the
+effect is rate, not power). Card rail recorded alongside (33.4-34.4 W, flat).
+
+**Verdict (honesty clause invoked)**: **+1.8% t/s verdict-grade small
+positive — SUB-EXPECTATION class.** The projection was +3-4% t/s IF the lab
+rates convert 1:1; measured conversion is PARTIAL — consistent with the
+flagged risk (§1.1): production's q8_1-int dot already applies the group
+scale once per group (the factored structure the lab's re-associated v3b
+approximates on the fp path), so production captures part of the dequant
+tax up front and the byte-load→entry-load restructure yields a smaller
+kernel-level delta than the lab's fp-gather v2kv3 (+20.9-24.2% on the
+gather implementation). The lab record never claimed 1:1 transfer (§3.2
+"measure, don't assume") — measured: +1.8%, real direction, verdict-grade
+window. **F-EP2 (different-arithmetic dot toward the 97-100%-roof ceiling,
++63.6-67.3% lab bound) is the recorded upside — STOP here per the
+time-box/honesty clause; no micro-tuning chase, no forced win.**
 
 ## 5. Verdict + follow-ups
 
-PENDING.
+**VERDICT: F-EP1 COMPLETE** — integration landed (1-commit series, applied,
+built), correctness verdict-grade PASS (op-level both backends + **bitwise
+pre/post contract 160/160 identical** + filtered-suite parity + PPL rel
+0.00036), E2E **+1.8% t/s verdict-grade** (quiet window, gates pass, 6/6
+directional separation, mirror-consistent) = **sub-expectation class →
+recorded as a legitimate verdict, F-EP2 marked as the upside bound, STOP**.
+
+Backlog consequence: expert-path item 2 moves from "lab-CLOSED /
+integration-pending" to **CLOSED-integrated** — the v3 restructure is in
+the production MMVQ IQ2_XXS path, bitwise-exact (token-identical decode),
+suite-clean, PPL-clean, worth +1.8% t/s E2E on UD-IQ2_XXS decode.
+
+Follow-ups (recorded, not silently skipped):
+- **F-EP2 (P1, ceiling) — different-arithmetic expert dot** (int8/q8_1
+  weight-side path or ESIMD/XMX): lab ceiling probes bound the prize at
+  +63.6-67.3% lab-level (141-142 / 213-218 GB/s = 63-97% roof), now with
+  the measured production context that the restructure class yields +1.8%
+  E2E. The residual is the compute chain itself — only different arithmetic
+  closes it. UNMEASURED as a kernel.
+- **F-EP3 (P2) — per-call device-time decomposition + the gate-vs-up
+  asymmetry** (140 vs 88 µs median at identical shape, UNEXPLAINED;
+  tooling: optime.diff re-application, stash@{0} both host trees +
+  committed diff). Also the tool to attribute the +1.8% per-node if desired.
+- **F-EP4 (P2) — B=8 gather/fused with the v2kv3b structure** (MTP
+  draft-verify substrate; F2 wall + fix direction recorded in
+  results/kernel-expert-path §5). Untouched this run.
+- **F-EP5 (P3) — v2k reduce-kernel attribution.** Untouched.
+- **Pre-existing suite findings (recorded, NOT fixed — out of scope):**
+  test-backend-ops full-run GGML_ABORT on ADD(float,float) SYCL bin_bcast +
+  11 bf16 SIGMOID/HARDSIGMOID 1e-7-tolerance FAILs (§3.2) — the full suite
+  cannot complete on this tree at EITHER revision (pre-patch proven via the
+  control libs); the filtered runs gate the patched-dot family instead.
+- MTP fused draft-verify + sparse FA: out of scope per brief (backlog items
+  3-4, recorded follow-ups only, untouched).
 
 ## 6. Reproduction
 
-PENDING — finalized at record close (host command sequence + evidence paths).
+```bash
+# host (B50), oneAPI setvars with the set +u/-u guard for anything SYCL:
+# 0. trees: engine tree of record = ~/llama.cpp_mainline branch fep1-mmvq-iq2xxs
+#    (c0589dc8c engine-op 5/5 + 3f185857e F-EP1 1/1); control snapshot =
+#    ~/arc-infer-fep1/control/ (SHA256SUMS + stack.txt stamped 21:26:53Z).
+# 1. patch series (repo-committed): engine-patches-fep1/0001-*.patch
+cd ~/llama.cpp_mainline && git am engine-patches-fep1/0001-*.patch   # or the committed branch
+# 2. build (incremental; fattn TUs recompile — vecdotq.hpp is header-included):
+bash ~/arc-infer-fep1/fep1_build.sh fep1        # RC file: logs/build-fep1.done
+# 3. verification chain (S1 harness gate / S2 bitwise gate / S3 suite / S4 PPL):
+bash ~/arc-infer-fep1/fep1_verify_chain.sh      # waits build-fep1.done; logs/verify-chain.log
+# 4. op-level harness standalone:
+cd ~/arc-infer-fep1 && ./test_mmvq_iq2xxs --dump dumps/<tag>   # 40 inst x 2 shapes, both backends
+# 5. E2E verdict-grade A-B-A (probe-gated; REPS/MIRRORS env):
+REPS=3 MIRRORS=2 bash ~/arc-infer-fep1/fep1_perf_ab.sh         # logs/e2e-ab.log + e2e/
+# evidence of record: results/kernel-fep1/raw/ (chain logs, suite logs, dumps
+# manifest, e2e arm logs + energy CSVs) — dumps themselves retained on host
+# (~/arc-infer-fep1/dumps/, manifest committed).
+```
