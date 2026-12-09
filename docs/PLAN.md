@@ -230,8 +230,9 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > re-run EXECUTED 08:16Z: DIVERGED 3/3 distinct token-shas in a QUIET
       > window — fills the ENGINE-SLICE caveat-2 untested cell; the 12-08
       > slice-parity MTP-on record PASSed quiet → delta is config/build
-      > (bisect = engine-work item, ordered: slice-parity config now →
-      > graphs-off → per-flag); bit-exact greedy serving w/ MTP-on
+      > (bisect step 1 EXECUTED 14:58Z: slice-parity DIVERGED 3/3 → config
+      > bundle RULED OUT; build-axis stock-pin probe = next engine-work
+      > item, record §6.6); bit-exact greedy serving w/ MTP-on
       > unavailable until then (MTP-off keeps determinism); (2) slot-state
       > save/erase/restore contract mismatch — pinned server answers 400
       > "Invalid action" to the campaign's /slots/0 calls → handoff step 7
@@ -400,3 +401,15 @@ in-repo.
   Acceptance re-confirmed 0.775/0.788 across two quiet-window serves
   (47.1-47.3 t/s serving decode). HF source weights confirmed complete on
   host (117 G, PR #35) — converter unblocked.
+  (6) BISECT STEP 1 same session (14:58Z, quiet window, effective-config
+  verified: :8100 + graph-env unset + warmup skipped): slice-parity config
+  — the 12-08 PASS anchor — **DIVERGED 3/3 distinct** → config bundle
+  RULED OUT; delta = build/window axis (patched series vs stock pin /
+  kernel -44→-48; CR+LZ versions identical both eras → excluded). Revised
+  next: stock-pin rebuild probe (build axis) → per-flag ablation only if
+  that clears (record §6.6). Attempt-1 burned by the serving_dev.sh
+  profile-positional silent-default trap → PR #42 (834234b) + probe
+  port-mismatch gate. USER DECISIONS 2026-12-09T15:0xZ: exit-anchor
+  re-decision DEFERRED (recorded anchor stands until Phase 2 engine work
+  lands); engine-work batch (build-axis bisect, slot-API contract
+  re-derivation, graph-claim re-measure) = next session's phase batch.
