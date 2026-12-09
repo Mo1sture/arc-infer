@@ -89,8 +89,21 @@ run_arm() {
   return 0
 }
 
-run_arm off 0; rc_off=$?
-run_arm on 1;  rc_on=$?
+# ARM_LIST knob: comma-separated subset of {off,on} — e.g. ARM_LIST=on for a
+# single-arm retry (default: both arms, control first).
+ARMS=(off on)
+if [ -n "${ARM_LIST:-}" ]; then
+  IFS=, read -r -a ARMS <<< "$ARM_LIST"
+fi
+
+rc_off=skip; rc_on=skip
+for arm in "${ARMS[@]}"; do
+  case "$arm" in
+    off) run_arm off 0; rc_off=$? ;;
+    on)  run_arm on 1;  rc_on=$? ;;
+    *)   echo "unknown arm: $arm" >&2 ;;
+  esac
+done
 
 echo
 echo "=========================================================================="
