@@ -94,6 +94,34 @@ CSV rows use the `CSVFUS,` prefix (schema mirrors `CSV,`: shape,variant,
 selector,device,reps,launches,instances,kind,med,mean,sd,p5,p95,wall,
 weight_bytes,gbps).
 
+## Expert-path gather increment (kernel-expert-path workstream, 2026-12-09)
+
+Routed-expert gather GEMV work on the three production shapes
+(`expert_gate_iq2xxs` / `expert_up_iq2xxs` / `expert_down_iq2xs`): ceiling
+ladder probes + two candidate restructures. Record + verdict-grade A/B:
+`../results/kernel-expert-path/README.md`.
+
+| variant | what |
+|---|---|
+| `gatherB1ceil` / `gatherB1raw` | baseline mapping, dequant math off / ALL math replaced by trivial accumulate — separates load-pattern ceiling from compute tax |
+| `gatherB1v2k` (+`ceil`/`raw` flavors) | split-K distribution: 1 quant block/thread, block-major mapping, fp32 partials + split-K reduce (reduce inside the rep bracket) |
+| `gatherB1v3` / `gatherB1v3b` | dequant restructure: single uint64 grid-entry load + register extracts (v3 = bitwise-identical to baseline); v3b additionally factors the group scale out (re-associated, ~1e-7 rel) |
+| `gatherB1v2kv3` / `gatherB1v2kv3b` | v2k distribution × v3/v3b blocks — the candidates (+20.9-25.5% verdict-grade, quiet window 2026-12-09) |
+
+Correctness gates (run before timing; 16/16 PASS): v3/v2kv3 **bitwise**
+equality vs the baseline/v2k kernels on identical packed bytes; v3b/v2kv3b vs
+the double-accum reference (tolerance class documented in the record).
+
+Verdict-grade A/B driver: `../scripts/expert_ab.sh` (probe-gated sha256
+window stamps, 2 mirrored passes, drift gate ≤10%, parser dry-run against a
+prior CSV before launch — gate-discipline rule). Lab-level product = GB/s +
+µs/call; tok/J belongs to the production-integration E2E (recorded decision).
+
+```bash
+~/kernel-lab/scripts/run_lab.sh                      # full matrix incl. new arms
+./build/gemv_bench --device level_zero:gpu:0 --shape expert_gate_iq2xxs --reps-ms 400
+```
+
 ## Layout
 
 ```

@@ -391,3 +391,33 @@ upstream-dependency lesson).
 llama-bench -m $UD -p 0 -n 128 -r 1 -ngl 99 -fa 1            # control
 GGML_SYCL_ENABLE_GRAPH=1 llama-bench -m $UD ... (same args)  # graph
 ```
+
+---
+
+## 10. Status append (2026-12-09, kernel-expert-path increment)
+
+Backlog item 2 (expert path) advanced: census + RE + lab prototype + verdict-
+grade A/B recorded in **results/kernel-expert-path/README.md** (branch
+`feature/kernel-expert-path`). Key deltas to this doc's framing:
+
+- Production decode expert path identified: fused MMVQ MoE kernel
+  (ggml-sycl.cpp:5793-5797 → mmvq.cpp:2665-2745; IQ2 eligible mmvq.cpp:2759-
+  2760; 2 launches/node incl. the q8_1 pre-kernel) — healthy at ~1.5-3× lab
+  after serialized-floor discount; NO second-order pathology class.
+- **Correction to the 2026-12-07 roofline reading**: the gather shape is NOT
+  "memory-pattern/occupancy-bound" — new ceil/raw probes stream the identical
+  load pattern at 217.6-223.8 GB/s (97-100% of the 224 roofline, down shape)
+  with dequant math removed; the **dequant compute chain** (grid-byte loads +
+  per-weight scale/FMA) is the 2.1-2.7× tax. Dequant-tax framing for the IQ2
+  family ("+0-12%") holds only for the isolated-matrix stream variant.
+- Candidate kernels (v2k split-K distribution + v3/v3b dequant restructure;
+  bitwise-exact and ~1e-7 variants) measured **+20.9-25.5% over same-window
+  baseline, verdict-grade** (quiet window 2026-12-09T21:03-21:04Z, drift
+  0.0-0.2%, 16/16 correctness PASS incl. bitwise gates). Ceiling probes bound
+  the remaining prize at +63.6-67.3% (different arithmetic — F-EP2).
+- Production integration = recorded follow-up F-EP1 with file:line pointers
+  (vecdotq.hpp:1555 byte-pointer IQ2_XXS dot vs the in-tree uint64-entry
+  precedent at :1590); v2k distribution does NOT transfer (production MMVQ
+  grid already full-coverage).
+- MTP fused draft-verify (item 3) + sparse FA (item 4) remain out of scope /
+  follow-ups; F-EP4 records the B=8 fused-kernel fix direction (F2 wall).
