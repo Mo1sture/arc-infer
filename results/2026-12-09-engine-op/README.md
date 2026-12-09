@@ -253,7 +253,41 @@ PST = 00:20Z host = chain launch stamp).
 
 ## Reproduction
 
-FILL (commands: scheddbg census, campaigns, build, test, E2E, perf, census)
+All commands on the host (ubuntuai@gpu-host) unless marked; oneAPI
+setvars sourced with the `set +u/-u` guard for anything touching SYCL.
+
+```sh
+# §A.0 placement census (pre-patch baseline; trigger discovery: llama-bench
+# nulls the ggml log callback unless -v — that was the earlier "no output")
+cd ~/llama.cpp_mainline && set +u && source /opt/intel/oneapi/setvars.sh && set -u
+GGML_SCHED_DEBUG=2 build-sycl/bin/llama-bench -v \
+  -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf \
+  -r 1 -ngl 99 -fa 1 -p 0 -n 4 > /tmp/scheddbg_n4.log 2>&1   # → raw/scheddbg_n4.log
+python3 scripts/count_router_census.py <log>                   # repo-side
+
+# Step A serving campaigns (runs 1-5): drivers under ~/arc-infer-engine-op/
+#   ARM_LIST=on GGML_ROUTER_FUSED=0 bash ab_graph_serve.sh   # single-arm retry
+#   bash mtp_off_det_ab.sh      # MTP-off determinism isolation (graphs off/on)
+#   bash val_ab_graph.sh         # VAL-APEX tg128 gated A-B-A
+# Step B (chain stages S1-S9): bash verify_chain.sh          # waits build, gates S1
+#   S1: g++ -O2 -std=c++17 -I ~/llama.cpp_mainline/ggml/include -I kernel-lab-src \
+#       test_router_fused.cpp -o test_router_fused -L build-sycl/bin \
+#       -lggml -lggml-base -lggml-cpu -lggml-sycl -Wl,-rpath,$PWD/build-sycl/bin
+#       ./test_router_fused && ./test_router_fused --cpu-only
+#   S8: bash fused_perf_ab.sh    # UD tg128 A-B-A fused 0/1/0, probe-gated
+#   S9: GGML_SCHED_DEBUG=2 GGML_ROUTER_FUSED=0|1 llama-bench -v ... -n 4
+
+# Host patch tree state (before/after in §B.i)
+git -C ~/llama.cpp_mainline status --short && git -C ~/llama.cpp_mainline stash list
+git -C ~/llama.cpp_mainline log --oneline -5   # branch engine-op-router-fused
+
+# Build (exact config): cmake --build ~/llama.cpp_mainline/build-sycl -j3
+#   (Release cache from 12-08: icpx/icx, GGML_SYCL=ON GGML_CPU=ON GGML_SYCL_GRAPH=ON,
+#    ccache; log: ~/arc-infer-engine-op/build-engine-op.log, RC file: .done)
+```
+
+Repo-side analysis: `scripts/count_router_census.py` (decode-dump router-role
+node counts); campaign/chain logs pulled to `raw/` at session end.
 
 ## Raw files
 
