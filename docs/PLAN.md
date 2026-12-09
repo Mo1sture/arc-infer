@@ -440,3 +440,37 @@ in-repo.
   scripts/slot_verify_20261209.sh, scripts/bisect_build_axis_20261209.sh.
   Host left idle/clean after the batch (all bursts complete; box handed
   to the chunker per option-1 scheduling).
+- **2026-12-09 (later, session-resume) — user decisions: determinism
+  product-answer = contract (bisect campaign SKIPPED); exit-anchor stays
+  deferred; host shared with chunker; converter resumes as next mainline**:
+  (1) Per-patch determinism bisect campaign (5 × 49-min builds + n≥2-3
+  repeated gated probes each) SKIPPED by user decision — the engine-work
+  batch's product answer becomes the serving contract:
+  determinism-sensitive serving = MTP-OFF (only stable cell); MTP-on =
+  best-effort (bimodal; acceptance 0.775-0.788 @ 47 t/s when healthy).
+  Evidence base (quiet-campaign record §6.7): patched tree diverges 3/3 in
+  BOTH configs (quiet + contended); stock 12-08 pin (0570c9701)
+  INTERMITTENT — PASS 3/3 then DIVERGED 3/3 ten minutes later, same
+  protocol/window class → fp/race class; build axis directional-not-
+  decisive. Later revisit stays cheap: stock worktree ~/llama.cpp_stockpin
+  + warm ccache on host. Caveat written into SERVING.md §6 (closes
+  resume-prompt open item #2). (2) Exit-anchor re-decision remains
+  DEFERRED — recorded anchor (~70-80 t/s class vs incumbent 40.15) stands
+  until Phase 2 engine work lands; machine-best 42.41 (→ ~85 class) noted,
+  not re-anchored. (3) Host gpu-host: chunker agent shares the box
+  (user: "go for it and use what you need") — arc-infer host work proceeds
+  with coexistence discipline: converter = CPU/RAM streaming; S5 benches =
+  short GPU windows after host-busy check; no exclusive-window claims that
+  block chunker builds. (4) Converter workstream (Phase 2 item #1
+  continuation: S1-S5) resumes as the next main workstream, in worktree
+  arc-infer-wt/converter (feature/converter-s1s5 @ 323196d WIP checkpoint +
+  untracked fetch_shard_headers.py; branch local-only → push on resume).
+  Parent recon baked into the child brief: the pinned tree carries full
+  qwen4exp conversion support (conversion/qwen4exp.py + registry
+  conversion/__init__.py:310-314 maps Qwen4MoeForConditionalGeneration;
+  MTP-aware wrapper flags --exclude-nextn/--mtp) → S1 mapping =
+  port/run upstream, NOT from-scratch; host env py3.14.4 + ~/hf-venv
+  (huggingface_hub 2.6.0), no torch/numpy/safetensors yet; / 84G free
+  (+11G .cache reclaimable); BF16 intermediate ~113G does not fit →
+  q8_0-intermediate or streaming path; quantize.cpp input-ftype check is
+  the first build task.
