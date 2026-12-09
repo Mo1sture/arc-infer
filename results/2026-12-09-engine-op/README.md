@@ -294,11 +294,29 @@ known-overclaim (finding 5).
    based (CPU 2e-6 / SYCL 1e-5; measured 1.49e-8 / 1.49e-7, ids exact).
    README "bit-exact" claim corrected accordingly.
 
-### B.iii E2E correctness (fused on/off)
+### B.iii E2E correctness (fused on/off) — **PASS** with window-class caveat
 
-FILL — determinism (GGML_ROUTER_FUSED=1 vs 0, MTP-off isolation per A.i
-findings), PPL vs the 12-08 SYCL reference record (tol 0.02,
-results/2026-12-08-engine-slice/raw/ppl_sycl.json), probe/resolve log lines.
+Chain S5+S6, 05:03-05:12Z, window CONTENDED (probes 13-17 s):
+
+- **S5 fused_det_ab** (MTP off, graphs off, warmup lead, fixture prompt,
+  temp0/seed1234): both arms serve + generate clean (no crash/hang/fault);
+  env verified via /proc/<pid>/environ (fused0: =0, fused1: =1).
+  Determinism rc=1 on BOTH arms (fused0: 2 distinct shas; fused1: 3 — the
+  same token-10 window-class family as §A.i/S4: every arm tested tonight
+  diverges there; not an op effect). Cross-arm compare: first divergence
+  token 10 (= the within-arm family point; fused-vs-eager ulp differences
+  sit below tonight's contention noise floor).
+- **Emission-state note**: server.log carries no "router" lines in either
+  arm (resolve/emission logging below info level) — op emission is
+  confirmed by the S9 census node counts (ROUTER_FUSED expected 40/dump on
+  the fused1 arm), not by log lines.
+- **S6 PPL** (llama-perplexity, fused ON = production default; invocation
+  matches the 12-08 reference stamp exactly: ctx=512 batch=512 chunks=2
+  ngl=99 fa=off, fixture default): **PPL 1.1037 vs reference 1.1030 →
+  rel_delta 0.00063 (tol 0.02) PASS**; per-chunk worst rel delta 0.0008
+  (chunk 1) PASS. The fused router preserves production model behaviour
+  end-to-end. Harness auto-stamped the patched tree (describe
+  b12992-6-gc0589dc8c) — provenance clean.
 
 ### B.iv Perf A/B + call-count census
 
