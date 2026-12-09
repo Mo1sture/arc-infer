@@ -1,0 +1,6 @@
+[2026-12-09T06:49:37Z] stage-gate: window quiet (probe 5.33s)
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | Vulkan     |  99 |   1 |           pp512 |       599.26 ± 12.94 |
+
+build: 0570c9701 (12993)
+exit=0 wall_s=28 end_epoch=1796799225
+done — raw logs + energy CSVs in ~/arc-infer-campaign/quiet20261209/out/baseline_vulkan (tag: quiet20261209-vulkan, backend: vulkan)

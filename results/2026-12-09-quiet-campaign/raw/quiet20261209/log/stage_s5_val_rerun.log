@@ -1,0 +1,6 @@
+[2026-12-09T07:01:18Z] stage-gate: window quiet (probe 5.29s)
+[2026-12-09T07:01:45Z] S5: artifacts reproduced (~/arc-infer-campaign/quiet20261209/out/val/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-00001-of-00002.gguf)
+[2026-12-09T07:01:59Z] S5: arm on bench rc!=0 (kept)
+[2026-12-09T07:02:11Z] S5: arm off bench rc!=0 (kept)
+[2026-12-09T07:02:22Z] S5: arm on2 bench rc!=0 (kept)
+[2026-12-09T07:02:23Z] S5: arm data MISSING

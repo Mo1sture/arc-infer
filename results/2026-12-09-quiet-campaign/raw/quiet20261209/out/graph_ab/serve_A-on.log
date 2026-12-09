@@ -1,0 +1,34 @@
+WARN: pinned flag table missing: ~/arc-infer-campaign/quiet20261209/scripts/data/pinned_server_args.json (flag lint skipped)
+  WARN  sampling/cache-prompt: cache_prompt_default=true with MTP on: prefix reuse is fine for serving, but determinism/measurement runs must send cache_prompt=false per request (scripts/eval_harness.py run_greedy; docs/ENGINE-SLICE.md §5.1)
+  WARN  env/pending-enable: env.GGML_SYCL_ENABLE_GRAPH=1 with status=pending — enabling an unvalidated knob for serving; ggml/src/ggml-sycl/ggml-sycl.cpp:442 (env-gated, compile-time GGML_SYCL_GRAPH=ON; +10-15% tg128 measured on bench path, docs/KERNEL-FUSION.md §2 option 3)
+WARN: pinned flag table missing: ~/arc-infer-campaign/quiet20261209/scripts/data/pinned_server_args.json (flag lint skipped)
+env: exported GGML_SYCL_ENABLE_GRAPH=1 (status=pending)
+# serving launch plan (profile=serving-dev; docs/SERVING.md §4):
+WARN: pinned flag table missing: ~/arc-infer-campaign/quiet20261209/scripts/data/pinned_server_args.json (flag lint skipped)
+# serving launch plan: profile=serving-dev
+# argv (binary prepended by the launcher: $BIN/llama-server):
+  -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 --ctx-size 8192 -fa on
+  --cache-type-k f16 --cache-type-v f16 -np 1 -b 2048
+  -ub 512 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2
+  --temp 0 --seed 1234 --slot-save-path ~/arc-infer-serving/slots --metrics --jinja
+  --host 127.0.0.1 --port 8120
+# env:
+  GGML_SYCL_ENABLE_GRAPH=1  (status=pending)
+# request policy:
+  temperature=0 seed=1234 cache_prompt_default=True n_predict_max=4096
+  stamp_fields=['temperature', 'seed', 'cache_prompt', 'n_predict']
+  warmup: server=True mtp_lead=True(n_predict=32)
+  tail_risk: stock MTP is bimodal: healthy when the GPU context is warm (9/9 runs 2026-12-08, +18-52% over controls), collapse mode ~0.4x tied to GPU-state context (post-unbind/bind, post-long-idle); mechanism UNVERIFIED — avoid first-MTP-after-long-idle, fire the warmup lead, keep the fused draft-verify kernel on the backlog (results/2026-12-08-mtp-attribution/README.md).
+# warnings:
+  WARN sampling/cache-prompt: cache_prompt_default=true with MTP on: prefix reuse is fine for serving, but determinism/measurement runs must send cache_prompt=false per request (scripts/eval_harness.py run_greedy; docs/ENGINE-SLICE.md §5.1)
+  WARN env/pending-enable: env.GGML_SYCL_ENABLE_GRAPH=1 with status=pending — enabling an unvalidated knob for serving; ggml/src/ggml-sycl/ggml-sycl.cpp:442 (env-gated, compile-time GGML_SYCL_GRAPH=ON; +10-15% tg128 measured on bench path, docs/KERNEL-FUSION.md §2 option 3)
+
+export GGML_SYCL_ENABLE_GRAPH=1  # status=pending
+
+stack: backend=sycl llama.cpp=b12992-6-gc0589dc8c compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-09T07:01:02Z config=[profile=serving-dev serving-dev-launch]
+log: ~/arc-infer-serving/server.log  pid-file: ~/arc-infer-serving/server.pid
+launched pid=375486 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8120 (pid 375486)
+warmup: firing throwaway lead generation (MTP draft-path warmup)…
+warmup: response unparseable (Expecting value: line 1 column 1 (char 0)) — lead fired, result discarded
+~/arc-infer-campaign/quiet20261209/scripts/serving_dev.sh: line 236: out: unbound variable

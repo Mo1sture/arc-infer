@@ -259,6 +259,19 @@ Validation caveats (recorded 2026-12-09; final verdict in the results dir):
 4. **Quant-tier generalization**: the +10–15% is measured on UD-IQ2_XXS; the
    VAL-APEX arm tests whether it generalizes (gated; may defer under
    contention — a deferred arm is recorded, not guessed).
+   > **UPDATE 2026-12-09 (results/2026-12-09-quiet-campaign/ §6.5-6.7):**
+   > quiet-window MTP-on determinism got tested and the picture moved
+   > twice. Patched tree: diverged 3/3 in BOTH configs (serving-dev
+   > graphs-on, slice-parity), quiet AND contended. Stock 12-08 pin
+   > (0570c9701, rebuilt): PASS 3/3 identical (sha 201b79a0…) in probe 1,
+   > then DIVERGED 3/3 in the confirm probe 10 minutes later, same
+   > protocol/window class. The fp-noise/race-class framing ABOVE is
+   > revived: MTP-on greedy determinism is not stably held by ANY build on
+   > this machine/kernel; the series raises divergence to 100% of tonight's
+   > observations but the build axis is not cleanly decisive. Stable
+   > answer until a repeated-probe per-patch bisect lands:
+   > determinism-sensitive serving = MTP-OFF (the isolation PASS above is
+   > the only stable cell); MTP-on = best-effort.
 
 Default-flip recommendation (final, 2026-12-09T05:5xZ): **KEEP DEFAULT OFF**.
 Bench path: the 12-08 quiet A-B-A (+10.2–15.5%) supports flipping
@@ -268,6 +281,14 @@ on both arms (window-class — graphs exonerated but not validated), the VAL
 tier deferred (gate), and the fused-op serving/perf evidence is
 positive-but-inconclusive → flip gated on a quiet-window re-run (determinism
 + serving t/s + VAL with free host RAM). The knob stays available either way.
+> **UPDATE 2026-12-09 (results/2026-12-09-quiet-campaign/ §6.3, §6.7-6.8):**
+> every gate in that paragraph got run, in one quiet window on the recovered
+> host — verdicts: serving-side graph A/B **+1.29% NEUTRAL** (drift 0.44%),
+> VAL-bench graph **−0.3% NEUTRAL** (verdict-grade), UD-bench re-measure
+> **−1.1% VERDICT-GRADE — refutes the +10.2–15.5% this bench-flip sentence
+> relied on**, MTP-on determinism diverges on the patched tree (every
+> observation; stock intermittent). **The bench-flip rationale is WITHDRAWN;
+> KEEP DEFAULT OFF stands with no supporting path on any measured surface.**
 
 ## 5. "Correctness-verified" — operational definition
 

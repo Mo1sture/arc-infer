@@ -331,6 +331,16 @@ def cmd_determinism(args):
     rec = new_record("engine_slice_determinism", "PASS",
                      stamp=collect_stamp({"url": args.url}))
     prompt = open(args.prompt_file).read() if args.prompt_file else args.prompt
+    if not prompt:
+        # usage error, not a server verdict — fail BEFORE sending
+        # {"prompt": null} (server answers HTTP 400; observed 2026-12-09
+        # quiet-campaign S3: 3/3 runs "Bad Request"). Fixture convention:
+        # scripts/tests/fixtures/ppl_sample.txt (sha256-pinned, see
+        # test_engine_slice.py t_fixture / docs/ENGINE-SLICE.md).
+        sys.stderr.write(
+            "determinism: empty prompt — pass --prompt or --prompt-file "
+            "(fixture convention: scripts/tests/fixtures/ppl_sample.txt)\n")
+        sys.exit(2)
     runs = []
     for i in range(args.repeats):
         t0 = time.time()

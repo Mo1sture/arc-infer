@@ -201,6 +201,14 @@ fragments capture per split (§1.3); shape churn (prefill↔decode, PLE) forces
 re-finalization. **Fusion and graphs are complementary**: fusion removes
 nodes and the CPU split, making capture more robust and its benefit larger;
 graph replay then removes the remaining per-launch host tax.
+> **UPDATE 2026-12-09 (results/2026-12-09-quiet-campaign/ §6.8):** the
+> +10.2–15.5% above did NOT reproduce on the recovered host — verdict-grade
+> quiet A-B-A re-measure (scripts/graph_perf_ab.sh, REPS=3, drift 0.0%):
+> graph_ratio **−1.1%** on the UD bench path, joining serving-side +1.29%
+> (§6.3) and VAL-bench −0.3% (§6.4) as neutral. Treat as window-inflated
+> (pre-recovery era; dispatch-bound hosts amplify it like contention
+> amplified the fused-router). KEEP DEFAULT OFF stands; the bench-path
+> flip rationale is withdrawn.
 
 ---
 

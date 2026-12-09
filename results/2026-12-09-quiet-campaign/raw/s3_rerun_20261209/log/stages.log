@@ -1,0 +1,3 @@
+[2026-12-09T08:16:29Z] S3r start pin=b12992-6-gc0589dc8c fixture=bb6b535765436542 probe=5.27s
+[2026-12-09T08:17:20Z] S3r: determinism FAILED
+[2026-12-09T08:17:33Z] S3r: correctness block done (rc=1; elapsed=1min; artifacts in ~/arc-infer-campaign/s3_rerun_20261209/out/serving)

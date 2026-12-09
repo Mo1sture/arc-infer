@@ -224,15 +224,21 @@ EOF
   echo "warmup: firing throwaway lead generation (MTP draft-path warmup)…"
   mkdir -p "$OUT_DIR"
   local out
+  # Whole pipeline INSIDE $(): an assignment left of a pipe runs in a
+  # subshell, so `out="$(curl …)" | python3 …` leaves the PARENT's out
+  # unset — under set -u the next `echo "$out"` kills the script (observed
+  # 2026-12-09 quiet campaign: every serve died here AFTER READY, orphaning
+  # the server; S3/S4 stages lost). The python filter receives curl's body
+  # through the pipe in this form; out gets the filter's one-line summary.
   out="$(curl -s --max-time 120 -X POST "$url/completion" \
-        -H 'Content-Type: application/json' -d "$spec" 2>/dev/null)" \
+        -H 'Content-Type: application/json' -d "$spec" 2>/dev/null \
         | python3 -c 'import json,sys
 try:
     d = json.load(sys.stdin)
     t = d.get("timings") or {}
     print("warmup: done predicted_n=%s predicted_ms=%s" % (t.get("predicted_n"), t.get("predicted_ms")))
 except Exception as e:
-    print("warmup: response unparseable (%s) — lead fired, result discarded" % e)'
+    print("warmup: response unparseable (%s) — lead fired, result discarded" % e)')"
   echo "$out"
   echo "$out" >> "$OUT_DIR/warmup.log"
   return 0
@@ -407,13 +413,17 @@ rm -f /dev/shm/t1g
 #    false/n_predict=256 with the record (request body = experimental variable)
 
 # 7. SSD state tier round-trip (slot save/restore):
+#    contract: action = QUERY param (server-context.cpp:5868 — body "action"
+#    400s "Invalid action"); filename = JSON body (save/restore only);
+#    erase takes no body (:6740).
 curl -s http://127.0.0.1:8120/slots | head -c 400
 #    after a generation on slot 0:
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"save","filename":"handoff_state.bin"}'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=save' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'
 #    then erase + restore and confirm the prompt state round-trips:
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"restore","filename":"handoff_state.bin"}'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=erase'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=restore' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'
 
 # 8. health probe (after) + stop
 #    (re-run the step-0 sha_probe; record both probe times with the window stamp)
@@ -425,12 +435,17 @@ EOF
 
 main() {
   local cmd="${1:-}"
+  # The usage line advertises an optional [profile] positional — honor it for
+  # every subcommand that reads PROFILE. Before this fix only `validate`/`test`
+  # consumed it; `serve slice-parity` SILENTLY served the serving-dev default
+  # (trapped the 2026-12-09 determinism bisect: served :8120 while the probe
+  # targeted the slice-parity :8100). PROFILE env remains the canonical knob.
   case "$cmd" in
-    --print-cmd|print-cmd) print_cmd ;;
+    --print-cmd|print-cmd) shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; print_cmd ;;
     validate) shift; do_validate "${1:-}" ;;
-    serve)   do_serve ;;
-    smoke)   do_smoke ;;
-    stop)    stop_server ;;
+    serve)   shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; do_serve ;;
+    smoke)   shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; do_smoke ;;
+    stop)    shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; stop_server ;;
     handoff) do_handoff ;;
     test)    shift; python3 "$HERE/test_serving_config.py" "$@" ;;
     *) echo "usage: $0 [validate|serve|smoke|stop|--print-cmd|handoff|test] [profile]" >&2; exit 2 ;;

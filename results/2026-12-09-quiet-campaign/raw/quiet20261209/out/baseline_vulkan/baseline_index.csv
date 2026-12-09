@@ -1,0 +1,5 @@
+2026-12-09T06:50:19Z,vulkan,quiet20261209-vulkan,fa_on,-ngl 99 -fa 1 -p 512 -n 128,b12992-6-gc0589dc8c,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=41
+2026-12-09T06:50:55Z,vulkan,quiet20261209-vulkan,fa_off,-ngl 99 -fa 0 -p 512 -n 128,b12992-6-gc0589dc8c,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=36
+2026-12-09T06:52:12Z,vulkan,quiet20261209-vulkan,ctx2k,-ngl 99 -fa 1 -p 2048 -n 512,b12992-6-gc0589dc8c,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=77
+2026-12-09T06:53:17Z,vulkan,quiet20261209-vulkan,energy_tg_only,-ngl 99 -fa 1 -p 0 -n 512,b12992-6-gc0589dc8c,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=64
+2026-12-09T06:53:45Z,vulkan,quiet20261209-vulkan,energy_pp_only,-ngl 99 -fa 1 -p 512 -n 0,b12992-6-gc0589dc8c,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=28

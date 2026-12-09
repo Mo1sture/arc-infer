@@ -205,7 +205,7 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       context tiers (device KV + host RAM/SSD state) — ninfer/arcint feature parity
       minus vision initially.
       > **2026-12-08 status: DESIGN OF RECORD + DEV INCREMENT landed (PR
-      > pending, feature/serving-layer).** docs/SERVING.md = architecture of
+      > #33, merged 2026-12-08).** docs/SERVING.md = architecture of
       > record over the Option A-lean base (stock-surface map w/ pin citations
       > vs engine delta; ninfer/arcint parity checklist minus vision; exists-vs-
       > designed honesty ledger; OpenAI-compat proxy argued AGAINST — §8).
@@ -217,9 +217,28 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > FINDING (source-verified): --cache-reuse KV-shift is a NO-OP for
       > qwen4exp (IMROPE → n_pos_per_embd()=4 → can_shift=false; exact-prefix
       > cache_prompt reuse unaffected) — engine-work item. MTP sampling/warmup/
-      > tail-risk policy wired per attribution record. HOST VALIDATION PENDING
+      > tail-risk policy wired per attribution record. HOST VALIDATION PARTIAL
       > (sibling owns GPU): bounded handoff protocol = docs/SERVING.md §9 /
       > serving_dev.sh handoff.
+      > **2026-12-09 update (host-validation increment, quiet-campaign resume):**
+      > serving-dev serve + smoke + mtp-sample PASS on-host in a QUIET window
+      > (acceptance 0.788 = 156/198, serving decode 47.3 t/s post-recovery;
+      > results/2026-12-09-quiet-campaign/ §6.2). Two findings: (1) first
+      > determinism invocation sent `{"prompt": null}` → HTTP 400 (campaign
+      > call lacked --prompt-file; harness fail-fast guard PR #40) —
+      > fixture-protocol
+      > re-run EXECUTED 08:16Z: DIVERGED 3/3 distinct token-shas in a QUIET
+      > window — fills the ENGINE-SLICE caveat-2 untested cell; the 12-08
+      > slice-parity MTP-on record PASSed quiet → delta is config/build
+      > (bisect step 1 EXECUTED 14:58Z: slice-parity DIVERGED 3/3 → config
+      > bundle RULED OUT; build-axis stock-pin probe = next engine-work
+      > item, record §6.6); bit-exact greedy serving w/ MTP-on
+      > unavailable until then (MTP-off keeps determinism); (2) slot-state
+      > save/erase/restore contract mismatch — pinned server answers 400
+      > "Invalid action" to the campaign's /slots/0 calls → handoff step 7
+      > (SSD slot checkpoint) UNVERIFIED, engine-work item (re-derive the
+      > contract from the pinned tree). serving_dev.sh warmup unbound-variable
+      > kill fixed (PR #39) — it had cost the original run's S3/S4 entirely.
 - [ ] Structured output / tool-call parsing parity check against ninfer behavior.
 
 **Exit:** B50 serves Qwen4-35B-A3B at ≥ 2× the best incumbent decode tok/s at equal
@@ -339,3 +358,119 @@ in-repo.
   warmup lead + tail-risk note; enforcement in config rules). Host
   validation deferred to handoff protocol (sibling owns GPU window);
   no host number claimed.
+- **2026-12-09 — quiet campaign: S2 VERDICT-GRADE fused-router +7.4%, host
+  fully recovered (new machine-best decode), S3/S4 failure→fix→resume**
+  (parent record: results/2026-12-09-quiet-campaign/):
+  (1) quiet20261209 campaign (06:42-07:03Z, first truly quiet window after
+  the co-tenant guests came down): S1a/S1b baselines + **S2 fused-router
+  A-B-A VERDICT-GRADE: tg128 +7.4% (controls 39.65/38.20, fused 41.81,
+  drift 3.7%)** — closes the B.iv addendum thread; the contended-window
+  +29-34% was amplification, the honest healthy-window product number is
+  +7.4%. (2) Host lost ~07:04Z mid-S5-retry, back 07:49Z (kernel
+  7.0.0-44→-48): **fully recovered — SYCL tg128 42.41±0.16 = new
+  machine-best decode** (previous best incumbent Vulkan 40.15 → the ≥2×
+  exit-anchor class moves to ~85 t/s; re-anchor = user decision, deferred),
+  tg512 42.31, tok/J 2.019 at stable pkg power (fa_on arm 21.01 W ≈ 12-08's
+  21.12 W → decode gain is real); pp2048 692.65 BELOW the 12-08 window's
+  795.6 — mixed-era split (kernel delta an unverified candidate), stamped,
+  not mixed. Vulkan flat (40.26). (3) Original S3/S4/S5 lost to ONE root
+  cause: serving_dev.sh:236 unbound-variable kill (warmup pipeline assigned
+  $out in a pipeline-left subshell; set -u aborted AFTER READY) — PR #39
+  (f572edf); S4's failure path orphaned servers → S5 VAL load OOM'd (not an
+  artifact defect); resume script adds stop-on-fail hardening. (4) Resume
+  campaign quiet20261209r (08:00:38Z): S4 graph A/B serving-side **PASS —
+  NEUTRAL (+1.29% vs single control, arm drift 0.44%) → ENGINE-SLICE
+  KEEP-OFF serving recommendation stands** (the +10-15% graph effect is
+  bench-path only); S3 serve/smoke/mtp PASS (**acceptance 0.788**, 47.3
+  t/s serving decode — MTP serving at bench-class rates post-recovery) +
+  **slot-state API contract mismatch** (pinned server 400 "Invalid action"
+  on /slots/0 save/erase/restore → handoff step 7 UNVERIFIED, engine-work
+  item) + determinism invocation bug (null prompt → 400; harness guard
+  PR #40 a7e1d42 + fixture invocation fix in this PR's scripts).
+  (5) FINAL: campaign COMPLETE 08:11:33Z (pass=2 skip=1); S5 VERDICT-GRADE
+  (VAL graph A-B-A −0.3% neutral, drift 0.8%, controls 36.23 t/s — the
+  engine-op A.ii "VAL thrash" 0.76-0.90 t/s was window/host-state, not
+  intrinsic; quiet-window VAL reference 36 t/s now exists; graph neutral on
+  BOTH tonight's paths → 12-08 UD-bench +10-15% graph claim flagged
+  window-inflation suspect, re-measure pending). S3 determinism re-run
+  (fixture protocol, quiet window): DIVERGED 3/3 distinct token-shas —
+  quiet-window MTP-on cell filled (ENGINE-SLICE caveat 2); 12-08 slice-parity
+  MTP-on PASSed quiet → delta is config/build, bisect ordered (slice-parity
+  config now → graphs-off → per-flag); product consequence: bit-exact greedy
+  serving w/ MTP-on unavailable under serving-dev config until bisect lands.
+  Acceptance re-confirmed 0.775/0.788 across two quiet-window serves
+  (47.1-47.3 t/s serving decode). HF source weights confirmed complete on
+  host (117 G, PR #35) — converter unblocked.
+  (6) BISECT STEP 1 same session (14:58Z, quiet window, effective-config
+  verified: :8100 + graph-env unset + warmup skipped): slice-parity config
+  — the 12-08 PASS anchor — **DIVERGED 3/3 distinct** → config bundle
+  RULED OUT; delta = build/window axis (patched series vs stock pin /
+  kernel -44→-48; CR+LZ versions identical both eras → excluded). Revised
+  next: stock-pin rebuild probe (build axis) → per-flag ablation only if
+  that clears (record §6.6). Attempt-1 burned by the serving_dev.sh
+  profile-positional silent-default trap → PR #42 (834234b) + probe
+  port-mismatch gate. USER DECISIONS 2026-12-09T15:0xZ: exit-anchor
+  re-decision DEFERRED (recorded anchor stands until Phase 2 engine work
+  lands); engine-work batch (build-axis bisect, slot-API contract
+  re-derivation, graph-claim re-measure) = next session's phase batch.
+  (7) ENGINE-WORK BATCH same session (16:14-16:29Z, one quiet window, user
+  option-1 scheduling with the chunker sharing the box): (a) BUILD-AXIS
+  BISECT — stock 12-08 pin (0570c9701) worktree+rebuild (49 min) probed
+  under the identical slice-parity protocol: run1 PASS 3/3 identical (sha
+  201b79a0…) BUT confirm run2 DIVERGED 3/3 (same protocol/window class,
+  10 min apart) → stock determinism INTERMITTENT on tonight's machine;
+  patched diverged in EVERY observation (2 configs × 3/3) → series raises
+  divergence to 100% but the build axis is NOT cleanly decisive; fp/race
+  class framing REVIVED (record §6.7 has the full revision incl. the
+  prior-state confounder note). Product answer now available:
+  determinism-sensitive serving = MTP-OFF (only stable cell); MTP-on =
+  best-effort; per-patch bisect only with repeated probes (dedicated
+  campaign) or skipped as curiosity — user decision pending.
+  (b) GRAPH CLAIM REFUTED — graph_perf_ab verdict-grade quiet A-B-A:
+  graph_ratio −1.1% (drift 0.0%) → 12-08 "+10.2-15.5%" does not
+  reproduce; graph neutral on all three paths (UD bench −1.1%, UD serving
+  +1.29%, VAL bench −0.3%); KEEP DEFAULT OFF stands with NO supporting
+  path; bench-flip rationale withdrawn; KERNEL-FUSION.md + ENGINE-SLICE.md
+  annotated in place. (c) SLOT-STATE CONTRACT LIVE-VERIFIED (PR #44
+  closed): save n_written=143600912 / erase n_erased=23 / restore
+  n_restored=23 + negative controls 400×2; semantics learned: erase
+  clears slot STATE not the disk file (first probe's file-gone assertion
+  was wrong, fixed; evidence re-judged PASS). Handoff step 7 (SERVING.md
+  §9 SSD tier) CLOSED. Probes committed: scripts/graph_perf_ab.sh,
+  scripts/slot_verify_20261209.sh, scripts/bisect_build_axis_20261209.sh.
+  Host left idle/clean after the batch (all bursts complete; box handed
+  to the chunker per option-1 scheduling).
+- **2026-12-09 (later, session-resume) — user decisions: determinism
+  product-answer = contract (bisect campaign SKIPPED); exit-anchor stays
+  deferred; host shared with chunker; converter resumes as next mainline**:
+  (1) Per-patch determinism bisect campaign (5 × 49-min builds + n≥2-3
+  repeated gated probes each) SKIPPED by user decision — the engine-work
+  batch's product answer becomes the serving contract:
+  determinism-sensitive serving = MTP-OFF (only stable cell); MTP-on =
+  best-effort (bimodal; acceptance 0.775-0.788 @ 47 t/s when healthy).
+  Evidence base (quiet-campaign record §6.7): patched tree diverges 3/3 in
+  BOTH configs (quiet + contended); stock 12-08 pin (0570c9701)
+  INTERMITTENT — PASS 3/3 then DIVERGED 3/3 ten minutes later, same
+  protocol/window class → fp/race class; build axis directional-not-
+  decisive. Later revisit stays cheap: stock worktree ~/llama.cpp_stockpin
+  + warm ccache on host. Caveat written into SERVING.md §6 (closes
+  resume-prompt open item #2). (2) Exit-anchor re-decision remains
+  DEFERRED — recorded anchor (~70-80 t/s class vs incumbent 40.15) stands
+  until Phase 2 engine work lands; machine-best 42.41 (→ ~85 class) noted,
+  not re-anchored. (3) Host gpu-host: chunker agent shares the box
+  (user: "go for it and use what you need") — arc-infer host work proceeds
+  with coexistence discipline: converter = CPU/RAM streaming; S5 benches =
+  short GPU windows after host-busy check; no exclusive-window claims that
+  block chunker builds. (4) Converter workstream (Phase 2 item #1
+  continuation: S1-S5) resumes as the next main workstream, in worktree
+  arc-infer-wt/converter (feature/converter-s1s5 @ 323196d WIP checkpoint +
+  untracked fetch_shard_headers.py; branch local-only → push on resume).
+  Parent recon baked into the child brief: the pinned tree carries full
+  qwen4exp conversion support (conversion/qwen4exp.py + registry
+  conversion/__init__.py:310-314 maps Qwen4MoeForConditionalGeneration;
+  MTP-aware wrapper flags --exclude-nextn/--mtp) → S1 mapping =
+  port/run upstream, NOT from-scratch; host env py3.14.4 + ~/hf-venv
+  (huggingface_hub 2.6.0), no torch/numpy/safetensors yet; / 84G free
+  (+11G .cache reclaimable); BF16 intermediate ~113G does not fit →
+  q8_0-intermediate or streaming path; quantize.cpp input-ftype check is
+  the first build task.

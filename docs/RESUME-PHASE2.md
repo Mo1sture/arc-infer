@@ -1,5 +1,8 @@
 # Phase 2 resume prompt (paste into a fresh session)
 
+> **SUPERSEDED 2026-12-09** by docs/RESUME-20261209.md — keep for
+> history only (host-degraded framing + 32G-free constraint are obsolete).
+
 > Committed as part of the Phase 1 exit package (2026-12-08). The master
 > commit containing this file IS the handoff state; everything below is
 > re-derivable from the repo. Start a NEW session and paste everything

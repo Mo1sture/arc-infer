@@ -1,0 +1,14 @@
+=== fused_perf_ab: stamp host=ubuntuai date=2026-12-09T06:53:51Z pin=b12992-6-gc0589dc8c compute-runtime=26.40.40196.15-1~26.04~ppa1 model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+=== window-probe-pre-campaign: 5.29 s
+--- ARM fused0-1 (GGML_ROUTER_FUSED=0) start 2026-12-09T06:54:03Z probe-pre=6.36s
+    rc=0 end=2026-12-09T06:54:49Z probe-post=6.06s  tg128 |         39.65 ± 1.71 |
+--- ARM fused1-1 (GGML_ROUTER_FUSED=1) start 2026-12-09T06:54:55Z probe-pre=5.54s
+    rc=0 end=2026-12-09T06:55:40Z probe-post=5.54s  tg128 |         41.81 ± 1.26 |
+--- ARM fused0-2 (GGML_ROUTER_FUSED=0) start 2026-12-09T06:55:45Z probe-pre=5.55s
+    rc=0 end=2026-12-09T06:56:31Z probe-post=5.52s  tg128 |         38.20 ± 2.26 |
+=== abort-gate check (controls < 15 t/s or drift > 10% => not verdict-grade)
+controls: 39.65/38.20  fused: 41.81
+mean_control=38.92 drift=3.7% fused_ratio=+7.4% => VERDICT-GRADE (gates: controls>=15 t/s, drift<=10%)
+=== window-probe-post-campaign: 5.69 s
+=== raw logs: ~/arc-infer-campaign/quiet20261209/out/fused_verdict/{fused0_1,fused1_1,fused0_2}.log  (rc: 0/0/0)
+DONE

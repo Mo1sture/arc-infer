@@ -1,0 +1,364 @@
+{
+  "provenance": {
+    "derived_from": "C probe (ggml_blck_size/ggml_type_size/ggml_is_quantized/ggml_type_name) compiled against pinned headers and linked to host build-sycl/bin/libggml-base.so.1.2.0; run on host gpu-host",
+    "pin": "llama.cpp b12992-1-g0570c9701 (git 0570c9701, commit date 2026-12-04), host ~/llama.cpp_mainline",
+    "enum_source": "ggml/include/ggml.h enum ggml_type; gguf_name column cross-checked against scripts/gguf_model_info.py TYPES map (verified identical 2026-12-08)",
+    "derived_date": "2026-12-08",
+    "row_size_formula": "ggml_row_size (ggml.c:1360-1365): type_size * ne / blck_size (ne expected block-multiple); GGUF files store tensors 32-byte aligned (GGUF spec / GGUF_DEFAULT_ALIGNMENT)",
+    "warning": "ggml type IDs drift across llama.cpp versions (removed types leave holes; IQ range renumbered historically) \u2014 NEVER treat this map as version-independent truth; re-derive from the pinned tree's ggml.h + ggml.c (probe pattern: kernel work, type_probe.c) before trusting. Consumers must skip size checks for types absent here."
+  },
+  "types": {
+    "0": {
+      "name": "f32",
+      "gguf_name": "F32",
+      "blck_size": 1,
+      "type_size": 4,
+      "is_quantized": false,
+      "removed": false
+    },
+    "1": {
+      "name": "f16",
+      "gguf_name": "F16",
+      "blck_size": 1,
+      "type_size": 2,
+      "is_quantized": false,
+      "removed": false
+    },
+    "2": {
+      "name": "q4_0",
+      "gguf_name": "Q4_0",
+      "blck_size": 32,
+      "type_size": 18,
+      "is_quantized": true,
+      "removed": false
+    },
+    "3": {
+      "name": "q4_1",
+      "gguf_name": "Q4_1",
+      "blck_size": 32,
+      "type_size": 20,
+      "is_quantized": true,
+      "removed": false
+    },
+    "4": {
+      "name": "REMOVED",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "5": {
+      "name": "REMOVED",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "6": {
+      "name": "q5_0",
+      "gguf_name": "Q5_0",
+      "blck_size": 32,
+      "type_size": 22,
+      "is_quantized": true,
+      "removed": false
+    },
+    "7": {
+      "name": "q5_1",
+      "gguf_name": "Q5_1",
+      "blck_size": 32,
+      "type_size": 24,
+      "is_quantized": true,
+      "removed": false
+    },
+    "8": {
+      "name": "q8_0",
+      "gguf_name": "Q8_0",
+      "blck_size": 32,
+      "type_size": 34,
+      "is_quantized": true,
+      "removed": false
+    },
+    "9": {
+      "name": "q8_1",
+      "gguf_name": "Q8_1",
+      "blck_size": 32,
+      "type_size": 36,
+      "is_quantized": true,
+      "removed": false
+    },
+    "10": {
+      "name": "q2_K",
+      "gguf_name": "Q2_K",
+      "blck_size": 256,
+      "type_size": 84,
+      "is_quantized": true,
+      "removed": false
+    },
+    "11": {
+      "name": "q3_K",
+      "gguf_name": "Q3_K",
+      "blck_size": 256,
+      "type_size": 110,
+      "is_quantized": true,
+      "removed": false
+    },
+    "12": {
+      "name": "q4_K",
+      "gguf_name": "Q4_K",
+      "blck_size": 256,
+      "type_size": 144,
+      "is_quantized": true,
+      "removed": false
+    },
+    "13": {
+      "name": "q5_K",
+      "gguf_name": "Q5_K",
+      "blck_size": 256,
+      "type_size": 176,
+      "is_quantized": true,
+      "removed": false
+    },
+    "14": {
+      "name": "q6_K",
+      "gguf_name": "Q6_K",
+      "blck_size": 256,
+      "type_size": 210,
+      "is_quantized": true,
+      "removed": false
+    },
+    "15": {
+      "name": "q8_K",
+      "gguf_name": "Q8_K",
+      "blck_size": 256,
+      "type_size": 292,
+      "is_quantized": true,
+      "removed": false
+    },
+    "16": {
+      "name": "iq2_xxs",
+      "gguf_name": "IQ2_XXS",
+      "blck_size": 256,
+      "type_size": 66,
+      "is_quantized": true,
+      "removed": false
+    },
+    "17": {
+      "name": "iq2_xs",
+      "gguf_name": "IQ2_XS",
+      "blck_size": 256,
+      "type_size": 74,
+      "is_quantized": true,
+      "removed": false
+    },
+    "18": {
+      "name": "iq3_xxs",
+      "gguf_name": "IQ3_XXS",
+      "blck_size": 256,
+      "type_size": 98,
+      "is_quantized": true,
+      "removed": false
+    },
+    "19": {
+      "name": "iq1_s",
+      "gguf_name": "IQ1_S",
+      "blck_size": 256,
+      "type_size": 50,
+      "is_quantized": true,
+      "removed": false
+    },
+    "20": {
+      "name": "iq4_nl",
+      "gguf_name": "IQ4_NL",
+      "blck_size": 32,
+      "type_size": 18,
+      "is_quantized": true,
+      "removed": false
+    },
+    "21": {
+      "name": "iq3_s",
+      "gguf_name": "IQ3_S",
+      "blck_size": 256,
+      "type_size": 110,
+      "is_quantized": true,
+      "removed": false
+    },
+    "22": {
+      "name": "iq2_s",
+      "gguf_name": "IQ2_S",
+      "blck_size": 256,
+      "type_size": 82,
+      "is_quantized": true,
+      "removed": false
+    },
+    "23": {
+      "name": "iq4_xs",
+      "gguf_name": "IQ4_XS",
+      "blck_size": 256,
+      "type_size": 136,
+      "is_quantized": true,
+      "removed": false
+    },
+    "24": {
+      "name": "i8",
+      "gguf_name": "I8",
+      "blck_size": 1,
+      "type_size": 1,
+      "is_quantized": false,
+      "removed": false
+    },
+    "25": {
+      "name": "i16",
+      "gguf_name": "I16",
+      "blck_size": 1,
+      "type_size": 2,
+      "is_quantized": false,
+      "removed": false
+    },
+    "26": {
+      "name": "i32",
+      "gguf_name": "I32",
+      "blck_size": 1,
+      "type_size": 4,
+      "is_quantized": false,
+      "removed": false
+    },
+    "27": {
+      "name": "i64",
+      "gguf_name": "I64",
+      "blck_size": 1,
+      "type_size": 8,
+      "is_quantized": false,
+      "removed": false
+    },
+    "28": {
+      "name": "f64",
+      "gguf_name": "F64",
+      "blck_size": 1,
+      "type_size": 8,
+      "is_quantized": false,
+      "removed": false
+    },
+    "29": {
+      "name": "iq1_m",
+      "gguf_name": "IQ1_M",
+      "blck_size": 256,
+      "type_size": 56,
+      "is_quantized": true,
+      "removed": false
+    },
+    "30": {
+      "name": "bf16",
+      "gguf_name": "BF16",
+      "blck_size": 1,
+      "type_size": 2,
+      "is_quantized": false,
+      "removed": false
+    },
+    "31": {
+      "name": "TYPE_Q4_0_4_4 REMOVED, use Q4_0 with runtime repacking",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "32": {
+      "name": "TYPE_Q4_0_4_8 REMOVED, use Q4_0 with runtime repacking",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "33": {
+      "name": "TYPE_Q4_0_8_8 REMOVED, use Q4_0 with runtime repacking",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "34": {
+      "name": "tq1_0",
+      "gguf_name": "TQ1_0",
+      "blck_size": 256,
+      "type_size": 54,
+      "is_quantized": true,
+      "removed": false
+    },
+    "35": {
+      "name": "tq2_0",
+      "gguf_name": "TQ2_0",
+      "blck_size": 256,
+      "type_size": 66,
+      "is_quantized": true,
+      "removed": false
+    },
+    "36": {
+      "name": "TYPE_IQ4_NL_4_4 REMOVED, use IQ4_NL with runtime repacking",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "37": {
+      "name": "TYPE_IQ4_NL_4_8 REMOVED, use IQ4_NL with runtime repacking",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "38": {
+      "name": "TYPE_IQ4_NL_8_8 REMOVED, use IQ4_NL with runtime repacking",
+      "gguf_name": "REMOVED",
+      "blck_size": 0,
+      "type_size": 0,
+      "is_quantized": false,
+      "removed": true
+    },
+    "39": {
+      "name": "mxfp4",
+      "gguf_name": "MXFP4",
+      "blck_size": 32,
+      "type_size": 17,
+      "is_quantized": true,
+      "removed": false
+    },
+    "40": {
+      "name": "nvfp4",
+      "gguf_name": "NVFP4",
+      "blck_size": 64,
+      "type_size": 36,
+      "is_quantized": true,
+      "removed": false
+    },
+    "41": {
+      "name": "q1_0",
+      "gguf_name": "Q1_0",
+      "blck_size": 128,
+      "type_size": 18,
+      "is_quantized": true,
+      "removed": false
+    },
+    "42": {
+      "name": "q2_0",
+      "gguf_name": "Q2_0",
+      "blck_size": 64,
+      "type_size": 18,
+      "is_quantized": true,
+      "removed": false
+    },
+    "43": {
+      "name": "f8_e4m3",
+      "gguf_name": "F8_E4M3",
+      "blck_size": 1,
+      "type_size": 1,
+      "is_quantized": false,
+      "removed": false
+    }
+  }
+}

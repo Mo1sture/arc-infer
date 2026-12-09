@@ -1,0 +1,34 @@
+{
+  "record_type": "engine_slice_mtp_sample",
+  "schema_version": "1.0",
+  "status": "PASS",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-09T08:07:52Z",
+    "kernel": "7.0.0-48-generic",
+    "llama_cpp_pin": "b12992-6-gc0589dc8c",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "url": "http://127.0.0.1:8120"
+    }
+  },
+  "checks": [
+    {
+      "name": "generation",
+      "status": "PASS",
+      "detail": "predicted 256 tok in 6061 ms = 42.2 t/s",
+      "numbers": {
+        "predicted_n": 256,
+        "predicted_ms": 6061.4,
+        "tps": 42.23,
+        "wall_s": 6.3
+      }
+    },
+    {
+      "name": "acceptance",
+      "status": "INFO",
+      "detail": "no --log given; acceptance not sampled"
+    }
+  ],
+  "detail": "mtp sample vs http://127.0.0.1:8120"
+}

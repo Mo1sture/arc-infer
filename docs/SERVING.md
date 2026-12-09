@@ -310,6 +310,25 @@ compute buffers at model load and does not exercise the draft path; the
 `mtp_lead` exists because of that gap. Both are recorded in the plan
 (`warmup.server_warmup` vs `warmup.mtp_lead`) so nobody conflates them.
 
+### 6.1 Determinism caveat (product contract, 2026-12-09)
+
+Bit-exact greedy serving **with MTP-on is currently UNAVAILABLE**. The
+fixture-protocol determinism probes (quiet campaign 2026-12-09, record
+§6.5-6.7) diverged 3/3 on the patched tree in BOTH configs (slice-parity +
+serving-dev; quiet window), while the stock 12-08 pin (0570c9701) proved
+INTERMITTENT: PASS 3/3 identical, then DIVERGED 3/3 ten minutes later under
+the same protocol/window class → fp/race class; the build axis is
+directional-not-decisive (per-patch bisect campaign DEFERRED by user
+decision 2026-12-09 — the host stock worktree + warm ccache keep a later
+campaign cheap; revisit at a phase boundary if the fused draft-verify
+kernel does not land first). **Product contract until then:
+determinism-sensitive serving = MTP-OFF (the only stable cell per record
+§6.7); MTP-on = best-effort** — healthy-mode acceptance 0.775-0.788 @
+47 t/s serving decode, and the sampling-pin / warmup-lead / tail-risk
+policies above govern MTP-on posture; pinning sampling cannot make MTP-on
+bit-exact. MTP-off keeps the greedy-determinism contract recorded in
+ENGINE-SLICE (caveat 2).
+
 ## 7. Graph-env consumption (the sibling wiring)
 
 The kernel workstream (PR #32, `docs/KERNEL-FUSION.md`) measured SYCL graph
@@ -437,11 +456,18 @@ rm -f /dev/shm/t1g
 #    "cache reuse is not supported - ignoring" (server-context.cpp:4124-4126).
 
 # 7. SSD state tier round-trip (slot save/restore — §5.1):
+#    CONTRACT (pinned tree, derived 2026-12-09): action = QUERY param —
+#    post_slots reads get_param("action") = query+path params ONLY
+#    (server-context.cpp:5868; a body "action" answers 400 "Invalid
+#    action", :5881); filename = JSON body field for save/restore
+#    (:6667-6740, validated, joined onto --slot-save-path); erase takes
+#    NO body (:6740). Server must run with --slot-save-path (:5853).
 curl -s http://127.0.0.1:8120/slots | head -c 400
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"save","filename":"handoff_state.bin"}'
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"restore","filename":"handoff_state.bin"}'   # then erase; confirm round-trip
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=save' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=erase'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=restore' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'   # save -> erase -> restore; confirm the prompt state round-trips
 
 # 8. health probe (after — re-run step 0) + stop; record under
 #    results/<date>-serving-validation/ with the stamp convention.
