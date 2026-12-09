@@ -1,0 +1,145 @@
+
+==========================================================================
+ARM off (SLICE_GRAPH=0) start 2026-12-09T00:01:39Z
+window-probe-pre: 14.47 s   (quiet ~5.5-6.2 s / contended 9-16 s)
+==========================================================================
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --spec-type
+  draft-mtp
+  --spec-draft-n-max
+  2
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-09T00:01:58Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=on ngl=99 graph=0 port=8100]
+log: ~/arc-infer-engine-slice/ab_graph_off/server.log  pid-file: ~/arc-infer-engine-slice/ab_graph_off/server.pid
+launched pid=212787 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8100 (pid 212787)
+effective env check: pid=212787 GGML_SYCL_ENABLE_GRAPH-unset (expected: GGML_SYCL_ENABLE_GRAPH=0)
+warmup lead done rc=0  2026-12-09T00:04:09Z
+wrote ~/arc-infer-engine-slice/ab_graph_off/determinism.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/determinism.md
+determinism rc=1  2026-12-09T00:05:14Z
+  delta[0] +  1.56s: ' Paris'
+  delta[1] +  1.93s: '.'
+  delta[2] +  1.93s: ' The'
+  delta[3] +  2.19s: ' capital'
+  delta[4] +  2.19s: ' of'
+  delta[5] +  2.19s: ' Italy'
+  delta[6] +  2.44s: ' is'
+  delta[7] +  2.44s: ' Rome'
+  delta[8] +  2.66s: '.'
+  delta[9] +  2.66s: ' The'
+  delta[10] +  3.21s: ' capital'
+  delta[11] +  3.21s: ' of'
+  delta[12] +  3.21s: ' Spain'
+  delta[13] +  3.77s: ' is'
+  delta[14] +  3.77s: ' Madrid'
+  delta[15] +  4.12s: '.'
+  delta[16] +  4.12s: ' The'
+  delta[17] +  4.55s: ' capital'
+  delta[18] +  4.55s: ' of'
+  delta[19] +  4.55s: ' Germany'
+  delta[20] +  4.94s: ' is'
+  delta[21] +  4.94s: ' Berlin'
+  delta[22] +  5.15s: '.'
+  delta[23] +  5.15s: ' The'
+  delta[24] +  5.15s: ' capital'
+  delta[25] +  5.41s: ' of'
+  delta[26] +  5.41s: ' the'
+  delta[27] +  5.41s: ' United'
+  delta[28] +  5.63s: ' Kingdom'
+  delta[29] +  5.63s: ' is'
+  delta[30] +  6.67s: ' London'
+  delta[31] +  6.68s: '.'
+wrote ~/arc-infer-engine-slice/ab_graph_off/smoke.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/smoke.md
+smoke rc=0  2026-12-09T00:05:35Z
+wrote ~/arc-infer-engine-slice/ab_graph_off/mtp_sample.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/mtp_sample.md
+mtp-sample rc=0  2026-12-09T00:06:52Z
+stopping pid=212787 (explicit kill — never pkill)
+window-probe-post: 20.75 s
+ARM off done 2026-12-09T00:07:28Z (checks-fail-flag=0)
+
+==========================================================================
+ARM on (SLICE_GRAPH=1) start 2026-12-09T00:07:28Z
+window-probe-pre: 22.09 s   (quiet ~5.5-6.2 s / contended 9-16 s)
+==========================================================================
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --spec-type
+  draft-mtp
+  --spec-draft-n-max
+  2
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-09T00:08:02Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=on ngl=99 graph=1 port=8100]
+log: ~/arc-infer-engine-slice/ab_graph_on/server.log  pid-file: ~/arc-infer-engine-slice/ab_graph_on/server.pid
+launched pid=215482 — waiting for /health (bounded 600s)…
+server process died during startup; last log lines:
+0.01.237.921 I srv  llama_server: initializing ...
+0.01.238.249 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.01.260.509 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.01.291.964 I srv    load_model: loading model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+1.58.614.376 W resolve_fused_ops: layer 3 is assigned to device SYCL0 but fused top-k mask is assigned to device CPU (usually due to missing support)
+1.58.614.416 W resolve_fused_ops: fused top-k mask not supported, set to disabled
+1.59.018.099 I cmn          init: llama threadpool init, n_threads = 3
+pid=215482 not running
+ARM on: SERVE FAILED rc=1
+
+==========================================================================
+A/B SUMMARY 2026-12-09T00:10:20Z
+arm-off rc=0   arm-on rc=1
+records: ~/arc-infer-engine-slice/ab_graph_off/  ~/arc-infer-engine-slice/ab_graph_on/
+cross-arm token compare (run off-host):
+  eval_harness.py compare --a .../ab_graph_off/determinism.json --b .../ab_graph_on/determinism.json --mode tokens
+ALL DONE

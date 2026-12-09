@@ -61,6 +61,17 @@ mechanism inference:
   match + in-tree comments (triangulated; no runtime fusion log line exists).
   Optional decisive check (not run this session): tg128 A/B with
   GGML_SYCL_ENABLE_FUSION=0 vs 1 on the pre-patch build.
+- Baseline router-role census (`scripts/count_router_census.py` on
+  `raw/scheddbg_n4.log`; 9 graph dumps = 4 decode + 5 prefill-class): per
+  decode dump — gemv (`ffn_moe_logits` MUL_MAT)=40, gemv_shexp
+  (`shared_expert_gate` MUL_MAT)=40, softmax (`ffn_moe_probs` SOFT_MAX)=40,
+  argsort=40, tail_moe (GET_ROWS/SUM_ROWS/CLAMP/DIV w/ ffn_moe names)=160,
+  topk_mask (indexer TOP_K_MASK)=10 **decode dumps only** (layers
+  3,7,…,39). Router-role visible nodes = 320/dump; the fused-op replacement
+  subset (the chain) = 280/dump. Census gotchas recorded: the shexp GEMV
+  weight truncates to `blk.N.ffn_gate_inp_s` in dumps (fixed-width) and its
+  SIGMOID consumer shares the output-name prefix — the classifier matches
+  MUL_MAT lines only (first version double-counted 80/dump).
 
 ### A.i Serving-config A/B (engine slice, UD part-1, MTP on, temp0/seed1234)
 
@@ -189,10 +200,23 @@ results/2026-12-08-engine-slice/raw/ppl_sycl.json), probe/resolve log lines.
 
 ### B.iv Perf A/B + call-count census
 
-FILL — same-window tg128 A-B-A (UD), router-role node census before/after
-(GGML_SCHED_DEBUG=2 dumps: pre-patch baseline archived raw/scheddbg_n4.log;
-the doc's 285→81 prediction re-derived from measured node counts, method
-noted), graph-capture interaction note (GGML_SYCL_ENABLE_GRAPH × fused op).
+Baseline (pre-patch, `raw/scheddbg_n4.log` + `scripts/count_router_census.py`,
+method in §A.0): **280 chain nodes/decode-dump** (gemv 40 + softmax 40 +
+argsort 40 + tail_moe 160) + 40 shexp GEMV + 40 shexp SIGMOID (v1 keeps
+both) + 10 indexer TOP_K_MASK (decode only). Doc-prediction mapping (§6-B
+"285→81 calls/tok"): the doc's 285.2 is an optime-CSV-based role roll-up
+(`agg_UD.csv`: the `router` group = 80.62 calls/tok = the two GEMVs only —
+40.3125×2 @ 334.0/103.0 µs med; the softmax/tail/glue rows land in the "-"
+bucket) and counts **kernel calls**, while the sched census counts **graph
+nodes** — different units; both reported, neither converted. Expected
+post-patch (fused_1wg v1): ROUTER_FUSED=40/dump replacing the 280 chain
+nodes (the topk-moe pass then finds nothing left to consume); shexp
+GEMV+SIGMOID, glue and the indexer path unchanged (documented v1 exclusions).
+Post-patch census: FILL (chain S9 → `verify-logs/s9-census-fused{0,1}.log`;
+fused0 arm = same-binary baseline control).
+
+Perf A/B (S8, `scripts/fused_perf_ab.sh`, UD tg128 A-B-A fused 0/1/0,
+REPS=1, probe-gated): FILL.
 
 ## Contradictions / corrections summary
 
@@ -207,6 +231,25 @@ noted), graph-capture interaction note (GGML_SYCL_ENABLE_GRAPH × fused op).
    KERNEL-FUSION.md §2 Option-2 framing ("no existing pass") — partially
    stale: a tail-only pass exists (no GEMV absorption, detection order
    requires the SOFT_MAX start); the new op supersedes it for qwen4 emission.
+
+## Validation chain (post-build, autonomous)
+
+`scripts/verify_chain.sh` (deployed `~/arc-infer-engine-op/verify_chain.sh`,
+launched detached **2026-12-09T00:20:20Z** host clock, log
+`~/arc-infer-engine-op/verify-chain.log`) waits for `build-engine-op.done`
+(RC=0 gate, 3h cap), then runs stages: **S1** op-level test (GATE — abort
+chain on failure) · **S2** fused-on+graph-on smoke (graph-capture × fused-op
+compat) · **S3** run5 graph campaign (both arms, `GGML_ROUTER_FUSED=0`
+exported so the arm isolates the graph variable vs pre-patch runs 1-3) ·
+**S4** MTP-off determinism isolation (`mtp_off_det_ab.sh`) · **S5** fused
+det A/B (`fused_det_ab.sh`, MTP off + graphs off) · **S6** PPL fused-on vs
+the 12-08 reference (`records/ppl_sycl.json`, tol 0.02; invocation matches
+the reference stamp: ctx=512 batch=512 chunks=2 ngl=99 fa=off) · **S7** VAL
+A/B (`val_ab_graph.sh`) · **S8** UD tg128 fused A-B-A (`fused_perf_ab.sh`) ·
+**S9** census fused0 vs fused1 (`GGML_SCHED_DEBUG=2`, llama-bench `-v`
+trigger per §A.0). Stage logs: `~/arc-infer-engine-op/verify-logs/s{1..9}-*.log`.
+Repo and host clocks verified consistent at launch (raw/ file mtimes 16:20
+PST = 00:20Z host = chain launch stamp).
 
 ## Reproduction
 

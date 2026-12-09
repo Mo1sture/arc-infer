@@ -1,0 +1,180 @@
+
+==========================================================================
+ARM off (SLICE_GRAPH=0) start 2026-12-08T23:45:38Z
+window-probe-pre: 12.23 s   (quiet ~5.5-6.2 s / contended 9-16 s)
+==========================================================================
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --spec-type
+  draft-mtp
+  --spec-draft-n-max
+  2
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T23:45:55Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=on ngl=99 graph=0 port=8100]
+log: ~/arc-infer-engine-slice/ab_graph_off/server.log  pid-file: ~/arc-infer-engine-slice/ab_graph_off/server.pid
+launched pid=202820 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8100 (pid 202820)
+effective env check: ENV-NOT-FOUND
+wrote ~/arc-infer-engine-slice/ab_graph_off/determinism.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/determinism.md
+determinism rc=1  2026-12-08T23:47:06Z
+  delta[0] +  0.67s: ' Paris'
+  delta[1] +  0.79s: '.'
+  delta[2] +  0.79s: ' The'
+  delta[3] +  0.90s: ' capital'
+  delta[4] +  0.91s: ' of'
+  delta[5] +  0.91s: ' Italy'
+  delta[6] +  1.05s: ' is'
+  delta[7] +  1.05s: ' Rome'
+  delta[8] +  1.20s: '.'
+  delta[9] +  1.20s: ' The'
+  delta[10] +  1.36s: ' capital'
+  delta[11] +  1.36s: ' of'
+  delta[12] +  1.36s: ' Spain'
+  delta[13] +  1.54s: ' is'
+  delta[14] +  1.54s: ' Madrid'
+  delta[15] +  1.73s: '.'
+  delta[16] +  1.73s: ' The'
+  delta[17] +  2.07s: ' capital'
+  delta[18] +  2.07s: ' of'
+  delta[19] +  2.07s: ' Germany'
+  delta[20] +  2.48s: ' is'
+  delta[21] +  2.50s: ' Berlin'
+  delta[22] +  2.91s: '.'
+  delta[23] +  2.91s: ' The'
+  delta[24] +  2.91s: ' capital'
+  delta[25] +  3.25s: ' of'
+  delta[26] +  3.26s: ' the'
+  delta[27] +  3.26s: ' United'
+  delta[28] +  3.43s: ' Kingdom'
+  delta[29] +  3.43s: ' is'
+  delta[30] +  3.63s: ' London'
+  delta[31] +  3.63s: '.'
+wrote ~/arc-infer-engine-slice/ab_graph_off/smoke.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/smoke.md
+smoke rc=0  2026-12-08T23:47:17Z
+wrote ~/arc-infer-engine-slice/ab_graph_off/mtp_sample.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/mtp_sample.md
+mtp-sample rc=0  2026-12-08T23:47:46Z
+stopping pid=202820 (explicit kill — never pkill)
+window-probe-post: 13.76 s
+ARM off done 2026-12-08T23:48:09Z (checks-fail-flag=0)
+
+==========================================================================
+ARM on (SLICE_GRAPH=1) start 2026-12-08T23:48:09Z
+window-probe-pre: 14.24 s   (quiet ~5.5-6.2 s / contended 9-16 s)
+==========================================================================
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --spec-type
+  draft-mtp
+  --spec-draft-n-max
+  2
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T23:48:28Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=on ngl=99 graph=1 port=8100]
+log: ~/arc-infer-engine-slice/ab_graph_on/server.log  pid-file: ~/arc-infer-engine-slice/ab_graph_on/server.pid
+launched pid=204569 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8100 (pid 204569)
+effective env check: ENV-NOT-FOUND
+wrote ~/arc-infer-engine-slice/ab_graph_on/determinism.json
+wrote ~/arc-infer-engine-slice/ab_graph_on/determinism.md
+determinism rc=1  2026-12-08T23:50:42Z
+  delta[0] +  1.44s: ' Paris'
+  delta[1] +  1.95s: '.'
+  delta[2] +  1.96s: ' The'
+  delta[3] +  2.39s: ' capital'
+  delta[4] +  2.40s: ' of'
+  delta[5] +  2.40s: ' Italy'
+  delta[6] +  2.73s: ' is'
+  delta[7] +  2.73s: ' Rome'
+  delta[8] +  2.90s: '.'
+  delta[9] +  2.90s: ' The'
+  delta[10] +  3.08s: ' capital'
+  delta[11] +  3.08s: ' of'
+  delta[12] +  3.08s: ' Spain'
+  delta[13] +  3.34s: ' is'
+  delta[14] +  3.34s: ' Madrid'
+  delta[15] +  3.50s: '.'
+  delta[16] +  3.50s: ' The'
+  delta[17] +  3.63s: ' capital'
+  delta[18] +  3.63s: ' of'
+  delta[19] +  3.63s: ' Germany'
+  delta[20] +  3.75s: ' is'
+  delta[21] +  3.75s: ' Berlin'
+  delta[22] +  3.87s: '.'
+  delta[23] +  3.87s: ' The'
+  delta[24] +  3.87s: ' capital'
+  delta[25] +  3.98s: ' of'
+  delta[26] +  3.98s: ' the'
+  delta[27] +  3.98s: ' United'
+  delta[28] +  4.12s: ' Kingdom'
+  delta[29] +  4.12s: ' is'
+  delta[30] +  4.31s: ' London'
+  delta[31] +  4.31s: '.'
+wrote ~/arc-infer-engine-slice/ab_graph_on/smoke.json
+wrote ~/arc-infer-engine-slice/ab_graph_on/smoke.md
+smoke rc=0  2026-12-08T23:50:54Z
+wrote ~/arc-infer-engine-slice/ab_graph_on/mtp_sample.json
+wrote ~/arc-infer-engine-slice/ab_graph_on/mtp_sample.md
+mtp-sample rc=0  2026-12-08T23:51:24Z
+stopping pid=204569 (explicit kill — never pkill)
+window-probe-post: 15.44 s
+ARM on done 2026-12-08T23:51:46Z (checks-fail-flag=0)
+
+==========================================================================
+A/B SUMMARY 2026-12-08T23:51:46Z
+arm-off rc=0   arm-on rc=0
+records: ~/arc-infer-engine-slice/ab_graph_off/  ~/arc-infer-engine-slice/ab_graph_on/
+cross-arm token compare (run off-host):
+  eval_harness.py compare --a .../ab_graph_off/determinism.json --b .../ab_graph_on/determinism.json --mode tokens
+ALL DONE

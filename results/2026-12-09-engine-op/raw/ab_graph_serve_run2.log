@@ -1,0 +1,231 @@
+
+==========================================================================
+ARM off (SLICE_GRAPH=0) start 2026-12-08T23:53:04Z
+window-probe-pre: 6.36 s   (quiet ~5.5-6.2 s / contended 9-16 s)
+==========================================================================
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --spec-type
+  draft-mtp
+  --spec-draft-n-max
+  2
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T23:53:13Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=on ngl=99 graph=0 port=8100]
+log: ~/arc-infer-engine-slice/ab_graph_off/server.log  pid-file: ~/arc-infer-engine-slice/ab_graph_off/server.pid
+launched pid=207152 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8100 (pid 207152)
+effective env check: pid=207152 GGML_SYCL_ENABLE_GRAPH-unset (expected: GGML_SYCL_ENABLE_GRAPH=0)
+wrote ~/arc-infer-engine-slice/ab_graph_off/determinism.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/determinism.md
+determinism rc=1  2026-12-08T23:55:39Z
+  delta[0] +  1.00s: ' Paris'
+  delta[1] +  1.31s: '.'
+  delta[2] +  1.31s: ' The'
+  delta[3] +  1.66s: ' capital'
+  delta[4] +  1.66s: ' of'
+  delta[5] +  1.66s: ' Italy'
+  delta[6] +  1.92s: ' is'
+  delta[7] +  1.92s: ' Rome'
+  delta[8] +  2.49s: '.'
+  delta[9] +  2.49s: ' The'
+  delta[10] +  2.97s: ' capital'
+  delta[11] +  2.97s: ' of'
+  delta[12] +  2.97s: ' Spain'
+  delta[13] +  3.43s: ' is'
+  delta[14] +  3.43s: ' Madrid'
+  delta[15] +  3.83s: '.'
+  delta[16] +  3.83s: ' The'
+  delta[17] +  4.50s: ' capital'
+  delta[18] +  4.50s: ' of'
+  delta[19] +  4.50s: ' Germany'
+  delta[20] +  5.02s: ' is'
+  delta[21] +  5.02s: ' Berlin'
+  delta[22] +  5.39s: '.'
+  delta[23] +  5.39s: ' The'
+  delta[24] +  5.41s: ' capital'
+  delta[25] +  5.93s: ' of'
+  delta[26] +  5.93s: ' the'
+  delta[27] +  5.93s: ' United'
+  delta[28] +  6.23s: ' Kingdom'
+  delta[29] +  6.23s: ' is'
+  delta[30] +  6.45s: ' London'
+  delta[31] +  6.45s: '.'
+wrote ~/arc-infer-engine-slice/ab_graph_off/smoke.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/smoke.md
+smoke rc=0  2026-12-08T23:55:51Z
+wrote ~/arc-infer-engine-slice/ab_graph_off/mtp_sample.json
+wrote ~/arc-infer-engine-slice/ab_graph_off/mtp_sample.md
+mtp-sample rc=0  2026-12-08T23:56:27Z
+stopping pid=207152 (explicit kill — never pkill)
+window-probe-post: 14.51 s
+ARM off done 2026-12-08T23:56:50Z (checks-fail-flag=0)
+
+==========================================================================
+ARM on (SLICE_GRAPH=1) start 2026-12-08T23:56:50Z
+window-probe-pre: 14.34 s   (quiet ~5.5-6.2 s / contended 9-16 s)
+==========================================================================
+# engine-slice server command (SYCL path; docs/ENGINE-SLICE.md §4):
+~/llama.cpp_mainline/build-sycl/bin/llama-server \
+  -m
+  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  -ngl
+  99
+  --ctx-size
+  8192
+  -fa
+  on
+  --cache-type-k
+  f16
+  --cache-type-v
+  f16
+  -np
+  1
+  -b
+  2048
+  -ub
+  512
+  -ot
+  per_layer_token_embd=CPU
+  --spec-type
+  draft-mtp
+  --spec-draft-n-max
+  2
+  --jinja
+  --host
+  127.0.0.1
+  --port
+  8100
+
+stack: backend=sycl llama.cpp=b12992-1-g0570c9701 compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai date=2026-12-08T23:57:11Z config=[ctx=8192 np=1 b=2048 ub=512 mtp=on ngl=99 graph=1 port=8100]
+log: ~/arc-infer-engine-slice/ab_graph_on/server.log  pid-file: ~/arc-infer-engine-slice/ab_graph_on/server.pid
+launched pid=208901 — waiting for /health (bounded 600s)…
+READY: http://127.0.0.1:8100 (pid 208901)
+effective env check: pid=208901 GGML_SYCL_ENABLE_GRAPH=1 (expected: GGML_SYCL_ENABLE_GRAPH=1)
+Traceback (most recent call last):
+  File "~/arc-infer-engine-op/eval_harness.py", line 784, in <module>
+    main()
+    ~~~~^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 780, in main
+    args.fn(args)
+    ~~~~~~~^^^^^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 373, in cmd_determinism
+    emit(rec, args.out, args.md)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 194, in emit
+    with open(out_path, "w") as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/arc-infer-engine-slice/ab_graph_on/determinism.json'
+determinism rc=1  2026-12-09T00:00:25Z
+  delta[0] +  3.26s: ' Paris'
+  delta[1] +  3.74s: '.'
+  delta[2] +  3.74s: ' The'
+  delta[3] +  3.99s: ' capital'
+  delta[4] +  4.00s: ' of'
+  delta[5] +  4.00s: ' Italy'
+  delta[6] +  4.44s: ' is'
+  delta[7] +  4.44s: ' Rome'
+  delta[8] +  4.77s: '.'
+  delta[9] +  4.77s: ' The'
+  delta[10] +  5.42s: ' capital'
+  delta[11] +  5.42s: ' of'
+  delta[12] +  5.42s: ' Spain'
+  delta[13] +  5.93s: ' is'
+  delta[14] +  5.94s: ' Madrid'
+  delta[15] +  6.64s: '.'
+  delta[16] +  6.64s: ' The'
+  delta[17] +  6.90s: ' capital'
+  delta[18] +  6.90s: ' of'
+  delta[19] +  6.91s: ' Germany'
+  delta[20] +  7.34s: ' is'
+  delta[21] +  7.34s: ' Berlin'
+  delta[22] +  7.79s: '.'
+  delta[23] +  7.79s: ' The'
+  delta[24] +  7.79s: ' capital'
+  delta[25] +  8.15s: ' of'
+  delta[26] +  8.15s: ' the'
+  delta[27] +  8.15s: ' United'
+  delta[28] +  8.72s: ' Kingdom'
+  delta[29] +  8.72s: ' is'
+  delta[30] +  9.54s: ' London'
+  delta[31] +  9.54s: '.'
+Traceback (most recent call last):
+  File "~/arc-infer-engine-op/eval_harness.py", line 784, in <module>
+    main()
+    ~~~~^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 780, in main
+    args.fn(args)
+    ~~~~~~~^^^^^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 518, in cmd_smoke
+    emit(rec, args.out, args.md)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 194, in emit
+    with open(out_path, "w") as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/arc-infer-engine-slice/ab_graph_on/smoke.json'
+smoke rc=1  2026-12-09T00:00:47Z
+Traceback (most recent call last):
+  File "~/arc-infer-engine-op/eval_harness.py", line 547, in cmd_mtp_sample
+    d = http_post_json(base + "/completion", body, args.timeout)
+  File "~/arc-infer-engine-op/eval_harness.py", line 313, in http_post_json
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "~/arc-infer-engine-op/eval_harness.py", line 784, in <module>
+    main()
+    ~~~~^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 780, in main
+    args.fn(args)
+    ~~~~~~~^^^^^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 550, in cmd_mtp_sample
+    emit(rec, args.out, args.md)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/arc-infer-engine-op/eval_harness.py", line 194, in emit
+    with open(out_path, "w") as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/arc-infer-engine-slice/ab_graph_on/mtp_sample.json'
+mtp-sample rc=1  2026-12-09T00:01:06Z
+no pid file — nothing to stop
