@@ -6,11 +6,12 @@ gates NMSE <= 5e-4 (the test-backend-ops MUL_MAT_ID class — the two paths
 associate fp32 accumulation differently, so NMSE not bitwise is the gate).
 
 Usage: g6_compare.py <off-prefix> <on-prefix>
-File naming (dump_bin): <prefix>_<tag>_B<B>_inst<NN>.bin — fused dumps use
+File naming (dump_bin): <prefix>_<tag>_<shape>_B<B>_inst<NN>.bin — fused dumps use
 tag "fused" (MTP_DV=1 run) and the stock dumps must be produced with the
 SAME tag by running the harness with GGML_SYCL_MTP_DV=0 and --dump off/
 (the dump tag is a constant "fused" in the harness; the prefix carries the
-arm: off_*/on_*). Pairs: off_fused_B<B>_inst<NN>.bin vs on_fused_B<B>_inst<NN>.bin.
+arm: off_*/on_*). Pairs: off_fused_<shape>_B<B>_inst<NN>.bin vs
+on_fused_<shape>_B<B>_inst<NN>.bin.
 Exit 0 = all pairs within tolerance; 1 = any violation or missing pairs.
 """
 import glob
@@ -39,7 +40,7 @@ def main():
         print(__doc__)
         return 2
     off_dir, on_dir = sys.argv[1], sys.argv[2]
-    off_files = sorted(glob.glob(os.path.join(off_dir, "*_fused_B*_inst*.bin")))
+    off_files = sorted(glob.glob(os.path.join(off_dir, "*_fused_*_B*_inst*.bin")))
     if not off_files:
         print(f"FAIL: no off-arm dumps in {off_dir}")
         return 1
