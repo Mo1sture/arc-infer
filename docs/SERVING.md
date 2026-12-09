@@ -437,11 +437,18 @@ rm -f /dev/shm/t1g
 #    "cache reuse is not supported - ignoring" (server-context.cpp:4124-4126).
 
 # 7. SSD state tier round-trip (slot save/restore — §5.1):
+#    CONTRACT (pinned tree, derived 2026-12-09): action = QUERY param —
+#    post_slots reads get_param("action") = query+path params ONLY
+#    (server-context.cpp:5868; a body "action" answers 400 "Invalid
+#    action", :5881); filename = JSON body field for save/restore
+#    (:6667-6740, validated, joined onto --slot-save-path); erase takes
+#    NO body (:6740). Server must run with --slot-save-path (:5853).
 curl -s http://127.0.0.1:8120/slots | head -c 400
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"save","filename":"handoff_state.bin"}'
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"restore","filename":"handoff_state.bin"}'   # then erase; confirm round-trip
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=save' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=erase'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=restore' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'   # save -> erase -> restore; confirm the prompt state round-trips
 
 # 8. health probe (after — re-run step 0) + stop; record under
 #    results/<date>-serving-validation/ with the stamp convention.

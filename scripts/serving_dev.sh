@@ -413,13 +413,17 @@ rm -f /dev/shm/t1g
 #    false/n_predict=256 with the record (request body = experimental variable)
 
 # 7. SSD state tier round-trip (slot save/restore):
+#    contract: action = QUERY param (server-context.cpp:5868 — body "action"
+#    400s "Invalid action"); filename = JSON body (save/restore only);
+#    erase takes no body (:6740).
 curl -s http://127.0.0.1:8120/slots | head -c 400
 #    after a generation on slot 0:
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"save","filename":"handoff_state.bin"}'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=save' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'
 #    then erase + restore and confirm the prompt state round-trips:
-curl -s -X POST 'http://127.0.0.1:8120/slots/0' -H 'Content-Type: application/json' \
-    -d '{"action":"restore","filename":"handoff_state.bin"}'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=erase'
+curl -s -X POST 'http://127.0.0.1:8120/slots/0?action=restore' -H 'Content-Type: application/json' \
+    -d '{"filename":"handoff_state.bin"}'
 
 # 8. health probe (after) + stop
 #    (re-run the step-0 sha_probe; record both probe times with the window stamp)

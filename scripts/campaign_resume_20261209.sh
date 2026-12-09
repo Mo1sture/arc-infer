@@ -168,10 +168,12 @@ s3_serving_correctness() {
   python3 "$EH" smoke --url "$URL" --n-predict 32 --timeout 300 --out "$D/smoke.json" > "$D/smoke.log" 2>&1 || { rc=1; stamp "S3: smoke FAILED"; }
   python3 "$EH" determinism --url "$URL" --repeats 3 --n-predict 64 --prompt-file "$CAMP/scripts/tests/fixtures/ppl_sample.txt" --out "$D/det.json" > "$D/det.log" 2>&1 || { rc=1; stamp "S3: determinism FAILED"; }
   python3 "$EH" mtp-sample --url "$URL" --log "$SERV_DIR/server.log" --n-predict 256 --out "$D/mtp.json" > "$D/mtp.log" 2>&1 || { rc=1; stamp "S3: mtp-sample FAILED"; }
-  # slot SSD round-trip (handoff step 7) — responses captured, non-fatal
-  curl -s --max-time 60 -X POST "$URL/slots/0" -H 'Content-Type: application/json' -d '{"action":"save","filename":"handoff_state.bin"}' > "$D/slot_save.json" 2>&1
-  curl -s --max-time 60 -X POST "$URL/slots/0" -H 'Content-Type: application/json' -d '{"action":"erase","filename":"handoff_state.bin"}' > "$D/slot_erase.json" 2>&1
-  curl -s --max-time 60 -X POST "$URL/slots/0" -H 'Content-Type: application/json' -d '{"action":"restore","filename":"handoff_state.bin"}' > "$D/slot_restore.json" 2>&1
+  # slot SSD round-trip (handoff step 7) — responses captured, non-fatal.
+  # Contract (server-context.cpp:5868/6667-6740): action = QUERY param;
+  # filename = JSON body (save/restore); erase takes no body.
+  curl -s --max-time 60 -X POST "$URL/slots/0?action=save" -H 'Content-Type: application/json' -d '{"filename":"handoff_state.bin"}' > "$D/slot_save.json" 2>&1
+  curl -s --max-time 60 -X POST "$URL/slots/0?action=erase" > "$D/slot_erase.json" 2>&1
+  curl -s --max-time 60 -X POST "$URL/slots/0?action=restore" -H 'Content-Type: application/json' -d '{"filename":"handoff_state.bin"}' > "$D/slot_restore.json" 2>&1
   probe > "$D/probe_after.txt" 2>&1
   bash "$SD" stop >> "$D/serve.log" 2>&1
   stamp "S3: correctness block done (rc=$rc; artifacts in $D)"
