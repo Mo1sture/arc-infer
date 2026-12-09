@@ -49,12 +49,14 @@ fi
 # --- S1b: G6 dump-compare (stock grouped vs fused, NMSE <= 5e-4) -------------
 echo "=== S1b G6 dump-compare start $(stamp)"
 mkdir -p "$LOGD/g6/off" "$LOGD/g6/on"
+# SAME dump base-prefix in both dirs (the compare pairs by basename across
+# dirs — differing prefixes would never pair; the off/on arms differ by env)
 ( export GGML_SYCL_MTP_DV=0
-  timeout 1200 "$W/test_mtp_dv_fused" --sycl-only --no-check --dump "$LOGD/g6/off/off" ) \
+  timeout 1200 "$W/test_mtp_dv_fused" --sycl-only --no-check --dump "$LOGD/g6/off/d" ) \
     > "$LOGD/g6-off-run.log" 2>&1
 G6O=$?
 ( export GGML_SYCL_MTP_DV=1
-  timeout 1200 "$W/test_mtp_dv_fused" --sycl-only --no-check --dump "$LOGD/g6/on/on" ) \
+  timeout 1200 "$W/test_mtp_dv_fused" --sycl-only --no-check --dump "$LOGD/g6/on/d" ) \
     > "$LOGD/g6-on-run.log" 2>&1
 G6N=$?
 python3 "$W/mtp_dv_impl_g6_compare.py" "$LOGD/g6/off" "$LOGD/g6/on" \

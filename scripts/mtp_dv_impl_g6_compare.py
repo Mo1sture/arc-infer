@@ -6,12 +6,13 @@ gates NMSE <= 5e-4 (the test-backend-ops MUL_MAT_ID class — the two paths
 associate fp32 accumulation differently, so NMSE not bitwise is the gate).
 
 Usage: g6_compare.py <off-prefix> <on-prefix>
-File naming (dump_bin): <prefix>_<tag>_<shape>_B<B>_inst<NN>.bin — fused dumps use
-tag "fused" (MTP_DV=1 run) and the stock dumps must be produced with the
-SAME tag by running the harness with GGML_SYCL_MTP_DV=0 and --dump off/
-(the dump tag is a constant "fused" in the harness; the prefix carries the
-arm: off_*/on_*). Pairs: off_fused_<shape>_B<B>_inst<NN>.bin vs
-on_fused_<shape>_B<B>_inst<NN>.bin.
+File naming (dump_bin): <prefix>_<tag>_<shape>_B<B>_inst<NN>.bin — BOTH arms
+dump with the SAME base prefix (e.g. "d") into separate off/ and on/ dirs;
+the compare pairs by basename across the dirs (the arm is the DIRECTORY, not
+the filename prefix). The tag is the constant "fused" in the harness; the
+off arm runs with GGML_SYCL_MTP_DV=0 (stock grouped path), the on arm with
+=1 (the fused kernel) — both see identical inputs, so the gate is a valid
+kernel-vs-kernel equivalence check.
 Exit 0 = all pairs within tolerance; 1 = any violation or missing pairs.
 """
 import glob
