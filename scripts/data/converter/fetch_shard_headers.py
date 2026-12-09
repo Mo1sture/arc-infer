@@ -13,8 +13,8 @@ import urllib.request
 
 REPO = "Qwen/Qwen4-35B-A3B"
 BASE = f"https://huggingface.co/{REPO}/resolve/main/"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                   "..", "hf-metadata", "shard_headers.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "hf-metadata", "shard_headers.json")
 HDR_BYTES = 4 * 1024 * 1024  # generous: header JSON for ~45 tensors/shard
 
 
@@ -26,8 +26,7 @@ def fetch_range(url, start, end):
 
 
 def main():
-    idx_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "..", "hf-metadata", "model.safetensors.index.json")
+    idx_path = os.path.join(HERE, "hf-metadata", "model.safetensors.index.json")
     with open(idx_path) as f:
         idx = json.load(f)
     shards = sorted(set(idx["weight_map"].values()))

@@ -1,0 +1,12 @@
+file: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf
+magic: b'GGUF' version: 3 tensors: 1 kv: 3
+== metadata ==
+  split.no = 1
+  split.count = 2
+  split.tensors.count = 912
+
+== tensor type histogram ==
+  type 20 (IQ4_NL): 1
+
+== 1 distinct name patterns (top 80 by count) ==
+  per_layer_token_embd.weight  x1  [IQ4_NL]  dims: [128, 160003584]x1
