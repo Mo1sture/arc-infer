@@ -133,11 +133,11 @@ static void gen_ids(std::vector<int32_t> & ids, int B, double rho, std::mt19937 
             row.insert(row.end(), cand.begin(), cand.begin() + NIDS / 2);
             std::shuffle(row.begin(), row.end(), rng);
         }
-        for (int s_i = 0; s_i < NIDS; ++s_i) ids[(size_t) s_i * B + t] = row[s_i];
+        for (int s_i = 0; s_i < NIDS; ++s_i) ids[(size_t) s_i + (size_t) t * NIDS] = row[s_i];
     }
     if (sentinel) {
         // mark slot 0 of every token as skipped (id = -1) — G4 case
-        for (int t = 0; t < B; ++t) ids[0 * B + t] = -1;
+        for (int t = 0; t < B; ++t) ids[0 + (size_t) t * NIDS] = -1;
     }
     (void) pool;
 }
@@ -306,7 +306,7 @@ int main(int argc, char ** argv) {
                 std::vector<int32_t> ids((size_t) NIDS * B);
                 for (int t = 0; t < B; ++t)
                     for (int slot = 0; slot < NIDS; ++slot)
-                        ids[(size_t) slot * B + t] = ids_full[(size_t) slot * Bmax + t];
+                        ids[(size_t) slot + (size_t) t * NIDS] = ids_full[(size_t) slot + (size_t) t * NIDS];
 
                 run_out fused, fused2;
                 if (!run_instance(sched_multi, s, w, x, ids, B, fused)) { shape_fails++; continue; }
@@ -332,7 +332,7 @@ int main(int argc, char ** argv) {
                 for (int t = 0; t < B; ++t) {
                     std::vector<float> x1(x.begin() + (size_t) t * s.k, x.begin() + (size_t) (t + 1) * s.k);
                     std::vector<int32_t> ids1((size_t) NIDS);
-                    for (int slot = 0; slot < NIDS; ++slot) ids1[slot] = ids[(size_t) slot * B + t];
+                    for (int slot = 0; slot < NIDS; ++slot) ids1[slot] = ids[(size_t) slot + (size_t) t * NIDS];
                     run_out mmvq1;
                     if (!run_instance(sched_multi, s, w, x1, ids1, 1, mmvq1)) { shape_fails++; continue; }
                     if (dump_prefix) dump_bin(dump_prefix, "mmvq_b1", s.name, 1, inst * 16 + t, mmvq1.y);
@@ -375,7 +375,7 @@ int main(int argc, char ** argv) {
                 std::vector<int32_t> ids((size_t) NIDS * B, -1);
                 for (int t = 0; t < B; ++t)
                     for (int slot = 1; slot < NIDS; ++slot)
-                        ids[(size_t) slot * B + t] = (int32_t)((inst * 7 + slot * 13 + t * 29) % 256);
+                        ids[(size_t) slot + (size_t) t * NIDS] = (int32_t)((inst * 7 + slot * 13 + t * 29) % 256);
                 run_out fused;
                 if (!run_instance(sched_multi, s, w, x, ids, B, fused)) { shape_fails++; }
                 else {
@@ -400,7 +400,7 @@ int main(int argc, char ** argv) {
                 std::vector<int32_t> ids((size_t) NIDS * B);
                 for (int t = 0; t < B; ++t)
                     for (int slot = 0; slot < NIDS; ++slot)
-                        ids[(size_t) slot * B + t] = ids_full[(size_t) slot * Bmax + t];
+                        ids[(size_t) slot + (size_t) t * NIDS] = ids_full[(size_t) slot + (size_t) t * NIDS];
                 run_out fused, cpub;
                 if (run_instance(sched_multi, s, w, x, ids, B, fused) &&
                     run_instance(sched_cpu, s, w, x, ids, B, cpub)) {
