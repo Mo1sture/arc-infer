@@ -310,6 +310,25 @@ compute buffers at model load and does not exercise the draft path; the
 `mtp_lead` exists because of that gap. Both are recorded in the plan
 (`warmup.server_warmup` vs `warmup.mtp_lead`) so nobody conflates them.
 
+### 6.1 Determinism caveat (product contract, 2026-12-09)
+
+Bit-exact greedy serving **with MTP-on is currently UNAVAILABLE**. The
+fixture-protocol determinism probes (quiet campaign 2026-12-09, record
+§6.5-6.7) diverged 3/3 on the patched tree in BOTH configs (slice-parity +
+serving-dev; quiet window), while the stock 12-08 pin (0570c9701) proved
+INTERMITTENT: PASS 3/3 identical, then DIVERGED 3/3 ten minutes later under
+the same protocol/window class → fp/race class; the build axis is
+directional-not-decisive (per-patch bisect campaign DEFERRED by user
+decision 2026-12-09 — the host stock worktree + warm ccache keep a later
+campaign cheap; revisit at a phase boundary if the fused draft-verify
+kernel does not land first). **Product contract until then:
+determinism-sensitive serving = MTP-OFF (the only stable cell per record
+§6.7); MTP-on = best-effort** — healthy-mode acceptance 0.775-0.788 @
+47 t/s serving decode, and the sampling-pin / warmup-lead / tail-risk
+policies above govern MTP-on posture; pinning sampling cannot make MTP-on
+bit-exact. MTP-off keeps the greedy-determinism contract recorded in
+ENGINE-SLICE (caveat 2).
+
 ## 7. Graph-env consumption (the sibling wiring)
 
 The kernel workstream (PR #32, `docs/KERNEL-FUSION.md`) measured SYCL graph
