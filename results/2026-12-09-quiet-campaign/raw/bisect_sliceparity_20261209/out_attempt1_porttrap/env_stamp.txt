@@ -1,0 +1,5 @@
+  WARN  env/pending-enable: env.GGML_SYCL_ENABLE_GRAPH=1 with status=pending — enabling an unvalidated knob for serving; ggml/src/ggml-sycl/ggml-sycl.cpp:442 (env-gated, compile-time GGML_SYCL_GRAPH=ON; +10-15% tg128 measured on bench path, docs/KERNEL-FUSION.md §2 option 3)
+env: exported GGML_SYCL_ENABLE_GRAPH=1 (status=pending)
+  GGML_SYCL_ENABLE_GRAPH=1  (status=pending)
+  WARN env/pending-enable: env.GGML_SYCL_ENABLE_GRAPH=1 with status=pending — enabling an unvalidated knob for serving; ggml/src/ggml-sycl/ggml-sycl.cpp:442 (env-gated, compile-time GGML_SYCL_GRAPH=ON; +10-15% tg128 measured on bench path, docs/KERNEL-FUSION.md §2 option 3)
+export GGML_SYCL_ENABLE_GRAPH=1  # status=pending

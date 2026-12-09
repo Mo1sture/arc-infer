@@ -41,6 +41,14 @@ Raw evidence: `raw/quiet20261209/` (original) + `raw/quiet20261209r/` (resume)
    MTP-on greedy determinism does not hold under the serving-dev config even
    quiet, while the 12-08 slice-parity MTP-on record PASSed quiet → the delta
    is config/build, not the window; bisect next-step recorded.
+5. **Determinism bisect step 1 (same session, 14:58Z)**: slice-parity config
+   (the 12-08 PASS anchor; effective-config VERIFIED: READY :8100, graph-env
+   count 0, warmup skipped, quiet window) **DIVERGED 3/3** on tonight's build
+   → **config bundle RULED OUT**; delta sits on the build/window axis
+   (patched series vs 12-08 stock pin; kernel -44→-48; CR+LZ versions
+   identical both eras → excluded). Next = stock-pin rebuild probe (build
+   axis) — engine-work batch. First probe attempt was burned by a
+   serving_dev.sh profile-positional trap → fixed PR #42 (834234b) (§6.6).
 
 ## 1. Stack stamps
 
@@ -255,16 +263,15 @@ Determinism matrix (all cells to date):
 | slice config, MTP-off isolation | contended 12-09 | off | diverged both graph arms | engine-op §A |
 | serving-dev (graphs-on) | contended 12-09 | on | diverged (token-10 class) | engine-op §A.i |
 | **serving-dev (graphs-on)** | **quiet 12-09** | **on** | **diverged 3/3 distinct** | **this record §6.5** |
+| **slice-parity** | **quiet 12-09** | **on** | **diverged 3/3 distinct** | **bisect step 1, §6.6** |
 | slice | quiet 12-08 | off | PASS | 12-08 isolation |
 
 Reading: window is ruled out as the sole factor (12-08 slice-parity MTP-on
 PASSed quiet; tonight serving-dev MTP-on diverges quiet). The delta is
 CONFIG/BUILD — candidates: `--jinja`, `--spec-draft-n-max 2`, graphs-on,
 the patched tree (pin gc0589dc8c, series 5/5) vs the 12-08 stock pin,
-kernel 7.0.0-48. **Bisect next-step** (engine-work item, ordered):
-(1) slice-parity config in the current window — isolates config-vs-build;
-(2) serving-dev with graphs OFF — isolates graph capture;
-(3) per-flag ablation (`--jinja`, spec params).
+kernel 7.0.0-48. ~~Bisect next-step~~ **EXECUTED same session — step 1
+result in §6.6: config bundle RULED OUT, build/window axis next.**
 
 Product consequence: **bit-exact greedy serving with MTP-on is not
 available under the serving-dev config today**; MTP-off serving keeps
@@ -272,6 +279,51 @@ determinism (12-08 isolation PASS). The MTP serving-posture contract
 (temp0/seed1234 pins + warmup lead + tail-risk note) must carry this
 explicitly until the bisect lands — determinism-sensitive consumers (replay,
 A/B replay gates) need MTP-off or a fixed build.
+
+### 6.6 Determinism bisect step 1 — EXECUTED: config RULED OUT (build/window axis next)
+
+Probe `bisect_sliceparity_20261209` (host: `~/arc-infer-campaign/`;
+14:58:01Z; window QUIET — probes 5.28s pre/post; pin b12992-6-gc0589dc8c;
+kernel 7.0.0-48; fixture sha bb6b5357… = pinned ppl_sample.txt).
+Effective-config verification (the point of the probe): **READY on :8100**
+(slice-parity port), **graph-env count 0** (GGML_SYCL_ENABLE_GRAPH NOT
+exported — slice-parity has no graph_env), **warmup skipped** (mtp_lead
+disabled), serve.log stamped `config=[profile=slice-parity …]`.
+
+**Verdict: runs 3/3 OK — DIVERGED, 3 distinct token-shas + 3 distinct
+content-shas** (identical signature to serving-dev §6.5, same window class).
+
+Attempt-1 (14:54Z) was burned by a harness trap, not a result: the
+`[profile]` positional advertised in serving_dev.sh's usage line was
+consumed only by validate/test — `serve slice-parity` silently served the
+serving-dev default (:8120, graph env exported) while determinism targeted
+:8100 → connection refused. Evidence kept:
+`raw/bisect_sliceparity_20261209/out_attempt1_porttrap/`. Trap fixed in
+**PR #42 (merge 834234b)** — dispatch now honors the positional for every
+profile-reading subcommand (suite 58/58); the probe carries a port-mismatch
+fail-fast gate so a silent re-default can never burn a probe again.
+
+Reading: the SAME config that PASSed 3/3-identical on 12-08 (stock pin,
+kernel -44) diverges 3/3 tonight → **the config bundle is not the
+discriminator**. Both configs (serving-dev, slice-parity) diverge
+systematically tonight; 12-08 slice-parity passed systematically. The
+systematic-both-ways signature (3/3 vs 3/3, not mixed repeats) argues a
+deterministic code/data delta over an async race. Remaining axes: patched
+tree series 5/5 vs the 12-08 stock pin; kernel 7.0.0-44→-48; machine state.
+compute-runtime (26.40.40196.15-1) + level-zero (1.34.0) versions are
+IDENTICAL across both eras (stack stamps) → excluded as deltas.
+
+Revised ordered next-steps (engine-work batch — user decision 2026-12-09:
+bundle for the next session's phase batch):
+1. **BUILD axis**: stock-pin (b12992, no series) rebuild on tonight's
+   kernel + this exact probe. PASS → the series is causal (bisect the 5
+   patches; the CPU serial-guard c0589dc8c + n_expert_used hparams fix are
+   the non-obvious suspects — the env-gated-off fused-router op is excluded
+   by construction). DIVERGE → kernel/machine axis (kernel bisect or accept
+   as environment with the MTP-off determinism contract).
+2. Only if the build axis clears: per-flag serving-dev ablation (graphs-off
+   first) to complete the config-side map — deprioritized by step 1's
+   bundle-level ruling.
 
 ## 7. Reproduction (host-side)
 
@@ -307,14 +359,19 @@ raw/quiet20261209r/      resume run full tree (campaign.log, log/, out/{serving,
                          excluded by size; their provenance = val/{split,recast}.log)
 raw/s3_rerun_20261209/   determinism re-run tree (stages.log + out/serving/*
                          incl. det.json DIVERGED verdict + serve.log config stamp)
+raw/bisect_sliceparity_20261209/
+                         bisect step-1 tree: out/ (det.json DIVERGED verdict,
+                         serve.log profile stamp, env/graph gates) +
+                         out_attempt1_porttrap/ (the :8120-vs-:8100 trap evidence)
 ```
 
-Zero FILL markers. UNMEASURED (explicit): quiet-window MTP-on determinism
-under graphs-OFF serving config (bisect step 2, §6.5); determinism divergence
-POSITIONS (harness records sha counts only); slot-state API contract
-re-derivation (§6.2 finding); decode-phase tok/J bracketing (whole-window
-convention used, raw archived); graph-claim re-measurement on the recovered
-host (12-08 UD-bench +10–15% — window-inflation suspect, §6.4); S4 cross-arm
+Zero FILL markers. UNMEASURED (explicit): build-axis determinism bisect
+(stock-pin rebuild probe — §6.6 next-step 1, engine-work batch); per-flag
+config ablation (deprioritized by §6.6); determinism divergence POSITIONS
+(harness records sha counts only); slot-state API contract re-derivation
+(§6.2 finding); decode-phase tok/J bracketing (whole-window convention
+used, raw archived); graph-claim re-measurement on the recovered host
+(12-08 UD-bench +10–15% — window-inflation suspect, §6.4); S4 cross-arm
 token stability (mtp-sample captures timing only).
 
 — parent (coordinator), 2026-12-09
