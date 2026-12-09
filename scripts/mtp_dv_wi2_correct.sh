@@ -46,6 +46,23 @@ if [ "$SEL_LINES" -lt 1 ]; then
     echo "WARN: no [mtp-dv] selection lines — fused branch may not have been selected (check eligibility)"
 fi
 
+# --- S1b: G6 dump-compare (stock grouped vs fused, NMSE <= 5e-4) -------------
+echo "=== S1b G6 dump-compare start $(stamp)"
+mkdir -p "$LOGD/g6/off" "$LOGD/g6/on"
+( export GGML_SYCL_MTP_DV=0
+  timeout 1200 "$W/test_mtp_dv_fused" --sycl-only --no-check --dump "$LOGD/g6/off/off" ) \
+    > "$LOGD/g6-off-run.log" 2>&1
+G6O=$?
+( export GGML_SYCL_MTP_DV=1
+  timeout 1200 "$W/test_mtp_dv_fused" --sycl-only --no-check --dump "$LOGD/g6/on/on" ) \
+    > "$LOGD/g6-on-run.log" 2>&1
+G6N=$?
+python3 "$W/mtp_dv_impl_g6_compare.py" "$LOGD/g6/off" "$LOGD/g6/on" \
+    > "$LOGD/g6-compare.log" 2>&1
+S1B=$?
+echo "S1b rc=$S1B (runs=$G6O/$G6N) at $(stamp)"
+tail -2 "$LOGD/g6-compare.log"
+
 # --- S2: TBO filtered suite pre/post ----------------------------------------
 echo "=== S2 TBO filtered start $(stamp)"
 # control (pre-patch libs via LD_LIBRARY_PATH; explicit binary, no pkill)
@@ -83,7 +100,7 @@ python3 "$W/eval_harness.py" ppl \
 S3=$?
 echo "S3 ppl rc=$S3 at $(stamp)"
 
-RC=$((S1 | S1V | S2C | S2P | S2 | S3))
-echo "=== WI-2 correctness chain DONE $(stamp) S1=$S1 S1v=$S1V(sel=$SEL_LINES) S2c=$S2C S2p=$S2P S2cmp=$S2 S3=$S3 combined=$RC"
+RC=$((S1 | S1B | S1V | S2C | S2P | S2 | S3))
+echo "=== WI-2 correctness chain DONE $(stamp) S1=$S1 S1b=$S1B S1v=$S1V(sel=$SEL_LINES) S2c=$S2C S2p=$S2P S2cmp=$S2 S3=$S3 combined=$RC"
 echo "$RC" > "$LOGD/correct.done"
 exit $RC

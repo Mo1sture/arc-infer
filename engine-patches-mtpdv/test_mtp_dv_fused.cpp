@@ -222,7 +222,7 @@ static bool bitwise_eq(const std::vector<float> & a, const std::vector<float> & 
 
 static void dump_bin(const char * prefix, const char * tag, const char * shape, int B, int inst, const std::vector<float> & y) {
     char path[512];
-    snprintf(path, sizeof(path), "%s_%s_B%d_%02d.bin", prefix, tag, shape, B, inst);
+    snprintf(path, sizeof(path), "%s_%s_B%d_inst%02d.bin", prefix, tag, shape, B, inst);
     FILE * f = fopen(path, "wb");
     if (!f) { fprintf(stderr, "FAIL: cannot open %s\n", path); return; }
     fwrite(y.data(), sizeof(float), y.size(), f);
