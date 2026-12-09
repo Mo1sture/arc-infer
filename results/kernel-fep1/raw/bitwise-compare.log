@@ -1,0 +1,3 @@
+pre_files=160 post_files=160 common=160
+bitwise_mismatches=0 missing=0 extra=0
+== bitwise pre/post gate: PASS (sycl dumps: the v3 restructure is value-preserving => identical; cpu dumps: backend untouched => identical)

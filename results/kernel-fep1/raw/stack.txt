@@ -1,0 +1,8 @@
+stack: F-EP1 control snapshot (pre-patch)
+b12992-6-gc0589dc8c
+c0589dc8c0068516cc4a179b779aec4468a5e48c
+?? out.txt
+kernel=7.0.0-48-generic
+CR=
+LZ=
+2026-12-09T21:26:53Z

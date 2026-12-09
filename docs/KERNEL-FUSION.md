@@ -450,3 +450,40 @@ GPU/window ownership — no measurement claimed, everything UNMEASURED marked):
 - Sequencing note for the implementation children: F-EP1 (expert-path
   production integration) lands first — build-tree serialization; both
   briefs carry merge-order + file-ownership notes.
+
+## 12. Status append (2026-12-09, F-EP1 production integration)
+
+F-EP1 — the integration follow-up recorded in §10 / results/kernel-expert-path
+§4 — is COMPLETE: **results/kernel-fep1/README.md**. Deltas to this doc's
+framing:
+
+- Patch series repo-committed + applied + built (1 commit, `3f185857e`, host
+  branch `fep1-mmvq-iq2xxs` off the engine-op tip c0589dc8c):
+  `vec_dot_iq2_xxs_q8_1` byte-pointer grid loads → uint64-entry load +
+  register extracts (the lab v3 restructure; the in-tree IQ2_XS dot is the
+  same-pattern precedent). One function covers both IQ2_XXS GEMV call sites
+  (MMVQ MoE decode + non-MoE GEMV); the prefill-only fused-gemm and
+  dequantize/repack byte-pattern sites are deliberately out of scope.
+- **Variant choice: bitwise-exact v3; v3b has no production analogue** — the
+  production q8_1-int dot already applies the group scale once per group
+  (the factored structure v3b approximates on the lab's fp path). Confirms
+  the §4 "int-accum class" reading of the scale-factoring pointer.
+- Correctness verdict-grade: op-level both backends on production shapes
+  (40 instances × 2 shapes, NMSE 8.0e-5/8.9e-5 vs the 5e-4 class);
+  **pre/post bitwise gate 160/160 sha256-identical** (token-identical
+  decode); filtered test-backend-ops parity (3670 OK / 0 FAIL, identical to
+  the pre-patch baseline — the full-run ADD(float) SYCL abort + 11 bf16
+  SIGMOID/HARDSIGMOID tolerance FAILs are PROVEN pre-existing at both
+  revisions via the control-lib snapshot); PPL 1.1034 vs 1.1030 reference
+  (rel 0.00036, tol 0.02).
+- **E2E verdict-grade tg128 A-B-A (quiet window, 6 mirrored arms, gates
+  pass: controls ≥15 t/s, drift 2.9%): +1.8% t/s** (control mean 40.93 →
+  treat mean 41.68; 6/6 directional separation, treat spread 0.3%) + tok/J
+  2.05→2.10 (pkg rail, +2.3% — first production tok/J for this path; the
+  lab's deferral honored).
+- **Verdict: sub-expectation class** — the +3-4% projection assumed 1:1 lab
+  conversion; production's int path already captures part of the tax
+  (measure-don't-assume, as §10's F-EP1 pointer framed it). Recorded as a
+  legitimate verdict per the honesty clause; **F-EP2 (different-arithmetic
+  dot, lab ceiling +63.6-67.3% = 63-97% roof) is the recorded upside
+  bound**. Expert-path backlog item 2: CLOSED-integrated.

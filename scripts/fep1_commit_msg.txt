@@ -1,0 +1,23 @@
+ggml-sycl: MMVQ IQ2_XXS dot - uint64 grid-entry load + register extract (F-EP1)
+
+Production analogue of the verdict-grade lab v3 restructure (+20.9-24.2% on
+all three expert shapes, quiet-window A/B; results/kernel-expert-path/):
+vec_dot_iq2_xxs_q8_1 loaded the 256-entry grid table per weight (8 byte
+loads per 32-weight group through a byte pointer). Load the 8-byte entry
+once and extract the bytes in registers - value-identical on little-endian,
+so the output is bitwise-exact vs the pre-patch path (int accumulation
+order preserved; the group-scale chain is untouched - production's int dot
+already applies the scale once per group, which is the structure the lab's
+re-associated v3b variant approximates on the fp path, so no v3b analogue
+exists to port).
+
+The in-tree IQ2_XS dot (vecdotq.hpp, below) already uses the uint64-entry
+pattern; this extends the same treatment to IQ2_XXS. One function patched,
+covering both IQ2_XXS GEMV call sites (the MMVQ MoE decode path via
+vec_dot_iq2_xxs_q8_1_moe + the non-MoE mul_mat_vec_q_iq2_xxs path).
+Out of scope (recorded): fused-gemm.cpp:475 (prefill-only XMX grouped GEMM)
+and dequantize.hpp:469 (dequantize/repack, off the decode hot path).
+
+Correctness: engine-patches-fep1/test_mmvq_iq2xxs.cpp (op-level, both
+backends, production shapes; pre/post bitwise gate) + test-backend-ops
+suite + PPL spot-check - see results/kernel-fep1/.

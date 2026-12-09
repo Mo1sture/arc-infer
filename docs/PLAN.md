@@ -182,6 +182,24 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
 > kernel-addressable and partially captured. Decision-log entry: 2026-12-09
 > kernel-expert-path.
 
+> **2026-12-09 status (F-EP1 integration increment):** item 2 (expert path)
+> INTEGRATION COMPLETE — verdict-grade. The lab v3 restructure landed in the
+> production MMVQ IQ2_XXS dot (1-commit series 3f185857e on host branch
+> fep1-mmvq-iq2xxs; bitwise-exact: 160/160 dump sha256-identical pre/post =
+> token-identical decode; v3b documented as having no int-path analogue);
+> op-level both backends (NMSE 8e-5 class) + filtered-suite parity (3670/0,
+> pre-existing full-run ADD-abort + bf16 SIGMOID fails proven pre-existing
+> both revisions) + PPL rel 0.00036; **E2E tg128 A-B-A quiet window +1.8%
+> t/s** (ctrl 40.93 → treat 41.68 mean, 6/6 separation, drift 2.9%, gates
+> pass) + tok/J 2.05→2.10 (pkg, first production measurement for this path).
+> Sub-expectation vs the +3-4% 1:1-conversion projection (production's int
+> dot already captures part of the tax) — recorded as a legitimate verdict
+> per the honesty clause; **F-EP2 (different-arithmetic dot, ceiling
+> +63.6-67.3% lab) = the recorded upside bound**. Item 2: CLOSED-integrated.
+> No re-prioritization triggered; items 3-4 unchanged (out of scope).
+> Decision-log entry: 2026-12-09 kernel-fep1. Results:
+> results/kernel-fep1/README.md.
+
 ## Phase 2 — Engine vertical slice
 
 - [ ] Weight artifact + converter (HF → engine format; **GGUF-compatible decided
@@ -705,3 +723,48 @@ in-repo.
   (results/{mtp-draft-verify,sparse-fa}-design/IMPLEMENTATION-BRIEF.md),
   execution sequenced after F-EP1 lands; shared-doc consolidation = this
   entry + KERNEL-FUSION.md §11.
+
+- **2026-12-09 — kernel-fep1 increment (F-EP1: expert-path production integration)**:
+  the verdict-grade lab v3 dequant restructure is INTEGRATED into the
+  production MMVQ IQ2 expert path and verdict-measured end-to-end
+  (results/kernel-fep1/README.md, branch feature/kernel-fep1-integration).
+  RE verified all §4 pointers against the live tree (dispatch ggml-sycl.cpp:5793-5797
+  → mmvq.cpp:2665-2745 full-coverage grid — v2k distribution confirmed
+  non-transferring; patch target vecdotq.hpp:1555 byte-pointer dot vs the
+  in-tree IQ2_XS uint64-entry precedent). **Variant choice: bitwise-exact v3
+  — v3b has NO production analogue** (the production q8_1-int dot already
+  applies the group scale once per group: `d * sumi`, vecdotq.hpp:1566-1567 —
+  the factored int-accum structure the lab's re-associated v3b approximates
+  on its fp path; documented, not skipped). Patch = 1 commit series
+  (3f185857e, host branch fep1-mmvq-iq2xxs off engine-op c0589dc8c; +15/−2,
+  one function, both IQ2_XXS GEMV call sites; fused-gemm/dequantize sites
+  out of scope, recorded). **Correctness verdict-grade PASS**: op-level
+  harness (test_mmvq_iq2xxs.cpp — production shapes, 40 inst × 2 shapes,
+  both backends via two independent schedulers; NMSE 8.0e-5/8.9e-5 vs 5e-4
+  class, q8_1-vs-q8_K asymmetry stamped); **pre/post bitwise gate 160/160
+  sha256-identical** (the v3 contract measured in production — decode is
+  token-identical); filtered test-backend-ops parity 3670 OK/0 FAIL ==
+  pre-patch baseline (the full-run's ADD(float) SYCL GGML_ABORT + 11 bf16
+  SIGMOID/HARDSIGMOID 1e-7-tol FAILs PROVEN pre-existing at both revisions
+  via the control-lib snapshot — /proc/maps-verified; recorded, not fixed,
+  scope); PPL 1.1034 vs ref 1.1030 (rel 0.00036, tol 0.02; engine-op S6
+  invocation mirrored). **E2E verdict-grade tg128 A-B-A: +1.8% t/s** —
+  quiet window (probes 5.35-6.43 s), 6 mirrored arms (REPS=3/arm), gates
+  pass (controls 40.28-41.46 ≥ 15, drift 2.9% ≤ 10%): ctrl mean 40.93 →
+  treat mean 41.68, **6/6 directional separation**, treat cluster spread
+  0.3%; **tok/J 2.05→2.10 (pkg rail, +2.3%, same direction — first
+  production tok/J for this path; the lab's deferral honored, method
+  stamped)**. **VERDICT: sub-expectation class, recorded as a legitimate
+  verdict per the honesty clause** — the +3-4% projection assumed 1:1 lab
+  conversion; measured conversion is partial because production's int path
+  already captures part of the dequant tax (the lab record's own
+  measure-don't-assume risk). **STOP per the time-box clause — F-EP2
+  (different-arithmetic dot toward the 97-100%-roof ceiling, +63.6-67.3%
+  lab bound) is the recorded upside; no micro-tuning chase.** Backlog item
+  2: CLOSED-integrated. Honesty: device-time A/B in the op-level harness is
+  FLAT (±0.15% on an overhead-dominated 6.1 ms window — stamped as
+  corroborating-only, kernel deltas below its resolution); rep-level dev
+  tails ±1.4-2.0 t/s are the same order as the effect (direction robust,
+  magnitude small — stamped); the libggml-sycl 1.1.1-orphan sha trap is
+  footnoted in the record (§3.1.1) so the 1.2.0 provenance is unambiguous.
+  No re-prioritization triggered. Decision-log entry: 2026-12-09 kernel-fep1.
