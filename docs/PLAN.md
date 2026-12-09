@@ -413,3 +413,30 @@ in-repo.
   re-decision DEFERRED (recorded anchor stands until Phase 2 engine work
   lands); engine-work batch (build-axis bisect, slot-API contract
   re-derivation, graph-claim re-measure) = next session's phase batch.
+  (7) ENGINE-WORK BATCH same session (16:14-16:29Z, one quiet window, user
+  option-1 scheduling with the chunker sharing the box): (a) BUILD-AXIS
+  BISECT — stock 12-08 pin (0570c9701) worktree+rebuild (49 min) probed
+  under the identical slice-parity protocol: run1 PASS 3/3 identical (sha
+  201b79a0…) BUT confirm run2 DIVERGED 3/3 (same protocol/window class,
+  10 min apart) → stock determinism INTERMITTENT on tonight's machine;
+  patched diverged in EVERY observation (2 configs × 3/3) → series raises
+  divergence to 100% but the build axis is NOT cleanly decisive; fp/race
+  class framing REVIVED (record §6.7 has the full revision incl. the
+  prior-state confounder note). Product answer now available:
+  determinism-sensitive serving = MTP-OFF (only stable cell); MTP-on =
+  best-effort; per-patch bisect only with repeated probes (dedicated
+  campaign) or skipped as curiosity — user decision pending.
+  (b) GRAPH CLAIM REFUTED — graph_perf_ab verdict-grade quiet A-B-A:
+  graph_ratio −1.1% (drift 0.0%) → 12-08 "+10.2-15.5%" does not
+  reproduce; graph neutral on all three paths (UD bench −1.1%, UD serving
+  +1.29%, VAL bench −0.3%); KEEP DEFAULT OFF stands with NO supporting
+  path; bench-flip rationale withdrawn; KERNEL-FUSION.md + ENGINE-SLICE.md
+  annotated in place. (c) SLOT-STATE CONTRACT LIVE-VERIFIED (PR #44
+  closed): save n_written=143600912 / erase n_erased=23 / restore
+  n_restored=23 + negative controls 400×2; semantics learned: erase
+  clears slot STATE not the disk file (first probe's file-gone assertion
+  was wrong, fixed; evidence re-judged PASS). Handoff step 7 (SERVING.md
+  §9 SSD tier) CLOSED. Probes committed: scripts/graph_perf_ab.sh,
+  scripts/slot_verify_20261209.sh, scripts/bisect_build_axis_20261209.sh.
+  Host left idle/clean after the batch (all bursts complete; box handed
+  to the chunker per option-1 scheduling).

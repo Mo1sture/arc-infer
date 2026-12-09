@@ -1,0 +1,6 @@
+[2026-12-09T16:14:51Z] window probe QUIET (1/2) attempt=1
+[2026-12-09T16:17:56Z] window probe QUIET (2/2) attempt=2
+[2026-12-09T16:17:56Z] WINDOW OPEN (quiet) — bisect step 2 starting
+[2026-12-09T16:17:57Z] start stockpin=0570c9701 mainline=b12992-6-gc0589dc8c kernel=7.0.0-48-generic fixture=bb6b535765436542 probe=5.32s profile=slice-parity url=http://127.0.0.1:8100
+[2026-12-09T16:18:46Z] slot round-trip: slot_verify: saved_bytes=NONE erased_gone=yes restore_file_back=no
+[2026-12-09T16:18:53Z] bisect2 done rc=0 window=quiet determinism=PASS elapsed=4min — interpret per the decision matrix (script header)

@@ -1,0 +1,1 @@
+slot_verify: saved_bytes=NONE erased_gone=yes restore_file_back=no
