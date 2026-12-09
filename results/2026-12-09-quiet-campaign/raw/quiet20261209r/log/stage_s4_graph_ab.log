@@ -1,0 +1,10 @@
+[2026-12-09T08:06:49Z] stage-gate: window quiet (probe 5.23s)
+[2026-12-09T08:06:49Z] S4: arm A-on start (GGML_SYCL_ENABLE_GRAPH=profile-default-1)
+[2026-12-09T08:07:26Z] S4: arm A-on done
+[2026-12-09T08:07:26Z] S4: arm B-off start (GGML_SYCL_ENABLE_GRAPH=0)
+[2026-12-09T08:08:01Z] S4: arm B-off done
+[2026-12-09T08:08:01Z] S4: arm A2-on start (GGML_SYCL_ENABLE_GRAPH=profile-default-1)
+[2026-12-09T08:08:38Z] S4: arm A2-on done
+-- A-on: predicted_n": 256 predicted_ms": 5998.5 tps": 42.68 
+-- B-off: predicted_n": 256 predicted_ms": 6061.4 tps": 42.23 
+-- A2-on: predicted_n": 256 predicted_ms": 5972.1 tps": 42.87 

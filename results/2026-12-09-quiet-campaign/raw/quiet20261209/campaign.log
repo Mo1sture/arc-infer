@@ -1,0 +1,17 @@
+[2026-12-09T06:42:07Z] stack: llama.cpp=b12992-6-gc0589dc8c compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-44-generic host=ubuntuai backend=sycl(+vulkan s1b) model=UD-IQ2_XXS(+VAL s5) campaign=quiet20261209
+[2026-12-09T06:42:07Z] campaign start T0=1796798525 policy=auto-start+skip-continue(retry 1) user-approved 2026-12-09
+[2026-12-09T06:45:17Z] S0 WINDOW OPEN
+[2026-12-09T06:45:17Z] STAGE s1a_baseline_sycl START attempt=1
+[2026-12-09T06:49:32Z] STAGE s1a_baseline_sycl PASS (attempt 1)
+[2026-12-09T06:49:32Z] STAGE s1b_baseline_vulkan START attempt=1
+[2026-12-09T06:53:45Z] STAGE s1b_baseline_vulkan PASS (attempt 1)
+[2026-12-09T06:53:45Z] STAGE s2_fused_verdict START attempt=1
+[2026-12-09T06:56:37Z] STAGE s2_fused_verdict PASS (attempt 1)
+[2026-12-09T06:56:37Z] STAGE s3_serving_correct START attempt=1
+[2026-12-09T06:57:24Z] STAGE s3_serving_correct ATTEMPT-1 rc=1 — retry in 60 s
+[2026-12-09T06:59:08Z] STAGE s3_serving_correct SKIP (rc=1 after retry) — data kept under ~/arc-infer-campaign/quiet20261209/out
+[2026-12-09T06:59:08Z] STAGE s4_graph_ab START attempt=1
+[2026-12-09T06:59:56Z] STAGE s4_graph_ab ATTEMPT-1 rc=1 — retry in 60 s
+[2026-12-09T07:01:13Z] STAGE s4_graph_ab SKIP (rc=1 after retry) — data kept under ~/arc-infer-campaign/quiet20261209/out
+[2026-12-09T07:01:13Z] STAGE s5_val_rerun START attempt=1
+[2026-12-09T07:02:23Z] STAGE s5_val_rerun ATTEMPT-1 rc=1 — retry in 60 s

@@ -1,0 +1,10 @@
+[2026-12-09T06:59:13Z] stage-gate: window quiet (probe 5.30s)
+[2026-12-09T06:59:13Z] S4: arm A-on start (GGML_SYCL_ENABLE_GRAPH=profile-default-1)
+[2026-12-09T06:59:46Z] S4: arm A-on serve FAILED
+[2026-12-09T06:59:46Z] S4: arm B-off start (GGML_SYCL_ENABLE_GRAPH=0)
+[2026-12-09T06:59:49Z] S4: arm B-off serve FAILED
+[2026-12-09T06:59:49Z] S4: arm A2-on start (GGML_SYCL_ENABLE_GRAPH=profile-default-1)
+[2026-12-09T06:59:51Z] S4: arm A2-on serve FAILED
+-- A-on: 
+-- B-off: 
+-- A2-on: 

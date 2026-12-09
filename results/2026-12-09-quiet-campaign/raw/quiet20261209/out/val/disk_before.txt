@@ -1,0 +1,1 @@
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  364G  116G  76% /

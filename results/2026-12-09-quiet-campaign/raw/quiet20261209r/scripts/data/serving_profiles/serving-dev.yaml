@@ -1,0 +1,112 @@
+# serving-dev.yaml — the productized single-stream serving profile (Phase 2
+# item #3 development increment). Builds on the VERIFIED engine-slice config
+# of record (docs/ENGINE-SLICE.md §4) and adds the serving-layer policy the
+# attribution record + kernel-fusion record require:
+#
+#   * server-side sampling pins (--temp 0 --seed 1234) — stock MTP is bimodal;
+#     measured healthy runs are greedy (results/2026-12-08-mtp-attribution
+#     /README.md §Implications 1). Per-request override stays possible: the
+#     request body remains a stamped experimental variable (§Implications 4).
+#   * throwaway warmup-lead generation after /health (E3's within-session
+#     rising trend is a mitigation LEAD, unverified — fire it anyway).
+#   * graph-capture env knob GGML_SYCL_ENABLE_GRAPH=*** with status=pending:
+#     measured +10-15% tg128 on the BENCH path (docs/KERNEL-FUSION.md §2
+#     option 3, §6 path A); serving-side validation is a handoff-protocol
+#     step, so the config surfaces it as a WARN instead of hiding it.
+#   * SSD state tier: --slot-save-path wires the slot save/restore/erase
+#     endpoints (context checkpoints exist in the pinned tree:
+#     server-context.cpp:5851-5880, :6667-6740) — conversation state persists
+#     across restarts. Directory is created by scripts/serving_dev.sh serve.
+#   * /metrics (Prometheus) enabled for observability (common/arg.cpp:3661-3667).
+#   * prefix reuse: exact common-prefix ON (server default, cache_prompt);
+#     KV-shift chunk reuse OFF — gated for qwen4exp by the IMROPE/can_shift
+#     chain (docs/SERVING.md §5.3; llama-kv-cache.cpp:1244-1252).
+#
+# NOT in this profile (deliberate): host-RAM KV (-nkvo; PCIe-costly, only for
+# ctx beyond the device — docs/SERVING.md §5), expert cache (UD body fits the
+# device — docs/QWEN4-SEMANTICS.md §7), multi-slot (single-stream-first),
+# vision (decision #3 open).
+schema_version: 1
+profile: serving-dev
+description: >
+  Productized single-stream serving for Qwen4-35B-A3B UD-IQ2_XXS on the B50:
+  verified slice base + MTP sampling policy + warmup lead + graph-env policy
+  slot + SSD state tier + metrics. Host validation pending (handoff protocol:
+  docs/SERVING.md §9, scripts/serving_dev.sh handoff).
+
+provenance:
+  based_on: "docs/ENGINE-SLICE.md §4 (verified slice config of record)"
+  mtp_policy: "results/2026-12-08-mtp-attribution/README.md §Implications"
+  graph_env: "docs/KERNEL-FUSION.md §2 option 3 + §6 path A (serving-side validation PENDING)"
+  slice_verification: "results/2026-12-08-engine-slice/README.md"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU   # PLE host-resident serving convention (ENGINE-SLICE §3.4)
+
+server:
+  host: 127.0.0.1
+  port: 8120           # serving-layer port (avoids slice 8100, user service 8081, probes 8099)
+  ctx_size: 8192       # bounded like the slice; 140k-180k user range is a later item (docs/SERVING.md §5.4)
+  n_parallel: 1        # single-stream-first productization
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: f16
+  kv_type_v: f16
+  jinja: true
+  metrics: true        # /metrics Prometheus endpoint (common/arg.cpp:3661-3667; server.cpp:188)
+  slot_save_path: ~/arc-infer-serving/slots   # SSD state tier (created by serving_dev.sh serve)
+  sampling_pins: true  # server-side --temp/--seed defaults enforce the MTP sampling policy
+
+speculative:
+  enabled: true
+  type: draft-mtp
+  draft_n_max: 2
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0   # greedy: measured healthy MTP runs are temp-0 (attribution E1/E3)
+  pin_seed: 1234
+  cache_prompt_default: true   # serving posture: prefix reuse ON across turns;
+                               # measurement/determinism runs override per-request (cache_prompt=false)
+  n_predict_max: 4096  # serving guardrail (slice measurements used 256)
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true  # load-time empty-run warmup (default-on; common/common.cpp:1514-1553)
+  mtp_lead:
+    enabled: true      # throwaway generation after /health, before real traffic
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false     # -nkvo exists (arg.cpp:2411-2414) but KV reads cross PCIe per token;
+                       # not sound at bounded ctx with the body device-resident
+  ssd_state:
+    enabled: true      # slot save/restore/erase endpoints (server-context.cpp:5851-5880)
+  expert_cache:
+    mib: 0             # --moe-cache-mib machinery exists (arg.cpp:2764-2783) but the UD body
+                       # fits the device (QWEN4-SEMANTICS §7); revisit for >VRAM MoE tiers
+    cpu_share: null
+  prefix_reuse:
+    exact: true        # cache_prompt common-prefix reuse (server-context.cpp:4100-4104)
+    kv_shift_chunks: 0 # --cache-reuse gated off for qwen4exp (IMROPE can_shift chain;
+                       # docs/SERVING.md §5.3) — engine work required before this can rise
+
+env:
+  GGML_SYCL_ENABLE_GRAPH:
+    value: "1"
+    status: pending    # +10-15% tg128 measured on BENCH path (KERNEL-FUSION §2 opt 3);
+                       # serving-side A/B validation = handoff protocol step 5 → flips to validated
+
+notes:
+  - "Tail risk: MTP collapse mode (~0.4x) is real but unexplained; avoid first-MTP-after-long-idle / post-device-reset contexts; the warmup lead is a lead, not a verified fix (results/2026-12-08-mtp-attribution/README.md)."
+  - "env GGML_SYCL_ENABLE_GRAPH status flips pending->validated only after the serving-side A/B in the handoff protocol passes."

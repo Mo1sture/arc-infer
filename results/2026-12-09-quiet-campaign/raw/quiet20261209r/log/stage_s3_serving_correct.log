@@ -1,0 +1,3 @@
+[2026-12-09T08:03:56Z] stage-gate: window quiet (probe 5.22s)
+[2026-12-09T08:04:35Z] S3: determinism FAILED
+[2026-12-09T08:04:48Z] S3: correctness block done (rc=1; artifacts in ~/arc-infer-campaign/quiet20261209r/out/serving)
