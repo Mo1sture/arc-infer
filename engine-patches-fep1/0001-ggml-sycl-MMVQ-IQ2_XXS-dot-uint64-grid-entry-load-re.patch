@@ -1,0 +1,64 @@
+From 3f185857eb20204604510fe3be2ac47518f61d4a Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Wed, 9 Dec 2026 21:37:23 +0000
+Subject: [PATCH] ggml-sycl: MMVQ IQ2_XXS dot - uint64 grid-entry load +
+ register extract (F-EP1)
+
+Production analogue of the verdict-grade lab v3 restructure (+20.9-24.2% on
+all three expert shapes, quiet-window A/B; results/kernel-expert-path/):
+vec_dot_iq2_xxs_q8_1 loaded the 256-entry grid table per weight (8 byte
+loads per 32-weight group through a byte pointer). Load the 8-byte entry
+once and extract the bytes in registers - value-identical on little-endian,
+so the output is bitwise-exact vs the pre-patch path (int accumulation
+order preserved; the group-scale chain is untouched - production's int dot
+already applies the scale once per group, which is the structure the lab's
+re-associated v3b variant approximates on the fp path, so no v3b analogue
+exists to port).
+
+The in-tree IQ2_XS dot (vecdotq.hpp, below) already uses the uint64-entry
+pattern; this extends the same treatment to IQ2_XXS. One function patched,
+covering both IQ2_XXS GEMV call sites (the MMVQ MoE decode path via
+vec_dot_iq2_xxs_q8_1_moe + the non-MoE mul_mat_vec_q_iq2_xxs path).
+Out of scope (recorded): fused-gemm.cpp:475 (prefill-only XMX grouped GEMM)
+and dequantize.hpp:469 (dequantize/repack, off the decode hot path).
+
+Correctness: engine-patches-fep1/test_mmvq_iq2xxs.cpp (op-level, both
+backends, production shapes; pre/post bitwise gate) + test-backend-ops
+suite + PPL spot-check - see results/kernel-fep1/.
+---
+ ggml/src/ggml-sycl/vecdotq.hpp | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/src/ggml-sycl/vecdotq.hpp b/ggml/src/ggml-sycl/vecdotq.hpp
+index f2f34667a..59133d382 100644
+--- a/ggml/src/ggml-sycl/vecdotq.hpp
++++ b/ggml/src/ggml-sycl/vecdotq.hpp
+@@ -1552,10 +1552,23 @@ vec_dot_iq2_xxs_q8_1(const void *__restrict__ vbq,
+     uint32_t aux32 = q2[2] | (q2[3] << 16);
+     int sumi = 0;
+     for (int l = 0; l < 4; ++l) {
+-        const uint8_t * grid = (const uint8_t *)(iq2xxs_grid + aux8[l]);
++        // F-EP1 (kernel-expert-path section 4 / lab v3 restructure): load the
++        // 8-byte grid entry ONCE and extract the 8 weight values in registers --
++        // replaces the 8 per-weight byte loads from the grid table (the
++        // compute-chain tax measured at 2.1-2.7x on the expert gather shapes;
++        // raw probes stream the same load pattern at 97-100% roofline with the
++        // math removed -- results/kernel-expert-path). Value-identical on
++        // little-endian => bitwise-exact output (int accumulation order
++        // preserved; the group-scale chain below is untouched -- production's
++        // int dot already applies the scale once per group, the structure the
++        // lab's re-associated v3b variant approximates on the fp path, so no
++        // v3b analogue exists here). In-tree precedent: the IQ2_XS dot below
++        // already uses the uint64-entry-load pattern.
++        const uint64_t entry = iq2xxs_grid[aux8[l]];
+         const uint8_t  signs = ksigns_iq2xs[aux32 & 127];
+         for (int j = 0; j < 8; ++j) {
+-            sumi += q8[j] * grid[j] * (signs & kmask_iq2xs[j] ? -1 : 1);
++            const uint8_t gridj = (uint8_t)((entry >> (8 * j)) & 0xff);
++            sumi += q8[j] * gridj * (signs & kmask_iq2xs[j] ? -1 : 1);
+         }
+         q8 += 8;
+         aux32 >>= 7;
+-- 
+2.53.0
+
