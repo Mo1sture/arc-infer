@@ -224,15 +224,21 @@ EOF
   echo "warmup: firing throwaway lead generation (MTP draft-path warmup)…"
   mkdir -p "$OUT_DIR"
   local out
+  # Whole pipeline INSIDE $(): an assignment left of a pipe runs in a
+  # subshell, so `out="$(curl …)" | python3 …` leaves the PARENT's out
+  # unset — under set -u the next `echo "$out"` kills the script (observed
+  # 2026-12-09 quiet campaign: every serve died here AFTER READY, orphaning
+  # the server; S3/S4 stages lost). The python filter receives curl's body
+  # through the pipe in this form; out gets the filter's one-line summary.
   out="$(curl -s --max-time 120 -X POST "$url/completion" \
-        -H 'Content-Type: application/json' -d "$spec" 2>/dev/null)" \
+        -H 'Content-Type: application/json' -d "$spec" 2>/dev/null \
         | python3 -c 'import json,sys
 try:
     d = json.load(sys.stdin)
     t = d.get("timings") or {}
     print("warmup: done predicted_n=%s predicted_ms=%s" % (t.get("predicted_n"), t.get("predicted_ms")))
 except Exception as e:
-    print("warmup: response unparseable (%s) — lead fired, result discarded" % e)'
+    print("warmup: response unparseable (%s) — lead fired, result discarded" % e)')"
   echo "$out"
   echo "$out" >> "$OUT_DIR/warmup.log"
   return 0
