@@ -232,8 +232,8 @@ Evidence base:
 | evidence | config | result | source |
 |---|---|---|---|
 | tg128 A-B-A, UD-IQ2_XXS, quiet window, bench | `-ngl 99 -fa 1`, REPS per A-B-A discipline | **+10.2–15.5%** graph-on (32.83/32.56/34.56 → 37.93/37.01 t/s) | results/2026-12-08-kernel-fusion/WINDOW-STATE.md |
-| serving A/B (engine-op session) | slice server §4, MTP on, temp0/seed1234, CONTENDED window (host sha256 probes 13–30 s) | FILL-RUN4 | results/2026-12-09-engine-op/ §A.i |
-| VAL-APEX tg128 arm (quant-tier generalization) | bench, probe-gated, REPS small | FILL-VAL | results/2026-12-09-engine-op/ §A.ii |
+| serving A/B (engine-op session) | slice server §4, MTP on, temp0/seed1234; run5 (chain S3) on the patched build, fused pinned OFF; CONTENDED window (probes 13–19 s) | smoke+mtp-sample PASS both arms; acceptance identical 0.655 (144/220); determinism diverged on BOTH arms (token-10 window-class noise — control arm included); t/s off 9.56 vs on 8.36 (contended single sample, −12.6%) | results/2026-12-09-engine-op/ §A.i |
+| VAL-APEX tg128 arm (quant-tier generalization) | bench, probe-gated, REPS small | **DEFERRED — abort gate fired**: controls 0.76/0.90 t/s ≪ 15 (VAL ~24.9 GiB thrashing under host-RAM pressure + concurrent download); graph arm 0.83 between controls; A-B-A drift +18% | results/2026-12-09-engine-op/ §A.ii |
 
 Validation caveats (recorded 2026-12-09; final verdict in the results dir):
 
@@ -247,7 +247,7 @@ Validation caveats (recorded 2026-12-09; final verdict in the results dir):
    results/2026-12-08-mtp-attribution/ bimodality records), NOT a graph-capture
    regression; the graph A/B therefore compares arms on smoke + mtp-sample +
    cross-arm token stability rather than raw determinism-holds. MTP-off
-   isolation (the clean determinism test): FILL.
+   isolation (the clean determinism test): **S4 (chain) — diverged on BOTH graph arms under contention** (off: 3 shas, on: 2, cross-arm token-10) while the 12-08 quiet-window MTP-off record PASSed → window-class fp noise, not graph-specific; quiet-window graphs-on determinism remains untested.
 3. **Startup incidents under build contention**: two graph-on server starts
    failed while `cmake --build build-sycl` was actively writing the very
    shared libs the server loads (run3: segfault at wild `ip 0xa` mid-startup +
@@ -260,9 +260,14 @@ Validation caveats (recorded 2026-12-09; final verdict in the results dir):
    VAL-APEX arm tests whether it generalizes (gated; may defer under
    contention — a deferred arm is recorded, not guessed).
 
-Default-flip recommendation: FILL (pending items 2–4 verdicts; the 12-08
-quiet-window bench evidence supports a flip for the bench path, the serving
-path needs the clean re-run + MTP-off isolation first).
+Default-flip recommendation (final, 2026-12-09T05:5xZ): **KEEP DEFAULT OFF**.
+Bench path: the 12-08 quiet A-B-A (+10.2–15.5%) supports flipping
+`GGML_SYCL_ENABLE_GRAPH=1` for llama-bench campaigns. Serving path: the
+contended serving A/B is −12.6% (single sample), MTP-on determinism diverges
+on both arms (window-class — graphs exonerated but not validated), the VAL
+tier deferred (gate), and the fused-op serving/perf evidence is
+positive-but-inconclusive → flip gated on a quiet-window re-run (determinism
++ serving t/s + VAL with free host RAM). The knob stays available either way.
 
 ## 5. "Correctness-verified" — operational definition
 

@@ -35,7 +35,7 @@ def classify(line):
         return "argsort"
     if re.search(r"\bTOP_K_MASK\b", line):
         return "topk_mask"
-    if re.search(r"\bROUTER_FUSED\b", line):
+    if re.search(r"\bROUTER_FUS", line):  # dump truncates op names to 10 chars ("ROUTER_FUS")
         return "fused"
     if re.search(r"\b(GET_ROWS|SUM_ROWS|CLAMP|DIV)\b", line) and re.search(r"ffn_moe|moe_", line):
         return "tail_moe"

@@ -96,10 +96,9 @@ determinism PASS (17:15Z, quiet window, unknown shorter prompt) does not
 contradict: the divergence is protocol/window-dependent and lives in the
 PRE-EXISTING serving path (control arm!) — MTP-class (draft/verify batch-shape
 churn × near-tie logits; cf. results/2026-12-08-mtp-attribution bimodality
-records). Isolation test (MTP off, graphs on/off): `raw/mtpoff_*` → FILL.
+records). Isolation test (MTP off, graphs on/off): chain S4 (04:58-05:03Z) — determinism diverged on BOTH graph arms (off: 3 distinct shas; on: 2; cross-arm first divergence token 10 — same family); records: host `~/arc-infer-engine-slice/mtpoff_det_{off,on}/`.
 
-Cross-arm token comparison (run3): FILL — expect stable-run sha equality
-(201b79a0… on both arms) if graphs are token-preserving.
+Cross-arm token comparison: run3's arm-on was lost (startup failure); run5 (chain S3): off-vs-on first divergence at token 10 — the identical family as the within-arm divergence (window-class noise; both arms also diverge among themselves).
 
 **Determinism verdict (consolidated, 05:1xZ)**: the token-10 divergence is
 **window-class fp noise in the serving path** — evidence: (a) 12-08 quiet-
@@ -116,7 +115,7 @@ divergence family both arms). **Quiet-window graphs-on determinism: UNTESTED**
 
 smoke: PASS both arms (148 chars, identical usage 32/5/37; stream 32 deltas).
 mtp-sample: PASS both arms; acceptance identical to the 12-08 record
-(0.655 = 144/220, mean len 2.31) in run1; run3: FILL.
+(0.655 = 144/220, mean len 2.31) in runs 1 AND 5 (both arms; pre-patch AND patched binaries — acceptance stable across the patch); run3 arm-on: no records (startup failure).
 
 ### A.ii VAL-APEX tg128 A/B (quant-tier generalization) — **DEFERRED (gate aborted)**
 
@@ -353,11 +352,44 @@ nodes** — different units; both reported, neither converted. Expected
 post-patch (fused_1wg v1): ROUTER_FUSED=40/dump replacing the 280 chain
 nodes (the topk-moe pass then finds nothing left to consume); shexp
 GEMV+SIGMOID, glue and the indexer path unchanged (documented v1 exclusions).
-Post-patch census: FILL (chain S9 → `verify-logs/s9-census-fused{0,1}.log`;
-fused0 arm = same-binary baseline control).
+Post-patch census (S9, `GGML_SCHED_DEBUG=2` + llama-bench `-v`,
+`count_router_census.py`; raw/s9-census-fused{0,1}.log):
 
-Perf A/B (S8, `scripts/fused_perf_ab.sh`, UD tg128 A-B-A fused 0/1/0,
-REPS=1, probe-gated): FILL.
+| per decode-dump | baseline (scheddbg_n4) | fused0 (op disabled) | fused1 (op ON) |
+|---|---|---|---|
+| chain nodes (gemv+softmax+argsort+tail) | 280 | 280 | **0** |
+| ROUTER_FUSED | 0 | 0 | **40** |
+| nodes_total (decode) | 3204 | 3204 | **2964** (net −240 = 280−40 ✓) |
+| gemv_shexp / topk_mask (indexer) | 40 / 10 | 40 / 10 | 40 / 10 (unchanged ✓) |
+
+- **Emission VERIFIED**: 40 ROUTER_FUSED nodes/dump (1/trunk layer), chain
+  fully replaced. fused1 arm = 8/10 graph dumps fused; 2 dumps (3424-node
+  shape) keep the eager chain — the T==1/contract gate holds non-decode
+  shapes eager BY DESIGN (never break what the gate doesn't cover).
+- **Safety VERIFIED**: fused0 arm census == pre-patch baseline exactly (all
+  9 dumps, every count) — disabling the op changes nothing.
+- Doc mapping (§6-B "285→81"): doc units = optime KERNEL calls (fused_2k =
+  2 launches/layer → 80.6); v1 = fused_1wg (1 launch/layer → the doc's own
+  40.3 floor, §4.1); graph-node level measured here: 280→40/decode-dump (7×
+  reduction). Kernel-call-level confirmation needs the optime instrumentation
+  (stashed WIP — out of scope v1, follow-up).
+
+**Perf (S8, `fused_perf_ab.sh`, UD tg128 A-B-A, REPS=1/arm; window
+CONTENDED — probes 13.1-19.2 s; the download's verify stage was reading
+125 GB concurrently):**
+
+| arm | tg128 t/s | probe pre/post (s) |
+|---|---|---|
+| fused0-1 | 6.80 | 13.9/14.7 |
+| fused1-1 | **7.73** | 14.2/13.7 |
+| fused0-2 | 5.52 | 13.1/19.2 |
+
+Abort gate fired (control 6.80 ≪ 15 t/s; UD itself runs 5× under its quiet
+32-37 t/s baseline — host I/O pressure). Control drift −18.8% (6.80→5.52)
+exceeds the +13.7% fused effect → **direction positive, NOT verdict-grade**.
+Verdict: **PERF PENDING quiet-window re-run** (repro: scripts/fused_perf_ab.sh);
+the design prediction (router-role serialized 27.5→1.3 ms/tok, §4.1) awaits
+clean measurement and is NOT claimed here.
 
 ## Contradictions / corrections summary
 
@@ -367,7 +399,7 @@ REPS=1, probe-gated): FILL.
 2. MTP-on serving determinism does NOT hold under the fixture-prompt
    protocol in contended windows — control arm included (A.i) — pre-existing
    MTP-class issue, not graph-related; warmup lead alone does not fix it;
-   MTP-off isolation: FILL.
+   MTP-off isolation (S4): determinism diverged on BOTH graph arms under contention — window-class, not MTP-specific, not graph-specific (§A.i verdict).
 3. (process) topk-moe fusion (#25217) existing in-tree was NOT reflected in
    KERNEL-FUSION.md §2 Option-2 framing ("no existing pass") — partially
    stale: a tail-only pass exists (no GEMV absorption, detection order
@@ -457,4 +489,23 @@ node counts); campaign/chain logs pulled to `raw/` at session end.
 
 ## Raw files
 
-FILL (index of raw/ after session end)
+Repo `raw/` (this dir):
+- `scheddbg_n4.log` — pre-patch §A.0 placement census baseline (5.2 MB)
+- `ab_graph_serve.log`, `ab_graph_serve_run1.log`, `_run2.log`,
+  `_run3-aborted.log`, `_run4.log` — campaign driver logs (runs 1-4)
+- `s9-census-fused0.log` / `s9-census-fused1.log` — S9 census logs
+  (5.2 / 5.5 MB; §B.iv tables derive from these)
+
+Host-side (retained on the B50 host, paths stamped):
+- `~/arc-infer-engine-op/verify-chain*.log` (run1-cap3h / run2-s1fail / run3)
+  + `verify-logs/s{1..9}-*.log` (all stage logs incl. s1 test outputs,
+  s3 campaign, s4/s5 determinism driver logs, s6 PPL raw, s7 VAL, s8 perf)
+- `~/arc-infer-engine-op/build-engine-op*.log` + `.done` (builds #2-#5)
+- `~/arc-infer-engine-slice/`: `ab_graph_off_run{1,2,3}/`,
+  `ab_graph_on_run{1,2}/`, `ab_graph_on_run3_segfault/`,
+  `ab_graph_on_run4_loadfail/`, `ab_graph_off/`+`ab_graph_on/` (run5),
+  `mtpoff_det_{off,on}/` (S4), `fuseddet_fused{0,1}/` (S5),
+  `fusedgraph_smoke/` (S2), `fusedppl/` (S6), `val_ab_graph/` (S7),
+  `fused_perf/` (S8), `records/` (12-08 reference records)
+- Host tree: `~/llama.cpp_mainline` branch `engine-op-router-fused`
+  (5 commits) + stash@{0} optime WIP + user's untracked `out.txt` untouched
