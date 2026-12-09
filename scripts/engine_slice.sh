@@ -37,6 +37,11 @@
 #   EXTRA   extra server args (word-split), appended last
 #   SLICE_MTP=off   drop the two --spec-* flags (MTP A/B control arm)
 #   SLICE_NGL       default 99
+#   SLICE_GRAPH=1   export GGML_SYCL_ENABLE_GRAPH=1 for the server process
+#                   (SYCL graph capture/reuse; default OFF. Measured evidence
+#                   + validation caveats: docs/ENGINE-SLICE.md §4.1 and
+#                   results/2026-12-09-engine-op/ — knob-only wiring, the
+#                   default flip is a separate evidence-gated decision)
 #   NO_SETVARS=1    skip oneAPI setvars sourcing (--print-cmd / off-host tests)
 set -uo pipefail   # deliberately NOT -e; explicit rc handling below
 
@@ -90,7 +95,7 @@ stamp() {
   # compute-runtime package name matches run_baseline.sh:88 (libze-intel-gpu1)
   cr="$(dpkg-query -W -f='${Version}' libze-intel-gpu1 2>/dev/null || echo unknown)"
   lz="$(dpkg-query -W -f='${Version}' libze1 2>/dev/null || echo unknown)"
-  echo "stack: backend=sycl llama.cpp=$pin compute-runtime=$cr level-zero=$lz kernel=$(uname -r) host=$(hostname) date=$(date -u +%FT%TZ) config=[ctx=$CTX np=1 b=2048 ub=512 mtp=$SLICE_MTP ngl=$SLICE_NGL port=$PORT]"
+  echo "stack: backend=sycl llama.cpp=$pin compute-runtime=$cr level-zero=$lz kernel=$(uname -r) host=$(hostname) date=$(date -u +%FT%TZ) config=[ctx=$CTX np=1 b=2048 ub=512 mtp=$SLICE_MTP ngl=$SLICE_NGL graph=${SLICE_GRAPH:-0} port=$PORT]"
 }
 
 print_cmd() {
@@ -153,6 +158,13 @@ wait_health() { # <timeout_s>
 do_serve() {
   mkdir -p "$OUT_DIR"
   maybe_setvars
+  # SLICE_GRAPH=1 -> SYCL graph capture/reuse (env-only knob; validation +
+  # evidence: docs/ENGINE-SLICE.md §4.1, results/2026-12-09-engine-op/).
+  # Exported here so the setsid-launched server inherits it; the server's
+  # startup env dump records the effective GGML_SYCL_ENABLE_GRAPH value.
+  if [ "${SLICE_GRAPH:-0}" = 1 ]; then
+    export GGML_SYCL_ENABLE_GRAPH=1
+  fi
   preflight || return 1
   local -a args
   mapfile -t args < <(build_args)
