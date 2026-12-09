@@ -1,0 +1,3 @@
+[2026-12-09T16:23:59Z] start pin=b12992-6-gc0589dc8c kernel=7.0.0-48-generic probe=5.29s profile=serving-dev url=http://127.0.0.1:8120 slotdir=~/arc-infer-serving/slots
+[2026-12-09T16:24:29Z] slot round-trip: save_bytes=143600912 gone_after_erase=no restore_bytes=143600912
+[2026-12-09T16:24:36Z] slot_verify done rc=1 elapsed=0min — contract FAILED — inspect out/

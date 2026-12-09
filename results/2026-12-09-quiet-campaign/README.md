@@ -49,6 +49,20 @@ Raw evidence: `raw/quiet20261209/` (original) + `raw/quiet20261209r/` (resume)
    identical both eras → excluded). Next = stock-pin rebuild probe (build
    axis) — engine-work batch. First probe attempt was burned by a
    serving_dev.sh profile-positional trap → fixed PR #42 (834234b) (§6.6).
+6. **Engine-work batch (same session, post-campaign)**: bisect step 2
+   (build axis) — stock 12-08 pin (0570c9701) rebuilt + probed under the
+   identical slice-parity protocol: run1 **PASS 3/3 identical**, confirm
+   run2 **DIVERGED 3/3** (same protocol/window class, 10 min apart) →
+   **stock determinism is INTERMITTENT on tonight's machine; the patched
+   tree diverged in EVERY observation (2 configs × 3/3). The series raises
+   divergence to 100% but the build axis is NOT cleanly decisive — the
+   fp/race-class framing is revived** (§6.7, incl. the confirm-driven
+   revision of the initial verdict). Graph-claim re-measure: **−1.1%
+   VERDICT-GRADE (drift 0.0%) → the 12-08 "+10-15%" claim does NOT
+   reproduce; graph capture is neutral on all three paths; KEEP-OFF fully
+   solidified** (§6.8). Slot-state contract **live-VERIFIED** against a
+   serving-dev server incl. negative controls — **handoff step 7 closed**
+   (§6.9).
 
 ## 1. Stack stamps
 
@@ -264,6 +278,7 @@ Determinism matrix (all cells to date):
 | serving-dev (graphs-on) | contended 12-09 | on | diverged (token-10 class) | engine-op §A.i |
 | **serving-dev (graphs-on)** | **quiet 12-09** | **on** | **diverged 3/3 distinct** | **this record §6.5** |
 | **slice-parity** | **quiet 12-09** | **on** | **diverged 3/3 distinct** | **bisect step 1, §6.6** |
+| **stock 0570c9701 + slice-parity** | **quiet 12-09** | **on** | **PASS run1 / DIVERGED run2 — INTERMITTENT** | **bisect step 2 + confirm, §6.7** |
 | slice | quiet 12-08 | off | PASS | 12-08 isolation |
 
 Reading: window is ruled out as the sole factor (12-08 slice-parity MTP-on
@@ -321,9 +336,124 @@ bundle for the next session's phase batch):
    the non-obvious suspects — the env-gated-off fused-router op is excluded
    by construction). DIVERGE → kernel/machine axis (kernel bisect or accept
    as environment with the MTP-off determinism contract).
+   **→ EXECUTED same session: PASS. Result + scope note: §6.7.**
 2. Only if the build axis clears: per-flag serving-dev ablation (graphs-off
    first) to complete the config-side map — deprioritized by step 1's
    bundle-level ruling.
+
+### 6.7 Bisect step 2 — build axis: stock pin PASSES → the series is causal
+
+Build: stock worktree `~/llama.cpp_stockpin` @ **0570c9701** (the 12-08
+slice-verification pin = b12992 + docs-only commit; the BASE of the
+5-patch series), recipe reproduced from the mainline build (Release +
+icx/icpx + GGML_SYCL/F16/DNN; GRAPH/HOST_MEM_FALLBACK/LZ/XMX = tree
+defaults), **49 min**, binary `v1.1.1-16-g0570c9701` (watcher-stamped).
+
+Probe: `bisect_build_axis_20261209` (16:14-16:18Z; QUIET window — probes
+5.28-5.65 s; slice-parity profile + `BIN=` stock override; fixture sha
+bb6b5357…; :8100 port gate; worktree HEAD verified at start).
+
+**Run1 verdict: determinism PASS — 3/3 token-identical (n=64, sha256
+201b79a06e3863c8…), det.json stamped 16:18:31Z** — vs the patched tree's
+3/3-DIVERGED on the identical config/protocol/window class (§6.5
+serving-dev AND §6.6 slice-parity). The initial read was "series causal"
+(PASS+quiet cell).
+
+**Confirm re-run (run2, 16:24-16:28Z — same script/protocol/BIN stamp/
+window class, probes 5.23-5.32 s): runs 3/3 OK but DIVERGED — 3 distinct
+token-shas.** The confirmation REVERSED the initial verdict.
+
+**Revised conclusion: stock determinism is INTERMITTENT on tonight's
+machine (1 PASS + 1 DIVERGED, ten minutes apart, same protocol); the
+patched tree diverged in EVERY observation tonight (2 configs × 3/3,
+2 sessions). The series raises divergence to 100% of observations —
+directional, build-axis-relevant — but the build axis is NOT cleanly
+decisive: stock also diverges here, so the fp/race-class framing
+(ENGINE-SLICE caveat 2) is REVIVED, and the 12-08 stock PASS is no longer
+a stable anchor (it was real; it is not reproducible on demand).**
+Confounder note (unverified): run1 followed 49 min of idle GPU (the
+build); run2 followed burst-2 benches + slot-verify IO (143 MB
+save/restore) minutes earlier — prior-state effects on a race lottery are
+unmeasured; both runs sat in the quiet probe band.
+
+Product answer available NOW (does not wait for the bisect): treat
+MTP-on greedy determinism as BEST-EFFORT on this stack; determinism-
+sensitive consumers (replay, A/B replay gates) go **MTP-off** — the 12-08
+MTP-off isolation PASS remains the only stable PASS cell in the matrix.
+
+Scope note: the series is env-gated OFF by default (GGML_ROUTER_FUSED
+unset in all of tonight's server runs) — any build contribution rides on
+the tree delta ITSELF with the op disabled (op registration /
+gated-emission restructure / guards), not on fused-kernel execution.
+
+**Revised next-steps** (the per-patch bisect got heavier, not lighter):
+(1) per-patch bisect is only meaningful with REPEATED probes per build
+state (n≥2-3 gated sessions each — single probes cannot separate a
+probability shift from the lottery tonight's data exposes); cost = 5 ×
+(49-min build + gated probes) — schedule as a dedicated campaign, not a
+probe; top source suspect remains 55bee63c5 (gated emission restructure
+— can change cgraph structure even with the op off). (2) OR skip the
+bisect and adopt the product answer above (MTP-off for determinism-
+sensitive serving) — the bisect then becomes a curiosity, not a gate.
+User decision pending.
+
+Probe-hygiene notes (kept for the record): (a) this probe's slot
+round-trip answered **501 NOT_SUPPORTED by design** — slice-parity carries
+no `--slot-save-path` (post_slots:5853); the contract verification moved
+to a dedicated serving-dev probe (§6.9), it is not a contract failure;
+(b) serving_dev.sh's stack stamp prints the MAINLINE tree pin even under
+a `BIN=` override — authoritative stock provenance = the BIN stamp line +
+worktree HEAD + binary `--version` (all three captured in env_stamp.txt).
+
+### 6.8 Graph-claim re-measure — REFUTED on the recovered host (verdict-grade)
+
+`scripts/graph_perf_ab.sh` (new; structure+gates cloned from the
+gate-fixed fused_perf_ab.sh, knob swapped to GGML_SYCL_ENABLE_GRAPH):
+tg128 A-B-A 0/1/0, REPS=3, UD part-1, mainline build (pin stamped in the
+run header), 16:20-16:23Z, quiet throughout (probes 5.27-5.58 s):
+
+| arm | knob | tg128 t/s |
+|---|---|---|
+| graph0-1 (ctrl) | 0 | 42.46 ± 1.99 |
+| graph1-1 | 1 | 41.99 ± 3.97 |
+| graph0-2 (ctrl) | 0 | 42.44 ± 2.10 |
+
+mean_ctrl 42.45, **drift 0.0%, graph_ratio −1.1% => VERDICT-GRADE**
+(gates: controls ≥ 15 ✓, drift ≤ 10 ✓). Raw: `raw/graph_ab_20261209/`.
+
+**The 12-08 claim (+10.2-15.5% bench-path, quiet A-B-A) does NOT
+reproduce.** With tonight's serving-side +1.29% (§6.3) and VAL-bench
+−0.3% (§6.4), graph capture is **neutral on all three measured paths** on
+the recovered host. The §6.4 tension flag is resolved: treat the 12-08
++10-15% as window-inflated (pre-recovery era; a dispatch-bound host
+amplifies it the same way contention amplified the fused-router in §4).
+**KEEP DEFAULT OFF is fully solidified; the bench-path flip rationale is
+withdrawn** (the 12-08 KERNEL-FUSION.md claim is annotated in place).
+
+### 6.9 Slot-state contract — LIVE-VERIFIED (handoff step 7 CLOSED)
+
+Probe `slot_verify_20261209` (16:22-16:24Z; **serving-dev** profile — the
+one that wires `--slot-save-path`; mainline build; quiet window). The
+PR #44 contract (action = query param, filename = JSON body) exercised
+live, with negative controls:
+
+| call | response | verdict |
+|---|---|---|
+| `POST /slots/0?action=save` + body `{"filename":…}` | `n_written=143600912` (save_ms 98.9) | ✓ |
+| `POST /slots/0?action=erase` (no body) | `n_erased=23` | ✓ |
+| `POST /slots/0?action=restore` + body `{"filename":…}` | `n_restored=23` (n_read=143600912, restore_ms 134.1) | ✓ |
+| body-only `{"action":"save",…}` (the ORIGINAL bug shape) | 400 "Invalid action" | ✓ negative control |
+| `?action=bogus` | 400 "Invalid action" | ✓ negative control |
+
+**Contract semantics learned (corrects the first pass's wrong assertion):**
+erase clears the SLOT STATE (`n_erased`), it does NOT delete the disk
+file — the file must survive for restore to work. The probe's first run
+rc=1'd on a file-gone assertion that was semantically wrong while every
+API call had succeeded; the fixed script judges by RESPONSE FIELDS and
+the captured responses re-judge PASS (evidence JSONs are the artifacts;
+`raw/slot_verify_20261209/`). Handoff step 7 (SERVING.md §9 SSD state
+tier) is therefore VERIFIED — the serving-item engine-work list shrinks
+to the determinism bisect question (§6.7).
 
 ## 7. Reproduction (host-side)
 
@@ -341,7 +471,11 @@ cd ~/arc-infer-campaign && bash campaign_resume_20261209.sh    # or detached:
 ```
 
 Repo-side: `scripts/campaign_quiet20261209.sh` (original, invocation fixed),
-`scripts/campaign_resume_20261209.sh` (resume, + S4 stop-on-fail hardening).
+`scripts/campaign_resume_20261209.sh` (resume, + S4 stop-on-fail hardening),
+`scripts/graph_perf_ab.sh` (graph A-B-A re-measure, §6.8),
+`scripts/slot_verify_20261209.sh` (slot-contract probe, §6.9 — judges by
+response fields), `scripts/bisect_build_axis_20261209.sh` (build-axis
+determinism probe with the decision matrix in its header, §6.7).
 
 ## 8. Evidence index
 
@@ -363,15 +497,30 @@ raw/bisect_sliceparity_20261209/
                          bisect step-1 tree: out/ (det.json DIVERGED verdict,
                          serve.log profile stamp, env/graph gates) +
                          out_attempt1_porttrap/ (the :8120-vs-:8100 trap evidence)
+raw/bisect_build_axis_20261209_run1/
+                         build-axis probe run1 — stock PIN, determinism PASS
+                         3/3 identical (det.json sha 201b79a0…; env_stamp:
+                         BIN=stockpin + worktree HEAD + binary version)
+raw/bisect_build_axis_20261209/
+                         build-axis probe run2 (confirm) — stock, DIVERGED 3/3
+                         (the confirm-driven verdict revision, §6.7)
+raw/graph_ab_20261209/    graph A-B-A re-measure raw arms (§6.8: −1.1% refutation)
+raw/slot_verify_20261209/ slot-contract live verification: response JSONs
+                         (save/erase/restore + 2 negative controls), serve.log,
+                         chain stamps (§6.9)
 ```
 
-Zero FILL markers. UNMEASURED (explicit): build-axis determinism bisect
-(stock-pin rebuild probe — §6.6 next-step 1, engine-work batch); per-flag
-config ablation (deprioritized by §6.6); determinism divergence POSITIONS
-(harness records sha counts only); slot-state API contract re-derivation
-(§6.2 finding); decode-phase tok/J bracketing (whole-window convention
-used, raw archived); graph-claim re-measurement on the recovered host
-(12-08 UD-bench +10–15% — window-inflation suspect, §6.4); S4 cross-arm
-token stability (mtp-sample captures timing only).
+Zero FILL markers. UNMEASURED (explicit): per-patch series bisect (which
+of the 5 patches shifts divergence probability — §6.7, needs repeated
+probes per state); stock determinism STABILITY (n≥2 sessions per build
+state — run1/run2 exposed the lottery); prior-state confounder (idle-GPU
+vs post-workload probe conditions, §6.7); per-flag config ablation
+(deprioritized by §6.6); determinism divergence POSITIONS (harness records
+sha counts only); decode-phase tok/J bracketing (whole-window convention
+used, raw archived); S4 cross-arm token stability (mtp-sample captures
+timing only). RESOLVED since first writing: build-axis bisect → §6.7
+(revised: intermittent stock / systematic patched, confirm-driven);
+graph-claim re-measure → §6.8 (refuted, verdict-grade); slot-state
+contract → derived + merged PR #44 + LIVE-VERIFIED §6.9.
 
 — parent (coordinator), 2026-12-09

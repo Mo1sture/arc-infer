@@ -1,0 +1,2 @@
+stack: backend=sycl llama.cpp=b12992-6-gc0589dc8c compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-48-generic host=ubuntuai date=2026-12-09T16:27:55Z config=[profile=slice-parity serving-dev-launch]
+BIN=~/llama.cpp_stockpin/build-sycl/bin stockpin=0570c9701
