@@ -1,0 +1,14 @@
+[2026-12-09T19:28:23Z] S5 start model=~/models/converter/tier1/Qwen4-35B-A3B-CONV-Q2_K-00001-of-00002.gguf ngl=99
+[2026-12-09T19:28:28Z] health probe real=5.12s -> window=quiet
+[2026-12-09T19:28:28Z] L: load test (llama-cli 2-token gen, -ngl 99)
+[2026-12-09T19:28:58Z] L rc=0 (arm ngl=99)
+[2026-12-09T19:28:58Z] B: bench arm conv (-ngl 99 -fa 1 -p 512 -n 128 -r 1)
+[2026-12-09T19:29:31Z] B:conv rc=0
+[2026-12-09T19:29:31Z] B: bench arm ud (-ngl 99 -fa 1 -p 512 -n 128 -r 1)
+[2026-12-09T19:30:02Z] B:ud rc=0
+[2026-12-09T19:30:02Z] P: ppl arm conv (-ngl 0 -fa off -ot per_layer_token_embd=CPU --chunks 2 -c 512 -b 512)
+[2026-12-09T19:30:53Z] P:conv rc=0 0.30.976.324 I perplexity: 21.89 seconds per pass - ETA 0.72 minutes
+0.48.809.911 I Final estimate: PPL = 1.2379 +/- 0.04587
+[2026-12-09T19:30:53Z] P: ppl arm ud (-ngl 0 -fa off -ot per_layer_token_embd=CPU --chunks 2 -c 512 -b 512)
+[2026-12-09T19:31:38Z] P:ud rc=0 0.28.640.853 I perplexity: 20.06 seconds per pass - ETA 0.67 minutes
+0.41.726.748 I Final estimate: PPL = 1.1032 +/- 0.02430

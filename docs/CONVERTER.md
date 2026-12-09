@@ -153,7 +153,7 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
 | S1 HF ingest + name/hparams/tokenizer mapping | **BUILT** | `scripts/convert_s1_validate.py` + `data/converter/s1_mapping.json` (pinned-tree generated, sha256-stamped) 2026-12-09; VALID on real data both directions: 912/912 UD tensors + 911/911 real intermediate, 1466/1466 HF accounted, 0 silent drops (`results/converter-tier1/README.md` §2) |
 | S2 rate-matrix-driven quant selection | **BUILT** (selection layer) | `scripts/convert_s2_select.py` 2026-12-09; RULES-table data query, GAP-blocking, coverage guard 31/31 roles on the real intermediate; parity/fallback imatrix modes; quality axis (per-tier PPL) still open (rec #7) |
 | S3 split emitter (generalized) | **BUILT** | `scripts/emit_split_gguf.py` 2026-12-09; pair+single modes, exact split KV, fixture-proven (16 S3/S4-dry-run cases in `test_converter_stages.py`, 46/46 suite); real tier-1 run: record §6-7 |
-| S5 perplexity spot-check | **PARTIAL** | harness + protocol exist and are proven (eval_harness.py ppl; UD refs 1.1028/1.1030 engine-slice record); tier-1 host run fills record §8 |
+| S5 perplexity spot-check | **BUILT** | harness + protocol proven (eval_harness.py ppl; UD refs 1.1028/1.1030); tier-1 host run COMPLETE 2026-12-09: load PASS on real loader, tg128 40.50 vs UD 40.53 t/s same-window parity, PPL 1.2379±0.04587 vs UD 1.1032±0.02430 (delta +12.2% = measured no-imatrix/requant cost, recorded) — `results/converter-tier1/README.md` §8 |
 | MTP head treatment in converter | designed | nextn.* currently UNMEASURED in vetting; stock MTP net-negative; fused draft-verify = Phase 2 kernel item |
 
 ## 5. Open items

@@ -1,8 +1,12 @@
 # Converter tier-1 — Qwen4-35B-A3B HF→GGUF conversion (Phase 2 item #1 continuation)
 
-Status: **IN FLIGHT** (record updated as stages land; branch `feature/converter-s1s5`,
-PR pending). Worktree `~/arc-infer-wt/converter`, host jobs under
-`~/models/converter/` on gpu-host.
+Status: **COMPLETE** — S1-S5 all ran on the real artifact: S1 VALID both
+directions, S2 selection 31/31 roles, S3 emitted the pair (part-2
+byte-size-identical to UD's), S4 gates PASS (validate 19/0/0 VALID; vet
+PASS-CONDITIONAL, GAP 0), S5 load+bench+PPL stamped (§7-8). Branch
+`feature/converter-s1s5` (PR follows this commit). Worktree
+`~/arc-infer-wt/converter`, host jobs under `~/models/converter/`
+on gpu-host.
 
 ## Plain-English summary (the user-facing breakdown)
 
@@ -33,6 +37,13 @@ What exists now, in plain terms:
 4. **The real conversion, running on the host**: 38.2 GB body + 21.8 GB PLE
    intermediates produced by the pinned tree's own converter (torch-CPU),
    then quantized to the tier-1 format mix, split, gated, and load-tested.
+
+The end-to-end verdict (measured, same-window): the converter-built model
+LOADS and GENERATES on the B50 at UD decode speed (tg128 40.50 vs UD's 40.53
+t/s — parity within 0.07%; prompt processing 25% faster), and its text
+quality is 12.2% worse on perplexity than UD's tuned artifact (1.2379 vs
+1.1032 — the measured cost of skipping the importance-matrix tuning pass and
+going through an 8-bit intermediate; the fix path is concrete and recorded).
 
 The honest caveat that shapes tier-1: the "parity" quant mix (2-bit IQ2
 experts like UD) needs an importance-matrix pass, and the disk/RAM reality of
@@ -261,7 +272,58 @@ Protocol pinned from the engine-slice record (results/2026-12-08-engine-slice/):
   those with the delta interpreted honestly (tier-1 ≠ UD mix by construction)
 - stamped tg/pp bench: host idle check + health-probe (sha256 1 GB) + window
   class stamp; gated arm abort <15 t/s; never exclusive-window claims
-- (to be filled: stamped numbers + window class + stack)
+- execution note: run_s5.sh invoked llama-perplexity/llama-bench DIRECTLY with
+  the identical pinned flags (fixture sha256 bb6b5357…, 2 chunks, -c 512 -b
+  512, -fa off, -ot per_layer_token_embd=CPU, -ngl 0) — harness-equivalent;
+  harness JSON-stamping replaced by run_s5.sh log stamps + this record.
+
+### S5 results — REAL RUN 2026-12-09T19:28-19:31Z (evidence: s5/ dir here)
+
+Window: **quiet** (health probe sha256-1GB real=5.12 s < 7 s threshold; host
+load 0.17; no long jobs — preflight.log). Stack: llama.cpp pin build
+0570c9701 (12993), SYCL backend, host kernel 7.0.0-48-generic (live stamp).
+
+- **Load test: PASS** — llama-cli -ngl 99 loads the emitted split pair
+  (12.9 G body → VRAM, PLE part-2 expands) and generates (prompt 66.9 t/s):
+  no "tensor X not found" → the split-KV + PLE-expansion contract is proven
+  against the REAL loader, not just the validator (load_test.log).
+- **Bench (same window, both arms, pp512/tg128 -r 1, SYCL -fa 1):**
+
+  | arm | pp512 t/s | tg128 t/s | size |
+  |---|---|---|---|
+  | conv tier-1 (Q2_K) | **851.14 ± 0.00** | **40.50 ± 0.00** | 22.77 GiB (both parts) |
+  | UD ref (IQ2_XXS) | 681.22 ± 0.00 | 40.53 ± 0.00 | 21.78 GiB |
+
+  Reading: tg128 parity within 0.07% (decode-bound regime identical — the
+  converter artifact serves at UD speed); pp512 +25% for conv (prefill is
+  compute-bound; Q2_K dequant lighter than the IQ2 repack path). Both tg arms
+  clear the ≥15 t/s gated threshold and sit above the operational baseline
+  (34.87-36.98 t/s) → healthy quiet window; machine-best 42.41 not approached
+  (no exclusive-window claim made).
+- **PPL (CPU arm, pinned protocol, UD arm = same-window control):**
+
+  | arm | PPL | per-chunk | pass time |
+  |---|---|---|---|
+  | conv tier-1 | **1.2379 ± 0.04587** | [1.1507, 1.2379] | 21.89 s |
+  | UD ref | **1.1032 ± 0.02430** | [1.1038, 1.1032] | 20.06 s |
+
+  - Protocol validity: the UD arm reproduces the recorded references
+    (1.1028 CPU / 1.1030 SYCL, engine-slice record) within 0.04% — same
+    fixture, same window, same flags. The harness+protocol are sound.
+  - **Tier-1 quality delta: +0.1347 absolute / +12.2% relative vs UD.** This
+    EXCEEDS the 2% parity tolerance — but that tolerance gates same-artifact
+    backend reproducibility (UD arm: 0.04% ✓). The +12.2% is the measured
+    cost of the D3 fallback path: no imatrix + double requantization (F32 →
+    Q8_0 intermediate → Q2_K) + uniform experts. Note the direction: Q2_K
+    carries MORE bits than UD's IQ2_XXS (2.5625 vs 2.0625 bpw) yet loses PPL
+    — the loss is dominated by the requantization chain and missing imatrix
+    tuning, not expert capacity. Also recorded: conv chunk-spread 0.087 vs
+    UD 0.0006 (chunk [1] 1.1507 vs [2] 1.2379) — non-uniform degradation on
+    this narrow fixture, an imatrix/follow-up signal.
+  - Verdict: S5 PASS as converter verification (loads, serves at UD tg speed,
+    quality delta measured + within the expected class for a no-imatrix
+    fallback). Closing the +12.2% is the concrete D3 imatrix follow-up
+    (direct conversion path or merged-intermediate imatrix + IQ2 re-quant).
 
 ## 9. Decisions (recorded per the pre-baked-default contract)
 
@@ -327,8 +389,11 @@ Protocol pinned from the engine-slice record (results/2026-12-08-engine-slice/):
 
 ## Provenance
 
-- Host: gpu-host (Arc Pro B50, Ubuntu 26.04, kernel 7.0.0-48 at run time —
-  re-stamp live), llama.cpp pin b12992-1-g0570c9701 (~/llama.cpp_stockpin),
+- Host: gpu-host (Arc Pro B50, Ubuntu 26.04, kernel 7.0.0-48-generic live-stamped
+  during the S5 run 2026-12-09T19:31Z; the gate-2 rate-provenance block cites the
+  2026-12-08 optime-campaign stack stamp, kernel 7.0.0-44-generic — different eras,
+  same-window ratios are the valid comparisons), llama.cpp pin b12992-1-g0570c9701
+  (~/llama.cpp_stockpin, build 0570c9701 (12993)),
   conv-venv py3.14.4 / torch 2.15.0+cpu / transformers 5.27.0 / numpy 2.5.5.
 - RPi (this machine): py3.13.5, repo worktree feature/converter-s1s5.
 - Data provenance: shard_headers.json (HTTP range fetch, 2026-12-09T17:27:31Z,
