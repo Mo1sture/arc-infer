@@ -209,18 +209,27 @@ plain-ADD abort above does not fire under the filter):
   skipped-by-default = suite's own verdict line), 3670 test OK lines,
   **0 FAIL**; IQ2 coverage present (199 iq2_xxs-family test lines, 1310
   MUL_MAT_ID lines) — the patched-dot family is covered by this filter.
-- post-patch (tree libs): PENDING — must reproduce PASS/0-FAIL (chain S3).
+- post-patch (tree libs, MEASURED — chain S3, raw/tbo-post-filtered.log,
+  completed 2026-12-09T22:15:43Z, rc=0): **PASS — identical to baseline**
+  ("Backend SYCL0: OK" / "2/2 backends passed", OK=3670, **FAIL=0** —
+  same counts as the pre-patch run). NO regression in the patched-dot
+  op family (MUL_MAT_ID/MUL_MAT/ADD_ID incl. IQ2 coverage).
 
-### 3.3 E2E PPL spot-check
+### 3.3 E2E PPL spot-check — PASS (MEASURED — chain S4)
 
-PENDING — invocation mirrors engine-op S6 (eval_harness.py ppl, UD model,
-ctx=512 batch=512 chunks=2 ngl=99 fa=off) vs the recorded reference
-**PPL 1.1030 ± 0.02441** (~/arc-infer-engine-slice/records/ppl_sycl.json,
-2026-12-08T17:30Z; engine-op S6 measured 1.1037 on the engine-op tree — the
-1.1030-1.1037 band is the reference class, tol rel-delta 0.02). Scope note
-(stamped at result time): teacher-forced chunk forwards exercise the
-prefill/non-MMVQ paths; the patched DECODE dot is gated by §3.1 (bitwise) +
-§4 (E2E tg128) — PPL is the model-pipeline sanity gate, as specified.
+Invocation mirrors engine-op S6 exactly (eval_harness.py ppl, UD-IQ2_XXS
+model, ctx=512 batch=512 chunks=2 ngl=99 fa=off, timeout 1800):
+
+| quantity | value |
+|---|---|
+| post-patch PPL | **1.1034** (raw/ppl.json + ppl.md; stamp: pin b12992-7-g3f185857e, kernel 7.0.0-48-generic, CR 26.40.40196.15-1~26.04~ppa1, 2026-12-09T22:16:14Z) |
+| reference | 1.1030 ± 0.02441 (~/arc-infer-engine-slice/records/ppl_sycl.json, 2026-12-08T17:30Z; engine-op S6 band 1.1030-1.1037) |
+| rel_delta | **0.00036** (tol 0.02) → **PASS**; per-chunk worst rel delta 0.0004 (chunk 2) → PASS |
+
+Scope note (stamped, honest): teacher-forced chunk forwards exercise the
+prefill/non-MMVQ MUL_MAT_ID paths; the patched DECODE dot (MMVQ T=1) is
+gated by §3.1 (bitwise pre/post, 160/160) + §4 (E2E tg128) — PPL is the
+model-pipeline sanity gate as specified, not the decode-path gate.
 
 ## 4. E2E verdict-grade tg128 A-B-A + tok/J
 

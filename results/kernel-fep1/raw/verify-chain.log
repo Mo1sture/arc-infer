@@ -1,0 +1,32 @@
+chain start 2026-12-09T21:54:53Z; waiting for build-fep1.done (10s poll, 6h cap)
+build RC=0 detected at 2026-12-09T22:06:04Z; pin=b12992-7-g3f185857e head=3f185857e
+=== S1 post harness start 2026-12-09T22:06:05Z
+S1 rc=0 at 2026-12-09T22:07:14Z
+gate_up_iq2xxs   inst=40  compute_ms median: sycl=6.160 cpu=1.952  | vs-CPU: max_nmse=8.011e-05 max_abs=3.784e+00 max_rel=7.504e+02 (tol_nmse 5e-04) fails=0
+down_iq2xs       inst=40  compute_ms median: sycl=6.107 cpu=1.599  | vs-CPU: max_nmse=8.876e-05 max_abs=2.796e+00 max_rel=2.250e+03 (tol_nmse 5e-04) fails=0
+== VERDICT: PASS ==
+=== S2 bitwise compare start 2026-12-09T22:07:14Z
+S2 rc=0 at 2026-12-09T22:07:14Z
+pre_files=160 post_files=160 common=160
+bitwise_mismatches=0 missing=0 extra=0
+== bitwise pre/post gate: PASS (sycl dumps: the v3 restructure is value-preserving => identical; cpu dumps: backend untouched => identical)
+=== S3 filtered suite start 2026-12-09T22:07:14Z
+S3 rc=0 at 2026-12-09T22:15:43Z (exit code; FAIL-line diff vs pre-filtered done offline)
+=== S4 PPL start 2026-12-09T22:15:43Z
+S4 ppl rc=0 at 2026-12-09T22:16:14Z
+S4 compare rc=0 at 2026-12-09T22:16:15Z
+# engine_slice_compare — PASS
+
+- schema: 1.0
+- host: ubuntuai  date_utc: 2026-12-09T22:16:14Z
+- kernel: 7.0.0-48-generic
+- llama.cpp: b12992-7-g3f185857e
+- compute-runtime: 26.40.40196.15-1~26.04~ppa1
+
+PPL vs reference: a=~/arc-infer-fep1/ppl/ppl.json (1.1034) b=~/arc-infer-engine-slice/records/ppl_sycl.json (1.1030) rel=0.0004 tol=0.02 -> PASS
+
+| check | status | detail |
+|---|---|---|
+| ppl_delta | PASS | PPL a=1.1034 b=1.1030 rel_delta=0.0004 tol=0.02 `{"ppl_a": 1.1034, "ppl_b": 1.103, "rel_delta": 0.00036, "tol": 0.02}` |
+| per_chunk_delta | PASS | 2 shared chunks, worst rel delta 0.0004 at chunk 2 (tol 0.02) `{"worst_rel_delta": 0.00036, "worst_chunk": 2}` |
+CHAIN DONE 2026-12-09T22:16:15Z
