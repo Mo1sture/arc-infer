@@ -53,9 +53,10 @@ A GGUF-compatible artifact set that:
 **HF source CONFIRMED 2026-12-08 (user: "go with default proposal")**: official
 `Qwen/Qwen4-35B-A3B` (apache-2.0; the unsloth mirror carries the same weights;
 UD GGUF metadata: quantized_by=Unsloth of this family). 113.6 GB / 33
-safetensors shards, download running detached to `~/models/hf/Qwen4-35B-A3B/`
-(huggingface_hub snapshot_download — resume-capable, completion+verify markers,
-watcher). Disk: guest root expanded +256 GB this session (two +128 G rounds;
+safetensors shards, downloaded to `~/models/hf/Qwen4-35B-A3B/` and **VERIFIED COMPLETE
+2026-12-09T02:48Z** (33/33 safetensors, exact total 113,646,722,552 B;
+index cross-ref 0 missing; huggingface_hub snapshot_download — resume-capable,
+completion+verify markers, watcher). Disk: guest root expanded +256 GB this session (two +128 G rounds;
 `/` now 501 G, 271 G free at expansion) — **shards are KEPT after conversion**
 (multi-tier re-quant from one source → quality-axis enablement, §5 item 2).
 Original pending rationale, superseded: not on host + 32 G free meant no-fit.
@@ -142,12 +143,23 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
 
 ## 5. Open items
 
-1. **HF source weights** — IN FLIGHT (2026-12-08): official
-   `Qwen/Qwen4-35B-A3B` downloading to `~/models/hf/Qwen4-35B-A3B/`
-   (113.6 GB, resume-capable, verify markers + watcher; shard-KEEP policy).
-   Converter stays artifact-first (§2) until S1–S5 land. Disk-cleanup
-   candidates remain user-owned (GSQ-RCO-IQ2_S orphan part-1 13.4 GB;
-   ngram-BF16 40.9 GB) but are no longer blocking.
+1. **HF source weights** — **ON HOST, VERIFIED** (2026-12-09T02:48Z):
+   official `Qwen/Qwen4-35B-A3B` at `~/models/hf/Qwen4-35B-A3B/` — 33/33
+   safetensors, exact total 113,646,722,552 B (index cross-ref: 33 distinct
+   shards, 0 missing, metadata total_size match ±198 KB). Download history:
+   unauthenticated start (3.1 MB/s, throttled) → HF_TOKEN restart 2026-12-08
+   (~10 MB/s effective; remaining 83 GB in 2.3 h; full log
+   ~/models/hf-download.log). Shard-KEEP policy active (multi-tier re-quant
+   from one source). **S1 notes from the verified file set:** the tokenizer
+   is a CUSTOM tiktoken variant (tiktoken.model + encoding_qwen4.py +
+   README-tokenizer.md; NO tokenizer.json) — the GGUF tokenizer-KV mapping
+   must use the custom path; the checkpoint also carries vision/processor
+   components (preprocessor_config.json, qwen4_detector.py,
+   processing_qwen4.py) that the text-only converter excludes — observation
+   feeding decision #3 (vision) later. 11 GB of .cache/huggingface download
+   metadata sits alongside the shards (deletable when conversion needs the
+   space). Converter stays artifact-first (§2) until S1–S5 land. Disk-cleanup
+   candidates remain user-owned but are no longer blocking.
 2. **Quality axis** — per-tier perplexity unmeasured (rec #7); S2 selection
    and S5 verification both want it. Disk-unblocked 2026-12-08: with the HF
    source kept (113.6 GB), multi-tier re-quant from one source is feasible
