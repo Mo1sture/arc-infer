@@ -1,0 +1,20 @@
+{
+  "cell": "E3_invalid_response_format",
+  "expectation": "400 (invalid_argument, server-common.cpp:1543-1544)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "response_format": {
+      "type": "yaml"
+    }
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"response_format type must be one of \\\"text\\\", \\\"json_object\\\" or \\\"json_schema\\\", but got: yaml\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:20:55Z"
+}

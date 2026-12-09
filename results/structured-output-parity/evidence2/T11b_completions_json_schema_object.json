@@ -1,0 +1,23 @@
+{
+  "cell": "T11b_completions_json_schema_object",
+  "verdict": "PASS",
+  "detail": "status=200 content='{ \"country\" : \"France\" }' parsed={'country': 'France'}",
+  "request": {
+    "prompt": "The capital of France is",
+    "n_predict": 64,
+    "json_schema": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "country"
+      ]
+    }
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"text\":\"{ \\\"country\\\" : \\\"France\\\" }\",\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\"}],\"created\":1796847097,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"text_completion\",\"usage\":{\"completion_tokens\":13,\"prompt_tokens\":5,\"total_tokens\":18,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-0xxlJdP4AqvaTOgFFpW30hRQF7Z26T8y\",\"timings\":{\"cache_n\":0,\"prompt_n\":5,\"prompt_ms\":153.919,\"prompt_per_token_ms\":30.783800000000003,\"prompt_per_second\":32.48461853312456,\"predicted_n\":13,\"predicted_ms\":638.083,\"predicted_per_token_ms\":53.17358333333333,\"predicted_per_second\":18.806330837837713}}",
+  "utc": "2026-12-09T20:11:37Z"
+}

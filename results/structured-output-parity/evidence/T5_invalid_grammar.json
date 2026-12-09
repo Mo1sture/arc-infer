@@ -1,0 +1,19 @@
+{
+  "cell": "T5_invalid_grammar",
+  "verdict": "RECORDED",
+  "detail": "status=400 body='{\"error\":{\"code\":400,\"message\":\"Failed to initialize samplers: failed to parse grammar\",\"type\":\"invalid_request_error\"}}'",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "stream": false,
+    "n_predict": 128,
+    "grammar": "root: [unclosed"
+  },
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"Failed to initialize samplers: failed to parse grammar\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:06:04Z"
+}

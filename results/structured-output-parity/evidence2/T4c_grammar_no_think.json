@@ -1,0 +1,19 @@
+{
+  "cell": "T4c_grammar_no_think",
+  "verdict": "PASS",
+  "detail": "status=200 content='yes' in_choices=True reasoning=''",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Is the sky blue? Answer with exactly one word."
+      }
+    ],
+    "n_predict": 48,
+    "grammar": "root ::= \"yes\" | \"no\"",
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"yes\"}}],\"created\":1796847086,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":2,\"prompt_tokens\":34,\"total_tokens\":36,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-LmKHn1k5nTmM2ACMvSUMJ0aSe5u7if74\",\"timings\":{\"cache_n\":0,\"prompt_n\":34,\"prompt_ms\":353.387,\"prompt_per_token_ms\":10.393735294117647,\"prompt_per_second\":96.21180179236927,\"predicted_n\":2,\"predicted_ms\":41.833,\"predicted_per_token_ms\":41.833,\"predicted_per_second\":23.904572944804343}}",
+  "utc": "2026-12-09T20:11:26Z"
+}

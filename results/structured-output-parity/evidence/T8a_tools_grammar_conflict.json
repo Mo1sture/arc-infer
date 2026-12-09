@@ -1,0 +1,40 @@
+{
+  "cell": "T8a_tools_grammar_conflict",
+  "verdict": "RECORDED",
+  "detail": "status=400 body='{\"error\":{\"code\":400,\"message\":\"Cannot use custom grammar constraints with tools.\",\"type\":\"invalid_request_error\"}}'",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the weather in Paris right now? Use the tool if needed."
+      }
+    ],
+    "stream": false,
+    "n_predict": 128,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "City name"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      }
+    ],
+    "grammar": "root:\n  \"yes\"\n| \"no\"\n"
+  },
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"Cannot use custom grammar constraints with tools.\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:06:09Z"
+}

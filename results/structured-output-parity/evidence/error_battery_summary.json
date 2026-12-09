@@ -1,0 +1,16 @@
+{
+  "probe_utc": "2026-12-09T20:20:56Z",
+  "base": "http://127.0.0.1:8099",
+  "cells": {
+    "E1_schema_andGrammar_both": 500,
+    "E2_invalid_tool_choice": 400,
+    "E3_invalid_response_format": 400,
+    "E4_unknown_forced_tool": 400,
+    "E5_logprobs_tools_stream": 400,
+    "E6_ref_and_type_array": 200,
+    "E7_external_ref": 500,
+    "E8_deep_nesting": 400,
+    "E9_left_recursion_grammar": 400,
+    "E10_tools_not_array": 500
+  }
+}

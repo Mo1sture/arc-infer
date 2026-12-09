@@ -1,0 +1,19 @@
+{
+  "probe_utc": "2026-12-09T20:11:39Z",
+  "base": "http://127.0.0.1:8099",
+  "cells": {
+    "T4b_grammar_coloncoloneq": "PASS",
+    "T4c_grammar_no_think": "PASS",
+    "T9b_regex_pattern_no_think": "PASS",
+    "T9c_unanchored_pattern": "RECORDED",
+    "T9d_invalid_pattern": "RECORDED",
+    "T10b_tool_choice_required_no_think": "FAIL",
+    "T15_tool_choice_object": "PASS",
+    "T11b_completions_json_schema_object": "PASS",
+    "T12_enum_literal_choices": "PASS",
+    "T13_stream_tool_deltas": "PASS"
+  },
+  "n_pass": 7,
+  "n_fail": 1,
+  "n_recorded": 2
+}

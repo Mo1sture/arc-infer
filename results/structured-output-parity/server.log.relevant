@@ -1,0 +1,30 @@
+1.49.383.270 W srv    operator(): got exception: {"error":{"code":500,"message":"JSON schema error at #/properties/x: unrecognized type not_a_real_type","type":"server_error"}}
+parse: error parsing grammar: expecting ::= at :
+1.49.438.706 E failed to parse grammar
+1.49.438.738 E srv    send_error: task id = 155, error: Failed to initialize samplers: failed to parse grammar
+parse: error parsing grammar: expecting ::= at : [unclosed
+1.49.441.760 E failed to parse grammar
+1.49.441.780 E srv    send_error: task id = 157, error: Failed to initialize samplers: failed to parse grammar
+1.54.385.674 W srv    operator(): got exception: {"error":{"code":400,"message":"Cannot use custom grammar constraints with tools.","type":"invalid_request_error"}}
+1.54.386.708 W srv    operator(): got exception: {"error":{"code":400,"message":"Cannot use response_format or json_schema with tools.","type":"invalid_request_error"}}
+parse: error parsing grammar: expecting ::= at : "yes" | "no"
+4.06.497.643 E failed to parse grammar
+4.06.497.674 E srv    send_error: task id = 563, error: Failed to initialize samplers: failed to parse grammar
+parse: error parsing grammar: expecting ::= at : [ "yes" | "no" ]
+4.06.510.844 E failed to parse grammar
+4.06.510.870 E srv    send_error: task id = 565, error: Failed to initialize samplers: failed to parse grammar
+parse: error parsing grammar: expecting ::= at :
+4.11.524.065 E failed to parse grammar
+4.11.524.087 E srv    send_error: task id = 567, error: Failed to initialize samplers: failed to parse grammar
+parse: error parsing grammar: expecting ::= at : "yes" | "no"
+4.11.525.927 E failed to parse grammar
+4.11.525.948 E srv    send_error: task id = 569, error: Failed to initialize samplers: failed to parse grammar
+parse: error parsing grammar: expecting ::= at : "yes"|"no"
+4.11.527.530 E failed to parse grammar
+4.11.527.550 E srv    send_error: task id = 571, error: Failed to initialize samplers: failed to parse grammar
+WARNING: JSON schema conversion was incomplete: pattern ABC is not supported (not anchored with '^' and '$'), accepting any string
+7.12.054.977 W srv    operator(): got exception: {"error":{"code":400,"message":"JSON schema conversion failed:\nInvalid pattern ^(ABC$: unbalanced parentheses","type":"invalid_request_error"}}
+10.18.205.411 W srv    operator(): got exception: {"error":{"code":500,"message":"Cannot use both json_schema and grammar","type":"server_error"}}
+10.18.206.575 W srv    operator(): got exception: {"error":{"code":400,"message":"Invalid tool_choice: \"maybe\"","type":"invalid_request_error"}}
+10.18.207.191 W srv    operator(): got exception: {"error":{"code":400,"message":"response_format type must be one of \"text\", \"json_object\" or \"json_schema\", but got: yaml","type":"invalid_request_error"}}
+10.18.207.772 W srv    operator(): got exception: {"error":{"code":400,"message":"tool_choice function name must match exactly one supplied tool: g","type":"invalid_request_error"}}

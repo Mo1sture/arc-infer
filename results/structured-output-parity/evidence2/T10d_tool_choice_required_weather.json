@@ -1,0 +1,40 @@
+{
+  "cell": "T10d_tool_choice_required_weather",
+  "verdict": "PASS",
+  "detail": "status=200 finish=tool_calls tc=True tokens=37 secs=1.0 content_head=\"I'll check the current weather in Paris for you.\"",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the weather in Paris right now?"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "n_predict": 512,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"tool_calls\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I'll check the current weather in Paris for you.\",\"tool_calls\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"},\"id\":\"XjDqQniklyZKYqNZv5MQsv6rawCIcqtN\"}]}}],\"created\":1796847580,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":37,\"prompt_tokens\":177,\"total_tokens\":214,\"prompt_tokens_details\":{\"cached_tokens\":173}},\"id\":\"chatcmpl-klXNKdiGebvsEGfJvym5JexaxMStJCJI\",\"timings\":{\"cache_n\":173,\"prompt_n\":4,\"prompt_ms\":129.622,\"prompt_per_token_ms\":32.4055,\"prompt_per_second\":30.858959127308633,\"predicted_n\":37,\"predicted_ms\":894.368,\"predicted_per_token_ms\":24.843555555555557,\"predicted_per_second\":40.25188736627428}}",
+  "utc": "2026-12-09T20:19:40Z",
+  "note": "required + weather-inducing prompt: distinguishes soft enforcement (content-first allowed, tool call eventually emitted) from hard enforcement (tool call forced first)"
+}

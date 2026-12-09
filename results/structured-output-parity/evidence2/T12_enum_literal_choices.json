@@ -1,0 +1,40 @@
+{
+  "cell": "T12_enum_literal_choices",
+  "verdict": "PASS",
+  "detail": "status=200 mood='happy' in_enum=True",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "How are you? Answer in JSON."
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "mood": {
+              "type": "string",
+              "enum": [
+                "happy",
+                "sad"
+              ]
+            }
+          },
+          "required": [
+            "mood"
+          ],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    },
+    "n_predict": 128,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"mood\\\": \\\"happy\\\"\\n}\"}}],\"created\":1796847098,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":13,\"prompt_tokens\":31,\"total_tokens\":44,\"prompt_tokens_details\":{\"cached_tokens\":13}},\"id\":\"chatcmpl-r1JMVl44sNY9CtzmgqiTN8pqRUbAbkmu\",\"timings\":{\"cache_n\":13,\"prompt_n\":18,\"prompt_ms\":321.911,\"prompt_per_token_ms\":17.883944444444445,\"prompt_per_second\":55.91607618254735,\"predicted_n\":13,\"predicted_ms\":397.325,\"predicted_per_token_ms\":33.110416666666666,\"predicted_per_second\":30.201975712577866}}",
+  "utc": "2026-12-09T20:11:38Z"
+}

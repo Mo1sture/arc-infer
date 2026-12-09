@@ -1,0 +1,37 @@
+{
+  "cell": "T9b_regex_pattern_no_think",
+  "verdict": "PASS",
+  "detail": "status=200 code='ZQX' matches=***",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Invent a 3-letter uppercase airport-style code. Reply with JSON only."
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    },
+    "n_predict": 256,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"code\\\": \\\"ZQX\\\"}\"}}],\"created\":1796847086,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":9,\"prompt_tokens\":39,\"total_tokens\":48,\"prompt_tokens_details\":{\"cached_tokens\":13}},\"id\":\"chatcmpl-BfG86G9vOGLsuufaeJOjMhJqTPjmkLaJ\",\"timings\":{\"cache_n\":13,\"prompt_n\":26,\"prompt_ms\":305.023,\"prompt_per_token_ms\":11.731653846153847,\"prompt_per_second\":85.23947374460286,\"predicted_n\":9,\"predicted_ms\":216.14000000000001,\"predicted_per_token_ms\":27.017500000000002,\"predicted_per_second\":37.01304709910243}}",
+  "utc": "2026-12-09T20:11:26Z"
+}

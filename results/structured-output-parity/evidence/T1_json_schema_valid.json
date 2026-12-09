@@ -1,0 +1,49 @@
+{
+  "cell": "T1_json_schema_valid",
+  "verdict": "PASS",
+  "detail": "status=200 parsed_keys=['city', 'condition', 'temp_c'] errs=none content='{\\n  \"city\": \"Paris\",\\n  \"temp_c\": 18,\\n  \"condition\": \"cloudy\"\\n}'",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Reply with the weather for Paris as JSON. Be brief."
+      }
+    ],
+    "stream": false,
+    "n_predict": 128,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            },
+            "temp_c": {
+              "type": "number"
+            },
+            "condition": {
+              "type": "string",
+              "enum": [
+                "sunny",
+                "cloudy",
+                "rainy"
+              ]
+            }
+          },
+          "required": [
+            "city",
+            "temp_c",
+            "condition"
+          ],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    }
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"city\\\": \\\"Paris\\\",\\n  \\\"temp_c\\\": 18,\\n  \\\"condition\\\": \\\"cloudy\\\"\\n}\",\"reasoning_content\":\"The user asks for weather in Paris as JSON. I don't have real-time data access. I should be brief and note that I can't provide live data, but give a plausible JSON structure. Best approach: be honest \u2014 I can't fetch live weather \u2014 but provide a JSON with a note. Keep it brief.\\n\\nI'll give a JSON with an error/note field.\"}}],\"created\":1796846763,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":110,\"prompt_tokens\":34,\"total_tokens\":144,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-l8KnqAgexMgnorfuDKKTnuSazYvBAxQF\",\"timings\":{\"cache_n\":0,\"prompt_n\":34,\"prompt_ms\":417.939,\"prompt_per_token_ms\":12.292323529411766,\"prompt_per_second\":81.35158480065272,\"predicted_n\":110,\"predicted_ms\":3805.1420000000003,\"predicted_per_token_ms\":34.90955963302753,\"predicted_per_second\":28.645448711243887}}",
+  "utc": "2026-12-09T20:06:03Z"
+}
