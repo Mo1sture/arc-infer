@@ -222,7 +222,15 @@ def main(argv=None):
     ap.add_argument("--matrix-src", default=DEF_UD)
     ap.add_argument("--from-gguf", default=None,
                     help="parse this GGUF header as the matrix source instead "
-                         "(e.g. the Q8_0 intermediate)")
+                         "(e.g. the Q8_0 intermediate — target types then come "
+                         "from the intermediate's own dominant types; prefer "
+                         "--coverage-from-gguf for the pipeline use case)")
+    ap.add_argument("--coverage-from-gguf", default=None,
+                    help="PIPELINE MODE: selection/targets still come from the "
+                         "UD matrix, but the coverage guard is checked against "
+                         "this real GGUF's tensor list (every quantizable role "
+                         "in the real artifact must have an override line; "
+                         "role-set deltas vs the matrix are reported)")
     ap.add_argument("--imatrix-mode", choices=("parity", "fallback"), default="parity")
     ap.add_argument("--out-types", default=None)
     ap.add_argument("--out-manifest", default=None)
@@ -236,6 +244,25 @@ def main(argv=None):
     uncovered, matched_by, compiled = coverage_check(matrix, sel, by_name)
     rows, blocking = vet_query(matrix, sel, matched_by)
 
+    # pipeline coverage guard: check the emitted lines against a REAL artifact's
+    # tensor list (the Q8_0 intermediate) — selection/targets unchanged
+    coverage_actual = None
+    if args.coverage_from_gguf:
+        amatrix, asource = load_matrix(
+            argparse.Namespace(matrix_src=args.matrix_src,
+                               from_gguf=args.coverage_from_gguf), by_name)
+        a_unc, a_matched, _ = coverage_check(amatrix, sel, by_name)
+        # role-set deltas between the selection matrix and the real artifact
+        matrix_pats, actual_pats = set(matrix), set(amatrix)
+        coverage_actual = {
+            "file": asource,
+            "tensors": sum(g["count"] for g in amatrix.values()),
+            "quantizable_roles": len(a_matched),
+            "uncovered": [u[0] for u in a_unc],
+            "roles_in_real_not_matrix": sorted(actual_pats - matrix_pats),
+            "roles_in_matrix_not_real": sorted(matrix_pats - actual_pats),
+        }
+
     # type names must exist in the pin-stamped table (never invent a type)
     bad_types = sorted({s["selected"] for s in sel.values() if s["selected"].upper()
                         not in by_name})
@@ -245,6 +272,10 @@ def main(argv=None):
     if uncovered:
         fails.append(f"{len(uncovered)} quantizable roles WITHOUT an override line "
                      f"(silent base-ftype delta): {uncovered[:6]}")
+    if coverage_actual and coverage_actual["uncovered"]:
+        fails.append(f"real-artifact coverage: {len(coverage_actual['uncovered'])} "
+                     f"quantizable roles in {coverage_actual['file']} WITHOUT an "
+                     f"override line: {coverage_actual['uncovered'][:6]}")
     if blocking and not args.allow_gap:
         fails.append(f"{len(blocking)} role(s) with GAP/GAP-RISK verdict selected: "
                      f"{[(b['pattern'], b['selected_type'], b['verdict']) for b in blocking]}")
@@ -278,9 +309,10 @@ def main(argv=None):
                      "uncovered": [u[0] for u in uncovered],
                      "skipped_roles": sorted(p for p, g in matrix.items()
                                              if is_skipped(g["samples"][0], g["dims"]))},
+        "coverage_actual": coverage_actual,
         "quantize_command_templates": {
             "body": ("llama-quantize --tensor-type-file {types} --allow-requantize "
-                     "[--imatrix {imatrix}] --override-kv general.name=STR:Qwen4-35B-A3B "
+                     "[--imatrix {imatrix}] --override-kv general.name=str:Qwen4-35B-A3B "
                      "{body_intermediate} {body_out} {base_ftype} {nthreads}"),
             "ple": ("llama-quantize --tensor-type-file {types} --allow-requantize "
                     "{ple_intermediate} {ple_out} {base_ftype} {nthreads}"),
