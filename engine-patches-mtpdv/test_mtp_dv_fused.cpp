@@ -231,12 +231,14 @@ static void dump_bin(const char * prefix, const char * tag, const char * shape, 
 
 int main(int argc, char ** argv) {
     bool cpu_only = false, sycl_only = false, no_check = false, stats_verbose = false;
+    bool diag = false;
     const char * dump_prefix = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--cpu-only"))       cpu_only = true;
         else if (!std::strcmp(argv[i], "--sycl-only")) sycl_only = true;
         else if (!std::strcmp(argv[i], "--no-check"))  no_check = true;
         else if (!std::strcmp(argv[i], "--stats-verbose")) stats_verbose = true;
+        else if (!std::strcmp(argv[i], "--diag"))      diag = true;
         else if (!std::strcmp(argv[i], "--dump") && i + 1 < argc) dump_prefix = argv[++i];
         else { fprintf(stderr, "FAIL: unknown arg %s\n", argv[i]); return 2; }
     }
@@ -276,6 +278,76 @@ int main(int argc, char ** argv) {
     printf("# test_mtp_dv_fused — MTP fused draft-verify kernel op-level gates\n");
     printf("# gates: G1 fused-vs-B1-MMVQ NMSE<=%.0e | G2 self-det bitwise | G3 cross-B bitwise | G4 sentinel zero | G5 vs-CPU NMSE<=%.0e\n",
            TOL_NMSE_STRICT, TOL_NMSE);
+
+    // ---- --diag: inst=0 B=2 gate-shape correlation matrix (the G1-failure
+    // discriminator: broadcast vs permutation vs uncorrelated) ----
+    if (diag) {
+        const shape_spec & s = SHAPES[0];
+        std::mt19937 rng(1234u);
+        std::vector<uint8_t> w; gen_weights(w, s, rng);
+        std::vector<float> x((size_t) s.k * 2);
+        std::normal_distribution<float> nd(0.f, 1.f);
+        for (auto & v : x) v = nd(rng);
+        std::vector<int32_t> ids_full; gen_ids(ids_full, 2, 0.0, rng);
+        std::vector<int32_t> ids((size_t) NIDS * 2);
+        for (int t = 0; t < 2; ++t)
+            for (int slot = 0; slot < NIDS; ++slot)
+                ids[(size_t) slot + (size_t) t * NIDS] = ids_full[(size_t) slot + (size_t) t * NIDS];
+        run_out f2, m0, m1, c2;
+        // ORDER DISCRIMINATOR: B=1 refs FIRST (before any fused B>1 run) —
+        // if they match CPU now, the B>1 fused runs were corrupting state;
+        // if still garbage, the B=1 reference setup itself differs.
+        std::vector<float> x1(x.begin(), x.begin() + s.k);
+        std::vector<int32_t> ids1((size_t) NIDS);
+        for (int slot = 0; slot < NIDS; ++slot) ids1[slot] = ids[slot];
+        run_instance(sched_multi, s, w, x1, ids1, 1, m0);
+        std::vector<float> x2(x.begin() + s.k, x.begin() + 2 * s.k);
+        std::vector<int32_t> ids2((size_t) NIDS);
+        for (int slot = 0; slot < NIDS; ++slot) ids2[slot] = ids[(size_t) slot + NIDS];
+        run_instance(sched_multi, s, w, x2, ids2, 1, m1);
+        run_instance(sched_cpu, s, w, x, ids, 2, c2);
+        run_instance(sched_multi, s, w, x, ids, 2, f2);
+        std::vector<float> r_f0, r_f1, r_c0, r_c1;
+        token_row(f2, s.n, 2, 0, r_f0);
+        token_row(f2, s.n, 2, 1, r_f1);
+        token_row(c2, s.n, 2, 0, r_c0);
+        token_row(c2, s.n, 2, 1, r_c1);
+        double ma;
+        printf("DIAG corr-matrix (NMSE; rows=fused-B2 tokens, cols=refs):\n");
+        printf("  fused_t0 vs mmvq_t0: %.3e | vs mmvq_t1: %.3e | vs cpu_t0: %.3e | vs cpu_t1: %.3e\n",
+               nmse(r_f0, m0.y, ma), nmse(r_f0, m1.y, ma), nmse(r_f0, r_c0, ma), nmse(r_f0, r_c1, ma));
+        printf("  fused_t1 vs mmvq_t0: %.3e | vs mmvq_t1: %.3e | vs cpu_t0: %.3e | vs cpu_t1: %.3e\n",
+               nmse(r_f1, m0.y, ma), nmse(r_f1, m1.y, ma), nmse(r_f1, r_c0, ma), nmse(r_f1, r_c1, ma));
+        printf("  mmvq_t0 vs cpu_t0: %.3e | mmvq_t1 vs cpu_t1: %.3e\n", nmse(m0.y, r_c0, ma), nmse(m1.y, r_c1, ma));
+        printf("  raw first-4: fused_t0=[%g %g %g %g] mmvq_t0=[%g %g %g %g] cpu_t0=[%g %g %g %g]\n",
+               r_f0[0], r_f0[1], r_f0[2], r_f0[3], m0.y[0], m0.y[1], m0.y[2], m0.y[3], r_c0[0], r_c0[1], r_c0[2], r_c0[3]);
+        printf("  raw first-4: fused_t1=[%g %g %g %g] mmvq_t1=[%g %g %g %g] cpu_t1=[%g %g %g %g]\n",
+               r_f1[0], r_f1[1], r_f1[2], r_f1[3], m1.y[0], m1.y[1], m1.y[2], m1.y[3], r_c1[0], r_c1[1], r_c1[2], r_c1[3]);
+        // --- misalignment search: where do the mmvq_t0 values actually live? ---
+        // scan every output element of the fused B=2 run, the cpu B=2 run, and
+        // the mmvq B=1 runs themselves for near-exact matches of mmvq_t0[1..3].
+        {
+            const float probes[3] = { m0.y[1], m0.y[2], m0.y[3] };
+            auto scan = [&](const char * tag, const std::vector<float> & v) {
+                for (int pi = 0; pi < 3; ++pi) {
+                    const float target = probes[pi];
+                    for (size_t i = 0; i < v.size(); ++i) {
+                        if (fabs(v[i] - target) < 1e-3f * (fabs(target) + 1e-6f)) {
+                            const size_t Bx = (tag[0] == 'f' || tag[0] == 'c') ? 2 : 1;
+                            const size_t r = i % s.n, sl = (i / s.n) % NIDS, t = i / (s.n * NIDS);
+                            printf("  MATCH mmvq_t0[%d]=%g found in %s at (r=%zu,slot=%zu,t=%zu) flat=%zu (B=%zu)\n",
+                                   pi + 1, target, tag, r, sl, t, i, Bx);
+                        }
+                    }
+                }
+            };
+            scan("fusedB2", f2.y);
+            scan("cpuB2", c2.y);
+            scan("mmvqB1a", m0.y);
+            scan("mmvqB1b", m1.y);
+        }
+        return 0;
+    }
 
     for (const shape_spec & s : SHAPES) {
         double shape_g1_max = 0, shape_g5_max = 0;
@@ -338,7 +410,16 @@ int main(int argc, char ** argv) {
                     if (dump_prefix) dump_bin(dump_prefix, "mmvq_b1", s.name, 1, inst * 16 + t, mmvq1.y);
                     std::vector<float> row_fused, row_mmvq;
                     token_row(fused, s.n, B, t, row_fused);
-                    row_mmvq = mmvq1.y;
+                    // SAME index convention on both sides: the B=1 output is
+                    // raw flat y[r + s*n] — remap it through token_row exactly
+                    // like the fused side (the first G1 revision compared the
+                    // remapped fused row against the RAW B=1 array — element
+                    // (0,0) coincides under both conventions, the rest compared
+                    // scrambled indices => the NMSE ~2.0 first-run failure;
+                    // the B=1 MMVQ output itself is correct — the diag value
+                    // scan located them at their correct (r,slot) positions,
+                    // and the F-EP1 dedicated B=1 harness passes on this tree).
+                    token_row(mmvq1, s.n, 1, 0, row_mmvq);
                     double ma;
                     const double nm = nmse(row_fused, row_mmvq, ma);
                     if (nm > tok_nmse_max) tok_nmse_max = nm;
