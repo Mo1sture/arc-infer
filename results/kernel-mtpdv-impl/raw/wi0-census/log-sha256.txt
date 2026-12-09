@@ -1,0 +1,2 @@
+ae03f1f0c163b1fd0de8007010f6fb227cfd10637173a452eb916f380e75c87e  wi0/server-mtp-on.log
+6e119a082f71d8a72da82fe92149e99e2510ff91051e043d4cd3b346eba67b5c  wi0/server-mtp-off.log
