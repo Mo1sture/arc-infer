@@ -1,0 +1,632 @@
+{
+ "stamp": "2026-12-09T18:19:30Z",
+ "tool": "convert_s2_select.py v1.0 (2026-12-09)",
+ "matrix_source": "~/arc-infer-wt/converter/scripts/data/converter/ud-reference/ud_ground_truth.json",
+ "imatrix_mode": "fallback",
+ "imatrix_policy": "['IQ1_M', 'IQ1_S', 'IQ2_S', 'IQ2_XS', 'IQ2_XXS', 'IQ3_XXS'] expert roles -> Q2_K (no imatrix needed: Q2_K exempt unless ftype Q2_K_S); documented delta vs UD parity + UNMEASURED dispatch class for Q2_K mul_mat_id until a rate-matrix row exists",
+ "roles_with_imatrix_requirement": 0,
+ "verdict_counts": {
+  "UNMEASURED": 25,
+  "FAST": 4,
+  "LATENCY-BOUND": 2
+ },
+ "roles": [
+  {
+   "pattern": "blk.N.hc_attn_down_inject.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 40,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    8192,
+    260
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.hc_attn_down_inject.weight"
+  },
+  {
+   "pattern": "blk.N.hc_ffn_down_inject.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 40,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    8192,
+    260
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.hc_ffn_down_inject.weight"
+  },
+  {
+   "pattern": "blk.N.ssm_beta_alpha.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 30
+   },
+   "count": 30,
+   "dims": [
+    2048,
+    64
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ssm_beta_alpha.weight"
+  },
+  {
+   "pattern": "blk.N.ssm_conv1d.weight",
+   "selected_type": "F32",
+   "ud_mix": {
+    "F32": 30
+   },
+   "count": 30,
+   "dims": [
+    4,
+    8192
+   ],
+   "shape": "gemv_tiny_k",
+   "op": "conv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ssm_conv1d.weight"
+  },
+  {
+   "pattern": "blk.N.ple_conv1d.weight",
+   "selected_type": "F16",
+   "ud_mix": {
+    "F16": 1
+   },
+   "count": 1,
+   "dims": [
+    4,
+    8192
+   ],
+   "shape": "gemv_tiny_k",
+   "op": "conv",
+   "verdict": "FAST",
+   "rule_id": "ple_conv1d_f16_FAST",
+   "imatrix_required": false,
+   "matched_line": "blk.N.ple_conv1d.weight"
+  },
+  {
+   "pattern": "blk.N.ple_key.weight",
+   "selected_type": "BF16",
+   "ud_mix": {
+    "BF16": 1
+   },
+   "count": 1,
+   "dims": [
+    2048,
+    8192
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ple_key.weight"
+  },
+  {
+   "pattern": "blk.N.ple_value.weight",
+   "selected_type": "BF16",
+   "ud_mix": {
+    "BF16": 1
+   },
+   "count": 1,
+   "dims": [
+    2048,
+    2048
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "FAST",
+   "rule_id": "ple_value_bf16_FAST",
+   "imatrix_required": false,
+   "matched_line": "blk.N.ple_value.weight"
+  },
+  {
+   "pattern": "blk.N.indexer.k_proj.weight",
+   "selected_type": "BF16",
+   "ud_mix": {
+    "BF16": 11
+   },
+   "count": 11,
+   "dims": [
+    2048,
+    128
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.indexer.k_proj.weight"
+  },
+  {
+   "pattern": "blk.N.indexer.q_proj.weight",
+   "selected_type": "BF16",
+   "ud_mix": {
+    "BF16": 11
+   },
+   "count": 11,
+   "dims": [
+    2048,
+    512
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.indexer.q_proj.weight"
+  },
+  {
+   "pattern": "output_hc_down.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 1
+   },
+   "count": 1,
+   "dims": [
+    8192,
+    256
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "output_hc_down.weight"
+  },
+  {
+   "pattern": "output_hc_up.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 1
+   },
+   "count": 1,
+   "dims": [
+    256,
+    8192
+   ],
+   "shape": "gemv_small_k",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "output_hc_up.weight"
+  },
+  {
+   "pattern": "blk.N.ffn_gate_exps.weight",
+   "selected_type": "Q2_K",
+   "ud_mix": {
+    "IQ2_XXS": 24,
+    "IQ2_XS": 8,
+    "IQ2_S": 8,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    2048,
+    512,
+    256
+   ],
+   "shape": "moe_expert",
+   "op": "mul_mat_id",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ffn_gate_exps.weight"
+  },
+  {
+   "pattern": "blk.N.ffn_up_exps.weight",
+   "selected_type": "Q2_K",
+   "ud_mix": {
+    "IQ2_XXS": 24,
+    "IQ2_XS": 8,
+    "IQ2_S": 8,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    2048,
+    512,
+    256
+   ],
+   "shape": "moe_expert",
+   "op": "mul_mat_id",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ffn_up_exps.weight"
+  },
+  {
+   "pattern": "blk.N.ffn_down_exps.weight",
+   "selected_type": "Q2_K",
+   "ud_mix": {
+    "IQ2_XS": 24,
+    "IQ2_S": 8,
+    "IQ3_XXS": 8,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    512,
+    2048,
+    256
+   ],
+   "shape": "moe_expert",
+   "op": "mul_mat_id",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ffn_down_exps.weight"
+  },
+  {
+   "pattern": "blk.N.ffn_down_shexp.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 40,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    512,
+    2048
+   ],
+   "shape": "gemv_small_k",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ffn_down_shexp.weight"
+  },
+  {
+   "pattern": "blk.N.ffn_gate_shexp.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 40,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    2048,
+    512
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ffn_gate_shexp.weight"
+  },
+  {
+   "pattern": "blk.N.ffn_up_shexp.weight",
+   "selected_type": "Q8_0",
+   "ud_mix": {
+    "Q8_0": 40,
+    "Q4_K": 1
+   },
+   "count": 41,
+   "dims": [
+    2048,
+    512
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ffn_up_shexp.weight"
+  },
+  {
+   "pattern": "blk.N.attn_qkv_gate.weight",
+   "selected_type": "Q4_K",
+   "ud_mix": {
+    "Q4_K": 30
+   },
+   "count": 30,
+   "dims": [
+    2048,
+    12288
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "FAST",
+   "rule_id": "qkv_gate_q4_k_FAST",
+   "imatrix_required": false,
+   "matched_line": "blk.N.attn_qkv_gate.weight"
+  },
+  {
+   "pattern": "blk.N.ssm_out.weight",
+   "selected_type": "Q6_K",
+   "ud_mix": {
+    "Q6_K": 30
+   },
+   "count": 30,
+   "dims": [
+    4096,
+    2048
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.ssm_out.weight"
+  },
+  {
+   "pattern": "blk.N.attn_k.weight",
+   "selected_type": "Q6_K",
+   "ud_mix": {
+    "Q6_K": 10,
+    "Q4_K": 1
+   },
+   "count": 11,
+   "dims": [
+    2048,
+    512
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.attn_k.weight"
+  },
+  {
+   "pattern": "blk.N.attn_output.weight",
+   "selected_type": "Q6_K",
+   "ud_mix": {
+    "Q6_K": 10,
+    "Q4_K": 1
+   },
+   "count": 11,
+   "dims": [
+    4096,
+    2048
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.attn_output.weight"
+  },
+  {
+   "pattern": "blk.N.attn_q.weight",
+   "selected_type": "Q6_K",
+   "ud_mix": {
+    "Q6_K": 10,
+    "Q4_K": 1
+   },
+   "count": 11,
+   "dims": [
+    2048,
+    8192
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.attn_q.weight"
+  },
+  {
+   "pattern": "blk.N.attn_v.weight",
+   "selected_type": "Q6_K",
+   "ud_mix": {
+    "Q6_K": 10,
+    "Q4_K": 1
+   },
+   "count": 11,
+   "dims": [
+    2048,
+    512
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.attn_v.weight"
+  },
+  {
+   "pattern": "blk.N.hc_attn_up.weight",
+   "selected_type": "Q4_K",
+   "ud_mix": {
+    "Q4_K": 41
+   },
+   "count": 41,
+   "dims": [
+    256,
+    8192
+   ],
+   "shape": "gemv_small_k",
+   "op": "gemv",
+   "verdict": "LATENCY-BOUND",
+   "rule_id": "hc_up_q4_k_dmmv_LATENCY_BOUND",
+   "imatrix_required": false,
+   "matched_line": "blk.N.hc_attn_up.weight"
+  },
+  {
+   "pattern": "blk.N.hc_ffn_up.weight",
+   "selected_type": "Q4_K",
+   "ud_mix": {
+    "Q4_K": 41
+   },
+   "count": 41,
+   "dims": [
+    256,
+    8192
+   ],
+   "shape": "gemv_small_k",
+   "op": "gemv",
+   "verdict": "LATENCY-BOUND",
+   "rule_id": "hc_up_q4_k_dmmv_LATENCY_BOUND",
+   "imatrix_required": false,
+   "matched_line": "blk.N.hc_ffn_up.weight"
+  },
+  {
+   "pattern": "blk.N.nextn.eh_proj.weight",
+   "selected_type": "Q4_K",
+   "ud_mix": {
+    "Q4_K": 1
+   },
+   "count": 1,
+   "dims": [
+    4096,
+    2048
+   ],
+   "shape": "gemv_large",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.nextn.eh_proj.weight"
+  },
+  {
+   "pattern": "blk.N.nextn.hc_head_down.weight",
+   "selected_type": "Q4_K",
+   "ud_mix": {
+    "Q4_K": 1
+   },
+   "count": 1,
+   "dims": [
+    8192,
+    256
+   ],
+   "shape": "gemv_small_n",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.nextn.hc_head_down.weight"
+  },
+  {
+   "pattern": "blk.N.nextn.hc_head_up.weight",
+   "selected_type": "Q4_K",
+   "ud_mix": {
+    "Q4_K": 1
+   },
+   "count": 1,
+   "dims": [
+    256,
+    8192
+   ],
+   "shape": "gemv_small_k",
+   "op": "gemv",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "blk.N.nextn.hc_head_up.weight"
+  },
+  {
+   "pattern": "output.weight",
+   "selected_type": "Q5_K",
+   "ud_mix": {
+    "Q5_K": 1
+   },
+   "count": 1,
+   "dims": [
+    2048,
+    248320
+   ],
+   "shape": "gemv_vocab",
+   "op": "gemv",
+   "verdict": "FAST",
+   "rule_id": "output_vocab_gemv_FAST",
+   "imatrix_required": false,
+   "matched_line": "output.weight"
+  },
+  {
+   "pattern": "token_embd.weight",
+   "selected_type": "IQ4_NL",
+   "ud_mix": {
+    "IQ4_NL": 1
+   },
+   "count": 1,
+   "dims": [
+    2048,
+    248320
+   ],
+   "shape": "gather",
+   "op": "gather",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "token_embd.weight"
+  },
+  {
+   "pattern": "per_layer_token_embd.weight",
+   "selected_type": "IQ4_NL",
+   "ud_mix": {
+    "IQ4_NL": 1
+   },
+   "count": 1,
+   "dims": [
+    128,
+    160003584
+   ],
+   "shape": "gather",
+   "op": "gather",
+   "verdict": "UNMEASURED",
+   "rule_id": null,
+   "imatrix_required": false,
+   "matched_line": "per_layer_token_embd.weight"
+  }
+ ],
+ "gaps": [],
+ "coverage": {
+  "quantizable_roles": 31,
+  "uncovered": [],
+  "skipped_roles": [
+   "blk.N.attn_k_norm.weight",
+   "blk.N.attn_q_norm.weight",
+   "blk.N.ffn_gate_inp.weight",
+   "blk.N.ffn_gate_inp_shexp.weight",
+   "blk.N.hc_attn_norm.weight",
+   "blk.N.hc_ffn_norm.weight",
+   "blk.N.indexer.k_norm.weight",
+   "blk.N.indexer.q_norm.weight",
+   "blk.N.nextn.enorm.weight",
+   "blk.N.nextn.hc_head_norm.weight",
+   "blk.N.nextn.hnorm.weight",
+   "blk.N.ple_norm_conv.weight",
+   "blk.N.ple_norm_key.weight",
+   "blk.N.ple_norm_query.weight",
+   "blk.N.ssm_a",
+   "blk.N.ssm_dt.bias",
+   "blk.N.ssm_norm.weight",
+   "output_hc_norm.weight"
+  ]
+ },
+ "coverage_actual": null,
+ "quantize_command_templates": {
+  "body": "llama-quantize --tensor-type-file {types} --allow-requantize [--imatrix {imatrix}] --override-kv general.name=str:Qwen4-35B-A3B {body_intermediate} {body_out} {base_ftype} {nthreads}",
+  "ple": "llama-quantize --tensor-type-file {types} --allow-requantize {ple_intermediate} {ple_out} {base_ftype} {nthreads}",
+  "notes": [
+   "--allow-requantize: the Q8_0 intermediate is already quantized (llama-quant.cpp:3693 throws without the flag) \u2014 documented double-quantization delta vs a BF16 intermediate (disk-forced: BF16 ~113G does not fit; Q8_0 ~38+22G does)",
+   "--override-kv general.name=STR:Qwen4-35B-A3B restores UD-parity naming (converter writes 'Qwen4 35B A3B'); size_label/tags deltas recorded, cosmetic",
+   "base ftype only matters for override MISSES \u2014 the coverage guard above is the real protection",
+   "F32/BF16/F16 COPY-class roles (ssm_conv1d/ple_conv1d/indexer) are pinned by override so formats survive the requantize step (intermediate already holds them F32 per _tensor_requires_f32; ple_conv1d F16 observed empirically in body-q8.gguf)"
+  ]
+ },
+ "fails": [],
+ "verdict": "SELECTED"
+}

@@ -183,6 +183,24 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > gap to fill, not a defect). 41/41 fixture tests. HF→GGUF conversion
       > itself stays open pending source weights (artifact-first decision
       > above).
+      > **2026-12-09 status (tier-1 conversion increment, PR pending):**
+      > S1/S2/S3 BUILT with real-data evidence + the tier-1 conversion RAN on
+      > host: S1 mapping validator VALID both directions (912/912 UD tensors,
+      > 911/911 real intermediate, 1466/1466 HF accounted, zero silent drops;
+      > mapping table generated from the pinned tree's own gguf-py tables);
+      > S2 selection layer queries the vetting RULES (31 roles, 0 uncovered,
+      > GAP-blocking, parity/fallback imatrix modes); S3 split emitter
+      > (pair+single modes, exact split KV) — 46/46 fixture tests incl. S4
+      > dry-run (BOTH gates on emitted sets). Host run: HF source → Q8_0
+      > intermediates (body 38.2 G + PLE 21.8 G, pinned-tree converter,
+      > torch-CPU, transformers 5.27 deviation recorded) → quantize with
+      > per-role overrides → S3 split → gates → S5. Tier-1 = FALLBACK mode
+      > (Q2_K experts, no imatrix): the --no-ple body intermediate is
+      > inference-loader-incompatible (PLE KV without tensor → check_tensor_dims
+      > throws; imatrix needs inference; merged/KV-stripped routes die on
+      > disk) — deltas documented + concrete imatrix follow-up path in
+      > `results/converter-tier1/README.md` (decisions D1-D7, disk ledger,
+      > timeline). Gate outputs + S5 stamped numbers: same record (§7-8).
 - [x] Single-stream decode + chunked prefill for **Qwen4-35B-A3B** (UD-IQ2_XXS
       baseline target; retargeted 2026-12-08 — the Qwen3.8-27B GGUF is off-host)
       on B50, correctness-verified (perplexity vs reference), MTP drafting enabled.
@@ -474,3 +492,31 @@ in-repo.
   (+11G .cache reclaimable); BF16 intermediate ~113G does not fit →
   q8_0-intermediate or streaming path; quantize.cpp input-ftype check is
   the first build task.
+- **2026-12-09 (later, converter tier-1 run) — S1/S2/S3 BUILT + tier-1
+  conversion executed; imatrix-infeasible → fallback tier recorded (D1-D7):**
+  converter workstream (Phase 2 item #1 continuation) landed the pipeline and
+  RAN it: S1 mapping validator (pinned-tree-generated mapping table; VALID
+  both directions — 912/912 UD + 911/911 real intermediate, 1466/1466 HF
+  accounted, zero silent drops), S2 rate-matrix selection layer (vetting
+  RULES data query, GAP-blocking, coverage guard 31/31 on the real
+  intermediate), S3 split emitter (pair+single; exact split KV; fixture-proven
+  — 46/46 test_converter_stages.py incl. S4 dry-run with BOTH gates on
+  emitted sets). Host tier-1 run: upstream converter (torch-CPU, conv-venv,
+  transformers 5.27.0 deviation — tokenizer-compat needs the 5.x
+  TokenizersBackend class) → Q8_0 intermediates (body 38.2 G --no-ple + PLE
+  21.8 G --ple-only; empirical: converter emits SPLIT .weight expert names =
+  UD form) → llama-quantize --tensor-type-file (per-role overrides,
+  --allow-requantize) → S3 split → S4 gates → S5. **Tier-1 = FALLBACK mode
+  (Q2_K experts, no imatrix)**: the --no-ple body is inference-loader-
+  incompatible (ple.* KV retained, tensor in sibling → check_tensor_dims
+  throws; the quantize path is loader-lenient and works) — imatrix would
+  need a merged 60 G or KV-stripped 38 G copy (disk: 25 G free — both dead);
+  pre-baked default applied (no-imatrix + deltas documented + concrete
+  follow-up path). Deltas: expert family/bytes (+2-3 G), Q2_K mul_mat_id
+  UNMEASURED dispatch class (3 knowledge-gap rows), no imatrix tuning (UD
+  had unsloth 632-entry/93-chunk). Empirical KV diff: 57/61 shared keys
+  bit-identical; 9 UD-only keys all stage-explained (quantize-tool/split);
+  4 cosmetic value deltas (name/size_label/tags/file_type) — name mitigated
+  via --override-kv str:. Full record + disk ledger + timeline:
+  results/converter-tier1/README.md. Host .cache 11 G reclaim candidate:
+  user-owned, NOT deleted (noted per brief).

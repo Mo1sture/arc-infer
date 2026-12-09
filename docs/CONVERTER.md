@@ -88,17 +88,25 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
                                          (allowlist-driven)      (PLE part-2)     _coverage        (host, stamped)
 ```
 
-- **S1 ingest + name mapping** (designed): HF safetensors → GGUF tensor
-  names/shapes per the qwen4exp architecture (docs/MODEL.md §Tensor
-  inventory by role is the mapping ground truth: experts
+- **S1 ingest + name mapping** (**BUILT 2026-12-09** — `scripts/convert_s1_validate.py`
+  + generated `data/converter/s1_mapping.json` from the pinned tree's own
+  gguf-py tables; VALID on real data: 912/912 UD tensors + 911/911 real
+  intermediate matched, 1466/1466 HF tensors accounted, zero silent drops;
+  evidence + transform-rule citations: `results/converter-tier1/README.md` §2):
+  HF safetensors → GGUF tensor names/shapes per the qwen4exp architecture
+  (docs/MODEL.md §Tensor inventory by role is the mapping ground truth: experts
   `blk.N.ffn_{gate,up,down}_exps` [2048/512,·,256], PLE table
   `per_layer_token_embd.weight`, MTP head `blk.N.nextn.*`, hyper-connections
   `hc_*`, indexer `indexer.*`). hparams → `qwen4exp.*` KV (diff against the
   UD part-1 KV dump to catch missing keys); tokenizer/merges/specials →
   tokenizer KV block. No new risk classes here — it is table work, but it
   is the stage with the most silent-failure modes, hence S4/S5 gate it.
-- **S2 quantize/select** (designed): per-role format selection CONSTRAINED
-  BY THE RATE MATRIX, not by habit. The vetter's rule table is the
+- **S2 quantize/select** (**BUILT 2026-12-09** — `scripts/convert_s2_select.py`:
+  selection is a data query against the vetting RULES table; GAP/GAP-RISK
+  selection blocks; coverage guard vs the real artifact; parity/fallback
+  imatrix modes; 31 roles selected, 0 uncovered, evidence:
+  `results/converter-tier1/README.md` §3): per-role format selection
+  CONSTRAINED BY THE RATE MATRIX, not by habit. The vetter's rule table is the
   allowlist source: experts iq2/iq3 family (FAST-VERIFIED, byte-proportional),
   qkv_gate q4_K (FAST 83 GB/s), vocab output q5_K/q6_K (FAST 148-150 GB/s),
   ple_conv1d-class tiny-K GEMV roles **never bf16** (GAP; f16 twin FAST —
@@ -106,10 +114,14 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
   ssm_beta_alpha bf16 spike-tail class avoided or recast. Selection is a
   data query against `scripts/vet_dispatch_coverage.py` RULES (+ per-tier
   perplexity once the quality-axis harness exists — rec #7, open).
-- **S3 emit** (designed, layout proven): UD-style split topology — body
-  part-1 + PLE-only part-2, exact `split.*` KV, 32-aligned monotonic
-  offsets, align32 data-section base. Generalizes the byte layout proven by
-  val_split_ple.py (which produced a part-2 byte-identical in size to UD's).
+- **S3 emit** (**BUILT 2026-12-09** — `scripts/emit_split_gguf.py`: pair mode
+  (converter --no-ple/--ple-only two-file form) + single mode; exact split.*
+  KV; --verify runs gate #1; 46/46 fixture tests incl. S4 dry-run on emitted
+  sets — `scripts/test_converter_stages.py`, record §4-5): UD-style split
+  topology — body part-1 + PLE-only part-2, exact `split.*` KV, 32-aligned
+  monotonic offsets, align32 data-section base. Generalizes the byte layout
+  proven by val_split_ple.py (which produced a part-2 byte-identical in size
+  to UD's).
   Emission order: tensor-info → padding → data; offsets computed from block
   sizes via the pin-stamped type table (`scripts/data/ggml_type_sizes.json`,
   re-derived per engine version — type IDs drift).
@@ -120,10 +132,13 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
   block adoption-as-new-format until a rate-matrix row exists (rec #5).
   Gate outputs are committed under `results/converter-vetting/` per artifact
   (the UD report is the template + proof).
-- **S5 verify** (designed; partial tooling exists): the load test is the
-  bench itself ("tensor X not found" at load = missing/mistyped split KV —
+- **S5 verify** (protocol PINNED 2026-12-09; tooling exists): the load test is
+  the bench itself ("tensor X not found" at load = missing/mistyped split KV —
   surgery ref checklist); stamped tg/pp benches on host; per-tier perplexity
-  spot-check vs reference when the eval harness exists (open item).
+  spot-check vs reference — `scripts/eval_harness.py ppl` mode (proven on the
+  engine slice: UD 1.1028 CPU / 1.1030 SYCL on the sha256-pinned fixture,
+  results/2026-12-08-engine-slice/). The tier-1 run + numbers:
+  `results/converter-tier1/README.md` §8.
 
 ## 4. Exists vs designed (honesty ledger)
 
@@ -135,10 +150,10 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
 | fixture test suite | **EXISTS** | `scripts/test_converter_vetting.py` @ 09f75cc — 41/41 real-execution cases |
 | first real vetting report | **EXISTS** | `results/converter-vetting/ud-iq2_xxs_vetting_20261208.md` (host-stamped, both gates) |
 | split surgery / recast / header dumps | **EXISTS** | `scripts/val_split_ple.py`, `scripts/recast_ple_conv1d.py`, `scripts/gguf_model_info.py` (Phase 1, proven end-to-end incl. 7.0× recast confirmation) |
-| S1 HF ingest + name/hparams/tokenizer mapping | designed | — |
-| S2 rate-matrix-driven quant selection | designed | rule table exists; selection layer + quality axis do not |
-| S3 split emitter (generalized) | designed | byte layout proven by val_split_ple.py on one model |
-| S5 perplexity spot-check | designed | no eval harness on host (rec #7) |
+| S1 HF ingest + name/hparams/tokenizer mapping | **BUILT** | `scripts/convert_s1_validate.py` + `data/converter/s1_mapping.json` (pinned-tree generated, sha256-stamped) 2026-12-09; VALID on real data both directions: 912/912 UD tensors + 911/911 real intermediate, 1466/1466 HF accounted, 0 silent drops (`results/converter-tier1/README.md` §2) |
+| S2 rate-matrix-driven quant selection | **BUILT** (selection layer) | `scripts/convert_s2_select.py` 2026-12-09; RULES-table data query, GAP-blocking, coverage guard 31/31 roles on the real intermediate; parity/fallback imatrix modes; quality axis (per-tier PPL) still open (rec #7) |
+| S3 split emitter (generalized) | **BUILT** | `scripts/emit_split_gguf.py` 2026-12-09; pair+single modes, exact split KV, fixture-proven (16 S3/S4-dry-run cases in `test_converter_stages.py`, 46/46 suite); real tier-1 run: record §6-7 |
+| S5 perplexity spot-check | **PARTIAL** | harness + protocol exist and are proven (eval_harness.py ppl; UD refs 1.1028/1.1030 engine-slice record); tier-1 host run fills record §8 |
 | MTP head treatment in converter | designed | nextn.* currently UNMEASURED in vetting; stock MTP net-negative; fused draft-verify = Phase 2 kernel item |
 
 ## 5. Open items
