@@ -1,0 +1,29 @@
+{
+  "cell": "E2_invalid_tool_choice",
+  "expectation": "400 (invalid_argument, chat.cpp:375)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "f",
+          "parameters": {
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "maybe"
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"Invalid tool_choice: \\\"maybe\\\"\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:20:55Z"
+}

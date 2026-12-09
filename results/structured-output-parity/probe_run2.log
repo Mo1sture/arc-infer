@@ -1,0 +1,11 @@
+[20:11:25] T4b_grammar_coloncoloneq: PASS — status=200 content='' reasoning='yes' grammar_obeyed=True finish=stop NOTE: output channel (content vs reasoning_content) recorded
+[20:11:26] T4c_grammar_no_think: PASS — status=200 content='yes' in_choices=True reasoning=''
+[20:11:26] T9b_regex_pattern_no_think: PASS — status=200 code='ZQX' matches=***
+[20:11:27] T9c_unanchored_pattern: RECORDED — status=200 unanchored_pattern_accepted_as_any_string=True code='0' (server.log should show conversion WARNING)
+[20:11:27] T9d_invalid_pattern: RECORDED — status=400 body='{"error":{"code":400,"message":"JSON schema conversion failed:\\nInvalid pattern ^(ABC$: unbalanced parentheses","type":"invalid_request_error"}}'
+[20:11:35] T10b_tool_choice_required_no_think: FAIL — status=200 forced=False finish=length tc=None content='Hello! How can I help you today? Are you looking to check the weather in a specific city, or do you '
+[20:11:36] T15_tool_choice_object: PASS — status=200 forced_name_ok=True args={'city': 'Paris'} finish=tool_calls
+[20:11:37] T11b_completions_json_schema_object: PASS — status=200 content='{ "country" : "France" }' parsed={'country': 'France'}
+[20:11:38] T12_enum_literal_choices: PASS — status=200 mood='happy' in_enum=True
+[20:11:39] T13_stream_tool_deltas: PASS — status=200 sse_chunks=18 done=True names=['get_weather'] ids=['79W75Tm9aIfBw5mfuJaCndMERiNpWXl0'] arg_fragments=5 joined_args='{"city":"Paris"}' args_parse={'city': 'Paris'}
+[20:11:39] DONE {'probe_utc': '2026-12-09T20:11:39Z', 'base': 'http://127.0.0.1:8099', 'cells': {'T4b_grammar_coloncoloneq': 'PASS', 'T4c_grammar_no_think': 'PASS', 'T9b_regex_pattern_no_think': 'PASS', 'T9c_unanchored_pattern': 'RECORDED', 'T9d_invalid_pattern': 'RECORDED', 'T10b_tool_choice_required_no_think': 'FAIL', 'T15_tool_choice_object': 'PASS', 'T11b_completions_json_schema_object': 'PASS', 'T12_enum_literal_choices': 'PASS', 'T13_stream_tool_deltas': 'PASS'}, 'n_pass': 7, 'n_fail': 1, 'n_recorded': 2}

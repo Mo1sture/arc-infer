@@ -257,7 +257,19 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > (SSD slot checkpoint) UNVERIFIED, engine-work item (re-derive the
       > contract from the pinned tree). serving_dev.sh warmup unbound-variable
       > kill fixed (PR #39) — it had cost the original run's S3/S4 entirely.
-- [ ] Structured output / tool-call parsing parity check against ninfer behavior.
+- [x] Structured output / tool-call parsing parity check against ninfer behavior.
+      > **DONE 2026-12-09 (item #4)** — source-level parity matrix (~30 host-
+      > verified pin citations) + 34 live probe cells on the UD model (MTP-off,
+      > idle-checked shared-box window, server stopped after): JSON / JSON-Schema
+      > / enum-literal / tools+streaming = **PARITY** (live-verified); EBNF /
+      > regex = **mapped-only** (GBNF `::=` dialect stricter than EBNF; regex only
+      > via anchored schema `pattern`, unsupported patterns silently relax).
+      > Findings F1-F6 (reasoning-channel routing, soft-enforced tool_choice=
+      > required, 400/500 error-class split, silent pattern relaxation, ignored
+      > `strict` flag, SERVING.md tools-citation correction) → engine-delta items
+      > G1-G6: **zero kernel work** (whole path is CPU-side sampler masking) —
+      > config/policy/validation rules only, feeding the §8 select-and-policy
+      > framing. Record: results/structured-output-parity/README.md.
 
 **Exit:** B50 serves Qwen4-35B-A3B at ≥ 2× the best incumbent decode tok/s at equal
 quality, with MTP acceptance recorded, and a power-attributed tok/s/W number published
@@ -542,3 +554,47 @@ in-repo.
   only if the box is idle (shared with chunker; short GPU windows, no
   exclusive claims). New worktree arc-infer-wt/structured-parity
   (feature/structured-output-parity from master @ 1da11fa).
+
+
+- **2026-12-09 (item #4 COMPLETE) — structured-output / tool-call parity
+  VERIFIED: matrix + 34 live probe cells; engine delta = config/policy/
+  validation only (zero kernel work):** Phase 2 item #4 executed in
+  arc-infer-wt/structured-parity. (1) Source-level parity matrix with ~30
+  file:line citations VERIFIED against the pinned tree (~/llama.cpp_stockpin
+  @ 0570c9701) across the full path: request fields → schema conversion →
+  chat-template/tool parsing → GBNF compilation → response/SSE assembly →
+  error mapping. Two SERVING.md §10 citations corrected (the tools row's
+  server-tools.cpp is the MCP/shell tool-EXECUTION suite, not function-call
+  parsing — F6). (2) Bounded LIVE PROBE executed (host idle-checked at launch:
+  load 0.47, no chunker processes; UD model, MTP OFF verified 0 spec log
+  lines; port 8099; 34 request cells in 3 passes — functional, corrected/
+  extended, error battery; every cell stamped request+response in
+  results/structured-output-parity/evidence*/; server stopped explicit-PID,
+  STOPPED_OK, no orphans). Verdicts per ninfer-amd §5.2 format set: JSON /
+  JSON-Schema / literal-choices(enum) / tools+function-calling (request shape,
+  parsing, SSE deltas, finish_reason) / streaming+grammar = **PARITY**
+  (live-verified: T1/T2/T6/T7/T11b/T12/T13/T15/T10d/T4b/T4c/T9b PASS); EBNF /
+  regex = **mapped-only** — no EBNF parser in tree (GBNF `::=` mandatory, left
+  recursion + undefined refs rejected), regex only via schema `pattern`
+  (anchored subset; unanchored/unsupported SILENTLY relax to any-string with
+  stderr-only warning — F4). (3) Findings → engine-delta items G1-G6
+  (results/structured-output-parity/README.md §7): G1 reasoning-channel policy
+  for constrained requests (P1; constrained output can land in
+  reasoning_content by template default — F1, mitigation reasoning_effort=
+  none live-verified), G2 schema pre-validation normalizing the 400/500 error
+  split + surfacing pattern relaxation (P1 — F3/F4), G3 tool_choice=required
+  soft-enforcement posture (P2 — F2: 512-tok ramble without a call vs
+  preamble-then-call with inducing prompt), G4 EBNF-intake decision (P2),
+  G5 strict-flag-ignored doc note (P3 — F5), G6 upstream 400/500 throw-site
+  taxonomy candidate (P3). Headline for §8 framing: structured output needs
+  ZERO engine kernel work — GBNF parse + sampler masking are CPU-side
+  (llama-grammar.cpp / sampling.cpp:276-288); the delta is exactly the
+  config+policy+validation layer. (4) Docs updated: SERVING.md §10 rows 496-497
+  → PARITY VERIFIED with corrected citations, §10 open-item note (line ~593) →
+  CLOSED, §11 ledger + Net-read updated; this log entry appended. Honesty:
+  T10c cell console-recorded only (probe-script quoting bug lost its JSON;
+  verbatim output + rationale in evidence2/T10c_NOTE.md; identical finding
+  carried by T10b with intact evidence); ninfer side cited AS DOCUMENTED
+  (RESEARCH.md §5.2/§5.3/§6 — no ninfer source on box, per scope); Anthropic/
+  Responses tool shapes source-read but not live-probed (bounded-battery
+  scope); grammar-path performance UNMEASURED (correctness probes only).

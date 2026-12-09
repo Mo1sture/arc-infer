@@ -1,0 +1,18 @@
+{
+  "cell": "E9_left_recursion_grammar",
+  "expectation": "400 expected (left recursion detected -> failed to parse grammar)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "grammar": "root ::= root \"x\" | \"y\""
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"Failed to initialize samplers: failed to parse grammar\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:20:56Z"
+}

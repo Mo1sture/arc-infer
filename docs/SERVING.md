@@ -493,8 +493,8 @@ excluded by decision #3 (open); multimodal support exists in the tree
 | Anthropic Messages API | ninfer-amd §5.2 | server.cpp:207 | EXISTS — untested |
 | Streaming (SSE) | all | server-context.cpp:5462,5504 | **EXISTS — verified** (slice smoke stream leg) |
 | Resumable streams (disconnect-tolerant) | — (beyond reference set) | server-stream.h:14-19; server.cpp:244-246 | EXISTS — untested (handoff §9 step 4 optional) |
-| Tools / function calling | ninfer §6, arcint §5.3 | server-tools.cpp; tool-call grammar common.h:198; server-schema.cpp:296-297 | EXISTS — parity check = **item #4** (open) |
-| Structured output (JSON/JSON-Schema/grammar) | ninfer-amd §5.2 (JSON/JSON-Schema/EBNF/regex/literal) | server-schema.cpp:271-307 (json_schema→GBNF); arg.cpp:2260-2285 | EXISTS — parity check = **item #4** (open). EBNF/regex/literal-choices map onto GBNF grammars; per-format parity unverified |
+| Tools / function calling | ninfer §6, arcint §5.3 | tool-call parsing: chat-auto-parser-generator.cpp:66-107/301-370 + chat-peg-parser.cpp:651-726 (grammar+parser); server-chat.cpp:690-717 + server-task.cpp:163-220/416 (OAI response + SSE deltas); grammar type common.h:193-199; request fields server-common.cpp:1628-1635; ~~server-tools.cpp~~ = MCP/shell tool-EXECUTION suite (server.cpp:313-323), NOT the function-call path (citation corrected, item #4 F6) | **EXISTS — PARITY VERIFIED** (item #4, 2026-12-09: T6/T13/T15 live PASS; required=soft-enforced F2; results/structured-output-parity/) |
+| Structured output (JSON/JSON-Schema/grammar) | ninfer-amd §5.2 (JSON/JSON-Schema/EBNF/regex/literal) | server-schema.cpp:271-308 (json_schema→GBNF, grammar field); arg.cpp:2259-2299 (--grammar/--json-schema); json-schema.cpp:86-315 + json-schema-to-grammar.cpp:407-435/1047-1100 (keyword coverage, pattern subset, error/warn paths); GBNF: llama-grammar.cpp:741-763/1550-1611; sampling.cpp:276-288 | **EXISTS — PER-FORMAT PARITY VERIFIED** (item #4): JSON/JSON-Schema/enum-literal PARITY (live); EBNF/regex = **mapped-only** (GBNF `::=` dialect is stricter than EBNF; regex only via anchored schema `pattern`, unsupported patterns silently relax F4) — results/structured-output-parity/ |
 | MTP speculation, model's own head | ninfer §6 (MTP 1-5), arcint §5.3 | `--spec-type draft-mtp` speculative.cpp:76; common.cpp:1727 | **EXISTS — verified** (acceptance 0.655, ENGINE-SLICE record) + **BUILT** policy (this increment, §6) |
 | DFlash2 adaptive speculation (1-15) | ninfer §6, ninfer-amd §5.2 | type exists (`draft-dflash2` speculative.cpp:79) but NO companion weights for this model | **N/A** — no artifact; revisit only with a DFlash2-class companion |
 | Prefix caching, Device/RAM/SSD tiers | ninfer §6 ("shared-prefix caching with Device/Host State+KV retention tiers"), ninfer-amd §5.2 | exact prefix: server-context.cpp:4100-4104 (default-on); KV-shift: gated §5.3; SSD: slot save/restore server-context.cpp:5851-5880; RAM: `-nkvo` arg.cpp:2411-2414 | **PARTIAL**: mechanisms EXISTS; policy **BUILT** (tiers + rules); KV-shift on qwen4exp = **engine-work item** (§5.3); automatic tier migration = **DESIGNED** (§5.2) |
@@ -511,11 +511,12 @@ excluded by decision #3 (open); multimodal support exists in the tree
 | Vision (image-text-to-text) | ninfer §6, ninfer-amd §5.2 | — | **OUT** (decision #3 open; excluded by task brief) |
 
 Net read: the parity gap that is REAL and engine-side is narrow — KV-shift
-reuse on qwen4exp (§5.3), automatic tier migration (§5.2), item #4
-structured-output/tool parity verification, and the kernel backlog (fusion /
-graph capture / fused draft-verify / sparse FA). Everything else on the
-reference feature lists is either stock in the pinned tree (cited above) or
-architecturally N/A on BMG.
+reuse on qwen4exp (§5.3), automatic tier migration (§5.2), and the kernel
+backlog (fusion / graph capture / fused draft-verify / sparse FA). Structured-
+output/tool parity was VERIFIED 2026-12-09 (item #4): the residual is config/
+policy/validation rules only (results/structured-output-parity/ README §7 G1-G6;
+zero kernel work). Everything else on the reference feature lists is either stock
+in the pinned tree (cited above) or architecturally N/A on BMG.
 
 ## 11. Honesty ledger (exists / built / designed)
 
@@ -537,7 +538,7 @@ architecturally N/A on BMG.
 | Off-host test suite | **BUILT — 58/58 PASS** (RPi aarch64) | scripts/test_serving_config.py; results/2026-12-08-serving-layer/ |
 | Host validation (serve/smoke/determinism/stream/graph A-B/MTP/sample/tier round-trip) | **PENDING — handoff protocol** | §9; no host number claimed in this PR |
 | OpenAI-compat proxy | **REJECTED** (argued both ways) | §8 |
-| Structured-output / tool-call parity | item #4 (open) | §10 |
+| Structured-output / tool-call parity | **VERIFIED** (item #4, 2026-12-09) | results/structured-output-parity/README.md; §10 |
 | Multi-slot concurrency, long-ctx tiers, vision | later / out | §1, §5.4, §10 |
 
 ## 12. Contradictions with pre-baked facts (explicit)
@@ -590,8 +591,13 @@ architecturally N/A on BMG.
   a later item (§5.1).
 - **Multi-slot unmeasured**: concurrency policy needs its own campaign
   (Phase 3, PLAN.md); the WARN rule gates the posture, not a verdict.
-- **Item #4 (structured-output/tool parity) open**: the surface exists
-  (§10), the parity verification does not.
+- **Item #4 (structured-output/tool parity) CLOSED 2026-12-09**: surface exists
+  (§10) AND parity is now verified — source matrix + 34 live probe cells on the
+  UD model (MTP-off) in results/structured-output-parity/README.md. Per-format:
+  JSON/JSON-Schema/enum-literal/tools/streaming = PARITY; EBNF/regex = mapped-only
+  (GBNF dialect stricter; pattern-keyword-only regex with silent relaxation);
+  engine delta = config/policy/validation rules G1-G6 (zero kernel work — the
+  whole path is CPU-side sampler masking).
 - **Config manager covers the single-model serve path**: the multi-model
   router (`--models-max` family) is intentionally not profiled yet.
 

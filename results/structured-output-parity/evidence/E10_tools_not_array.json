@@ -1,0 +1,18 @@
+{
+  "cell": "E10_tools_not_array",
+  "expectation": "400 expected (invalid_argument, server-chat.cpp:8)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "tools": "not-an-array"
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 500,
+  "response_body": "{\"error\":{\"code\":500,\"message\":\"Failed to parse tools: Expected 'tools' to be an array, got \\\"not-an-array\\\"; tools = \\\"not-an-array\\\"\",\"type\":\"server_error\"}}",
+  "utc": "2026-12-09T20:20:56Z"
+}

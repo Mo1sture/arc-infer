@@ -1,0 +1,35 @@
+{
+  "cell": "T9d_invalid_pattern",
+  "verdict": "RECORDED",
+  "detail": "status=400 body='{\"error\":{\"code\":400,\"message\":\"JSON schema conversion failed:\\\\nInvalid pattern ^(ABC$: unbalanced parentheses\",\"type\":\"invalid_request_error\"}}'",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^(ABC$"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        }
+      }
+    },
+    "n_predict": 16,
+    "reasoning_effort": "none"
+  },
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"JSON schema conversion failed:\\nInvalid pattern ^(ABC$: unbalanced parentheses\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:11:27Z"
+}

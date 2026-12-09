@@ -1,0 +1,55 @@
+{
+  "cell": "T15_tool_choice_object",
+  "verdict": "PASS",
+  "detail": "status=200 forced_name_ok=True args={'city': 'Paris'} finish=tool_calls",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the weather in Paris?"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_time",
+          "description": "Get current time.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "function": {
+        "name": "get_weather"
+      }
+    },
+    "n_predict": 256,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"tool_calls\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I'll check the current weather in Paris for you.\",\"tool_calls\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"},\"id\":\"vVcul7I6W1ECPQDaCAi4FpnEk063IMiV\"}]}}],\"created\":1796847096,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":37,\"prompt_tokens\":215,\"total_tokens\":252,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-wfuSyj6YRx7rPJ2SS25Ijyvg7dzexNOv\",\"timings\":{\"cache_n\":0,\"prompt_n\":215,\"prompt_ms\":645.006,\"prompt_per_token_ms\":3.000027906976744,\"prompt_per_second\":333.3302325869837,\"predicted_n\":37,\"predicted_ms\":910.032,\"predicted_per_token_ms\":25.278666666666666,\"predicted_per_second\":39.559048473020724}}",
+  "utc": "2026-12-09T20:11:36Z"
+}

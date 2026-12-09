@@ -1,0 +1,35 @@
+{
+  "cell": "T9c_unanchored_pattern",
+  "verdict": "RECORDED",
+  "detail": "status=200 unanchored_pattern_accepted_as_any_string=True code='0' (server.log should show conversion WARNING)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Reply with JSON: {\"code\": \"...\"}"
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "ABC"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        }
+      }
+    },
+    "n_predict": 128,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"code\\\": \\\"0\\\"}\"}}],\"created\":1796847087,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":7,\"prompt_tokens\":32,\"total_tokens\":39,\"prompt_tokens_details\":{\"cached_tokens\":13}},\"id\":\"chatcmpl-vXFM3sFGGAZp53xR48qdELQ3AjuoyfeK\",\"timings\":{\"cache_n\":13,\"prompt_n\":19,\"prompt_ms\":305.415,\"prompt_per_token_ms\":16.074473684210528,\"prompt_per_second\":62.210434981909856,\"predicted_n\":7,\"predicted_ms\":162.969,\"predicted_per_token_ms\":27.1615,\"predicted_per_second\":36.816817922426964}}",
+  "utc": "2026-12-09T20:11:27Z"
+}

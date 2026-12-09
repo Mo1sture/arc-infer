@@ -1,0 +1,40 @@
+{
+  "cell": "T6_tools_auto",
+  "verdict": "PASS",
+  "detail": "status=200 finish_reason=tool_calls tool='get_weather' args={'city': 'Paris'} id='IEMXILZSauqi0wfdDGvfDR2B19pRCt2w'",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the weather in Paris right now? Use the tool if needed."
+      }
+    ],
+    "stream": false,
+    "n_predict": 128,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "City name"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"tool_calls\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"},\"id\":\"IEMXILZSauqi0wfdDGvfDR2B19pRCt2w\"}]}}],\"created\":1796846766,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":27,\"prompt_tokens\":189,\"total_tokens\":216,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-94PeLRpcWVzp8WrCJu0iVtW7JGN9dIN3\",\"timings\":{\"cache_n\":0,\"prompt_n\":189,\"prompt_ms\":789.011,\"prompt_per_token_ms\":4.174661375661375,\"prompt_per_second\":239.54038663592777,\"predicted_n\":27,\"predicted_ms\":666.14,\"predicted_per_token_ms\":25.62076923076923,\"predicted_per_second\":39.030834359143725}}",
+  "utc": "2026-12-09T20:06:06Z"
+}

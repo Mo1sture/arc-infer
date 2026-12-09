@@ -1,0 +1,21 @@
+{
+  "probe_utc": "2026-12-09T20:06:17Z",
+  "base": "http://127.0.0.1:8099",
+  "cells": {
+    "T1_json_schema_valid": "PASS",
+    "T2_json_object": "PASS",
+    "T3_invalid_schema": "RECORDED",
+    "T4_grammar_literal": "FAIL",
+    "T5_invalid_grammar": "RECORDED",
+    "T6_tools_auto": "PASS",
+    "T7_stream_grammar": "PASS",
+    "T8a_tools_grammar_conflict": "RECORDED",
+    "T8b_tools_schema_conflict": "RECORDED",
+    "T9_regex_pattern": "FAIL",
+    "T10_tool_choice_required": "FAIL",
+    "T11_completions_json_schema": "FAIL"
+  },
+  "n_pass": 4,
+  "n_fail": 4,
+  "n_recorded": 4
+}

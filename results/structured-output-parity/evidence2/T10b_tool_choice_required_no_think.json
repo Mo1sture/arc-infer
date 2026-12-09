@@ -1,0 +1,39 @@
+{
+  "cell": "T10b_tool_choice_required_no_think",
+  "verdict": "FAIL",
+  "detail": "status=200 forced=False finish=length tc=None content='Hello! How can I help you today? Are you looking to check the weather in a specific city, or do you '",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hello!"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "n_predict": 256,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"length\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello! How can I help you today? Are you looking to check the weather in a specific city, or do you have another question? \ud83d\ude0a\\n\\nIf you'd like to check the weather, just let me know the city name! \ud83c\udf24\ufe0f\ud83c\udf27\ufe0f\u2600\ufe0f\u2744\ufe0f\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest regards! \ud83d\ude4f\ud83d\ude0a\\n\\nBest\"}}],\"created\":1796847095,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":256,\"prompt_tokens\":170,\"total_tokens\":426,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-NbWYTjh3t2eFkwAXSnL4YExeI3mRBIta\",\"timings\":{\"cache_n\":0,\"prompt_n\":170,\"prompt_ms\":541.171,\"prompt_per_token_ms\":3.183358823529412,\"prompt_per_second\":314.1336102636689,\"predicted_n\":256,\"predicted_ms\":7192.259,\"predicted_per_token_ms\":28.20493725490196,\"predicted_per_second\":35.454785485339166}}",
+  "utc": "2026-12-09T20:11:35Z"
+}

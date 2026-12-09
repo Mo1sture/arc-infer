@@ -1,0 +1,21 @@
+{
+  "cell": "E1_schema_andGrammar_both",
+  "expectation": "500 (runtime_error path, server-common.cpp:1524-1526)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "json_schema": {
+      "type": "object"
+    },
+    "grammar": "root ::= \"x\""
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 500,
+  "response_body": "{\"error\":{\"code\":500,\"message\":\"Cannot use both json_schema and grammar\",\"type\":\"server_error\"}}",
+  "utc": "2026-12-09T20:20:55Z"
+}

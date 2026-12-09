@@ -1,0 +1,13 @@
+{
+  "cell": "T11_completions_json_schema",
+  "verdict": "FAIL",
+  "detail": "status=400 parse-fail: KeyError: 'choices' body='{\"error\":{\"code\":400,\"message\":\"Field \\'json_schema\\': \\\\\"json_schema\\\\\": JSON schema conversion failed:\\\\nJSON schema error at #: schema must be an object\",\"type\":\"invalid_request_error\"}}'",
+  "request": {
+    "prompt": "The capital of France is",
+    "n_predict": 64,
+    "json_schema": "{\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]}"
+  },
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"Field 'json_schema': \\\"json_schema\\\": JSON schema conversion failed:\\nJSON schema error at #: schema must be an object\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:06:17Z"
+}

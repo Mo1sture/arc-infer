@@ -1,0 +1,34 @@
+{
+  "cell": "E4_unknown_forced_tool",
+  "expectation": "400 (invalid_argument, chat.cpp:383)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "f",
+          "parameters": {
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "function": {
+        "name": "g"
+      }
+    }
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 400,
+  "response_body": "{\"error\":{\"code\":400,\"message\":\"tool_choice function name must match exactly one supplied tool: g\",\"type\":\"invalid_request_error\"}}",
+  "utc": "2026-12-09T20:20:55Z"
+}

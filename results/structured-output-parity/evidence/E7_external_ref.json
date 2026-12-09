@@ -1,0 +1,30 @@
+{
+  "cell": "E7_external_ref",
+  "expectation": "400/500 expected (unsupported $ref, json-schema.cpp:116-118)",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "n_predict": 8,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "$ref": "http://example.com/schemas#x"
+            }
+          }
+        }
+      }
+    }
+  },
+  "path": "/v1/chat/completions",
+  "response_status": 500,
+  "response_body": "{\"error\":{\"code\":500,\"message\":\"JSON schema error at #/properties/a: unsupported $ref http://example.com/schemas#x, only references into the same document are supported\",\"type\":\"server_error\"}}",
+  "utc": "2026-12-09T20:20:56Z"
+}

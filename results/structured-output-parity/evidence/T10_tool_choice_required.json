@@ -1,0 +1,40 @@
+{
+  "cell": "T10_tool_choice_required",
+  "verdict": "FAIL",
+  "detail": "status=200 forced_tool_call=False tc=None content='Hello! How can I help you today? \ud83d\ude0a\\n\\nI can help you with things like checking the current weather in '",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hello!"
+      }
+    ],
+    "stream": false,
+    "n_predict": 128,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "City name"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "required"
+  },
+  "response_status": 200,
+  "response_body": "{\"choices\":[{\"finish_reason\":\"length\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello! How can I help you today? \ud83d\ude0a\\n\\nI can help you with things like checking the current weather in a city, answering questions, or assisting with other tasks. What's on your mind?\\n\\nJust a quick note: I have access to a weather tool, so if you're looking for current conditions somewhere, just let me know the city! \ud83c\udf24\ufe0f\\n\\nIs there anything specific you'd like help with?\\n\\nHello! How can I help you today? \ud83d\ude0a\\n\\nI can help you with things like checking the current weather in\",\"reasoning_content\":\"The user just said hello. I should respond warmly and offer help.\"}}],\"created\":1796846777,\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":128,\"prompt_tokens\":176,\"total_tokens\":304,\"prompt_tokens_details\":{\"cached_tokens\":165}},\"id\":\"chatcmpl-LeZkurT86ioemT2DXbmGXnMNIkTUw6yg\",\"timings\":{\"cache_n\":165,\"prompt_n\":11,\"prompt_ms\":232.351,\"prompt_per_token_ms\":21.122818181818182,\"prompt_per_second\":47.34216766874255,\"predicted_n\":128,\"predicted_ms\":3551.837,\"predicted_per_token_ms\":27.967220472440946,\"predicted_per_second\":35.75614534112911}}",
+  "utc": "2026-12-09T20:06:17Z"
+}

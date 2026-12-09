@@ -1,0 +1,40 @@
+{
+  "cell": "T13_stream_tool_deltas",
+  "verdict": "PASS",
+  "detail": "status=200 sse_chunks=18 done=True names=['get_weather'] ids=['79W75Tm9aIfBw5mfuJaCndMERiNpWXl0'] arg_fragments=5 joined_args='{\"city\":\"Paris\"}' args_parse={'city': 'Paris'}",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the weather in Paris right now? Use the tool."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto",
+    "stream": true,
+    "n_predict": 256,
+    "reasoning_effort": "none"
+  },
+  "response_status": 200,
+  "response_body": "data: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\"I\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\"'ll\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" check\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" the\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" current\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" weather\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" in\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" Paris\"}}],\"created\":1796847098,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" for\"}}],\"created\":1796847099,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\" you\"}}],\"created\":1796847099,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"content\":\".\"}}],\"created\":1796847099,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b12993-0570c9701\",\"object\":\"chat.completion.chunk\"}\n\ndata: {\"choices\":[{\"finish_reason\":null,\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"79W75Tm9aIfBw5mfuJaCndMERiNpWXl0\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\"}}]}}],\"created\":1796847099,\"id\":\"chatcmpl-9TwG5FQ6BPOkWIZOe5bXnsJEuSgkVCCI\",\"model\":\"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf\",\"system_fingerprint\":\"b",
+  "utc": "2026-12-09T20:11:39Z"
+}
