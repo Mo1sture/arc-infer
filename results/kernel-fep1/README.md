@@ -146,7 +146,45 @@ evidence was recorded (the two-scheduler design is documented in the source).
 - Device-time medians (graph_compute only, corroborating A/B signal):
   gate_up **6.151 ms**, down **6.112 ms** per instance (SYCL).
 
-**Post-patch run**: PENDING (dump comparison + timing).
+**Post-patch run (MEASURED — chain S1/S2, logs/harness-post.log +
+bitwise-compare.log, 2026-12-09T22:06-22:07Z, post-patch tree libs):**
+- VERDICT: **PASS** — 40/40 instances × 2 shapes, 0 fails; SYCL-vs-CPU
+  max_nmse 8.011e-05 / 8.876e-05 (identical to pre-patch values — expected:
+  the SYCL path is bitwise-unchanged by the patch).
+- **BITWISE PRE/POST GATE: PASS — 160/160 dump files sha256-identical,
+  0 mismatches, 0 missing** (80 SYCL + 80 CPU per revision). The v3
+  restructure is value-preserving in production exactly as designed:
+  pre-patch SYCL output ≡ post-patch SYCL output, bit-for-bit, on all
+  production-shape instances (the CPU dumps also identical — backend
+  untouched). Determinism contract: decode outputs are token-identical
+  pre/post patch (no re-association noise class — the v3b rationale made
+  concrete).
+- Device-time medians (corroborating signal, stamped NOT verdict-grade):
+  gate_up 6.160 ms (pre 6.151, +0.15%), down 6.107 ms (pre 6.112, −0.08%)
+  — FLAT within the window's noise. Interpretation: the ~6.1 ms per-instance
+  graph_compute window is dominated by non-kernel overhead (scheduler
+  machinery, pre-kernel, buffer/event handling); any kernel-level delta from
+  the restructure is below this window's resolution. The product-level
+  measurement is the E2E tg128 A-B-A (§4) — recorded here so the flat lab-
+  window signal is not over-read in either direction.
+
+### 3.1.1 Binary/library provenance (stamps for every run above)
+
+| artifact | pre-patch (control) | post-patch (tree) |
+|---|---|---|
+| pin | b12992-6-gc0589dc8c | b12992-7-g3f185857e |
+| libggml-sycl.so.1.2.0 sha256 (prefix) | `6c273f55b8b3b031…` (snapshot 21:26:53Z) | `8ad47a341e8a8606…` (built 22:05:55Z) |
+| llama-bench sha256 (prefix) | `52d955d26c0418cd…` | `52d955d26c0418cd…` (host binary unchanged — the patch is device-side; the LIB differs) |
+| build | — | RC=0 22:05:55Z, logs/build-fep1.log |
+
+Provenance verification: the pre-patch suite/harness processes were
+/proc/<pid>/maps-checked to libggml* from `~/arc-infer-fep1/control/`
+(SO.1 → 1.2.0 = 6c273f55); the post-patch S3 process maps-checked to the
+tree's `bin/libggml-sycl.so.1.2.0` (8ad47a34). **Quirk footnote (traps the
+next reader too)**: `bin/libggml-sycl.so.1.1.1` is an ORPHAN from Dec 4
+(stale SOVERSION file; the live chain is .so → .so.1 → .so.1.2.0, symlinks
+recreated by each build). sha-comparing the 1.1.1 files compares the same
+orphan on both sides — always compare/cite the **1.2.0** files.
 
 ### 3.2 test-backend-ops suites — pre-existing baseline + pre/post comparison
 
@@ -163,9 +201,15 @@ Full-suite pre-patch baseline (MEASURED, logs/tbo-pre-suite.log, control libs
 - No GPU-side errors around the abort (host-side GGML_ASSERT class; dmesg clean).
 
 Filtered runs (`-o MUL_MAT_ID,MUL_MAT,ADD_ID` — the ops exercising the
-patched dot family; ADD verified excluded by the filter, 0 `ADD(` lines):
-- pre-patch (control libs): PENDING
-- post-patch (tree libs): PENDING
+patched dot family; ADD verified excluded by the filter, 0 `ADD(` lines;
+plain-ADD abort above does not fire under the filter):
+- **pre-patch (control libs, MEASURED — logs/tbo-pre-filtered.log +
+  raw/tbo-pre-filtered.log, sha256 384a3d0e9726a96a…, completed 2026-12-09T22:0xZ):
+  PASS** — "Backend SYCL0: OK" / "2/2 backends passed" (CPU backend
+  skipped-by-default = suite's own verdict line), 3670 test OK lines,
+  **0 FAIL**; IQ2 coverage present (199 iq2_xxs-family test lines, 1310
+  MUL_MAT_ID lines) — the patched-dot family is covered by this filter.
+- post-patch (tree libs): PENDING — must reproduce PASS/0-FAIL (chain S3).
 
 ### 3.3 E2E PPL spot-check
 
