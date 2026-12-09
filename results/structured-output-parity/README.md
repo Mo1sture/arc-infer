@@ -208,9 +208,13 @@ FAIL = expectation not met (two are probe artifacts, corrected in pass 2 — not
 | E10 tools not array | **500** | "Failed to parse tools: Expected 'tools' to be an array…" (F3) |
 
 Probe totals: **34 cells executed, 0 deferred** (host idle → full battery ran;
-one cell console-recorded with NOTE, §2). Counts: 15 PASS, 5 RECORDED-error-behavior,
-4 RECORDED-edge, 6 FAIL-cells of which 3 are probe artifacts corrected in-pass
-(T4/T9/T11) and 3 are genuine pinned-behavior findings (T10b/T10c/T10d-contrast).
+one cell console-recorded with NOTE, §2). Counts: **13 PASS** (T1,T2,T6,T7,
+T4b,T4c,T9b,T10d,T15,T11b,T12,T13,E6), **15 RECORDED** (error/edge behaviors
+stamped without pass/fail expectation: T3,T5,T8a,T8b,T9c,T9d,E1-E5,E7-E10),
+**6 FAIL** — of which 3 are probe artifacts corrected in-pass (T4 single-`:`
+grammar form, T9 reasoning-budget starvation, T11 json_schema-as-string) and
+3 are genuine pinned-behavior findings on soft-enforced tool_choice=required
+(T10,T10b,T10c; T10d shows the functional side of the same behavior).
 
 ## 5. The "EBNF/regex/literal-choices map onto GBNF" claim (SERVING.md:497) — verdict
 
@@ -238,7 +242,7 @@ one cell console-recorded with NOTE, §2). Counts: 15 PASS, 5 RECORDED-error-beh
 - **F3 — error-classification split 400/500 (validation delta).** Client errors
   surface as BOTH 400 (invalid_argument paths: bad tool_choice, bad
   response_format, depth limit, invalid pattern, grammar parse) and 500
-  (runtime_error paths: unrecognized schema type T3/E-?, external $ref E7,
+  (runtime_error paths: unrecognized schema type T3, external $ref E7,
   json_schema+grammar both E1, tools-not-array E10) — determined solely by which
   exception type the throw site uses (server.cpp:81-92). OAI clients expect 4xx
   for client errors. → engine delta: validation layer normalizing to 400 (G2).
