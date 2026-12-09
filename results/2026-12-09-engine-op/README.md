@@ -181,10 +181,15 @@ contended window — record the probe evidence + partial numbers).
   configure time; verified router-fused.cpp IS in the graph (build.make: 13
   references; compile_commands.json: 3 entries) — no re-configure needed.
 - Build: relaunched build #2 in progress (cmake --build build-sycl -j3, icpx,
-  log raw/build-engine-op.log; 9% @ 00:19Z, 0 errors; ggml-sycl.cpp = long
-  pole). **ETA is the serialization point for ALL remaining GPU validation** —
-  the server binaries load from the same build tree being written (run3/run4
-  arm-on failures, §A.iii).
+  log raw/build-engine-op.log; 0 errors throughout). Interim milestone
+  2026-12-09T02:38Z: **router-fused.cpp.o compiled clean** (01:15Z, 147 KB)
+  and ggml-sycl.cpp.o fresh (00:17Z); template-instances 41/46 rebuilt;
+  fattn wave nearly done. dmesg 02:21Z shows only a benign QEMU console
+  vblank-timeout WARNING (drm_fb_helper_damage_work under load — not a
+  compute fault; xe clean). **Build ETA is the serialization point for
+  ALL remaining GPU validation** — the server binaries load from the same
+  build tree being written (run3/run4 arm-on failures, §A.iii). Build
+  completion: FILL (RC, UTC, duration).
 
 ### B.ii Op-level correctness (test_router_fused)
 
