@@ -165,8 +165,9 @@ contended window — record the probe evidence + partial numbers).
 - Series: `engine-patches/0001..0004-*.patch` (+ README.md + test_router_fused.cpp)
 - Base 0570c9701; host branch `engine-op-router-fused`; commits:
   `8d3d0c5e7` (ggml core) / `83004e1e0` (ggml-cpu ref) / `70af6d8f0`
-  (ggml-sycl kernel) / `a553976b1` (llama emission); format-patch regenerated
-  from the host commits into engine-patches/ (2026-12-09T00:2xZ).
+  (ggml-sycl kernel) / `55bee63c5` (llama emission, amended from a553976b1 at
+  03:05Z — n_expert_used() call fix, see build failure #2 below); format-patch
+  regenerated from the host commits into engine-patches/ (00:2xZ, re-scp'd 03:05Z).
 - git status BEFORE (23:59:04Z): master @ 0570c9701, ` M ggml-sycl.cpp`
   (optime +72 WIP), `?? out.txt` (user's — untouched). Optime WIP preserved:
   `git stash` ("GGML_SYCL_OPTIME instrumentation (pre-engine-op; preserved
@@ -180,8 +181,17 @@ contended window — record the probe evidence + partial numbers).
 - Build graph check: ggml-sycl/CMakeLists.txt uses `file(GLOB *.cpp)` at
   configure time; verified router-fused.cpp IS in the graph (build.make: 13
   references; compile_commands.json: 3 entries) — no re-configure needed.
-- Build: relaunched build #2 in progress (cmake --build build-sycl -j3, icpx,
-  log raw/build-engine-op.log; 0 errors throughout). Interim milestone
+- Build failure #2 + fix (03:01-03:05Z): build #2 (relaunch after the assert fix)
+  ran clean through the whole ggml side (incl. router-fused.cpp.o @01:15Z) then
+  failed RC=2 at llama-context.cpp:332 — `hparams.n_expert_used > 0` but the
+  pinned tree declares `uint32_t n_expert_used(uint32_t il = 0) const` at
+  llama-hparams.h:505 (member FUNCTION; tree convention llama-graph.cpp:1779
+  calls it). One-line fix → commit amended (a553976b1→55bee63c5) → series
+  regenerated + re-copied → build #3 relaunched 03:05Z (incremental; old log
+  kept as build-engine-op-run1-failed.log). Chain gate worked as designed
+  (aborted on RC=2, relaunched, waiting for the new done file).
+- Build #3: in progress (cmake --build build-sycl -j3, icpx; log
+  build-engine-op.log; prior phases 0 errors). Interim milestone
   2026-12-09T02:38Z: **router-fused.cpp.o compiled clean** (01:15Z, 147 KB)
   and ggml-sycl.cpp.o fresh (00:17Z); template-instances 41/46 rebuilt;
   fattn wave nearly done. dmesg 02:21Z shows only a benign QEMU console

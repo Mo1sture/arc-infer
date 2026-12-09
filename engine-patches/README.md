@@ -14,7 +14,9 @@ README committed to the repo, applied to the host checkout).
   - `8d3d0c5e7` ggml: GGML_OP_ROUTER_FUSED op declaration (core)
   - `83004e1e0` ggml-cpu: GGML_OP_ROUTER_FUSED reference implementation
   - `70af6d8f0` ggml-sycl: GGML_OP_ROUTER_FUSED fused_1wg kernel
-  - `a553976b1` llama: gated emission of GGML_OP_ROUTER_FUSED in the MoE router path
+  - `55bee63c5` llama: gated emission of GGML_OP_ROUTER_FUSED in the MoE router path
+  (amended 03:05Z: `hparams.n_expert_used()` call fix — the pinned tree declares
+  it as a member function, llama-hparams.h:505; build #2 caught it at llama-context.cpp:332)
 - Files: `0001-*.patch` … `0004-*.patch` (regenerate if the series is amended;
   this README is committed alongside)
 - Host tree state when applied: master's optime WIP (`M ggml-sycl.cpp`, +72)

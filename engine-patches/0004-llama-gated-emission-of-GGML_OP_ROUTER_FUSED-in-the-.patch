@@ -1,4 +1,4 @@
-From a553976b1d7b5a352611d712e16d6d0f43b5abe3 Mon Sep 17 00:00:00 2001
+From 55bee63c5dfc7f5a69dcf8dd7232b519c67358df Mon Sep 17 00:00:00 2001
 From: x <t@x>
 Date: Wed, 9 Dec 2026 00:17:00 +0000
 Subject: [PATCH 4/4] llama: gated emission of GGML_OP_ROUTER_FUSED in the MoE
@@ -16,7 +16,7 @@ CPU fallback = current eager path. Series 4/4.
  4 files changed, 79 insertions(+), 2 deletions(-)
 
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
-index 54b30f8e2..2c79b4ab6 100644
+index 54b30f8e2..4234de379 100644
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
 @@ -160,6 +160,12 @@ static const llm_fused_op_probe llm_fused_op_top_k_mask_probe = {
@@ -44,7 +44,7 @@ index 54b30f8e2..2c79b4ab6 100644
 +    if (const char * env_router = getenv("GGML_ROUTER_FUSED")) {
 +        cparams.fused_router = atoi(env_router) != 0;
 +    }
-+    cparams.auto_frouter = hparams.n_expert > 0 && hparams.n_expert_used > 0;
++    cparams.auto_frouter = hparams.n_expert > 0 && hparams.n_expert_used() > 0;
 +
      // with causal attention, the batch size is limited by the context size
      cparams.n_batch = cparams.causal_attn ? std::min(cparams.n_ctx, params.n_batch) : params.n_batch;
