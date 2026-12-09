@@ -152,7 +152,7 @@ static void mtp_dv_group_kernel(sycl::handler & cgh, const int32_t * ids_dev,
                 if (e >= 0 && e <= n_as) l_cnt[e + 1]++;
             }
             for (int e = 0; e <= n_as; ++e) l_cnt[e + 1] += l_cnt[e];
-            int32_t cursor[257];
+            int32_t cursor[258];   // MUST match l_cnt size: e reaches n_as+1 (257 at n_as=256)
             for (int e = 0; e <= n_as + 1; ++e) cursor[e] = l_cnt[e];
             int32_t distinct = 0;
             for (int e = 0; e < n_as; ++e) if (l_cnt[e + 1] > l_cnt[e]) distinct++;
