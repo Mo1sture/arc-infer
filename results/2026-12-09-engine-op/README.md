@@ -1,0 +1,217 @@
+# engine-op — integration steps A+B of docs/KERNEL-FUSION.md §6 (2026-12-09)
+
+Session record: worktree `~/arc-infer-wt/engine-op`, branch
+`feature/engine-op` (off master 22addd4). Host campaign + builds ran on the
+B50 host while a user HF download (`~/hf_download.sh`, Qwen4-35B-A3B BF16,
+55 files, started 23:34:40Z) kept the window CONTENDED all session
+(sha256-1GB probes 13-30 s vs quiet 5.5-6.2 s; load 6-10 on 3 vCPUs).
+Every timing number below carries that stamp — same-window A/B ratios remain
+valid, absolute t/s does not (docs/HOST.md discipline).
+
+## Stack stamp (all runs)
+
+| item | value |
+|---|---|
+| host | ubuntuai@gpu-host (B50 KVM guest, shared N100) |
+| kernel | 7.0.0-44-generic |
+| llama.cpp pin | b12992-1-g0570c9701 (~/llama.cpp_mainline) |
+| compute-runtime | 26.40.40196.15-1~26.04~ppa1 |
+| level-zero | 1.34.0-1~26.04~ppa1 |
+| oneAPI | 2026.1 (icx/icpx 2026.1.1 20260724) |
+| build | build-sycl Release, icpx/icx, GGML_SYCL=ON GGML_CPU=ON GGML_SYCL_GRAPH=ON, ccache |
+| window | CONTENDED (download) — probes 13-30 s, logged per arm |
+| record dates | session 2026-12-08T23:30Z → 2026-12-09T00:xxZ (crossed midnight UTC → dir named 2026-12-09) |
+
+## STEP A — GGML_SYCL_ENABLE_GRAPH validation + wiring
+
+### A.0 Contradiction found while validating: the top-k chain is NOT on CPU splits
+
+Pre-flight placement census (`GGML_SCHED_DEBUG=2`, llama-bench `-v`, UD
+part-1, `-p 0 -n 4 -r 1 -ngl 99 -fa 1`, raw: `raw/scheddbg_n4.log`, host
+/tmp/scheddbg_n4.log, 23:31-23:33Z) refutes docs/KERNEL-FUSION.md §1.3's
+mechanism inference:
+
+- The full MoE router chain is assigned **SYCL0**: decode-graph nodes
+  #550 MUL_MAT(ffn_moe_logits ← blk.N.ffn_gate_inp.w) → #551 SOFT_MAX →
+  #553 ARGSORT → #555 GET_ROWS → #557 SUM_ROWS → #558 CLAMP → #559 DIV,
+  all `[SYCL0]` inside one split (log lines ~2037-2050 region, per-layer).
+- The ONLY CPU splits in the decode graph are the **sparse-attention
+  indexer** TOP_K_MASK nodes (40 instances across layers 3,7,…,39 ×4 graph
+  dumps; split census: 9× "CPU # 0 inputs", 40× "CPU # 3 inputs
+  [node_*, indexer_top_k-*, indexer_score-*]", 49× SYCL0 splits).
+- Why the chain is invisible to per-node optime census: the in-tree SYCL
+  fusion pass `ggml_sycl_fuse_topk_moe` (ggml/src/ggml-sycl/topk-moe.cpp,
+  upstream #25217) consumes SOFT_MAX→RESHAPE→ARGSORT→VIEW→GET_ROWS→
+  RESHAPE→SUM_ROWS→CLAMP→DIV→RESHAPE into ONE fused kernel dispatched under
+  the SOFT_MAX node's window (the consumed nodes are skipped → no per-node
+  rows; the SOFT_MAX row's 106.7 µs includes the fused kernel). Corroborating
+  in-tree evidence: build_moe_ffn comment "call early so that topk-moe can be
+  used" + "the fused top-k kernels write the router ids together with the
+  weights" (llama-graph.cpp moe_random_routing block); detection pattern
+  matches the cgraph expansion order verified in the dump.
+- Consequences: (1) §1.3's "up to 80 device↔host split boundaries/tok from
+  the router" is RETRACTED — the router makes no splits; the splits belong to
+  the indexer path (separate fusion candidate, out of scope); (2) step B's
+  emission design is UNAFFECTED (the fused op replaces GEMV+softmax+tail
+  either way — and now provably lands where the eager tail already ran);
+  (3) the 25× router GEMV gap stands (optime CSVs: ffn_gate_inp MUL_MAT f32
+  med 334.0 µs UD / 258.0 VAL — re-verified from
+  results/2026-12-08-tier-envelope/.../optime/agg_UD.csv this session).
+- Evidence level: placement dump + zero-dispatch census + detection-pattern
+  match + in-tree comments (triangulated; no runtime fusion log line exists).
+  Optional decisive check (not run this session): tg128 A/B with
+  GGML_SYCL_ENABLE_FUSION=0 vs 1 on the pre-patch build.
+
+### A.i Serving-config A/B (engine slice, UD part-1, MTP on, temp0/seed1234)
+
+Driver: `scripts/ab_graph_serve.sh` (OFF control → ON, same window, per-arm
+window probes, effective-env check via /proc/<pid>/environ, warmup lead per
+results/2026-12-08-mtp-attribution mitigation). Campaign runs:
+
+| run | window (UTC) | probes (pre/post, s) | outcome |
+|---|---|---|---|
+| run1 | 23:45:38-23:48:09 (off), 23:48:28-23:51:24 (on) | 13.1/13.0 class | determinism harness FAIL (HTTP 400 — fixture not deployed + no --prompt-file; driver bug, fixed); smoke PASS both arms; mtp-sample PASS both arms — acceptance IDENTICAL 0.655 (144/220), mean len 2.31; t/s 9.48 (off) vs 9.31 (on) |
+| run2 | 23:53:04-23:56:50 (off), 23:56:50-… (on) | 14.5 class | fixture deployed; **determinism DIVERGED on control arm** (runs 0,1 sha 201b79a0… identical; run 2 diverged at token ~9); env check WORKED (arm on: GGML_SYCL_ENABLE_GRAPH=1 verified); arm-on records lost to an archive race (operator error — driver archive/relaunch overlap; see A.iii) |
+| run3 | 00:01:39-00:07:28 (off), 00:07:28-00:10:20 (on) | 14.5/20.8, 22.1/… | warmup lead added; control arm determinism STILL diverged (same token-9 branch point, different continuation sha 74761783…); smoke/mtp PASS; **arm-on FAILED: server segfault mid-startup** (dmesg: `llama-server[215482]: segfault at a ip 0xa` after resolve_fused_ops+threadpool-init logs; secondary GPU bcs fault + engine-reset -ENOENT from the dying process; device recovered — sycl-ls clean at 00:14Z) |
+| run4 | 00:16:15-00:16:51 (on only, ARM_LIST=on) | 22.05 pre | **arm-on FAILED at exec: `libggml-cpu.so.1: file too short`** — the patched build was actively relinking the shared libs the server loads. Diagnosis: run3+run4 = build-tree/library contention class (run1/run2 graph-on starts succeeded with build idle); NOT a proven graph-capture bug. Clean re-run pending build completion (GGML_ROUTER_FUSED=0 exported for the re-run so the arm isolates the graph variable against the pre-patch runs 1-3) |
+
+**Determinism finding (control arm, graphs OFF)**: greedy 3×64 on the 4KB
+fixture prompt diverges at token index ~9 (prefix tokens 0-8 identical:
+2005, 3710, 628, 381, 279, 7063, 314, 421, 749; then run-2 branch). Reproduced
+across run2 + run3 with different divergence continuations (fp-noise class),
+with warmup lead, MTP on, temp0/seed1234. The 2026-12-08 engine-slice
+determinism PASS (17:15Z, quiet window, unknown shorter prompt) does not
+contradict: the divergence is protocol/window-dependent and lives in the
+PRE-EXISTING serving path (control arm!) — MTP-class (draft/verify batch-shape
+churn × near-tie logits; cf. results/2026-12-08-mtp-attribution bimodality
+records). Isolation test (MTP off, graphs on/off): `raw/mtpoff_*` → FILL.
+
+Cross-arm token comparison (run3): FILL — expect stable-run sha equality
+(201b79a0… on both arms) if graphs are token-preserving.
+
+smoke: PASS both arms (148 chars, identical usage 32/5/37; stream 32 deltas).
+mtp-sample: PASS both arms; acceptance identical to the 12-08 record
+(0.655 = 144/220, mean len 2.31) in run1; run3: FILL.
+
+### A.ii VAL-APEX tg128 A/B (quant-tier generalization)
+
+Driver: `scripts/val_ab_graph.sh` (A-B-A, -r 1 per arm, probe-gated, abort
+gate control <15 t/s). Invocation copied from the pathology-investigation VAL
+arm (prod_runs.sh:7). Result: FILL (expected: gate ABORT/defer under the
+contended window — record the probe evidence + partial numbers).
+
+### A.iii Wiring + process notes
+
+- `scripts/engine_slice.sh`: SLICE_GRAPH=1 → exports GGML_SYCL_ENABLE_GRAPH=1
+  (commit 6f69271); stamp carries graph=<0|1>; default OFF (flip is an
+  evidence-gated decision → recommendation in §A.iv).
+- Docs: docs/ENGINE-SLICE.md §4.1 (evidence + caveats).
+- Operator-error log (honesty): run2's arm-on records were moved by an
+  archive/relaunch race mid-campaign (harness writes failed: emit() does not
+  mkdir); run3 = the clean canonical MTP-on campaign. Run3' launch briefly
+  collided with a stray survivor (port 8100) — resolved by explicit-PID kills;
+  no data from the collided window is used.
+- Default-flip recommendation: FILL (depends on A.i/A.ii verdicts).
+
+## STEP B — production fused router op (GGML_OP_ROUTER_FUSED)
+
+### B.0 Design (citations)
+
+- Precedent map (dsv4_hc, verified file:line this session): ggml.h:414-417 op
+  enum + :2552-2580 ctor decls; ggml.c:1099-1101 name table, :1216-1218 desc/
+  symbol table, :6734-6786 ctor; ggml-backend-meta.cpp:1192 case; CPU:
+  ggml-cpu.c:2254 dispatch/:2446 n_tasks, ops.cpp:11695+ impl, ops.h:109
+  decls, ggml-cpu.cpp:425+ supports_op; SYCL: dsv4-hc.{hpp,cpp}:199+ op
+  entries, ggml-sycl.cpp:6173-6180 dispatch/:7660+ supports; llama:
+  llama-cparams.h:43-48 flags, llama-graph.h:51-58 LLM_FUSED_OP enum +
+  :1005-1080 fused-node machinery, llama-context.cpp:139-165 probes/:309-316
+  defaults/:643-720 resolve_fused_ops, qwen4exp.cpp:398-403 gated emission.
+- New op: GGML_OP_ROUTER_FUSED — x [2048,1] f32, w [2048,256] f32 (MUL_MAT
+  layout), ids i32 [8,1] written IN-PLACE (producer-less leaf; scheduler
+  pass-4 "4.cur" ggml-backend.cpp:1704-1719 assigns it to the op's backend),
+  dst = weights f32 [8,1] → reshape_3d (free view op, ggml_is_view_op
+  ggml-backend.cpp:1168) to the [1,8,T] shape the expert MUL consumes.
+- Math = lab prototype fused_1wg arm (router_fusion.cpp:277-365, arithmetic
+  order preserved: 4-chain ILP accum, ascending reduce, tree softmax,
+  rank-based top-8 value-DESC/index-ASC, thread-0 clamp-path norm) — single
+  1024-thread workgroup, one launch. Golden = kernel-lab router_ref.h
+  chain_ref (double-accum) — the CPU backend impl is a bit-exact port of it
+  (one golden, shared).
+- Emission: build_moe_ffn contract gate (softmax gating, no biases, no groups,
+  clamp-path norm eps<=0, f32 contiguous, T==1 decode, N=256/topk=8, il>=0,
+  no bench random routing, cparams.fused_router) + resolve_fused_ops probe
+  (auto_ftkm pattern) + env override GGML_ROUTER_FUSED=0 for A/B. CPU
+  fallback = unchanged eager chain; other backends decline (supports_op
+  default) → CPU placement or probe-disable (dsv4_hc precedent: metal lacks
+  dsv4_hc and the tree works).
+- v1 scope exclusions (documented follow-ups): shexp gate row (stays eager:
+  MUL_MAT+SIGMOID+MUL ~103 µs/layer), fused_2k 2-launch upgrade (31.35 µs lab
+  vs fused_1wg 59.90 µs — needs scratch-buffer leaf), T>1 generalization,
+  indexer-path CPU splits (the REAL split source per A.0).
+
+### B.i Patch series + host tree state
+
+- Series: `engine-patches/0001..0004-*.patch` (+ README.md + test_router_fused.cpp)
+- Base 0570c9701; host branch `engine-op-router-fused`; commits:
+  `8d3d0c5e7` (ggml core) / `83004e1e0` (ggml-cpu ref) / `70af6d8f0`
+  (ggml-sycl kernel) / `a553976b1` (llama emission); format-patch regenerated
+  from the host commits into engine-patches/ (2026-12-09T00:2xZ).
+- git status BEFORE (23:59:04Z): master @ 0570c9701, ` M ggml-sycl.cpp`
+  (optime +72 WIP), `?? out.txt` (user's — untouched). Optime WIP preserved:
+  `git stash` ("GGML_SYCL_OPTIME instrumentation (pre-engine-op; preserved
+  also as arc-infer results/2026-12-08-tier-envelope/.../optime.diff)" —
+  stash@{0} verified 2026-12-09T00:1xZ).
+- git status AFTER (post-commit, 2026-12-09T00:2xZ): only `?? out.txt`
+  (user's file, untouched) — patch content fully committed on the branch.
+- Build fix during apply: ggml.c static asserts GGML_OP_COUNT 101→102 (two
+  sites, :1124/:1242) — the tree pins the op count; first build failed on it
+  (RC=2, build log kept), fixed in 0001 + relaunched.
+- Build graph check: ggml-sycl/CMakeLists.txt uses `file(GLOB *.cpp)` at
+  configure time; verified router-fused.cpp IS in the graph (build.make: 13
+  references; compile_commands.json: 3 entries) — no re-configure needed.
+- Build: relaunched build #2 in progress (cmake --build build-sycl -j3, icpx,
+  log raw/build-engine-op.log; 9% @ 00:19Z, 0 errors; ggml-sycl.cpp = long
+  pole). **ETA is the serialization point for ALL remaining GPU validation** —
+  the server binaries load from the same build tree being written (run3/run4
+  arm-on failures, §A.iii).
+
+### B.ii Op-level correctness (test_router_fused)
+
+FILL — 40 production-shape instances vs golden (double-accum) + eager chain,
+SYCL path (ids exact / weights tol 1e-5) + CPU path (bit-exact vs golden);
+also gates the producer-less-leaf in-place-ids scheduler mechanism.
+
+### B.iii E2E correctness (fused on/off)
+
+FILL — determinism (GGML_ROUTER_FUSED=1 vs 0, MTP-off isolation per A.i
+findings), PPL vs the 12-08 SYCL reference record (tol 0.02,
+results/2026-12-08-engine-slice/raw/ppl_sycl.json), probe/resolve log lines.
+
+### B.iv Perf A/B + call-count census
+
+FILL — same-window tg128 A-B-A (UD), router-role node census before/after
+(GGML_SCHED_DEBUG=2 dumps: pre-patch baseline archived raw/scheddbg_n4.log;
+the doc's 285→81 prediction re-derived from measured node counts, method
+noted), graph-capture interaction note (GGML_SYCL_ENABLE_GRAPH × fused op).
+
+## Contradictions / corrections summary
+
+1. KERNEL-FUSION.md §1.3 mechanism ("CPU backend splits") — REFUTED for the
+   router chain (A.0): chain is SYCL0-assigned; invisibility = topk-moe
+   fusion pass consumption; real CPU splits = indexer TOP_K_MASK path.
+2. MTP-on serving determinism does NOT hold under the fixture-prompt
+   protocol in contended windows — control arm included (A.i) — pre-existing
+   MTP-class issue, not graph-related; warmup lead alone does not fix it;
+   MTP-off isolation: FILL.
+3. (process) topk-moe fusion (#25217) existing in-tree was NOT reflected in
+   KERNEL-FUSION.md §2 Option-2 framing ("no existing pass") — partially
+   stale: a tail-only pass exists (no GEMV absorption, detection order
+   requires the SOFT_MAX start); the new op supersedes it for qwen4 emission.
+
+## Reproduction
+
+FILL (commands: scheddbg census, campaigns, build, test, E2E, perf, census)
+
+## Raw files
+
+FILL (index of raw/ after session end)
