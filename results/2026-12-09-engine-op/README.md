@@ -85,6 +85,7 @@ results/2026-12-08-mtp-attribution mitigation). Campaign runs:
 | run2 | 23:53:04-23:56:50 (off), 23:56:50-… (on) | 14.5 class | fixture deployed; **determinism DIVERGED on control arm** (runs 0,1 sha 201b79a0… identical; run 2 diverged at token ~9); env check WORKED (arm on: GGML_SYCL_ENABLE_GRAPH=1 verified); arm-on records lost to an archive race (operator error — driver archive/relaunch overlap; see A.iii) |
 | run3 | 00:01:39-00:07:28 (off), 00:07:28-00:10:20 (on) | 14.5/20.8, 22.1/… | warmup lead added; control arm determinism STILL diverged (same token-9 branch point, different continuation sha 74761783…); smoke/mtp PASS; **arm-on FAILED: server segfault mid-startup** (dmesg: `llama-server[215482]: segfault at a ip 0xa` after resolve_fused_ops+threadpool-init logs; secondary GPU bcs fault + engine-reset -ENOENT from the dying process; device recovered — sycl-ls clean at 00:14Z) |
 | run4 | 00:16:15-00:16:51 (on only, ARM_LIST=on) | 22.05 pre | **arm-on FAILED at exec: `libggml-cpu.so.1: file too short`** — the patched build was actively relinking the shared libs the server loads. Diagnosis: run3+run4 = build-tree/library contention class (run1/run2 graph-on starts succeeded with build idle); NOT a proven graph-capture bug. Clean re-run pending build completion (GGML_ROUTER_FUSED=0 exported for the re-run so the arm isolates the graph variable against the pre-patch runs 1-3) |
+| run5 (chain S3, patched build #4/#5, **fused pinned OFF both arms** via GGML_ROUTER_FUSED=0) | 04:50:26-04:54:21 (off), 04:54:21-04:58:06 (on) | 19.3/16.4, 14.5/13.7 — CONTENDED | env checks ✓ (off: unset, on: =1 via /proc environ). **determinism rc=1 BOTH arms** (off: run0 sha 959120f5 diverges at token 10 — 10679 vs 495; runs 1,2 = 201b79a0; on: 3 distinct shas 201b79a0/91c8e9ad/37eee496, run0 = the off arm's stable sha). smoke PASS both (148 chars, usage identical 32/5/37). mtp-sample PASS both — **acceptance IDENTICAL 0.655 (144/220), mean len 2.31** (= 12-08 record); t/s off 9.56 vs on 8.36 (**-12.6% — contended single sample, OPPOSITE sign to the quiet bench +10.2-15.5%; flagged, not verdict-grade**). cross-arm compare: first divergence token 10 (same family as within-arm) |
 
 **Determinism finding (control arm, graphs OFF)**: greedy 3×64 on the 4KB
 fixture prompt diverges at token index ~9 (prefix tokens 0-8 identical:
@@ -99,6 +100,19 @@ records). Isolation test (MTP off, graphs on/off): `raw/mtpoff_*` → FILL.
 
 Cross-arm token comparison (run3): FILL — expect stable-run sha equality
 (201b79a0… on both arms) if graphs are token-preserving.
+
+**Determinism verdict (consolidated, 05:1xZ)**: the token-10 divergence is
+**window-class fp noise in the serving path** — evidence: (a) 12-08 quiet-
+window records PASS (incl. MTP-off: results/2026-12-08-engine-slice/raw/
+mtp_off_20261208T172036Z.json status PASS); (b) tonight's contended window
+diverges on EVERY arm tested — graphs off/on × MTP on/off (runs 2/3/5 + S4
+MTP-off isolation 04:58-05:03Z: off-arm 3 distinct shas, on-arm 2, cross-arm
+first divergence token 10 — identical family); (c) PRE-PATCH runs 2/3 control
+arm diverged → not the fused op, not graph capture. Near-tie at token 10
+flips under contention-driven fp perturbations (cf. the MTP-attribution
+bimodality class). **Graph-neutrality under contention: supported** (identical
+divergence family both arms). **Quiet-window graphs-on determinism: UNTESTED**
+→ deferred re-run gates the default flip.
 
 smoke: PASS both arms (148 chars, identical usage 32/5/37; stream 32 deltas).
 mtp-sample: PASS both arms; acceptance identical to the 12-08 record
@@ -122,7 +136,13 @@ contended window — record the probe evidence + partial numbers).
   mkdir); run3 = the clean canonical MTP-on campaign. Run3' launch briefly
   collided with a stray survivor (port 8100) — resolved by explicit-PID kills;
   no data from the collided window is used.
-- Default-flip recommendation: FILL (depends on A.i/A.ii verdicts).
+- Default-flip recommendation (provisional 05:1xZ; finalize after S5-S8):
+  **KEEP DEFAULT OFF**. Bench path: 12-08 quiet A-B-A +10.2-15.5% supports
+  flipping for llama-bench campaigns. Serving path: tonight's contended
+  single sample is -12.6% (opposite sign), determinism is window-class-noisy
+  on both arms, and quiet-window graphs-on serving validation is still
+  missing → flip gated on a quiet-window re-run (determinism + tg128-style
+  serving A/B) + the fused-op E2E/perf verdicts (S5/S8).
 
 ## STEP B — production fused router op (GGML_OP_ROUTER_FUSED)
 
