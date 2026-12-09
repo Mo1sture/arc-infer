@@ -1,0 +1,96 @@
+# slice-parity.yaml — serving profile that reproduces the VERIFIED engine-slice
+# configuration of record exactly, so the serving-layer config manager can be
+# regression-tested against the slice launcher (scripts/engine_slice.sh
+# --print-cmd; cross-check asserted by scripts/test_serving_config.py).
+#
+# Sources of record:
+#   docs/ENGINE-SLICE.md §4 (config of record, every flag cited to the pin)
+#   results/2026-12-08-engine-slice/README.md (host-verified 2026-12-08, quiet window)
+#
+# Deviations from the serving-dev profile are deliberate: the verified slice
+# pinned sampling PER-REQUEST (scripts/eval_harness.py sends temperature=0 /
+# seed=1234 / cache_prompt=false), fired no warmup lead, and exposed no
+# metrics/slot-save surface. This profile keeps those off so the constructed
+# argv is byte-identical to the slice command; the WARN it carries
+# (spec/warmup-lead) is the policy layer correctly noting the deviation.
+schema_version: 1
+profile: slice-parity
+description: >
+  Regression anchor: reproduces the verified engine-slice server command
+  (single stream, chunked prefill, MTP drafting, PLE host placement) exactly.
+  Not a serving recommendation — serving-dev.yaml is the productized profile.
+
+provenance:
+  based_on: "docs/ENGINE-SLICE.md §4 (config of record)"
+  verified: "results/2026-12-08-engine-slice/README.md (2026-12-08, quiet window)"
+  cross_check: "scripts/test_serving_config.py t_slice_parity (vs engine_slice.sh --print-cmd)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  # PLE serving convention: part-2 PLE table pinned host-resident explicitly
+  # (docs/ENGINE-SLICE.md §3.4; common/arg.cpp:2740-2744). The split sibling
+  # part-2 auto-expands (split.count>1 + is_ple_only path).
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8100            # slice/probe port convention (engine_slice.sh default)
+  ctx_size: 8192        # bounded verification ctx (ENGINE-SLICE §4); user range 140k-180k is a later item
+  n_parallel: 1         # single stream = one slot (ENGINE-SLICE §3.2)
+  n_batch: 2048         # chunked prefill: pin the tree defaults explicitly (common.h:480-481)
+  n_ubatch: 512
+  fa: "on"              # +19% SYCL decode (results/2026-12-07-baseline.md §Findings)
+  kv_type_k: f16        # defaults are f16 (common.h:617-618); explicit for the record
+  kv_type_v: f16
+  jinja: true
+  metrics: false        # slice did not expose /metrics
+  slot_save_path: null  # slice did not wire the SSD state tier
+  sampling_pins: false  # slice pinned sampling per-request (harness), not server-side
+
+speculative:
+  enabled: true
+  type: draft-mtp       # common/speculative.cpp:76; head auto-loads (common/common.cpp:1727)
+  draft_n_max: 2        # measured-probe value (scripts/mtp_probe.sh:71); default is 3 (common.h:346)
+  cache_type_k: null    # draft KV type left at default
+
+sampling_policy:
+  # Documented for parity with the attribution record; ENFORCEMENT for the slice
+  # was per-request (eval_harness run_greedy sends temperature=0/seed=1234/
+  # cache_prompt=false), hence sampling_pins=false here.
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: false   # determinism runs require cache_prompt=false per request (ENGINE-SLICE §5.1)
+  n_predict_max: 256            # slice measurement bound (mtp-sample default)
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true  # server load-time warmup run is default-on (common/common.cpp:1514-1553)
+  mtp_lead:
+    enabled: false     # the verified slice fired no warmup lead; serving-dev does (attribution record §Implications 1)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true      # KV on device at -ngl 99 (default placement)
+  host_kv:
+    enabled: false     # -nkvo exists (common/arg.cpp:2411-2414) but is PCIe-costly; not in the slice
+  ssd_state:
+    enabled: false     # slot save/restore exists (server-context.cpp:5851-5880); not wired in the slice
+  expert_cache:
+    mib: 0             # --moe-cache-mib default 0 (common/arg.cpp:2764-2772); UD body fits the device (QWEN4-SEMANTICS §7)
+    cpu_share: null
+  prefix_reuse:
+    exact: true        # cache_prompt common-prefix reuse (server-context.cpp:4100-4104) — default-on in the tree
+    kv_shift_chunks: 0 # --cache-reuse is GATED OFF for qwen4exp (IMROPE -> n_pos_per_embd=4 ->
+                       # get_can_shift false; llama-kv-cache.cpp:1244-1252) — see docs/SERVING.md §5.3
+
+env: {}
+
+notes:
+  - "Parity anchor: built argv must equal engine_slice.sh build_args exactly (test-asserted)."
+  - "MTP bimodality tail risk applies here too — see docs/SERVING.md §6 and results/2026-12-08-mtp-attribution/README.md."

@@ -204,6 +204,22 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
 - [ ] Serving layer: OpenAI-compatible API, streaming, prefix/exact-cache reuse,
       context tiers (device KV + host RAM/SSD state) — ninfer/arcint feature parity
       minus vision initially.
+      > **2026-12-08 status: DESIGN OF RECORD + DEV INCREMENT landed (PR
+      > pending, feature/serving-layer).** docs/SERVING.md = architecture of
+      > record over the Option A-lean base (stock-surface map w/ pin citations
+      > vs engine delta; ninfer/arcint parity checklist minus vision; exists-vs-
+      > designed honesty ledger; OpenAI-compat proxy argued AGAINST — §8).
+      > Built+tested off-host: serving-config manager (declarative profiles →
+      > validated argv/env/request-policy; flag lint vs 534-flag pinned table;
+      > slice-parity regression anchor byte-identical to engine_slice.sh
+      > --print-cmd) + serving_dev.sh dev entry + 58/58 suite
+      > (scripts/test_serving_config.py; results/2026-12-08-serving-layer/).
+      > FINDING (source-verified): --cache-reuse KV-shift is a NO-OP for
+      > qwen4exp (IMROPE → n_pos_per_embd()=4 → can_shift=false; exact-prefix
+      > cache_prompt reuse unaffected) — engine-work item. MTP sampling/warmup/
+      > tail-risk policy wired per attribution record. HOST VALIDATION PENDING
+      > (sibling owns GPU): bounded handoff protocol = docs/SERVING.md §9 /
+      > serving_dev.sh handoff.
 - [ ] Structured output / tool-call parsing parity check against ninfer behavior.
 
 **Exit:** B50 serves Qwen4-35B-A3B at ≥ 2× the best incumbent decode tok/s at equal
@@ -306,3 +322,20 @@ in-repo.
   (per-tier PPL). Conversion env = follow-up package (host py3.14, no torch
   yet; 9.1 GiB RAM: streaming OK, imatrix tight). Record:
   docs/CONVERTER.md §2/§5.
+
+- **2026-12-08 (later 3, PR pending) — Phase 2 item #3 dev increment:**
+  serving design of record (docs/SERVING.md) + serving-config manager
+  increment (off-host, 58/58 tests). Design decisions: (1) NO OpenAI-compat
+  proxy — stock pinned surface is a superset of the reference set (incl.
+  resumable streams/MCP/Responses API; server.cpp:186-246) and a proxy adds
+  per-token host work on a 3-vCPU box for zero engine value (SERVING.md §8);
+  engine delta = config+policy+validation (config-as-data). (2) Context tiers:
+  all three mechanisms EXIST stock (device KV / -nkvo host-RAM / slot-save SSD
+  state) — the increment ships the POLICY wiring; automatic tier migration =
+  designed-only. (3) FINDING: --cache-reuse KV-shift no-op for qwen4exp
+  (can_shift=false via IMROPE chain — SERVING.md §5.3); engine-work item,
+  exact-prefix reuse + SSD checkpoints carry reuse meanwhile. (4) MTP
+  serving posture = attribution-record contract (temp0/seed1234 pins +
+  warmup lead + tail-risk note; enforcement in config rules). Host
+  validation deferred to handoff protocol (sibling owns GPU window);
+  no host number claimed.
