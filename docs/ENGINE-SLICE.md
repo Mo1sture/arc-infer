@@ -200,7 +200,9 @@ Env knobs (all optional): `MODEL`, `BIN` (default
 user's 8081 service and the 12-07 probe's 8099), `CTX` (default 8192, the
 measured-probe value; bounded for slice verification, NOT the 140k-180k user
 serving range), `OUT_DIR`, `EXTRA` (appended args), `SLICE_MTP=off` (drops the
-two spec flags — the MTP A/B control arm), `SLICE_NGL` (default 99).
+two spec flags — the MTP A/B control arm), `SLICE_NGL` (default 99),
+`SLICE_GRAPH=1` (exports `GGML_SYCL_ENABLE_GRAPH=1` — SYCL command-graph
+capture/reuse; evidence + caveats in §4.1).
 
 Rationale per choice:
 
@@ -215,6 +217,52 @@ Rationale per choice:
 | FA | on | +19% SYCL decode (2026-12-07-baseline.md §Findings) |
 | ctx | 8192 | bounded verification; matches probe config; user serving range is a later item |
 | backend | SYCL/L0 only | runtime decided 2026-12-08 (PLAN Phase 1 exit); Vulkan has no llama-perplexity build (§5.2) |
+
+### 4.1 SYCL graph-capture knob (`SLICE_GRAPH`) — evidence + caveats
+
+`SLICE_GRAPH=1` exports `GGML_SYCL_ENABLE_GRAPH=1` to the server process
+(SYCL command-graph capture/reuse, SYCL backend only). Env-only knob, no
+config-file change; wired 2026-12-09 (engine-op session, commit 6f69271).
+**Default OFF** — the flip is an evidence-gated decision; see the
+recommendation at the end of this section and the stamped record
+`results/2026-12-09-engine-op/` §A.
+
+Evidence base:
+
+| evidence | config | result | source |
+|---|---|---|---|
+| tg128 A-B-A, UD-IQ2_XXS, quiet window, bench | `-ngl 99 -fa 1`, REPS per A-B-A discipline | **+10.2–15.5%** graph-on (32.83/32.56/34.56 → 37.93/37.01 t/s) | results/2026-12-08-kernel-fusion/WINDOW-STATE.md |
+| serving A/B (engine-op session) | slice server §4, MTP on, temp0/seed1234, CONTENDED window (host sha256 probes 13–30 s) | FILL-RUN4 | results/2026-12-09-engine-op/ §A.i |
+| VAL-APEX tg128 arm (quant-tier generalization) | bench, probe-gated, REPS small | FILL-VAL | results/2026-12-09-engine-op/ §A.ii |
+
+Validation caveats (recorded 2026-12-09; final verdict in the results dir):
+
+1. **Window discipline**: the serving A/B ran in a contended window (concurrent
+   user HF download + patched-tree build); per docs/HOST.md only same-window
+   A/B ratios are evidence, absolute t/s is not.
+2. **MTP-on determinism does not hold under the fixture-prompt protocol in
+   contended windows — on the CONTROL arm too** (graph-off reference: 3×64
+   greedy diverges at token ~9 across runs, different continuation shas =
+   fp-noise class). This is a pre-existing MTP-class serving issue (cf.
+   results/2026-12-08-mtp-attribution/ bimodality records), NOT a graph-capture
+   regression; the graph A/B therefore compares arms on smoke + mtp-sample +
+   cross-arm token stability rather than raw determinism-holds. MTP-off
+   isolation (the clean determinism test): FILL.
+3. **Startup incidents under build contention**: two graph-on server starts
+   failed while `cmake --build build-sycl` was actively writing the very
+   shared libs the server loads (run3: segfault at wild `ip 0xa` mid-startup +
+   secondary GPU blitter fault from the dying process; run4: clean
+   `libggml-cpu.so.1: file too short` load error). Pre-patch graph-on starts
+   (run1/run2, build idle) succeeded. Class = build-tree/library contention,
+   not proven graph-capture bug — clean re-run pending; if graph-on startup
+   still faults on an idle tree, that is a hard caveat against the flip.
+4. **Quant-tier generalization**: the +10–15% is measured on UD-IQ2_XXS; the
+   VAL-APEX arm tests whether it generalizes (gated; may defer under
+   contention — a deferred arm is recorded, not guessed).
+
+Default-flip recommendation: FILL (pending items 2–4 verdicts; the 12-08
+quiet-window bench evidence supports a flip for the bench path, the serving
+path needs the clean re-run + MTP-off isolation first).
 
 ## 5. "Correctness-verified" — operational definition
 
