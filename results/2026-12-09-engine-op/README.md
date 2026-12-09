@@ -168,6 +168,9 @@ contended window — record the probe evidence + partial numbers).
   (ggml-sycl kernel) / `55bee63c5` (llama emission, amended from a553976b1 at
   03:05Z — n_expert_used() call fix, see build failure #2 below); format-patch
   regenerated from the host commits into engine-patches/ (00:2xZ, re-scp'd 03:05Z).
+- **Series is 5 commits**: `c0589dc8c` ggml-cpu serial-guard fix (04:3xZ,
+  S1 finding §B.ii-3 — production-relevant: the CPU fallback path
+  would have aborted too).
 - git status BEFORE (23:59:04Z): master @ 0570c9701, ` M ggml-sycl.cpp`
   (optime +72 WIP), `?? out.txt` (user's — untouched). Optime WIP preserved:
   `git stash` ("GGML_SYCL_OPTIME instrumentation (pre-engine-op; preserved
@@ -199,13 +202,77 @@ contended window — record the probe evidence + partial numbers).
   compute fault; xe clean). **Build ETA is the serialization point for
   ALL remaining GPU validation** — the server binaries load from the same
   build tree being written (run3/run4 arm-on failures, §A.iii). Build
-  completion: FILL (RC, UTC, duration).
+  completion: **#4 RC=0 @~04:13Z** — build #3 (full targets) reached 76%
+  @04:05Z 0-errors then was KILLED and relaunched narrowed (#4:
+  `--target llama-bench llama-server llama-perplexity` — test binaries
+  not needed by any stage; saved ~30-60 min) → RC=0 ~04:13Z; build #5
+  (`--target ggml-cpu`, guard fix c0589dc8c) RC=0 ~04:35Z. #3's log not
+  preserved (progress-only); #4 log = build-engine-op.log, #5 =
+  build-ggml-cpu-fix.log. Chain-gate validated twice (aborted on RC=2;
+  aborted on S1 test failure) exactly as designed.
 
 ### B.ii Op-level correctness (test_router_fused)
 
-FILL — 40 production-shape instances vs golden (double-accum) + eager chain,
-SYCL path (ids exact / weights tol 1e-5) + CPU path (bit-exact vs golden);
-also gates the producer-less-leaf in-place-ids scheduler mechanism.
+**PASS — correctness milestone** (manual S1-equivalent, host, ~04:39Z,
+window CONTENDED — correctness unaffected; builds #4+#5 RC=0):
+
+| mode | instances | ids mismatches | weights vs golden max_abs | tol | verdict |
+|---|---|---|---|---|---|
+| SYCL (sched SYCL+CPU, op on SYCL0) | 40 | **0** | **1.490e-07** | 1e-5 | **PASS** |
+| CPU-only (sched CPU) | 40 | **0** | **1.490e-08** | 2e-6 | **PASS** |
+
+Production shapes (K=2048, N=256, topk=8, T=1) × 40 rotating instances
+(seed 1234, W~N(0,0.02), x~N(0,1) — lab data generation mirrored); ids EXACT
+both backends; producer-less-leaf in-place-ids mechanism verified under the
+real scheduler (poison 0x5A → op-written ids correct on readback); USM
+device-buffer I/O via ggml_backend_tensor_set/get.
+
+**S1 debugging journey — 3 defects found by the first scheduler-run of this
+design (2 test-harness fixes, 1 production patch fix):**
+
+1. **Test: `no_alloc=false` ctx** → scheduler pass-1 ("assign backends to ops
+   with pre-allocated inputs", ggml-backend.cpp:1518) treated arena data as
+   pre-allocated; leaf `buffer` stayed NULL → SYCL compute fault at
+   ggml_sycl_compute_forward+0x44 (`mov 0x70(%rax)` on NULL — objdump +
+   addr2line confirmed; GGML_SYCL_DEBUG pinpointed `dst=node_0,
+   op=ROUTER_FUSED`). Fix: `no_alloc=true` (the production pattern).
+2. **Test: raw memcpy/->data I/O** → ggml-sycl allocates `usm::alloc::device`
+   buffers — host-INVISIBLE (ggml_sycl_malloc_device) → wild libc write fault
+   @0xffffffffff402000. Fix: backend tensor_set/get API. (The lab prototype
+   never hit this: direct kernel launches, no scheduler/buffers.)
+3. **PATCH fix c0589dc8c (production-relevant): CPU impl asserted
+   `ith==0&&nth==1`** — but the CPU threadpool passes GRAPH-level `nth`
+   (tp->n_graph) to EVERY node (ggml-cpu.c compute loop builds params once
+   per pool thread; per-node n_tasks is work-size planning only). All 4
+   threads hit GGML_ASSERT (×4 messages — the tell). Fix = tree-convention
+   serial guard `if (params->ith != 0) return;` (cf. sum_rows_f32:1496).
+   Without it the CPU FALLBACK would abort in production too.
+
+**Test redesign (finding 4 — in-tree pass fragility; recorded, NOT fixed —
+out of scope):** the hybrid graph (fused op + eager tail chain in one split)
+crashed the in-tree topk-moe fusion pass — NULL-deref inside
+`ggml_sycl_fuse_topk_moe` (fault@0x50, addr2line-confirmed): the pass's
+detection expects the FULL production tail incl. the trailing RESHAPE; the
+test chain truncated at DIV. Production is safe both ways (fused emission
+removes the chain; no-emission graphs always carry the full tail — 12-08 +
+tonight's baseline censuses). The hybrid shape ALSO corrupted the CPU-mode
+heap (double free after ~27 instances — suspected ggml_cpu_try_fuse_ops
+traversal on the same shape). Test now runs fused-op-ONLY graphs (golden ≡
+production semantics by construction — router_ref.h cites production
+file:line); the eager production path stays covered E2E by S5 (op ON vs OFF
+at server level). **Follow-ups:** harden topk-moe detection against
+truncated/nonstandard tails; ops.cpp's "Bit-exact mirror" comment is now
+known-overclaim (finding 5).
+
+5. **FMA contraction vs bit-exactness**: the CPU impl is a line-by-line
+   transcription of router_ref.h (verified diff-free this session: GEMV
+   double-accum, softmax_ref double-round path, topk_ref tie-break, norm
+   clamp path all identical) yet drifts ~1e-8 vs the g++-compiled golden —
+   the icx -O3 lib build contracts the double-accum GEMV to FMA; the g++ -O2
+   baseline test TU (no -march → no FMA) does not. Cross-toolchain
+   bit-exactness is unachievable for this arithmetic; gates are tolerance-
+   based (CPU 2e-6 / SYCL 1e-5; measured 1.49e-8 / 1.49e-7, ids exact).
+   README "bit-exact" claim corrected accordingly.
 
 ### B.iii E2E correctness (fused on/off)
 
@@ -246,6 +313,19 @@ REPS=1, probe-gated): FILL.
    KERNEL-FUSION.md §2 Option-2 framing ("no existing pass") — partially
    stale: a tail-only pass exists (no GEMV absorption, detection order
    requires the SOFT_MAX start); the new op supersedes it for qwen4 emission.
+4. **NEW finding (S1, §B.ii): the in-tree topk-moe fusion pass is NULL-fragile
+   on truncated tail chains** (`ggml_sycl_fuse_topk_moe` fault@0x50) —
+   production graphs always carry the full tail so it never fires there, but
+   future graph shapes near the pattern should be treated as pass hazards.
+   Follow-up, not fixed (scope).
+5. **Claim correction (own, §B.ii-5): "bit-exact CPU mirror of the golden" is
+   unachievable across toolchains** (FMA contraction: icx -O3 lib vs g++ -O2
+   test TU); gates are tolerance-based with measured ulp-level drift
+   (1.49e-8 CPU / 1.49e-7 SYCL, ids exact).
+6. **Tree contract learned (S1, §B.ii-3): CPU compute params carry
+   graph-level nth** — per-node n_tasks is planning-only; serial ops guard
+   `ith != 0` (sum_rows_f32:1496 convention). The patch's original assert
+   violated this (fixed c0589dc8c).
 
 ## Validation chain (post-build, autonomous)
 
@@ -269,6 +349,14 @@ A/B (`val_ab_graph.sh`) · **S8** UD tg128 fused A-B-A (`fused_perf_ab.sh`) ·
 trigger per §A.0). Stage logs: `~/arc-infer-engine-op/verify-logs/s{1..9}-*.log`.
 Repo and host clocks verified consistent at launch (raw/ file mtimes 16:20
 PST = 00:20Z host = chain launch stamp).
+
+Chain instance history: run1 (00:20:20Z, killed pre-stage at 01:40Z when
+the build ETA passed its 3h cap → cap raised to 6h; log
+verify-chain-run1-cap3h.log) → run2 (01:40:46Z; aborted at the BUILD
+gate on build #2's RC=2; log verify-chain-run2-s1fail.log) → S1 run
+MANUALLY 04:2x-04:39Z (found+fixed the 3 §B.ii defects) → run3
+(04:40:34Z, log verify-chain.log): detected the RC=0 build, S1 gate
+green, stages S2-S9 proceeding autonomously.
 
 ## Reproduction
 

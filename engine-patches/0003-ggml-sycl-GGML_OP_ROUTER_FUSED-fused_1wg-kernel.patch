@@ -1,7 +1,7 @@
 From 70af6d8f05dd2d2f665ce789880f93b55d4458e1 Mon Sep 17 00:00:00 2001
 From: x <t@x>
 Date: Wed, 9 Dec 2026 00:17:00 +0000
-Subject: [PATCH 3/4] ggml-sycl: GGML_OP_ROUTER_FUSED fused_1wg kernel
+Subject: [PATCH 3/5] ggml-sycl: GGML_OP_ROUTER_FUSED fused_1wg kernel
 
 Port of the correctness-gated router_fusion lab prototype (fused_1wg
 arm, arithmetic order preserved: 4-chain ILP accum, ascending reduce,

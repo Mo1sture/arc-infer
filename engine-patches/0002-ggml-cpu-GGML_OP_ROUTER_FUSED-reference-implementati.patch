@@ -1,7 +1,7 @@
 From 83004e1e05c98401967dbdd7fc6a090efcb36c5e Mon Sep 17 00:00:00 2001
 From: x <t@x>
 Date: Wed, 9 Dec 2026 00:16:59 +0000
-Subject: [PATCH 2/4] ggml-cpu: GGML_OP_ROUTER_FUSED reference implementation
+Subject: [PATCH 2/5] ggml-cpu: GGML_OP_ROUTER_FUSED reference implementation
 
 Bit-exact port of the kernel-lab router_ref.h golden (double-accum
 chain). This is the CPU fallback: models/backends without the SYCL op
