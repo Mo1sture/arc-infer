@@ -94,3 +94,54 @@ via stock SYCL.
 - Records: results/2026-12-08-postreboot-baseline/ (two-window truth +
   AMENDMENT) and results/2026-12-08-quiet-window-baseline/ (operational
   baseline).
+
+
+## Host truth — 2026-12-09: PCIe topology (host board identified)
+
+User-identified board: **ASRock N100M** (micro-ATX 8.9"×7", Intel N100 on
+board). Slot wiring + link budget, all cited:
+
+- **PCIE1 (where the B50 sits): PCIe 3.0 x16-form slot, electrical x2** —
+  ASRock N100M manual PDF ("1 x PCIe 3.0 x16 Slot (PCIE1), supports x2 mode";
+  block diagram: "PCIe x2 Slot (PCIE1)"); corroborated by Tom's Hardware,
+  ServeTheHome, CNX-Software (2023-05 coverage of the N100M/N100DC-ITX pair).
+- **PCIE2: PCIe 3.0 x1** (~0.5-1 GB/s class; cannot feed a 70 W slot-powered
+  card).
+- **N100 SoC: 9 PCIe Gen3 lanes TOTAL** (Intel ARK 231803; Alder Lake-N
+  datasheet Table 81: Gen3 x2 theoretical = 2.00 GB/s).
+- **B50 card side: PCIe 5.0 x16-form, x8 electrical, Gen4 backward-compat;
+  70 W TBP, NO power connector (slot-powered)** (Intel ARK 242615 + Intel
+  B50 datasheet 2026-03).
+
+**Negotiated link = PCIe 3.0 x2 ≈ 2.0 GB/s theoretical, ~1.6-1.8 GB/s
+effective** — the card's own interface capability is starved ~16x by the host
+slot. The user use case (lame host, slot-powered GPU shoulders the load)
+holds for DECODE-dominant work: weights device-resident, decode barely
+touches PCIe. The link tax shows up in: model load (~10-13 s pure-PCIe for
+the 17-22 GiB device-side image — matches observed load times) and every
+host-offload feature.
+
+**KVM-guest artifact — in-guest lspci link reads are NOT the physical truth:**
+the guest sees QEMU emulated root ports (00:1c.x); the B50 at 01:00.0 reports
+LnkCap/LnkSta = 2.5 GT/s x1 (verified 2026-12-09) — emulation floor, not the
+physical link (which lives host-side). vfio/IOMMU DMA reaches real hardware
+regardless; measure PCIe-dependent behavior empirically, never trust in-guest
+lspci.
+
+**Design implications (standing):**
+1. Device-resident-first is a HARD requirement, not a preference: the serving
+   profile's -nkvo OFF + expert-cache OFF ("PCIe-costly") decisions are
+   validated by the 2 GB/s budget. Every host-offload path (PLE=CPU, -nkvo
+   KV, expert cache, slot I/O) competes for ~1.6-1.8 GB/s.
+2. PLE=CPU is VRAM-forced (UD total 21.78 GiB per today's bench stamp vs
+   ~15-17 GiB device memory): its host reads cross the 2-lane link.
+   Per-token PLE read volume is UNMEASURED — flagged for optime/census
+   follow-up (MB-scale/token => decode bottleneck; KB-scale row lookups =>
+   negligible).
+3. **Multi-card (decision #4) is a dead end ON THIS BOARD**: second slot is
+   x1 Gen3 and cannot feed a 70 W card; the SoC has 9 Gen3 lanes total.
+   Multi-card needs a different host (decision #4 stays open for that case).
+4. Platform ceiling for this board ≈ B50-class (slot-powered, ≤16 GB):
+   larger B-series cards (B60/B65/B70: 120-200 W, auxiliary connectors,
+   Gen5 x8/x16) exceed slot power delivery and would still train to Gen3 x2.
+   B50 focus remains the right platform call for this box.
