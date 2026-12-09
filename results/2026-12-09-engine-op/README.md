@@ -118,12 +118,33 @@ smoke: PASS both arms (148 chars, identical usage 32/5/37; stream 32 deltas).
 mtp-sample: PASS both arms; acceptance identical to the 12-08 record
 (0.655 = 144/220, mean len 2.31) in run1; run3: FILL.
 
-### A.ii VAL-APEX tg128 A/B (quant-tier generalization)
+### A.ii VAL-APEX tg128 A/B (quant-tier generalization) — **DEFERRED (gate aborted)**
 
-Driver: `scripts/val_ab_graph.sh` (A-B-A, -r 1 per arm, probe-gated, abort
-gate control <15 t/s). Invocation copied from the pathology-investigation VAL
-arm (prod_runs.sh:7). Result: FILL (expected: gate ABORT/defer under the
-contended window — record the probe evidence + partial numbers).
+Chain S7, 05:12:24-05:26:46Z, window CONTENDED throughout (probes
+12.7-18.0 s). Driver `scripts/val_ab_graph.sh` (A-B-A, -r 1/arm, invocation
+per pathology-investigation prod_runs.sh:7):
+
+| arm | tg128 t/s | probe pre/post (s) |
+|---|---|---|
+| ctrl-1 (graph=0) | 0.76 | 18.0/15.2 |
+| graph-1 (graph=1) | 0.83 | 15.0/12.7 |
+| ctrl-2 (graph=0) | 0.90 | 12.9/14.3 |
+
+**Abort gate fired**: controls 0.76/0.90 t/s ≪ 15 t/s → numbers NOT
+comparable (the script's own gate). A-B-A control drift 0.76→0.90 (+18%)
+swamps any graph effect; graph arm sits between the controls. Cosmetic
+script note: the gate-check's grep expects `tg128 <num>` but llama-bench
+prints `tg128 | num ± …` → the `MISSING ctrl*.log` lines in s7-val.log are
+that regex miss; the ARM lines carry the real numbers.
+
+Cause hypothesis (stamped, not proven): VAL-APEX ~24.9 GiB > B50 VRAM
+17.1 GiB → tail lives in host RAM (9.1 GiB guest); with the concurrent HF
+download's pressure the decode thrashes CPU↔GPU at ~1 t/s (the 12-08 VAL-era
+runs predate the download pressure).
+
+Verdict: quant-tier generalization of the +10.2-15.5% graph evidence is
+**untested — deferred** to a quiet-window re-run with free host RAM
+(repro: scripts/val_ab_graph.sh). Recorded, not guessed.
 
 ### A.iii Wiring + process notes
 
