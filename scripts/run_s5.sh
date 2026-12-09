@@ -39,12 +39,24 @@ if [ "$WINDOW" != "quiet" ] && [ "$NGL" = "99" ]; then
 fi
 
 # ---- L: load test (the bench IS the load test; 'tensor not found' = split-KV defect)
-echo "[$(stamp)] L: load test (llama-cli 2-token gen, -ngl $NGL)" >> "$S5/s5.log"
-timeout 900 "$BIN/llama-cli" -m "$MODEL_PART1" -ngl "$NGL" -p "The quick brown fox" \
+# Graceful degradation: a VRAM-OOM at -ngl 99 is NOT a split-KV defect — retry -ngl 0
+# and record which arm the rest of S5 uses (tier-1 body ~12.9 G vs 16 G card = tight).
+L_NGL=$NGL
+echo "[$(stamp)] L: load test (llama-cli 2-token gen, -ngl $L_NGL)" >> "$S5/s5.log"
+timeout 900 "$BIN/llama-cli" -m "$MODEL_PART1" -ngl "$L_NGL" -p "The quick brown fox" \
     -n 2 --no-warmup -fa off > "$S5/load_test.log" 2>&1
 L_RC=$?
-grep -qi "tensor.*not found\|failed.*load\|error loading" "$S5/load_test.log" && L_RC=99
-echo "[$(stamp)] L rc=$L_RC" >> "$S5/s5.log"
+if grep -qi "tensor.*not found\|failed.*load\|error loading" "$S5/load_test.log"; then
+    L_RC=99   # split-KV / contract defect — fatal for both arms
+elif [ $L_RC -ne 0 ] && [ "$L_NGL" != "0" ]; then
+    echo "[$(stamp)] L: -ngl $L_NGL failed rc=$L_RC — VRAM fallback to -ngl 0" >> "$S5/s5.log"
+    echo vram_fallback > "$S5/load_vram_fallback.txt"
+    L_NGL=0; NGL=0
+    timeout 900 "$BIN/llama-cli" -m "$MODEL_PART1" -ngl 0 -p "The quick brown fox" \
+        -n 2 --no-warmup -fa off > "$S5/load_test_cpu.log" 2>&1
+    L_RC=$?
+fi
+echo "[$(stamp)] L rc=$L_RC (arm ngl=$L_NGL)" >> "$S5/s5.log"
 [ $L_RC -ne 0 ] && { echo fail > "$S5/load.fail"; exit 1; }
 echo done > "$S5/load.done"
 
@@ -54,7 +66,7 @@ if [ "$DO_BENCH" = "1" ] && [ "$WINDOW" = "quiet" ]; then
         NAME=${ARM%%:*}; M=${ARM#*:}
         echo "[$(stamp)] B: bench arm $NAME (-ngl $NGL -fa 1 -p 512 -n 128 -r 1)" >> "$S5/s5.log"
         timeout 1200 "$BIN/llama-bench" -m "$M" -ngl "$NGL" -fa 1 -p 512 -n 128 -r 1 \
-            > "$S5/bench_$NAME.log" 2>&1
+            > "$S5/bench_${NAME}_ngl${NGL}.log" 2>&1
         echo "[$(stamp)] B:$NAME rc=$?" >> "$S5/s5.log"
     done
     echo done > "$S5/bench.done"

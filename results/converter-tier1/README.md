@@ -182,14 +182,16 @@ protobuf; gguf via PYTHONPATH=tree/gguf-py = pin-exact).
 |---|---|---|---|
 | body-q8.gguf (--no-ple --outtype q8_0) | 38,219,227,456 B | transient | deleted after Q1 verify (deletion point Q2) |
 | ple-q8.gguf (--ple-only --outtype q8_0) | 21,760,490,368 B | transient | deleted after Q3 verify (deletion point Q4) |
-| quant/body-quant.gguf | ~14 G (est; measured at Q1 done) | transient-keep | kept until S5 passes (cleanup candidate) |
-| quant/ple-quant.gguf | ~11.5 G (est) | transient-keep | kept until S5 passes |
-| tier1/Qwen4-35B-A3B-CONV-Q2_K-0000{1,2}-of-00002.gguf | ~25 G total | **PERSISTENT artifact** | the deliverable |
+| quant/body-quant.gguf | 12,943,286,272 B (measured 18:55Z) | transient-keep | kept until S5 passes (cleanup candidate) |
+| quant/ple-quant.gguf | 11,520,260,992 B (measured 19:00Z) | transient-keep | kept until S5 passes |
+| tier1/Qwen4-35B-A3B-CONV-Q2_K-0000{1,2}-of-00002.gguf | 12,943,286,368 + 11,520,258,240 = 24,463,544,608 B | **PERSISTENT artifact** | the deliverable |
 | ~/models/hf/Qwen4-35B-A3B/.cache | 11 G | user-owned | NOT deleted (needs parent approval — noted per brief) |
 
 Guards: stage1 abort <60 G free, stage2 <30 G, Q1 <16 G, Q3 <14 G (all passed;
-minimum observed headroom during Q1 ≈ 10 G — logged). Free space at probe:
-82 G → 24 G during Q1 (output growth, bounded ~14.5 G).
+minimum observed headroom during Q1 ≈ 10 G — logged; free 12 G at Q1 done).
+Free space trajectory: 82 G probe → 24 G mid-Q1 → 12 G Q1 done → 42 G after Q2
+deletion → 34 G after Q5 emit (quant/ 24.5 G + tier1/ 24.5 G persist until S5
+passes; intermediates gone). Post-S5 cleanup candidate: quant/ (−24.5 G).
 
 ### Execution timeline (UTC, 2026-12-09)
 
@@ -204,12 +206,49 @@ minimum observed headroom during Q1 ≈ 10 G — logged). Free space at probe:
 - 18:26 run_quantize.sh MODE=fallback launched (Q1 body → Q3 PLE → Q5 S3 →
   Q6 gates; overrides verified live: token_embd→iq4_nl, attn_qkv_gate→q4_K,
   ffn_down_exps→q2_K at [5-7/911])
-- (to be filled: Q1-Q6 completion, S4 gate outputs, S5 numbers)
+- 18:55 Q1 done: body-quant.gguf **12,943,286,272 B** (min headroom 10 G — logged);
+  Q1v pass; Q2 deleted body-q8.gguf (+38.2 G → 42 G free)
+- 18:56-19:00 Q3 PLE quantize: **IQ4_NL [128,160003584] converts clean** (the
+  ne[0]=128 block-alignment worry was unfounded — lenient quantize path, same
+  shape UD part-2 was built from); ple-quant.gguf 11,520,260,992 B; Q3v/Q4 pass
+- 19:04 Q5 S3 emit: part-1 **12,943,286,368 B / 911 tensors**, part-2
+  **11,520,258,240 B / 1 tensor — byte-identical in size to UD part-2** (the
+  proven PLE-layout invariant holds on the real artifact), split.tensors.count
+  = 912 (911+1); emitter --verify: 19 pass / 0 warn / 0 fail → VALID
+- 19:04:51 Q6 S4 gates on the emitted set: **validate rc=0, vet rc=0** (§7)
+- 19:19 S5 launched detached (host idle: load 0.13 — quiet-window probe runs
+  inside run_s5.sh; §8)
 
-## 7. S4 gates on the emitted artifact (fills at Q6)
+## 7. S4 gates on the emitted artifact — REAL RUN 2026-12-09T19:04:51Z
 
-(to be filled: gate1_validate.json + gate2_vet.json contents, committed under
-results/converter-tier1/gates/)
+Outputs committed: `results/converter-tier1/gates/{gate1_validate.json,
+gate2_vet.json, gate2_vet_summary.txt, q5.log, q6.log}`.
+
+- **Gate #1 (gguf_validate.py): VALID — 19 pass / 0 warn / 0 fail / 0 info**
+  on the emitted split set (same 19-check profile as the UD vetting report's
+  19/0/0). Includes split-KV contract (C3/C4/C5), T0.off==0 + monotonic
+  offsets, align32 data-section containment for the real Q2_K/IQ4_NL/Q5_K/
+  Q4_K/Q8_0/F32/F16/BF16 type mix.
+- **Gate #2 (vet_dispatch_coverage.py): PASS-CONDITIONAL — GAP 0, GAP-RISK 0,
+  FAST 4 groups, LATENCY-BOUND 4, UNMEASURED 41** (tensor counts: 33 FAST /
+  164 LATENCY-BOUND / 715 UNMEASURED / 0 GAP = 912 ✓). PASS-CONDITIONAL =
+  no blocking defects + measured knowledge gaps — the same status class as
+  UD's own vetting report (which had 50 UNMEASURED of 67 classes).
+  - FAST rows cite rules: `output_vocab_gemv_FAST` (output.weight Q5_K),
+    `qkv_gate_q4_k_FAST` (attn_qkv_gate Q4_K ×30), `ple_conv1d_f16_FAST`
+    (ple_conv1d F16 — GAP rule never-bf16 honored), `ple_value_bf16_FAST`.
+  - LATENCY-BOUND: router F32 ×82 (`router_f32_LATENCY_BOUND`), hc_up Q4_K
+    ×82 (`hc_up_q4_k_dmmv_LATENCY_BOUND`).
+  - **UNMEASURED 41 groups include the 3 documented tier-1 delta rows**
+    (ffn_{gate,up,down}_exps Q2_K ×41 each — the Q2_K mul_mat_id class, D3)
+    plus shared-expert Q8_0 ×123, hc Q8_0/F32, ssm F32, token_embd IQ4_NL,
+    output_hc Q8_0 — i.e. mostly classes outside the optime matrix's measured
+    set, same category as UD's UNMEASURED rows. The Q2_K rows are NEW
+    knowledge-gap rows to fill (follow-up: optime pass on a Q2_K-expert build).
+  - Stamped provenance block complete: inputs (both parts + sizes + tensor/
+    KV counts), rate_sources (agg_UD.csv/agg_VAL.csv, 1309 rows each),
+    rate_provenance (tg128 optime campaign, stack stamp kernel 7.0.0-44,
+    serialized-drain bias note).
 
 ## 8. S5 verification (fills after Q6)
 
