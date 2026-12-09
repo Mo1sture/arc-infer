@@ -322,6 +322,10 @@ int main(int argc, char ** argv) {
                     printf("FAIL G2 %s inst=%d B=%d: self-determinism mismatch\n", s.name, inst, B);
                     shape_fails++;
                 }
+                // G1/G5 skip on the sentinel instance: its ids carry -1 slots and
+                // the B=1 MMVQ path's -1 handling is unspecified in-tree (production
+                // top-8 is always valid) — G4 is the sentinel's dedicated gate.
+                if (sentinel_inst) continue;
 
                 // G1 (+G7): per-token vs B=1 MMVQ reference (strict, 1e-8)
                 double tok_nmse_max = 0;
