@@ -28,15 +28,24 @@ otherwise.
 ## 1. Hard constraints (coexistence + honesty)
 
 - **F-EP1 owns the host** (GPU + build tree + measurement windows) while it is
-  in flight. Check its state FIRST: `results/kernel-fep1/` (the landed
+  in flight. Check its state FIRST: `results/kernel-fep1/` (the LANDED, merged
   decision: v3 bitwise-exact vs v2kv3b re-associated for the production MMVQ
   IQ2 path) + the sibling worktree `~/arc-infer-wt/kernel-fep1`
-  (at design time: uncommitted `engine-patches-fep1/0001-...-uint64-grid-entry-load`
-  + `test_mmvq_iq2xxs.cpp` = an OBSERVED-UNCONFIRMED v3 lean). If
-  `results/kernel-fep1/` has landed: read it, adopt its MODE as the fused
-  kernel's production default + its gate as the release criterion, record the
-  choice in your validation record. If not: ship BOTH modes, default MODE=1
-  (v3) per the observed signal, and mark the default as provisional.
+  (branch `feature/kernel-fep1-integration`; at design time its COMMITTED
+  record §1.1 head `2690c07` — unmerged, in-progress — explicitly chooses v3
+  and documents that v3b has NO production analogue: the production dot is
+  q8_1-INT arithmetic with the group scale already factored per group,
+  `vecdotq.hpp:1566-1567`; its verification chain = S1 harness gate / S2
+  bitwise gate / S3 suite / S4 PPL, pre-patch baseline PASS). If
+  `results/kernel-fep1/` has landed in master: read it, adopt its MODE as the
+  fused kernel's production default + its gate as the release criterion,
+  record the choice in your validation record. If not: ship BOTH modes,
+  default MODE=1 (v3) per the observed signal, and mark the default as
+  provisional. **Activation arithmetic (record §3.5 refinement):** the
+  production fused kernel should MATCH F-EP1's landed form — prefer the
+  int-accum form with v3 weight-side entry-extract (bitwise-comparable across
+  B=1/B>1 = the strongest determinism posture); the fp MODE template stays the
+  WI-1 lab structure + the recorded branch-B alternate.
 - **Merge order: F-EP1 lands first**; your kernel branch rebases on it and
   re-runs the op-level gates after the merge (the dispatch region
   ggml-sycl.cpp:5778-5848 is adjacent-not-identical to F-EP1's targets —

@@ -19,16 +19,29 @@ with a committed evidence file · **DERIVED** = arithmetic from MEASURED inputs
 this increment, not built · **UNMEASURED** = deferred, marked as such ·
 **HYPOTHESIS** = testable claim, verification plan required.
 
-Dependency state at design time: **F-EP1 decision NOT landed** —
-`results/kernel-fep1/` absent; the sibling worktree
-(`~/arc-infer-wt/kernel-fep1`) carries an UNCOMMITTED in-flight patch
-series `engine-patches-fep1/0001-ggml-sycl-MMVQ-IQ2_XXS-dot-uint64-grid-entry-load-re.patch`
+Dependency state at design time: **F-EP1 decision NOT landed in master** —
+`results/kernel-fep1/` absent from this worktree; the sibling worktree
+(`~/arc-infer-wt/kernel-fep1`, branch `feature/kernel-fep1-integration`)
+carried first an UNCOMMITTED in-flight patch series
+`engine-patches-fep1/0001-ggml-sycl-MMVQ-IQ2_XXS-dot-uint64-grid-entry-load-re.patch`
 + `test_mmvq_iq2xxs.cpp` whose header states "the v3 restructure is
-value-preserving by construction … the lab gate 2048/2048 bit-identical" — an
-**OBSERVED-UNCONFIRMED** lean toward the **v3 bitwise-exact** branch for the
-production B=1 MMVQ IQ2_XXS dot (read 2026-12-09T13:3xZ local time). Per the
-task dependency note, this design carries **BOTH** wall-fix branches and marks
-the swap point (§3.5); the implementation child reads `results/kernel-fep1/`
+value-preserving by construction … the lab gate 2048/2048 bit-identical"
+(read 2026-12-09T13:3xZ local time). **UPDATE (read 2026-12-09T22:1xZ, after
+the initial draft):** the sibling has since COMMITTED its record (head
+`2690c07`, unmerged, marked record-in-progress with PENDING markers) and its
+§1.1 explicitly **CHOSES v3 (bitwise-exact)** for the production MMVQ IQ2_XXS
+dot — and documents a design-relevant finding: **v3b has NO production
+analogue** because the production dot is q8_1-INT arithmetic with the group
+scale applied once per group at the end (`vecdotq.hpp:1566-1567`) — production
+"already IS the factored int-accum structure v3b approximates on the fp path …
+nothing to factor". Status stays **OBSERVED-UNCONFIRMED** for this design (the
+sibling record is unmerged and its verdict pending), but the observation is now
+stronger than a patch-title lean, and it feeds the §3.5 activation-arithmetic
+refinement: the production fused kernel should match F-EP1's landed arithmetic
+(int-accum form ⇒ v3 weight-side entry-extract; the fp MODE branches remain the
+lab/WI-1 structure + the recorded alternate branch). Per the task dependency
+note, this design carries **BOTH** wall-fix branches and marks the swap point
+(§3.5); the implementation child reads `results/kernel-fep1/` (merged state)
 before WI-2 and lets the landed decision set the default.
 
 ---
@@ -504,13 +517,34 @@ the amortization STRUCTURE is independent of F-EP1's choice. What F-EP1's
 decision sets is: (a) which MODE is the production DEFAULT (so the B=1 decode
 dot and the B>1 fused kernel use one arithmetic — no two dequant structures in
 one tree), and (b) which correctness gate is the release criterion (bitwise vs
-1e-7+PPL). **Decision location: `results/kernel-fep1/`** — absent at design
-time (2026-12-09); the implementation child reads it before WI-2 and records
-the choice in the validation record. Fallback if absent at implementation
-time: ship both modes, default MODE=1 (v3) per the OBSERVED-UNCONFIRMED
-in-flight signal (sibling patch-0001 title + test header), and let the landed
-decision flip the default — a one-line change + the corresponding gate
-selection, never a redesign.
+1e-7+PPL). **Decision location: `results/kernel-fep1/`** — absent from master
+at design time (2026-12-09); the sibling's committed record §1.1 (head
+`2690c07`, unmerged, in-progress) explicitly chooses v3 + documents that v3b
+has no production analogue on the int path (header note above) — the
+implementation child reads the MERGED state before WI-2 and records the choice
+in the validation record. Fallback if the merged decision is absent at
+implementation time: ship both modes, default MODE=1 (v3) per the observed
+signal, and let the landed decision flip the default — a one-line change + the
+corresponding gate selection, never a redesign.
+
+**Activation-arithmetic refinement (added after reading the sibling's §1.1,
+2026-12-09T22:1xZ):** the production fused kernel (WI-2) must state which
+activation arithmetic it uses, and it should MATCH F-EP1's landed form.
+Production MMVQ pre-quantizes activations to q8_1 (one pre-kernel) and dots in
+INT arithmetic with the group scale applied once per group
+(`vecdotq.hpp:1566-1567`) — in that form the accumulation is ALREADY factored
+and **v3b's scale-factoring is a no-op** (the sibling's finding: "nothing to
+factor"); the v3 weight-side entry-extract (uint64 grid-entry load + register
+byte-extracts) is the transferable restructure, and it is bitwise-exact. The
+lab's fp32-activation form (the fusedBn probes, gemv_bench.cpp:429-489) is
+where the v3/v3b fp branch distinction is real — that is the WI-1 lab structure
+and the recorded alternate branch. Consequence for WI-2: prefer the **int-accum
+form with v3 weight-side entry-extract** as the production default if F-EP1
+lands v3 (matches the B=1 path's arithmetic class ⇒ bitwise-comparable outputs
+across B=1 and B>1 — the strongest determinism posture, §6); keep the fp MODE
+template for the lab/wall-fix work and as the recorded branch-B alternate. The
+swap point is unchanged: it is still the one template parameter, and the
+amortization structure around it does not move.
 
 ### 3.6 VRAM budget (risk-list item, designed here)
 
@@ -803,7 +837,7 @@ here does NOT cover multi-slot concurrency, long-ctx, or the model-side levers
 | R2 | **LZ non-uniform WG rejection** — Level Zero rejects/aborts non-uniform workgroup launches | the lab's standing pattern: `pad_to(total, blk)` + `if (gid >= total) return;` (gemv_bench.cpp:1028-1030, :1061-1062); roofline-campaign lesson | the production kernel pads the nd_range to WG multiples + guards every gid; the WI-1 correctness suite runs under the LZ selector (the lab's verdict-window selector) so the class is caught pre-production |
 | R3 | **Fault/wedge cascade** — a device fault can wedge the card; recovery is QEMU power-cycle-ONLY | results/2026-12-07-baseline/incident_gpu_wedge_20261207/README.md; the attribution repro protocol is "monitored window only, deliberately not automated" (SERVING.md §6); engine-op S1: a truncated-chain shape crashed the in-tree topk-moe pass (NULL-deref) — pass/shape fragility is a real fault class | (a) the standard protocol never mutates GPU state (no unbind/bind; V-C1 is optional/user-approved); (b) bounded generations ≤256 tok; explicit-PID stop (never pkill — mtp_ab_probe.sh:50-57 pattern); health probes around every arm; (c) **conservative eligibility gates that bail to the stock path on any unexpected shape** — the fused kernel is never the only path (the stock grouped/per-expert paths remain as fallbacks, §3.2); (d) the engine-op build-tree lesson (binaries load from the tree being written → arm failures mid-campaign) — builds serialized with the F-EP1 owner |
 | R4 | **VRAM budget** — fused batch reads vs the 11.06 GiB body residency; the BMG VRAM check hard-fails an overflowing model-buffer load | §3.6; ggml-sycl/common.cpp:152-186 (default-on :154/:488); MODEL.md:68-72; QWEN4-SEMANTICS §7 | no new resident tensors; pool scratch only (`ggml_sycl_pool_alloc` precedent); smem is per-WG; WI-2 gate includes a load-time VRAM-delta check (fused-vs-stock ≈ 0) — verified, not assumed |
-| R5 | **F-EP1 interaction / merge order** — the sibling is patching the MMVQ IQ2 compute structure (vecdotq.hpp:1555 dot; mmvq.cpp) in the production B=1 path NOW; the fused kernel adds a B>1 branch in the SAME dispatch region (ggml-sycl.cpp:5778-5848) + may share the dequant-block structure | sibling worktree state observed 2026-12-09 (engine-patches-fep1/0001 uncommitted); engine-op 5-patch precedent | **merge order: F-EP1 lands first** (it is in flight and owns the host); the fused kernel rebases on it; the shared surface is the dequant-block MODE structure (§3.5 — one arithmetic, two branches, the default follows F-EP1); textual-conflict risk in ggml-sycl.cpp is real but the functions are adjacent-not-identical (F-EP1: the B=1 dot in vecdotq.hpp/mmvq.cpp; fused: a new B>1 branch + eligibility) → rebase + re-run the op-level gates after merge; the implementation child checks `results/kernel-fep1/` FIRST |
+| R5 | **F-EP1 interaction / merge order** — the sibling is patching the MMVQ IQ2 compute structure (vecdotq.hpp:1555 dot; mmvq.cpp) in the production B=1 path NOW; the fused kernel adds a B>1 branch in the SAME dispatch region (ggml-sycl.cpp:5778-5848) + may share the dequant-block structure | sibling worktree state observed 2026-12-09 (engine-patches-fep1/0001, then committed record §1.1 head 2690c07 unmerged — chooses v3, documents v3b-has-no-production-analogue); engine-op 5-patch precedent | **merge order: F-EP1 lands first** (it is in flight and owns the host); the fused kernel rebases on it; the shared surface is the dequant-block MODE structure (§3.5 — one arithmetic, two branches, the default follows F-EP1; activation-arithmetic refinement: prefer the int-accum form with v3 weight-side entry-extract in production); textual-conflict risk in ggml-sycl.cpp is real but the functions are adjacent-not-identical (F-EP1: the B=1 dot in vecdotq.hpp/mmvq.cpp; fused: a new B>1 branch + eligibility) → rebase + re-run the op-level gates after merge; the implementation child checks `results/kernel-fep1/` FIRST |
 | R6 | **Overlap dependence** — the 4.73× is the shared-set ceiling; production realization = f(router overlap), UNMEASURED | §3.3 (bracket [1×, ceiling]; gatherB8 ≈ gatherB1 proves batching-alone amortizes nothing) | the overlap counter (WI-4) is a first-class deliverable; the go/no-go is set on the realized number; the kernel structure is no-worse-than-gather at ρ=0 (it degenerates to a batched grouped read + the sync removal) |
 | R7 | **Acceptance-quality regression** — the fused path must not change draft quality | the draft loop's sampler chain/p_min/dev_rows semantics (speculative.cpp:2325-2345) | WI-3 gate: identical draft tokens + acceptance-counter parity vs stock on greedy prompts (the 0.655-identical precedent); p_min/n_min/early-stop semantics carried over exactly (a silent drift changes the economics) |
 | R8 | **B>1 dispatch census unknown** — which branch the verify batch's expert nodes take today (grouped GEMM vs per-expert loop + sync) is shape/state-gated; the nodes might split across backends | §2.3 (eligibility gates :5639/:5769-5777/:5805/:5838-5848); the engine-op census lesson (the router chain was SYCL-assigned but the indexer TOP_K_MASK split to CPU — splits are invisible without GGML_SCHED_DEBUG=2) | **WI-0 is a no-code RE gate that runs FIRST**: census a verify decode at the pin; if the nodes split or the fused route cannot express the batching → the new-GGML_OP fallback (§3.2) is revisited with the census evidence |
@@ -952,7 +986,7 @@ acceptance-semantics change; gated on WI-3/WI-4 data).
 | wall root cause = accs[8]+xptr[8]+w[32] spill | RECORDED + code-verified | roofline record :259-263; gemv_bench.cpp:1086-1112, :429-457 |
 | wall-fix direction (tiling/smem/MODE blocks) | DESIGNED (fix itself UNMEASURED as a kernel) | F-EP4 pointer, kernel-expert-path §5:380-385 |
 | v3 bitwise / v3b 1e-7 branch contracts | MEASURED (lab gates) | kernel-expert-path §2.2/§3.1 |
-| F-EP1 leans v3 | OBSERVED-UNCONFIRMED | sibling worktree patch-0001 title + test header, 2026-12-09 |
+| F-EP1 leans v3 | OBSERVED-UNCONFIRMED | sibling worktree patch-0001 title + test header (13:3xZ), then its COMMITTED record §1.1 (head 2690c07, unmerged, in-progress) explicitly choosing v3 + documenting v3b-has-no-production-analogue on the int path (read 22:1xZ) |
 | realized amortization = f(overlap) ∈ [1×, ceiling] | DERIVED (byte-model identity) + the overlap is UNMEASURED → WI-4 | §3.3 |
 | +10-13% t/s class at full overlap | DERIVED (budget model; conversion risk stated) | §3.3; UNMEASURED E2E |
 | collapse-immunity | DESIGNED + HYPOTHESIS (V-C1..3 pending) | §5 |

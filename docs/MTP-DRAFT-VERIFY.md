@@ -186,12 +186,20 @@ UNMEASURED B=5-7 band, confirmed-or-moved by WI-1's lab A/B at B∈{2,3,4,5,8}).
 parameter — one function, two instantiations; the amortization structure
 (grouping, tiling, staging, threshold, sync removal) is **identical in both
 branches**. F-EP1's production choice (decision location
-`results/kernel-fep1/` — ABSENT at design time; the sibling worktree carries an
-uncommitted v3-direction patch series = **OBSERVED-UNCONFIRMED** lean) sets
-(a) which MODE is the production default — one arithmetic per tree — and (b)
-which gate is the release criterion. Fallback if absent at implementation
-time: ship both, default MODE=1 per the observed signal, flip on landing — a
-one-line change + gate selection, never a redesign.
+`results/kernel-fep1/` — absent from master at design time; the sibling's
+COMMITTED record §1.1, head `2690c07` unmerged/in-progress, explicitly chooses
+v3 and documents that **v3b has no production analogue** — the production dot
+is q8_1-INT arithmetic with the group scale already factored per group,
+`vecdotq.hpp:1566-1567`, "nothing to factor" = **OBSERVED-UNCONFIRMED** until
+merged) sets (a) which MODE is the production default — one arithmetic per
+tree — and (b) which gate is the release criterion. **Activation-arithmetic
+refinement (record §3.5):** the production fused kernel should match F-EP1's
+landed form — prefer the **int-accum form with v3 weight-side entry-extract**
+(bitwise-comparable across B=1/B>1 = the strongest determinism posture); the
+fp MODE branches remain the WI-1 lab structure + the recorded alternate.
+Fallback if the merged decision is absent at implementation time: ship both,
+default MODE=1 per the observed signal, flip on landing — a one-line change +
+gate selection, never a redesign.
 
 ### 3.4 VRAM budget (record §3.6)
 
