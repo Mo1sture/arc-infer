@@ -181,6 +181,122 @@ inline void row_q6_K(const uint8_t* row, const float* xr, int nblk, float& acc) 
     }
 }
 
+// ---- v3 dequant variants (expert-path increment 2026-12-09) ----
+// Smoke-probe finding: on the gather shape the dequant COMPUTE structure
+// (per-weight grid-byte L1 loads + per-weight scale chain) is the 1.4-2.8x
+// tax vs the same load pattern with trivial math (down-shape raw probe =
+// 213.6 GB/s = 95.3% roof vs 75.1 full-dequant). v3 = identical arithmetic
+// order, but each 32-weight group's grid entry is loaded ONCE as uint64 and
+// the 8 values extracted in registers (bit-identical output to the baseline
+// on little-endian — verified by the bitwise-equality gate). v3b additionally
+// factors the per-group scale db out of the inner product (acc += db*inner):
+// one fewer fp mul per weight; accumulation re-associated -> fp32-noise class
+// (~1e-7 rel), gated against the double-accum reference like the other checks.
+template <int MODE>  // 0 = baseline byte loads, 1 = v3 entry-extract, 2 = v3b factored
+inline void row_iq2_xxs_m(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xxs* B = (const block_iq2_xxs*)(row + (size_t)66 * b);
+        const float d = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        const float* x = xr + 256 * b;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint32_t lo = (uint32_t)qs[4 * ib32] | ((uint32_t)qs[4 * ib32 + 1] << 16);
+            const uint32_t hi = (uint32_t)qs[4 * ib32 + 2] | ((uint32_t)qs[4 * ib32 + 3] << 16);
+            const float db = d * (0.5f + (float)(hi >> 28)) * 0.25f;
+            if (MODE == 2) {
+                float inner = 0.f;
+                for (int l = 0; l < 4; ++l) {
+                    const uint8_t gidx = (uint8_t)(lo >> (8 * l));
+                    const uint64_t entry = iq2xxs_grid[gidx];
+                    const uint8_t signs = ksigns_iq2xs[(hi >> (7 * l)) & 127];
+                    for (int j = 0; j < 8; ++j) {
+                        float w = (float)((uint8_t)(entry >> (8 * j)) & 0xFF);
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                        inner += w * x[32 * ib32 + 8 * l + j];
+                    }
+                }
+                acc += db * inner;
+            } else if (MODE == 1) {
+                for (int l = 0; l < 4; ++l) {
+                    const uint8_t gidx = (uint8_t)(lo >> (8 * l));
+                    const uint64_t entry = iq2xxs_grid[gidx];
+                    const uint8_t signs = ksigns_iq2xs[(hi >> (7 * l)) & 127];
+                    for (int j = 0; j < 8; ++j) {
+                        float w = db * (float)((uint8_t)(entry >> (8 * j)) & 0xFF);
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                        acc += w * x[32 * ib32 + 8 * l + j];
+                    }
+                }
+            } else {
+                for (int l = 0; l < 4; ++l) {
+                    const uint8_t gidx = (uint8_t)(lo >> (8 * l));
+                    const uint8_t* g = (const uint8_t*)(iq2xxs_grid + gidx);
+                    const uint8_t signs = ksigns_iq2xs[(hi >> (7 * l)) & 127];
+                    for (int j = 0; j < 8; ++j) {
+                        float w = db * (float)g[j];
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                        acc += w * x[32 * ib32 + 8 * l + j];
+                    }
+                }
+            }
+        }
+    }
+}
+
+template <int MODE>  // see row_iq2_xxs_m
+inline void row_iq2_xs_m(const uint8_t* row, const float* xr, int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xs* B = (const block_iq2_xs*)(row + (size_t)74 * b);
+        const float d = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        const float* x = xr + 256 * b;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint8_t s = B->scales[ib32];
+            const float db0 = d * (0.5f + (float)(s & 0xF)) * 0.25f;
+            const float db1 = d * (0.5f + (float)(s >> 4)) * 0.25f;
+            if (MODE == 2) {
+                float inner0 = 0.f, inner1 = 0.f;
+                for (int l = 0; l < 4; ++l) {
+                    const uint16_t v = qs[4 * ib32 + l];
+                    const uint64_t entry = iq2xs_grid[v & 511];
+                    const uint8_t signs = ksigns_iq2xs[v >> 9];
+                    float& inner = (l < 2) ? inner0 : inner1;
+                    for (int j = 0; j < 8; ++j) {
+                        float w = (float)((uint8_t)(entry >> (8 * j)) & 0xFF);
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                        inner += w * x[32 * ib32 + 8 * l + j];
+                    }
+                }
+                acc += db0 * inner0 + db1 * inner1;
+            } else if (MODE == 1) {
+                for (int l = 0; l < 4; ++l) {
+                    const uint16_t v = qs[4 * ib32 + l];
+                    const uint64_t entry = iq2xs_grid[v & 511];
+                    const uint8_t signs = ksigns_iq2xs[v >> 9];
+                    const float db = (l < 2) ? db0 : db1;
+                    for (int j = 0; j < 8; ++j) {
+                        float w = db * (float)((uint8_t)(entry >> (8 * j)) & 0xFF);
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                        acc += w * x[32 * ib32 + 8 * l + j];
+                    }
+                }
+            } else {
+                for (int l = 0; l < 4; ++l) {
+                    const uint16_t v = qs[4 * ib32 + l];
+                    const uint8_t* g = (const uint8_t*)(iq2xs_grid + (v & 511));
+                    const uint8_t signs = ksigns_iq2xs[v >> 9];
+                    const float db = (l < 2) ? db0 : db1;
+                    for (int j = 0; j < 8; ++j) {
+                        float w = db * (float)g[j];
+                        if (signs & kmask_iq2xs[j]) w = -w;
+                        acc += w * x[32 * ib32 + 8 * l + j];
+                    }
+                }
+            }
+        }
+    }
+}
+
 template <bool DEQ>
 inline void row_iq2_xxs(const uint8_t* row, const float* xr, int nblk, float& acc) {
     for (int b = 0; b < nblk; ++b) {
@@ -787,8 +903,14 @@ static void gemv_int8(queue& q, const uint8_t* W, const int8_t* xq, const float*
 }
 
 // ---- expert gather: B tokens x top-8, per-token expert ids ----
+// deq flag (added 2026-12-09, expert-path increment): false = ceil probe
+// (identical load pattern + grid-table reads, dequant arithmetic skipped —
+// mirrors the stream/ceil pair for the gather shape).
+// mode (added 2026-12-09): 0 = baseline byte loads; 1 = v3 entry-extract;
+// 2 = v3b entry-extract + factored group scale (see row_iq2_*_m). mode>0
+// forces full dequant (ceil x v3 combination not measured).
 static void expert_gather_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
-                            const float* x, float* y, int K, int N, int B) {
+                            const float* x, float* y, int K, int N, int B, bool deq = true, int mode = 0) {
     const size_t mb = mat_bytes_of(F, K, N);
     const size_t rb = row_bytes_of(F, K);
     const int nblk = nblk_of_shape(F, K);
@@ -802,7 +924,10 @@ static void expert_gather_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const
             int e = eid[b * 8 + s];
             const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb;
             float acc = 0.f;
-            dev::row_iq2_xxs<true>(row, x + (size_t)b * K, nblk, acc);
+            if (mode == 1)      dev::row_iq2_xxs_m<1>(row, x + (size_t)b * K, nblk, acc);
+            else if (mode == 2) dev::row_iq2_xxs_m<2>(row, x + (size_t)b * K, nblk, acc);
+            else if (deq)       dev::row_iq2_xxs<true>(row, x + (size_t)b * K, nblk, acc);
+            else                dev::row_iq2_xxs<false>(row, x + (size_t)b * K, nblk, acc);
             y[(size_t)(b * 8 + s) * N + r] = acc;
         });
     } else if (F == qbb::FMT_IQ2_XS) {
@@ -813,7 +938,10 @@ static void expert_gather_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const
             int e = eid[b * 8 + s];
             const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb;
             float acc = 0.f;
-            dev::row_iq2_xs<true>(row, x + (size_t)b * K, nblk, acc);
+            if (mode == 1)      dev::row_iq2_xs_m<1>(row, x + (size_t)b * K, nblk, acc);
+            else if (mode == 2) dev::row_iq2_xs_m<2>(row, x + (size_t)b * K, nblk, acc);
+            else if (deq)       dev::row_iq2_xs<true>(row, x + (size_t)b * K, nblk, acc);
+            else                dev::row_iq2_xs<false>(row, x + (size_t)b * K, nblk, acc);
             y[(size_t)(b * 8 + s) * N + r] = acc;
         });
     }
@@ -821,6 +949,137 @@ static void expert_gather_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const
 static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
                           const float* x, float* y, int K, int N, int B) {
     q.submit([&](handler& h) { expert_gather_h(h, F, W_full, eid, x, y, K, N, B); }).wait_and_throw();
+}
+
+// ---- raw load-pattern probe (expert-path increment 2026-12-09) ----
+// IDENTICAL thread mapping + addressing + 2-byte load granularity as
+// expert_gather_h, but the dequant math / grid-table reads / FMA-heavy inner
+// loop are replaced by a trivial 4-way-split accumulate over the raw bytes.
+// Purpose: separate "load pattern machine limit" from "dequant compute limit"
+// for the gather shape (NOT a correctness variant — perf probe only).
+static void expert_gather_raw_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                                const float* x, float* y, int K, int N, int B) {
+    const size_t mb = mat_bytes_of(F, K, N);
+    const size_t rb = row_bytes_of(F, K);
+    const int total = B * 8 * N;
+    const int blk = 128;
+    const int nwords = (int)(rb / 2);  // row bytes are even for both IQ2 formats
+    (void)K;
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int b = gid / (8 * N), r2 = gid % (8 * N), s = r2 / N, r = r2 % N;
+        int e = eid[b * 8 + s];
+        const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb;
+        const uint16_t* row16 = (const uint16_t*)row;
+        const float* xr = x + (size_t)b * K;
+        float acc0 = 0.f, acc1 = 0.f, acc2 = 0.f, acc3 = 0.f;
+        for (int i = 0; i < nwords; ++i) {
+            float v = (float)row16[i];
+            switch (i & 3) {
+                case 0: acc0 += v * xr[i]; break;
+                case 1: acc1 += v * xr[i]; break;
+                case 2: acc2 += v * xr[i]; break;
+                default: acc3 += v * xr[i]; break;
+            }
+        }
+        y[(size_t)(b * 8 + s) * N + r] = acc0 + acc1 + acc2 + acc3;
+    });
+}
+
+// ---- v2k: split-K routed-expert gather (expert-path increment 2026-12-09) ----
+// Hypothesis under test: the baseline gather's limit is per-thread chain length
+// (8 serial block phases/thread), CU coverage (4096 threads = 32 workgroups on
+// 128 CUs), and warp-level load dispersion (consecutive lanes read rows 528 B
+// apart -> every warp load instruction touches ~32 distinct cache lines).
+// v2k: RS row-splits per (token,slot); ONE quant block per thread; block-major
+// linear mapping (consecutive gids -> consecutive 66/74-B blocks -> contiguous
+// per-lane streams, ~1 line-group per warp instruction); fp32 partials +
+// split-K reduce (reuses reduce_kernel_h layout ypart[out*RS+g]).
+// RS = largest power-of-two <= 8 dividing nblk (gate/up nblk=8 -> RS=8;
+// down nblk=2 -> RS=2; both production shapes land on 1 block/thread).
+static inline int gather_rs_for(int nblk) {
+    for (int s = 8; s >= 2; s >>= 1) if (nblk % s == 0) return s;
+    return 1;
+}
+
+template <bool DEQ>
+static void gather_v2k_block(const uint8_t* blkptr, const float* xr, qbb::Fmt F, float& acc, int mode = 0) {
+    if (F == qbb::FMT_IQ2_XXS) {
+        if (mode == 1)      dev::row_iq2_xxs_m<1>(blkptr, xr, 1, acc);
+        else if (mode == 2) dev::row_iq2_xxs_m<2>(blkptr, xr, 1, acc);
+        else                dev::row_iq2_xxs<DEQ>(blkptr, xr, 1, acc);
+    } else {
+        if (mode == 1)      dev::row_iq2_xs_m<1>(blkptr, xr, 1, acc);
+        else if (mode == 2) dev::row_iq2_xs_m<2>(blkptr, xr, 1, acc);
+        else                dev::row_iq2_xs<DEQ>(blkptr, xr, 1, acc);
+    }
+}
+
+static void expert_gather_v2k_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                                const float* x, float* ypart, int K, int N, int B, int RS, bool deq = true, int mode = 0) {
+    const size_t mb = mat_bytes_of(F, K, N);
+    const size_t rb = row_bytes_of(F, K);
+    const int nblk = nblk_of_shape(F, K);
+    const int bps = nblk / RS;  // blocks per split (production shapes: 1)
+    const size_t bb = qbb::fmt_meta(F).blk_bytes;
+    const int total = B * 8 * N * RS;
+    const int blk = 128;
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int bs = gid / (N * RS);          // b*8+s
+        int rem = gid % (N * RS);
+        int r = rem / RS, g = rem % RS;   // row, split-within-row
+        int b = bs / 8, s = bs % 8;
+        int e = eid[bs];
+        const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb + (size_t)g * bps * bb;
+        const float* xr = x + (size_t)b * K + (size_t)g * bps * 256;
+        float acc0 = 0.f, acc1 = 0.f;
+        for (int i = 0; i < bps; ++i) {
+            float& a = (i & 1) ? acc1 : acc0;
+            if (deq) gather_v2k_block<true>(row + (size_t)i * bb, xr + (size_t)i * 256, F, a, mode);
+            else     gather_v2k_block<false>(row + (size_t)i * bb, xr + (size_t)i * 256, F, a, mode);
+        }
+        ypart[(size_t)bs * N * RS + (size_t)r * RS + g] = acc0 + acc1;
+    });
+}
+
+// v2k mapping + RAW trivial-math block (the decisive "machine ceiling at full
+// coverage" probe: same split-K distribution as v2k, same 2-byte load
+// granularity, dequant math removed — partials + same reduce).
+static void expert_gather_v2k_raw_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                                    const float* x, float* ypart, int K, int N, int B, int RS) {
+    const size_t mb = mat_bytes_of(F, K, N);
+    const size_t rb = row_bytes_of(F, K);
+    const int nblk = nblk_of_shape(F, K);
+    const int bps = nblk / RS;
+    const size_t bb = qbb::fmt_meta(F).blk_bytes;
+    const int total = B * 8 * N * RS;
+    const int blk = 128;
+    const int nwords = (int)(bb / 2);
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int bs = gid / (N * RS);
+        int rem = gid % (N * RS);
+        int r = rem / RS, g = rem % RS;
+        int b = bs / 8, s = bs % 8;
+        int e = eid[bs];
+        const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb + (size_t)g * bps * bb;
+        const float* xr = x + (size_t)b * K + (size_t)g * bps * 256;
+        float acc0 = 0.f, acc1 = 0.f;
+        for (int i = 0; i < bps; ++i) {
+            const uint16_t* row16 = (const uint16_t*)(row + (size_t)i * bb);
+            const float* xk = xr + (size_t)i * 256;
+            float& a = (i & 1) ? acc1 : acc0;
+            for (int w = 0; w < nwords; ++w) {
+                // 66/74-B blocks: consume every byte with a trivial FMA
+                a += (float)row16[w] * xk[(w * 2) & 255];
+            }
+        }
+        ypart[(size_t)bs * N * RS + (size_t)r * RS + g] = acc0 + acc1;
+    });
 }
 
 // ---- fused expert: B tokens share one expert set; weights read once ----
@@ -1117,6 +1376,100 @@ static void run_checks(queue& q, const std::string& selector) {
         }
         bool pass = max_abs <= 1e-3 * max_ref + 1e-5;
         printf("CHECK %-34s max_abs_err=%.3e max_ref=%.3e %s\n", "gather[iq2xxs mini]", max_abs, max_ref, pass ? "PASS" : "FAIL");
+
+        // v2k split-K variant (expert-path increment 2026-12-09): same
+        // double-accum reference + sampled-output comparison as the gather check.
+        {
+            const int RS = gather_rs_for(KE / 256);
+            float* yp = (float*)malloc_device(sizeof(float) * (size_t)B * 8 * NE * RS, q);
+            float* yv = (float*)malloc_device(sizeof(float) * (size_t)B * 8 * NE, q);
+            auto e1 = q.submit([&](handler& h) { expert_gather_v2k_h(h, F, Wfd, eidd, xbd, yp, KE, NE, B, RS); });
+            auto e2 = q.submit([&](handler& h) { h.depends_on(e1); reduce_kernel_h(h, yp, yv, B * 8 * NE, RS); });
+            (void)e2;
+            q.wait_and_throw();
+            std::vector<float> yv2((size_t)B * 8 * NE, 0.f);
+            q.memcpy(yv2.data(), yv, sizeof(float) * (size_t)B * 8 * NE).wait();
+            max_abs = 0; max_ref = 0;
+            for (int t = 0; t < 32; ++t) {
+                int idx = us(rng);
+                int b = idx / 8, s = idx % 8;
+                int e = eid[idx];
+                ref_dequant_row(F, Wf.data() + (size_t)e * mb, row.data(), KE);
+                double a = 0;
+                for (int k = 0; k < KE; ++k) a += (double)row[k] * (double)xB[(size_t)b * KE + k];
+                max_abs = std::max(max_abs, std::fabs(a - (double)yv2[(size_t)idx * NE + 0]));
+                max_ref = std::max(max_ref, std::fabs(a));
+            }
+            bool pass2 = max_abs <= 1e-3 * max_ref + 1e-5;
+            printf("CHECK %-34s max_abs_err=%.3e max_ref=%.3e %s\n", "gather-v2k[iq2xxs mini]", max_abs, max_ref, pass2 ? "PASS" : "FAIL");
+            free(yp, q); free(yv, q);
+        }
+
+        // v3 entry-extract gate (expert-path increment 2026-12-09):
+        // (a) BITWISE equality vs the baseline gather on identical packed bytes
+        //     (v3 preserves arithmetic order exactly — the strongest contract);
+        // (b) v2k mapping x v3 blocks bitwise == v2k mapping x baseline blocks
+        //     (transitive: block fn bitwise-identical => distribution unchanged);
+        // (c) v3b (factored group scale — re-associated accumulation) and
+        //     v2kv3b vs the double-accum reference, sampled like the others.
+        {
+            const int RS = gather_rs_for(KE / 256);
+            const size_t nfloats = (size_t)B * 8 * NE;
+            float* y0 = (float*)malloc_device(sizeof(float) * nfloats, q);   // baseline mapping
+            float* y1 = (float*)malloc_device(sizeof(float) * nfloats, q);   // v3 mapping
+            expert_gather(q, F, Wfd, eidd, xbd, y0, KE, NE, B);              // mode 0
+            q.submit([&](handler& h) { expert_gather_h(h, F, Wfd, eidd, xbd, y1, KE, NE, B, true, 1); }).wait_and_throw();
+            std::vector<float> h0(nfloats), h1(nfloats);
+            q.memcpy(h0.data(), y0, sizeof(float) * nfloats).wait();
+            q.memcpy(h1.data(), y1, sizeof(float) * nfloats).wait();
+            bool bitexact = (h0 == h1);
+            printf("CHECK %-34s %s (bitwise vs baseline, %zu floats)\n",
+                   "gather-v3[iq2xxs mini] bitwise", bitexact ? "PASS" : "FAIL", nfloats);
+            // (b) v2k mode1 vs v2k mode0 partials bitwise
+            float* p0 = (float*)malloc_device(sizeof(float) * nfloats * RS, q);
+            float* p1 = (float*)malloc_device(sizeof(float) * nfloats * RS, q);
+            q.submit([&](handler& h) { expert_gather_v2k_h(h, F, Wfd, eidd, xbd, p0, KE, NE, B, RS); }).wait_and_throw();
+            q.submit([&](handler& h) { expert_gather_v2k_h(h, F, Wfd, eidd, xbd, p1, KE, NE, B, RS, true, 1); }).wait_and_throw();
+            std::vector<float> q0(nfloats * RS), q1(nfloats * RS);
+            q.memcpy(q0.data(), p0, sizeof(float) * nfloats * RS).wait();
+            q.memcpy(q1.data(), p1, sizeof(float) * nfloats * RS).wait();
+            bool bitexact2 = (q0 == q1);
+            printf("CHECK %-34s %s (bitwise vs v2k mode0, %zu partials)\n",
+                   "gather-v2kv3[iq2xxs mini] bitwise", bitexact2 ? "PASS" : "FAIL", nfloats * RS);
+            // (c) v3b + v2kv3b vs double-accum reference (sampled)
+            for (int v3b_mode : {0, 1}) {  // 0 = baseline mapping, 1 = v2k mapping
+                std::vector<float> yv2(nfloats, 0.f);
+                float* ydst = (float*)malloc_device(sizeof(float) * nfloats, q);
+                if (v3b_mode == 0) {
+                    q.submit([&](handler& h) { expert_gather_h(h, F, Wfd, eidd, xbd, ydst, KE, NE, B, true, 2); }).wait_and_throw();
+                } else {
+                    float* yp2 = (float*)malloc_device(sizeof(float) * nfloats * RS, q);
+                    auto e1 = q.submit([&](handler& h) { expert_gather_v2k_h(h, F, Wfd, eidd, xbd, yp2, KE, NE, B, RS, true, 2); });
+                    auto e2 = q.submit([&](handler& h) { h.depends_on(e1); reduce_kernel_h(h, yp2, ydst, (int)nfloats, RS); });
+                    (void)e2;
+                    q.wait_and_throw();
+                    free(yp2, q);
+                }
+                q.memcpy(yv2.data(), ydst, sizeof(float) * nfloats).wait();
+                max_abs = 0; max_ref = 0;
+                for (int t = 0; t < 32; ++t) {
+                    int idx = us(rng);
+                    int b = idx / 8, s = idx % 8;
+                    int e = eid[idx];
+                    ref_dequant_row(F, Wf.data() + (size_t)e * mb, row.data(), KE);
+                    double a = 0;
+                    for (int k = 0; k < KE; ++k) a += (double)row[k] * (double)xB[(size_t)b * KE + k];
+                    max_abs = std::max(max_abs, std::fabs(a - (double)yv2[(size_t)idx * NE + 0]));
+                    max_ref = std::max(max_ref, std::fabs(a));
+                }
+                bool pass3 = max_abs <= 1e-3 * max_ref + 1e-5;
+                printf("CHECK %-34s max_abs_err=%.3e max_ref=%.3e %s\n",
+                       v3b_mode == 0 ? "gather-v3b[iq2xxs mini]" : "gather-v2kv3b[iq2xxs mini]",
+                       max_abs, max_ref, pass3 ? "PASS" : "FAIL");
+                free(ydst, q);
+            }
+            free(y0, q); free(y1, q); free(p0, q); free(p1, q);
+        }
 
         expert_fused<qbb::FMT_IQ2_XXS, B>(q, Wfd, eidsh, xbd, yd, KE, NE);
         q.memcpy(yf.data(), yd, sizeof(float) * B * 8 * NE).wait();
@@ -1519,6 +1872,154 @@ int main(int argc, char** argv) {
                     g_results.push_back(r);
                     print_bench(r);
                     free(xbd, q); free(ybig, q);
+                }
+                // ---- expert-path increment arms (2026-12-09): B=1 decode shape ----
+                // ceil (dequant-math cost on the gather pattern) / raw (load-pattern
+                // ceiling) / v2k (split-K restructure candidate). See record:
+                // results/kernel-expert-path/README.md
+                if (sd.K == 2048 || sd.K == 512) {
+                    const int B1 = 1;
+                    std::vector<float> xB1(sd.K);
+                    { std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
+                      for (auto& v : xB1) v = ux(rng2); }
+                    uint8_t* xbd1 = (uint8_t*)malloc_device(sizeof(float) * B1 * sd.K, q);
+                    q.memcpy(xbd1, xB1.data(), sizeof(float) * B1 * sd.K).wait();
+                    float* x1 = (float*)xbd1;
+                    uint64_t wb1g = (uint64_t)mb * 8 * B1;
+                    double fl1g = 2.0 * sd.K * sd.N * 8 * B1;
+                    {   // ceil probe: same loads+mapping, dequant arithmetic off
+                        float* ybig = (float*)malloc_device(sizeof(float) * B1 * 8 * sd.N, q);
+                        auto fn = [&, ybig](int rep) -> RepEvents {
+                            auto e = q.submit([&](handler& h) {
+                                expert_gather_h(h, sd.fmt, Wf, eidd, x1, ybig, sd.K, sd.N, B1, false);
+                            });
+                            return {e, e};
+                        };
+                        auto r = bench_config(q, sd.name, "gatherB1ceil", device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                        g_results.push_back(r);
+                        print_bench(r);
+                        free(ybig, q);
+                    }
+                    {   // raw load-pattern probe (not a correctness variant)
+                        float* ybig = (float*)malloc_device(sizeof(float) * B1 * 8 * sd.N, q);
+                        auto fn = [&, ybig](int rep) -> RepEvents {
+                            auto e = q.submit([&](handler& h) {
+                                expert_gather_raw_h(h, sd.fmt, Wf, eidd, x1, ybig, sd.K, sd.N, B1);
+                            });
+                            return {e, e};
+                        };
+                        auto r = bench_config(q, sd.name, "gatherB1raw", device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                        g_results.push_back(r);
+                        print_bench(r);
+                        free(ybig, q);
+                    }
+                    {   // v2k split-K candidate (main kernel + split-K reduce, one rep)
+                        const int RS = gather_rs_for(nblk);
+                        float* ypart = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N * RS, q);
+                        float* yfin = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N, q);
+                        const int nout = B1 * 8 * sd.N;
+                        auto fn = [&, RS, ypart, yfin, nout](int rep) -> RepEvents {
+                            auto e1 = q.submit([&](handler& h) {
+                                expert_gather_v2k_h(h, sd.fmt, Wf, eidd, x1, ypart, sd.K, sd.N, B1, RS);
+                            });
+                            auto e2 = q.submit([&](handler& h) {
+                                h.depends_on(e1);
+                                reduce_kernel_h(h, ypart, yfin, nout, RS);
+                            });
+                            return {e1, e2};
+                        };
+                        auto r = bench_config(q, sd.name, "gatherB1v2k", device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                        r.split = RS;
+                        g_results.push_back(r);
+                        print_bench(r);
+                        free(ypart, q); free(yfin, q);
+                    }
+                    {   // v2k + ceil (dequant math off at FULL coverage — isolates
+                        // the compute tax from distribution; includes reduce kernel)
+                        const int RS = gather_rs_for(nblk);
+                        float* ypart = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N * RS, q);
+                        float* yfin = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N, q);
+                        const int nout = B1 * 8 * sd.N;
+                        auto fn = [&, RS, ypart, yfin, nout](int rep) -> RepEvents {
+                            auto e1 = q.submit([&](handler& h) {
+                                expert_gather_v2k_h(h, sd.fmt, Wf, eidd, x1, ypart, sd.K, sd.N, B1, RS, false);
+                            });
+                            auto e2 = q.submit([&](handler& h) {
+                                h.depends_on(e1);
+                                reduce_kernel_h(h, ypart, yfin, nout, RS);
+                            });
+                            return {e1, e2};
+                        };
+                        auto r = bench_config(q, sd.name, "gatherB1v2kceil", device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                        r.split = RS;
+                        g_results.push_back(r);
+                        print_bench(r);
+                        free(ypart, q); free(yfin, q);
+                    }
+                    {   // v2k + RAW trivial math (machine ceiling at full coverage)
+                        const int RS = gather_rs_for(nblk);
+                        float* ypart = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N * RS, q);
+                        float* yfin = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N, q);
+                        const int nout = B1 * 8 * sd.N;
+                        auto fn = [&, RS, ypart, yfin, nout](int rep) -> RepEvents {
+                            auto e1 = q.submit([&](handler& h) {
+                                expert_gather_v2k_raw_h(h, sd.fmt, Wf, eidd, x1, ypart, sd.K, sd.N, B1, RS);
+                            });
+                            auto e2 = q.submit([&](handler& h) {
+                                h.depends_on(e1);
+                                reduce_kernel_h(h, ypart, yfin, nout, RS);
+                            });
+                            return {e1, e2};
+                        };
+                        auto r = bench_config(q, sd.name, "gatherB1v2kraw", device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                        r.split = RS;
+                        g_results.push_back(r);
+                        print_bench(r);
+                        free(ypart, q); free(yfin, q);
+                    }
+                    {   // v3 / v3b dequant restructure at the BASELINE mapping
+                        for (int mode : {1, 2}) {
+                            char vn[32];
+                            snprintf(vn, sizeof(vn), mode == 1 ? "gatherB1v3" : "gatherB1v3b");
+                            float* ybig = (float*)malloc_device(sizeof(float) * B1 * 8 * sd.N, q);
+                            auto fn = [&, ybig, mode](int rep) -> RepEvents {
+                                auto e = q.submit([&](handler& h) {
+                                    expert_gather_h(h, sd.fmt, Wf, eidd, x1, ybig, sd.K, sd.N, B1, true, mode);
+                                });
+                                return {e, e};
+                            };
+                            auto r = bench_config(q, sd.name, vn, device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                            g_results.push_back(r);
+                            print_bench(r);
+                            free(ybig, q);
+                        }
+                    }
+                    {   // v2k + v3/v3b (split-K distribution x restructured dequant)
+                        const int RS = gather_rs_for(nblk);
+                        float* ypart = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N * RS, q);
+                        float* yfin = (float*)malloc_device(sizeof(float) * (size_t)B1 * 8 * sd.N, q);
+                        const int nout = B1 * 8 * sd.N;
+                        for (int mode : {1, 2}) {
+                            char vn[32];
+                            snprintf(vn, sizeof(vn), mode == 1 ? "gatherB1v2kv3" : "gatherB1v2kv3b");
+                            auto fn = [&, RS, ypart, yfin, nout, mode](int rep) -> RepEvents {
+                                auto e1 = q.submit([&](handler& h) {
+                                    expert_gather_v2k_h(h, sd.fmt, Wf, eidd, x1, ypart, sd.K, sd.N, B1, RS, true, mode);
+                                });
+                                auto e2 = q.submit([&](handler& h) {
+                                    h.depends_on(e1);
+                                    reduce_kernel_h(h, ypart, yfin, nout, RS);
+                                });
+                                return {e1, e2};
+                            };
+                            auto r = bench_config(q, sd.name, vn, device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                            r.split = RS;
+                            g_results.push_back(r);
+                            print_bench(r);
+                        }
+                        free(ypart, q); free(yfin, q);
+                    }
+                    free(xbd1, q);
                 }
                 for (int B : {2, 4, 8}) {
                     std::vector<float> xB((size_t)B * sd.K);
