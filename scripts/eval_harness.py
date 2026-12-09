@@ -546,6 +546,32 @@ def parse_acceptance(log_text):
             "generated": int(m.group(3)), "mean_len": float(m.group(4))}
 
 
+# --- WI-4 v1: MTP fused draft-verify overlap counters (kernel-side;
+# engine-patches-mtpdv/src/mtp-dv.cpp verbose readout, env
+# GGML_SYCL_MTP_DV_STATS_VERBOSE=1). The design's spec_expert_overlap
+# go/no-go input: realized = cumulative pairs / cumulative distinct across
+# the verify-batch expert nodes (per-node lines; the LAST line is the
+# cumulative state). Optional-field pattern: absent = None (old logs parse
+# unchanged — the backward-compatibility gate).
+RE_MTPDV = re.compile(
+    r"\[mtp-dv\] node K=(\d+) N=(\d+) B=(\d+) n_as=(\d+): "
+    r"cumulative pairs=(\d+) distinct=(\d+) realized=([0-9.]+)x")
+
+
+def parse_mtpdv_stats(log_text):
+    """Parse the fused-kernel overlap counter lines. Returns
+    {"lines": n, "last": {K,N,B,n_as,pairs,distinct,realized}} or None."""
+    ms = list(RE_MTPDV.finditer(log_text))
+    if not ms:
+        return None
+    m = ms[-1]
+    return {"lines": len(ms),
+            "last": {"K": int(m.group(1)), "N": int(m.group(2)),
+                     "B": int(m.group(3)), "n_as": int(m.group(4)),
+                     "pairs": int(m.group(5)), "distinct": int(m.group(6)),
+                     "realized": float(m.group(7))}}
+
+
 def cmd_mtp_sample(args):
     rec = new_record("engine_slice_mtp_sample", "PASS",
                      stamp=collect_stamp({"url": args.url}))
@@ -569,7 +595,8 @@ def cmd_mtp_sample(args):
               {"predicted_n": dn, "predicted_ms": round(dms, 1),
                "tps": round(tps, 2) if tps else None, "wall_s": round(wall, 1)})
     if args.log and os.path.exists(args.log):
-        acc = parse_acceptance(open(args.log, errors="replace").read())
+        log_text = open(args.log, errors="replace").read()
+        acc = parse_acceptance(log_text)
         if acc is None:
             add_check(rec, "acceptance", "FAIL",
                       "no 'draft acceptance' line in server log "
@@ -579,6 +606,18 @@ def cmd_mtp_sample(args):
                       f"acceptance={acc['acceptance']:.3f} "
                       f"({acc['accepted']}/{acc['generated']}), "
                       f"mean len={acc['mean_len']:.2f}", acc)
+        # WI-4 v1: overlap counters (optional — absent on old logs / fused off)
+        dv = parse_mtpdv_stats(log_text)
+        if dv is None:
+            add_check(rec, "mtp_dv_overlap", "INFO",
+                      "no [mtp-dv] counter lines (fused kernel off, or "
+                      "GGML_SYCL_MTP_DV_STATS_VERBOSE not set)")
+        else:
+            last = dv["last"]
+            add_check(rec, "mtp_dv_overlap", "PASS",
+                      f"realized={last['realized']:.3f}x "
+                      f"(pairs={last['pairs']} distinct={last['distinct']}, "
+                      f"{dv['lines']} node lines)", dv)
     else:
         add_check(rec, "acceptance", "INFO", "no --log given; acceptance not sampled")
     rec["detail"] = f"mtp sample vs {base}"
@@ -668,6 +707,21 @@ Final estimate: PPL = 13.2051 +/- 0.08734
         assert parse_acceptance("no stats here") is None
         return "last-match parse + no-match None"
     ck("acceptance_parser", t_acceptance)
+
+    # --- WI-4 v1 mtp-dv overlap counter parser unit test ---
+    def t_mtpdv_parser():
+        log = ("[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=64 distinct=31 realized=2.065x\n"
+               "... slot print ...\n"
+               "[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=96 distinct=47 realized=2.043x\n")
+        dv = parse_mtpdv_stats(log)
+        assert dv is not None, "no mtp-dv parsed"
+        assert dv["lines"] == 2, f"line count wrong: {dv}"
+        last = dv["last"]
+        assert last["pairs"] == 96 and last["distinct"] == 47 and last["realized"] == 2.043, f"last-match wrong: {last}"
+        assert last["K"] == 512 and last["N"] == 2048 and last["B"] == 4, f"shape fields wrong: {last}"
+        assert parse_mtpdv_stats("no counters here") is None  # backward-compat: old logs
+        return "last-match parse + line count + no-match None (old logs unchanged)"
+    ck("mtpdv_parser", t_mtpdv_parser)
 
     # --- verdict JSON schema validation ---
     def t_schema():

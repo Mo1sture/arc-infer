@@ -259,7 +259,14 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
                             uint8_t signs[4];
                             for (int l = 0; l < 4; ++l) {
                                 entry[l] = iq2xs_grid[q2[l] & 511];
-                                signs[l] = ksigns_iq2xs[q2[l] >> 9];  // lab-value-verified sign semantics (int-exact == production dp4a fold)
+                                // sign semantics == the production dp4a fold BY CONSTRUCTION:
+                                // ksigns_iq2xs[v] (ggml-common.h:513-527) = v's bits at 0-6
+                                // PLUS bit 7 = popcount(v)&1 (verified: index 1 -> 129, 2 ->
+                                // 130, 3 -> 3), and kmask_iq2xs[7] = 128 (ggml-common.h:509-511)
+                                // — i.e. exactly iq_sign_bits()'s parity-augmented fold
+                                // (vecdotq.hpp:1533-1540). int-exact => value-identical to
+                                // the production dp4a two's-complement fold.
+                                signs[l] = ksigns_iq2xs[q2[l] >> 9];
                             }
                             for (int j = 0; j < m; ++j) {
                                 const block_q8_1 * q8b = (const block_q8_1 *)
