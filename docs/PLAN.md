@@ -520,3 +520,25 @@ in-repo.
   via --override-kv str:. Full record + disk ledger + timeline:
   results/converter-tier1/README.md. Host .cache 11 G reclaim candidate:
   user-owned, NOT deleted (noted per brief).
+
+
+- **2026-12-09 (latest, post-PR #48) — user decisions: host cleanup
+  EXECUTED (quant/ deleted), imatrix follow-up DEFERRED, item #4 resumes
+  as next workstream**: (1) Deleted `~/models/converter/quant/` (23G
+  intermediates: body-quant.gguf + ple-quant.gguf + q*.log — rebuildable
+  via scripts/run_quantize.sh; the tier-1 artifact pair persists intact at
+  `~/models/converter/tier1/`, all gate + S5 evidence committed in-repo).
+  Host disk 34G → **56G free** stamped 2026-12-09T19:45Z. The 11G HF
+  `.cache` stays until the imatrix question is decided. (2) D3 imatrix
+  follow-up (closing the +12.2% PPL delta) DEFERRED by user — concrete
+  path already recorded (results/converter-tier1/README.md §9 D3/D6:
+  prose-bundle corpus 479 KB sha256 56f1b8cc… staged at
+  ~/models/converter/imatrix_corpus.txt; direct-conversion or
+  merged-intermediate imatrix + IQ2 re-quant needs ~55G free — now
+  feasible post-cleanup at 56G, .cache decision still open). (3) Phase 2
+  item #4 (structured-output / tool-call parsing parity vs ninfer)
+  RESUMES as the next main workstream: off-host source-level parity map
+  first (SERVING.md §10 surface map + pin citations), bounded host probe
+  only if the box is idle (shared with chunker; short GPU windows, no
+  exclusive claims). New worktree arc-infer-wt/structured-parity
+  (feature/structured-output-parity from master @ 1da11fa).
