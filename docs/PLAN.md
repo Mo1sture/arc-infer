@@ -651,3 +651,57 @@ in-repo.
   the integration E2E (no token stream in a microbench — recorded, not faked);
   the gate-vs-up production asymmetry (140 vs 88 µs at identical shape) is
   UNEXPLAINED — follow-up F-EP3 with tooling named.
+- **2026-12-09 (latest, design fan-out) — kernel backlog items 3+4 design
+  records landed (PR #52/#53, parent-verified + merged)**: two design-only
+  children (off-host; F-EP1 retained sole GPU/window ownership; disjoint
+  file ownership → parallel-merge clean; off-host suites re-run parent-side:
+  13/13 + selftest rc=0 + dry-run rc=0 / 68-semantics ALL PASS):
+  (a) MTP fused draft-verify (PR #53 — docs/MTP-DRAFT-VERIFY.md +
+  results/mtp-draft-verify-design/): two-layer design = fused batched
+  expert-read kernel (NO new GGML_OP; backend-internal eligibility-gated
+  selection inside ggml_sycl_mul_mat_id — MMVQ precedent; ROUTER_FUSED
+  5-patch = recorded fallback gated on WI-0 census) + engine-controlled
+  draft path (residency checks, engine-fired warmup, per-step sync/D2H
+  removal). NEW RE finding: B>1 verify batches MISS the MMVQ fast path
+  today (ne12!=1 disqualifies, ggml-sycl.cpp:5639/5793-5797 → grouped GEMM
+  or per-expert loop with a host sync per node :5838-5848 = the concrete
+  serialization surface the fused kernel removes). B=8 gate/up local-mem
+  wall (MEASURED 172.6-173.4 µs = 5.6% roof vs 60.9 µs B=4; root cause
+  accs[8]+xptr[8]+w[32] spill) fixed via smem staging + row-tiling +
+  B-threshold switch, designed in BOTH variant branches with the swap point
+  at the MODE template param (F-EP1's v3 choice synced as
+  OBSERVED-UNCONFIRMED mid-flight). Expected effect +10-13% t/s class AT
+  FULL OVERLAP (DERIVED from the 29.97 ms/tok budget model — UNMEASURED
+  E2E; zero-overlap degeneracy R6 test-asserted); off-host amortization
+  model reproduces the recorded anchors (4.73×/4.30×/2.57×, selftest
+  rc=0). Collapse-immunity = design intent w/ pre-registered V-C plan;
+  MTP-on determinism restoration = HYPOTHESIS w/ V-D plan incl.
+  output-preservation gate (fused MTP-on greedy == MTP-off greedy).
+  (b) sparse-FA/QSA (PR #52 — docs/SPARSE-FA.md + results/sparse-fa-design/):
+  verdict = DO NOW sequenced AFTER F-EP1 (build-tree serialization), sold
+  honestly as the LONG-CONTEXT/SERVING lever, not the short-ctx bench lever
+  (MIN_RATIO gates the path OFF below n_kv 5120 at production constants).
+  The upstream sparse-gather FA kernel ALREADY EXISTS in the engine tree
+  (fattn-sparse.cpp + GGML_SYCL_SPARSE_FA env gate, mainline @ c0589dc8c)
+  but is UNMEASURED (100% of repo env dumps show :0), with 3 unmet
+  preconditions: no validation here; paired GGML_OP_TOP_K_MASK has no SYCL
+  kernel → probe disables it → ~220-node/decode fallback chain. CENSUS
+  CORRECTION to engine-op §A.0 (raw data right, labels wrong): the
+  "10/decode indexer TOP_K_MASK CPU splits" are resolve_fused_ops PROBE
+  graphs (context-init dumps); production decodes have ZERO indexer CPU
+  splits — 3424−3204 = the fallback-chain delta. Steady-state QSA cost
+  (optime agg): indexer bf16 GEMVs 2.30 ms/tok (dispatch-gap family) +
+  lightning/topk/scatter ~1.7 ms/tok. Plan W1 ctx-ladder validation
+  (2k/8k/32k/140k A-B-A) → W2 backend-only SYCL TOP_K_MASK kernel → W3
+  determinism hardening (index-order compaction replaces atomic fetch_add —
+  MANDATORY before any flip touching the MTP-off contract) + overflow guard
+  → W4/W5 deferred. 140k serving KV read −94.5% ≈ 56% of the per-token byte
+  budget (ESTIMATE; validation replaces). Hardening gaps found: silent
+  overflow drop (fattn-sparse.cpp:52-54), atomic-order fp non-determinism,
+  ~/llama.cpp unsloth fork lacks the QSA stack (do not target).
+  Kernel-backlog status: items 1-2 CLOSED (router +7.4% verdict-grade;
+  expert-path lab +20.9-25.5%, F-EP1 integration IN FLIGHT); items 3-4 =
+  DESIGNED with self-contained implementation briefs ready
+  (results/{mtp-draft-verify,sparse-fa}-design/IMPLEMENTATION-BRIEF.md),
+  execution sequenced after F-EP1 lands; shared-doc consolidation = this
+  entry + KERNEL-FUSION.md §11.

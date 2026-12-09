@@ -421,3 +421,32 @@ grade A/B recorded in **results/kernel-expert-path/README.md** (branch
   grid already full-coverage).
 - MTP fused draft-verify (item 3) + sparse FA (item 4) remain out of scope /
   follow-ups; F-EP4 records the B=8 fused-kernel fix direction (F2 wall).
+
+## 11. Status append (2026-12-09, design fan-out: items 3+4 designed)
+
+Both remaining kernel-backlog items now have designs of record + implementation
+briefs (parent-merged PR #52/#53; design-only children honored the F-EP1
+GPU/window ownership — no measurement claimed, everything UNMEASURED marked):
+
+- **Item 3 MTP fused draft-verify**: docs/MTP-DRAFT-VERIFY.md +
+  results/mtp-draft-verify-design/ (README + IMPLEMENTATION-BRIEF). Two-layer
+  design: fused batched expert-read kernel (backend-internal, inside
+  ggml_sycl_mul_mat_id — no new GGML_OP; ROUTER_FUSED fallback gated on the
+  WI-0 census) + engine-controlled draft path. RE finding: B>1 verify batches
+  miss the MMVQ fast path today (ggml-sycl.cpp:5639/5793-5797 → per-expert
+  loop w/ host sync per node :5838-5848). Wall-fix in both variant branches
+  (v3 bitwise / v2kv3b re-associated; swap = MODE template param; F-EP1
+  choice syncs at implementation time). Expected +10-13% t/s class at full
+  overlap (DERIVED; WI-0 census + WI-4 measured overlap gate go/no-go).
+- **Item 4 sparse-FA/QSA**: docs/SPARSE-FA.md + results/sparse-fa-design/
+  (README + IMPLEMENTATION-BRIEF + scripts/sparse_fa_mask_semantics.py
+  contract tests). Verdict: DO NOW after F-EP1, as the long-context/serving
+  lever (path inert below n_kv 5120; kernel already exists upstream —
+  fattn-sparse.cpp + GGML_SYCL_SPARSE_FA — UNMEASURED, 3 preconditions).
+  W1 ctx-ladder validation → W2 SYCL TOP_K_MASK kernel (−~220 nodes/decode)
+  → W3 determinism hardening (index-order compaction; mandatory pre-flip) →
+  W4/W5 deferred. Engine-op §A.0 census CORRECTED: the "10/decode indexer
+  CPU splits" were probe graphs; production decodes have zero.
+- Sequencing note for the implementation children: F-EP1 (expert-path
+  production integration) lands first — build-tree serialization; both
+  briefs carry merge-order + file-ownership notes.
