@@ -1,0 +1,180 @@
+From a553976b1d7b5a352611d712e16d6d0f43b5abe3 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Wed, 9 Dec 2026 00:17:00 +0000
+Subject: [PATCH 4/4] llama: gated emission of GGML_OP_ROUTER_FUSED in the MoE
+ router path
+
+build_moe_ffn contract gate (softmax gating, no biases/groups, clamp-
+path norm, f32 contiguous, decode T==1, N=256/topk=8) + resolve_fused_ops
+probe (auto_ftkm pattern) + GGML_ROUTER_FUSED=0 env override for A/B.
+CPU fallback = current eager path. Series 4/4.
+---
+ src/llama-context.cpp | 22 +++++++++++++++++
+ src/llama-cparams.h   |  2 ++
+ src/llama-graph.cpp   | 56 +++++++++++++++++++++++++++++++++++++++++--
+ src/llama-graph.h     |  1 +
+ 4 files changed, 79 insertions(+), 2 deletions(-)
+
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 54b30f8e2..2c79b4ab6 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -160,6 +160,12 @@ static const llm_fused_op_probe llm_fused_op_top_k_mask_probe = {
+     /*.n_tokens_per_seq =*/ 1,
+ };
+ 
++static const llm_fused_op_probe llm_fused_op_router_fused_probe = {
++    /*.op               =*/ LLM_FUSED_OP_ROUTER_FUSED,
++    /*.name             =*/ "fused MoE router",
++    /*.n_tokens_per_seq =*/ 1,
++};
++
+ llama_context::llama_context(
+         const llama_model & model,
+               llama_context_params params) :
+@@ -315,6 +321,16 @@ llama_context::llama_context(
+     cparams.fused_top_k_mask = true;
+     cparams.auto_ftkm        = hparams.indexer_top_k > 0;
+ 
++    // engine-op step B: fused MoE router chain (gated emission in build_moe_ffn).
++    // GGML_ROUTER_FUSED=0 forces the eager chain (A/B knob, same pattern as
++    // LLAMA_MOE_RANDOM_ROUTING below). Only MoE models can emit the op, so the
++    // probe is skipped for dense models.
++    cparams.fused_router = true;
++    if (const char * env_router = getenv("GGML_ROUTER_FUSED")) {
++        cparams.fused_router = atoi(env_router) != 0;
++    }
++    cparams.auto_frouter = hparams.n_expert > 0 && hparams.n_expert_used > 0;
++
+     // with causal attention, the batch size is limited by the context size
+     cparams.n_batch = cparams.causal_attn ? std::min(cparams.n_ctx, params.n_batch) : params.n_batch;
+ 
+@@ -716,6 +732,12 @@ void llama_context::resolve_fused_ops(const llama_memory_context_i * mctx, uint3
+         resolve(llm_fused_op_top_k_mask_probe, cparams.fused_top_k_mask);
+         cparams.auto_ftkm = false;
+     }
++
++    if (cparams.auto_frouter) {
++        LLAMA_LOG_INFO("%s: resolving fused MoE router support:\n", func);
++        resolve(llm_fused_op_router_fused_probe, cparams.fused_router);
++        cparams.auto_frouter = false;
++    }
+ }
+ 
+ static int llama_graph_n_input_tensors(ggml_cgraph * gf) {
+diff --git a/src/llama-cparams.h b/src/llama-cparams.h
+index d1e7e1284..3fdff36e5 100644
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -46,6 +46,8 @@ struct llama_cparams {
+     bool auto_fhc;
+     bool fused_top_k_mask;   // use fused top-k sparse attention mask
+     bool auto_ftkm;
++    bool fused_router;       // fused MoE router chain op (engine-op step B; GGML_ROUTER_FUSED=0 forces eager)
++    bool auto_frouter;
+     bool fused_kv_rows;      // unified cache: attend to the cells of each sequence only (ggml_flash_attn_ext_rows)
+     bool auto_fkvr;
+     bool no_perf;
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index e14fd2a86..c34b4e259 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2435,6 +2435,57 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     const int64_t n_tokens = cur->ne[1];
+     const bool weight_before_ffn = arch == LLM_ARCH_LLAMA4; // for llama4, we apply the sigmoid-ed weights before the FFN
+ 
++    // ---- engine-op step B: fused MoE router emission (gated) ----
++    // Single-op replacement of the router chain (GEMV + softmax + top-k + gather
++    // + weight-norm) when the production contract holds; else the eager chain
++    // below runs unchanged. Contract pins (all must hold):
++    //   softmax gating, no routing/selection bias, no expert groups, clamp-path
++    //   weight norm (expert_weights_norm_eps <= 0), f32 contiguous gate_inp
++    //   [n_embd, n_expert] + f32 contiguous cur, decode B=1 (n_tokens == 1),
++    //   production shapes (n_expert 256, top-8), trunk layers (il >= 0), no
++    //   bench random routing. The op is implemented on CPU too (router_ref
++    //   golden semantics); resolve_fused_ops disables emission on device
++    //   mismatch; GGML_ROUTER_FUSED=0 forces the eager path for A/B.
++    const bool fused_router_ok =
++            cparams.fused_router && il >= 0 && !cparams.moe_random_routing &&
++            probs_in == nullptr && gate_inp_b == nullptr &&
++            up_exps_b == nullptr && gate_exps_b == nullptr && down_exps_b == nullptr &&
++            gate_up_exps_b == nullptr && exp_probs_b == nullptr &&
++            selected_experts_in == nullptr && post_exp_norm == nullptr &&
++            gating_op == LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX &&
++            norm_w && hparams.expert_weights_norm_eps <= 0.0f &&
++            hparams.n_expert_groups <= 1 &&
++            arch != LLM_ARCH_LLAMA4 && arch != LLM_ARCH_GROVEMOE && arch != LLM_ARCH_DEEPSEEK41 &&
++            n_tokens == 1 &&
++            gate_inp != nullptr && gate_inp->type == GGML_TYPE_F32 && ggml_is_contiguous(gate_inp) &&
++            gate_inp->ne[0] == n_embd && gate_inp->ne[1] == n_expert &&
++            n_expert == 256 && n_expert_used == 8 &&
++            cur->type == GGML_TYPE_F32 && ggml_is_contiguous(cur);
++
++    ggml_tensor * selected_experts = selected_experts_in;
++    ggml_tensor * weights = nullptr;
++
++    if (fused_router_ok) {
++        // fused path: ONE op node replaces MUL_MAT + SOFT_MAX + ARGSORT_TOP_K +
++        // VIEW + RESHAPE + GET_ROWS + RESHAPE + SUM_ROWS + CLAMP + DIV + RESHAPE.
++        // ids is a producer-less leaf written in place by the op (scheduler
++        // pass-4 "4.cur" assigns it to the op's backend); weights is the op dst,
++        // reshaped (zero-copy view op) to the [1, n_expert_used, n_tokens] shape
++        // the downstream expert MUL consumes — identical contract to the eager
++        // chain's final RESHAPE output.
++        ggml_tensor * ids = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, n_expert_used, n_tokens);
++        cb(ids, "ffn_moe_topk", il);
++        ggml_tensor * weights_raw = ggml_router_fused(ctx0, cur, gate_inp, ids);
++        cb(weights_raw, "ffn_moe_weights_norm", il);
++        res->add_fused_node({LLM_FUSED_OP_ROUTER_FUSED, weights_raw, il});
++        if (w_scale != 0.0f && w_scale != 1.0f) {
++            weights_raw = ggml_scale(ctx0, weights_raw, w_scale);
++            cb(weights_raw, "ffn_moe_weights_scaled", il);
++        }
++        selected_experts = ids;
++        weights = ggml_reshape_3d(ctx0, weights_raw, 1, n_expert_used, n_tokens);
++    } else {
++    // eager chain below: indentation intentionally unchanged (minimal diff)
+     ggml_tensor * logits = nullptr;
+ 
+     if (probs_in == nullptr) {
+@@ -2517,7 +2568,6 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     }
+ 
+     // select experts
+-    ggml_tensor * selected_experts = selected_experts_in;
+     if (selected_experts == nullptr) {
+         selected_experts = ggml_argsort_top_k(ctx0, selection_probs, n_expert_used); // [n_expert_used, n_tokens]
+         cb(selected_experts->src[0], "ffn_moe_argsort", il);
+@@ -2533,7 +2583,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         probs = ggml_reshape_3d(ctx0, probs, 1, n_expert, n_tokens);
+     }
+ 
+-    ggml_tensor * weights = ggml_get_rows(ctx0, probs, selected_experts); // [1, n_expert_used, n_tokens]
++    weights = ggml_get_rows(ctx0, probs, selected_experts); // [1, n_expert_used, n_tokens]
+     cb(weights, "ffn_moe_weights", il);
+ 
+ 
+@@ -2571,6 +2621,8 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         cb(weights, "ffn_moe_weights_scaled", il);
+     }
+ 
++    } // end else: eager router chain (unchanged)
++
+     //call early so that topk-moe can be used
+     ggml_build_forward_expand(gf, weights);
+ 
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+index 4406399cc..ae554363e 100644
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -54,6 +54,7 @@ enum llm_fused_op {
+     LLM_FUSED_OP_DSV4_HC_COMB,
+     LLM_FUSED_OP_DSV4_HC_POST,
+     LLM_FUSED_OP_TOP_K_MASK,
++    LLM_FUSED_OP_ROUTER_FUSED,
+ };
+ 
+ enum llm_ffn_op_type : int {
+-- 
+2.53.0
+
