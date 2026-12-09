@@ -168,6 +168,20 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
 > as the scoped engine-kernel backlog. Co-design study CLOSED (root cause +
 > memo + recast confirmation; quality axis open).
 
+> **2026-12-09 status (kernel-expert-path increment):** item 1 (router/small-
+> op fusion) CLOSED verdict-grade +7.4% tg128 (2026-12-09 quiet campaign S2).
+> Item 2 (expert path): census + RE + prototype + verdict-grade lab A/B
+> COMPLETE — +20.9-25.5% role-level, quiet window, 16/16 correctness PASS
+> incl. bitwise gates (results/kernel-expert-path/README.md); production
+> integration = recorded follow-up F-EP1 (file:line pointers; time-box
+> clause); ceiling bound F-EP2 (+63.6-67.3%, different arithmetic — the raw
+> probes prove the gather pattern streams at 97-100% roofline without the
+> dequant compute chain). Items 3-4 (MTP fused draft-verify — 4.73×/token
+> measured, F-EP4 records the B=8 gate/up fix direction; sparse FA) out of
+> scope this run. No re-prioritization triggered — the expert-path gap is
+> kernel-addressable and partially captured. Decision-log entry: 2026-12-09
+> kernel-expert-path.
+
 ## Phase 2 — Engine vertical slice
 
 - [ ] Weight artifact + converter (HF → engine format; **GGUF-compatible decided
@@ -598,3 +612,42 @@ in-repo.
   (RESEARCH.md §5.2/§5.3/§6 — no ninfer source on box, per scope); Anthropic/
   Responses tool shapes source-read but not live-probed (bounded-battery
   scope); grammar-path performance UNMEASURED (correctness probes only).
+- **2026-12-09 — kernel-expert-path increment (backlog item 2: expert path)**:
+  census + RE + lab prototype + verdict-grade A/B recorded
+  (results/kernel-expert-path/README.md, branch feature/kernel-expert-path).
+  Production decode expert path = fused MMVQ MoE kernel (ggml-sycl.cpp:5793-
+  5797 → mmvq.cpp:2665-2745; IQ2_XXS/XXS eligible mmvq.cpp:2759-2760; 2
+  launches/node incl. the q8_1 pre-kernel; device-sched path is prefill-only)
+  — healthy at ~1.5-3× lab after serialized-floor discount (15.45 ms/tok
+  optime serialized vs 4.51-5.02 lab); NO second-order pathology class (the
+  25×/1319× class is absent). **Census correction**: the gather shape is
+  compute-chain-bound (per-weight grid-byte loads + scale/FMA chain = 2.1-
+  2.7× tax), NOT memory-pattern/occupancy-bound as the 2026-12-07 reading
+  inferred — new ceil/raw probes stream the identical 2-byte-load pattern at
+  217.6-223.8 GB/s = 97-100% of the 224 GB/s roofline (down shape; 141-142
+  gate/up at full coverage) with dequant math removed. Candidates: v2k split-K
+  distribution (1 block/thread, block-major mapping, partials+reduce) + v3/v3b
+  dequant restructure (uint64 entry-load + register extracts; bitwise-exact /
+  ~1e-7-rel variants) — 16/16 correctness PASS incl. bitwise-equality gates
+  (v3 ≡ baseline on identical packed bytes). **VERDICT-GRADE lab A/B:
+  +20.9-24.2% (v2kv3) to +25.5% (v2kv3b) over same-window baseline, all
+  three expert shapes** (quiet window 2026-12-09T21:03:50-21:04:53Z, sha256
+  probes 5.34-5.45 s ×8, control drift 0.0-0.2%, 2 mirrored passes ≤3.3 pp
+  apart; scripts/expert_ab.sh, parser dry-run before launch). Projected
+  production impact +3-4% t/s class IF lab rates convert 1:1 (UNMEASURED E2E;
+  conversion risk + ceiling bound +63.6-67.3% documented, record §3.2).
+  Production integration = recorded follow-up F-EP1 with file:line pointers
+  (vecdotq.hpp:1555 byte-pointer IQ2_XXS dot vs the in-tree uint64-entry
+  precedent :1590; v2k distribution does NOT transfer — the MMVQ grid is
+  already full-coverage at 4096 WGs); time-box clause invoked (RE+lab consumed
+  the run — honest partial over rushed integration). Backlog status: item 1
+  CLOSED (+7.4%); item 2 lab-CLOSED / integration-pending; items 3-4 (MTP
+  fused draft-verify — 4.73×/token measured, F-EP4 records the B=8 gate/up
+  fix direction; sparse FA) out of scope this run, recorded as follow-ups.
+  **No re-prioritization triggered** — the gap is kernel-addressable and
+  partially captured; the pivot clause was not invoked. Honesty: cross-run
+  baseline variability ±7% recorded (39.17 vs 41.98-42.29 µs gate across
+  runs; within-run drift ≤0.2% — ratios are same-window); tok/J deferred to
+  the integration E2E (no token stream in a microbench — recorded, not faked);
+  the gate-vs-up production asymmetry (140 vs 88 µs at identical shape) is
+  UNEXPLAINED — follow-up F-EP3 with tooling named.

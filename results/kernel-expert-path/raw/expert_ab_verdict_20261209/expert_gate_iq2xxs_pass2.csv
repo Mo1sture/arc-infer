@@ -1,0 +1,16 @@
+CSV,expert_gate_iq2xxs,stream,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,4096,8,8,dev,8.959,11.8134,17.3739,8.229,19.167,22.6768,270336,30.1748,234.083,13.4709
+CSV,expert_gate_iq2xxs,ceil,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,789,8,8,dev,8.854,11.1353,18.6284,8.229,11.98,17.2605,270336,30.5326,236.859,13.6306
+CSV,expert_gate_iq2xxs,gatherB1,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,2838,1,1,dev,42.084,42.3582,3.34591,41.771,42.5,42.4458,2162688,51.3898,398.66,22.9419
+CSV,expert_gate_iq2xxs,gatherB8,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,892,1,1,dev,303.229,299.668,31.1489,232.187,340.313,299.144,17301504,57.0576,442.628,25.4721
+CSV,expert_gate_iq2xxs,gatherB1ceil,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,2773,1,1,dev,33.542,35.3802,6.45112,33.23,40.208,35.4411,2162688,64.477,500.185,28.7844
+CSV,expert_gate_iq2xxs,gatherB1raw,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,838,1,1,dev,27.604,27.6698,0.740124,27.5,27.812,27.7828,2162688,78.3469,607.782,34.9763
+CSV,expert_gate_iq2xxs,gatherB1v2k,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,1871,8,1,dev,37.396,38.0481,3.36214,36.146,39.688,38.3311,2162688,57.8321,448.637,25.8179
+CSV,expert_gate_iq2xxs,gatherB1v2kceil,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,899,8,1,dev,32.916,33.7582,4.22092,32.395,34.791,34.1247,2162688,65.7032,509.698,29.3318
+CSV,expert_gate_iq2xxs,gatherB1v2kraw,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,866,8,1,dev,15.208,15.4867,2.05215,15,15.729,15.8964,2162688,142.207,1103.18,63.4854
+CSV,expert_gate_iq2xxs,gatherB1v3,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,901,1,1,dev,40.833,41.0981,3.97509,40.52,40.938,41.0368,2162688,52.9642,410.874,23.6447
+CSV,expert_gate_iq2xxs,gatherB1v3b,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,1953,1,1,dev,39.896,39.9382,1.5962,39.791,40,40.0532,2162688,54.2081,420.524,24.2001
+CSV,expert_gate_iq2xxs,gatherB1v2kv3,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,901,8,1,dev,32.812,33.7056,4.24666,31.875,38.333,34.0328,2162688,65.9115,511.313,29.4248
+CSV,expert_gate_iq2xxs,gatherB1v2kv3b,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,901,8,1,dev,32.813,33.5121,3.44743,31.979,35.833,33.8261,2162688,65.9095,511.298,29.4239
+CSV,expert_gate_iq2xxs,fusedB2,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,2131,1,1,dev,41.459,41.7772,3.22943,41.355,41.667,41.8633,2162688,52.1645,809.34,23.2877
+CSV,expert_gate_iq2xxs,fusedB4,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,2657,1,1,dev,60.937,61.0244,2.24522,60.833,61.042,61.1179,2162688,35.4906,1101.28,15.844
+CSV,expert_gate_iq2xxs,fusedB8,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,429,1,1,dev,173.021,173.601,4.82344,172.812,173.438,172.467,2162688,12.4996,775.731,5.58016

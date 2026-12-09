@@ -1,0 +1,53 @@
+host=ubuntuai date_utc=2026-12-09T21:03:50Z
+kernel=7.0.0-48-generic
+compiler=Intel(R) oneAPI DPC++/C++ Compiler 2026.1.1 (2026.1.1.20260724)
+compute-runtime=26.40.40196.15-1~26.04~ppa1
+level-zero=1.34.0-1~26.04~ppa1
+selector=level_zero:gpu:0 reps_ms=400
+binary=0a542376325962c7
+[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
+=== PROBE-PRE 5.40 s  2026-12-09T21:03:56Z
+--- PROBE pre-expert_gate_iq2xxs-pass1: 5.37 s 2026-12-09T21:04:01Z
+--- expert_gate_iq2xxs pass1 rc=0 end=2026-12-09T21:04:04Z csv_rows=16
+--- PROBE pre-expert_up_iq2xxs-pass1: 5.41 s 2026-12-09T21:04:10Z
+--- expert_up_iq2xxs pass1 rc=0 end=2026-12-09T21:04:13Z csv_rows=16
+--- PROBE pre-expert_down_iq2xs-pass1: 5.37 s 2026-12-09T21:04:19Z
+--- expert_down_iq2xs pass1 rc=0 end=2026-12-09T21:04:22Z csv_rows=16
+--- PROBE pre-expert_gate_iq2xxs-pass2: 5.45 s 2026-12-09T21:04:27Z
+--- expert_gate_iq2xxs pass2 rc=0 end=2026-12-09T21:04:31Z csv_rows=16
+--- PROBE pre-expert_up_iq2xxs-pass2: 5.39 s 2026-12-09T21:04:36Z
+--- expert_up_iq2xxs pass2 rc=0 end=2026-12-09T21:04:39Z csv_rows=16
+--- PROBE pre-expert_down_iq2xs-pass2: 5.34 s 2026-12-09T21:04:45Z
+--- expert_down_iq2xs pass2 rc=0 end=2026-12-09T21:04:48Z csv_rows=16
+=== PROBE-POST 5.43 s  2026-12-09T21:04:53Z
+=== expert_ab parse: ~/arc-infer-campaign/expert_ab_verdict_20261209
+window: probes=['5.40', '5.37', '5.41', '5.37', '5.45', '5.39', '5.34', '5.43'] -> QUIET
+expert_gate_iq2xxs     ctrl med=41.98/42.08 us (gbps 51.5/51.4)  drift=0.2%
+    gatherB1v2k        p1:+11.5%(58.2GB/s,med37.19us,sd3.54,n1809) p2:+11.0%(57.8GB/s,med37.40us,sd3.36,n1871)
+    gatherB1v2kv3      p1:+20.9%(65.1GB/s,med33.23us,sd3.30,n1830) p2:+21.9%(65.9GB/s,med32.81us,sd4.25,n901)
+    gatherB1v2kv3b     p1:+20.0%(64.3GB/s,med33.65us,sd3.21,n873) p2:+21.9%(65.9GB/s,med32.81us,sd3.45,n901)
+    gatherB1v2kceil    p1:+21.2%(65.3GB/s,med33.12us,sd3.45,n831) p2:+21.7%(65.7GB/s,med32.92us,sd4.22,n899)
+    gatherB1v2kraw     p1:+63.6%(141.2GB/s,med15.31us,sd2.75,n848) p2:+63.8%(142.2GB/s,med15.21us,sd2.05,n866)
+    gatherB1raw        p1:+34.3%(78.3GB/s,med27.60us,sd2.31,n834) p2:+34.3%(78.3GB/s,med27.60us,sd0.74,n838)
+    gatherB1ceil       p1:+20.2%(64.5GB/s,med33.54us,sd5.99,n3079) p2:+20.2%(64.5GB/s,med33.54us,sd6.45,n2773)
+    GATE: drift 0.2% <= 10% -> PASS
+expert_up_iq2xxs       ctrl med=42.08/42.08 us (gbps 51.4/51.4)  drift=0.0%
+    gatherB1v2k        p1:+11.6%(58.2GB/s,med37.19us,sd3.08,n1602) p2:+11.1%(57.8GB/s,med37.40us,sd3.32,n1951)
+    gatherB1v2kv3      p1:+21.0%(65.1GB/s,med33.23us,sd3.09,n1972) p2:+21.8%(65.7GB/s,med32.92us,sd3.14,n884)
+    gatherB1v2kv3b     p1:+23.5%(67.2GB/s,med32.19us,sd2.07,n1476) p2:+21.8%(65.7GB/s,med32.92us,sd3.50,n886)
+    gatherB1v2kceil    p1:+22.0%(65.9GB/s,med32.81us,sd2.92,n923) p2:+22.0%(65.9GB/s,med32.81us,sd2.85,n851)
+    gatherB1v2kraw     p1:+63.6%(141.2GB/s,med15.31us,sd1.96,n893) p2:+63.6%(141.2GB/s,med15.31us,sd2.79,n857)
+    gatherB1raw        p1:+34.4%(78.3GB/s,med27.60us,sd0.97,n770) p2:+34.4%(78.3GB/s,med27.60us,sd0.61,n758)
+    gatherB1ceil       p1:+20.0%(64.3GB/s,med33.65us,sd2.80,n4096) p2:+20.0%(64.3GB/s,med33.65us,sd2.49,n3466)
+    GATE: drift 0.0% <= 10% -> PASS
+expert_down_iq2xs      ctrl med=34.38/34.38 us (gbps 70.5/70.5)  drift=0.0%
+    gatherB1v2k        p1:+6.1%(75.1GB/s,med32.29us,sd4.02,n2023) p2:+6.7%(75.6GB/s,med32.08us,sd3.57,n2007)
+    gatherB1v2kv3      p1:+20.9%(89.2GB/s,med27.19us,sd3.37,n2008) p2:+24.2%(93.1GB/s,med26.04us,sd3.16,n883)
+    gatherB1v2kv3b     p1:+25.5%(94.6GB/s,med25.62us,sd3.25,n874) p2:+24.5%(93.5GB/s,med25.94us,sd3.12,n1152)
+    gatherB1v2kceil    p1:+13.9%(82.0GB/s,med29.58us,sd3.64,n838) p2:+15.5%(83.4GB/s,med29.06us,sd1.57,n1334)
+    gatherB1v2kraw     p1:+67.3%(215.5GB/s,med11.25us,sd2.56,n864) p2:+67.0%(213.5GB/s,med11.36us,sd2.73,n859)
+    gatherB1raw        p1:+67.6%(217.6GB/s,med11.15us,sd3.03,n835) p2:+67.6%(217.6GB/s,med11.15us,sd1.72,n845)
+    gatherB1ceil       p1:+11.8%(80.0GB/s,med30.31us,sd3.73,n3049) p2:+11.8%(80.0GB/s,med30.31us,sd6.98,n2772)
+    GATE: drift 0.0% <= 10% -> PASS
+=== parse complete; drift-gates: ALL-PASS
+=== expert_ab done rc-chain=0 2026-12-09T21:04:53Z
