@@ -96,40 +96,63 @@ struct mtp_dv_stats_t {
 };
 static mtp_dv_stats_t g_mtp_dv_stats;
 
+// eligibility debug (GGML_SYCL_MTP_DV_DEBUG=1): rate-limited bail-reason +
+// selection prints — the production-flow diagnostic (the first server probe
+// ran MTP-on with zero selections; this finds WHICH check bails).
+static bool mtp_dv_debug_enabled() {
+    static const int v = ggml_sycl_get_env("GGML_SYCL_MTP_DV_DEBUG", 0);
+    return v != 0;
+}
+static int g_mtp_dv_debug_count = 0;
+static inline void mtp_dv_debug(const char * reason, const ggml_tensor * dst) {
+    if (!mtp_dv_debug_enabled()) return;
+    if (g_mtp_dv_debug_count++ > 200) return;
+    const ggml_tensor * src0 = dst->src[0];
+    const ggml_tensor * src1 = dst->src[1];
+    fprintf(stderr, "[mtp-dv-debug] %s: src0[%lld,%lld,%lld] src1[%lld,%lld,%lld] ids[%lld,%lld] dst[%lld,%lld,%lld] n=%d\n",
+            reason,
+            (long long) src0->ne[0], (long long) src0->ne[1], (long long) src0->ne[2],
+            (long long) src1->ne[0], (long long) src1->ne[1], (long long) src1->ne[2],
+            (long long) dst->src[2]->ne[0], (long long) dst->src[2]->ne[1],
+            (long long) dst->ne[0], (long long) dst->ne[1], (long long) dst->ne[2],
+            g_mtp_dv_debug_count);
+    fflush(stderr);
+}
+
 // eligibility gate — sibling to ggml_sycl_mul_mat_id_mmvq_eligible
 // (ggml-sycl.cpp:5634-5651) + ggml_sycl_mul_mat_id_device_sched_eligible
 // (:5769-5777). Conservative: any unexpected shape bails to the stock paths.
 static bool mtp_dv_eligible(const ggml_tensor * dst) {
-    if (!mtp_dv_enabled()) return false;
     const ggml_tensor * src0 = dst->src[0];
     const ggml_tensor * src1 = dst->src[1];
     const ggml_tensor * ids  = dst->src[2];
     const int64_t ne10 = src1->ne[0];
     const int64_t ne11 = src1->ne[1];
     const int64_t ne12 = src1->ne[2];
-
-    // the B>1 verify-batch case (ne12 == 1 is the B=1 MMVQ path's)
-    if (ne12 <= 1 || ne12 > 8) return false;   // B cap: production n_max <= 7; prefill (B large) stays stock
-    if (ne11 != 1) return false;               // shared-activation broadcast (llama-graph emits reshape_3d(n_embd, 1, n_tokens))
-    if (src0->type != GGML_TYPE_IQ2_XXS && src0->type != GGML_TYPE_IQ2_XS) return false;
-    if (src1->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32) return false;
-    if (ne10 != src0->ne[0] || ne10 % QK_K != 0) return false;
-    if (!ggml_is_contiguous(src1)) return false;
-    if ((size_t) src1->nb[2] != (size_t) ne10 * sizeof(float)) return false; // contiguous token rows for the q8_1 quantizer
-    if (!ggml_is_contiguous(src0)) return false;
-    // reorder (SoA) layout: bail — the grouped path reads reorder faster; v1 reads the standard layout
-    if (src0->extra && ((const ggml_tensor_extra_gpu *) src0->extra)->optimized_feature.reorder) return false;
-
-    if (ids->type != GGML_TYPE_I32 || ids->nb[0] != sizeof(int32_t)) return false;
-    if (ids->ne[1] != ne12) return false;
-    if ((size_t) ids->nb[1] != (size_t) ids->ne[0] * sizeof(int32_t)) return false; // contiguous ids -> flat pair indexing p = t*n_ids + s
     const int64_t n_ids = ids->ne[0];
-    if (n_ids <= 0 || n_ids > 64) return false;
-
     const int64_t n_as = src0->ne[2];
-    if (n_as <= 0 || n_as > 256) return false;  // grouping-kernel local-array bound
-    if (dst->ne[0] != src0->ne[1]) return false;
-    if (dst->nb[0] != sizeof(float)) return false;
+
+    const char * bail = nullptr;
+    if (!mtp_dv_enabled())                                                          bail = "env-off";
+    else if (ne12 <= 1 || ne12 > 8)                                                 bail = "B-out-of-(1,8]";   // ne12==1 is the B=1 MMVQ path's; prefill (B large) stays stock
+    else if (ne11 != 1)                                                             bail = "ne11!=1";          // shared-activation broadcast (llama-graph emits reshape_3d(n_embd, 1, n_tokens))
+    else if (src0->type != GGML_TYPE_IQ2_XXS && src0->type != GGML_TYPE_IQ2_XS)    bail = "type";
+    else if (src1->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32)            bail = "f32";
+    else if (ne10 != src0->ne[0] || ne10 % QK_K != 0)                               bail = "K-mismatch";
+    else if (!ggml_is_contiguous(src1))                                             bail = "src1-not-contig";
+    else if ((size_t) src1->nb[2] != (size_t) ne10 * sizeof(float))                bail = "src1-rows-not-contig"; // contiguous token rows for the q8_1 quantizer
+    else if (!ggml_is_contiguous(src0))                                             bail = "src0-not-contig";
+    else if (src0->extra && ((const ggml_tensor_extra_gpu *) src0->extra)->optimized_feature.reorder)
+                                                                                   bail = "reordered";        // v1 reads the standard layout
+    else if (ids->type != GGML_TYPE_I32 || ids->nb[0] != sizeof(int32_t))          bail = "ids-type";
+    else if (ids->ne[1] != ne12)                                                    bail = "ids-B-mismatch";
+    else if ((size_t) ids->nb[1] != (size_t) n_ids * sizeof(int32_t))              bail = "ids-not-contig";   // flat pair indexing p = t*n_ids + s
+    else if (n_ids <= 0 || n_ids > 64)                                              bail = "n_ids-range";
+    else if (n_as <= 0 || n_as > 256)                                               bail = "n_as-range";      // grouping-kernel local-array bound
+    else if (dst->ne[0] != src0->ne[1])                                             bail = "dst-rows-mismatch";
+    else if (dst->nb[0] != sizeof(float))                                           bail = "dst-f32";
+
+    if (bail) { mtp_dv_debug(bail, dst); return false; }
     return true;
 }
 
@@ -361,6 +384,11 @@ bool ggml_sycl_mtp_dv_fused(ggml_backend_sycl_context & ctx,
         const double realized = host_stats[1] > 0 ? (double) host_stats[0] / (double) host_stats[1] : 0.0;
         fprintf(stderr, "[mtp-dv] node K=%d N=%d B=%d n_as=%lld: cumulative pairs=%d distinct=%d realized=%.3fx\n",
                 (int) ne10, (int) N, (int) ne12, (long long) n_as, host_stats[0], host_stats[1], realized);
+    }
+    if (mtp_dv_debug_enabled() && g_mtp_dv_debug_count++ < 400) {
+        fprintf(stderr, "[mtp-dv-debug] SELECT: K=%d N=%lld B=%lld n_ids=%lld n_as=%lld\n",
+                (int) ne10, (long long) N, (long long) ne12, (long long) n_ids, (long long) n_as);
+        fflush(stderr);
     }
     return true;
 }
