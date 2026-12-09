@@ -1,0 +1,10 @@
+[2026-12-09T19:04:18Z] Q5 start: S3 emit prefix=Qwen4-35B-A3B-CONV-Q2_K df=57G
+part-1: ~/models/converter/tier1/Qwen4-35B-A3B-CONV-Q2_K-00001-of-00002.gguf (12,943,286,368 B, 911 tensors)
+part-2: ~/models/converter/tier1/Qwen4-35B-A3B-CONV-Q2_K-00002-of-00002.gguf (11,520,258,240 B, 1 tensors)
+split.tensors.count = 912 (body 911 + ple 1)
+== set: Qwen4-35B-A3B-CONV-Q2_K-*-of-00002 (split, 2 part(s): Qwen4-35B-A3B-CONV-Q2_K-00001-of-00002.gguf, Qwen4-35B-A3B-CONV-Q2_K-00002-of-00002.gguf) ==
+
+SUMMARY: 19 pass, 0 warn, 0 fail, 0 info -> VALID (exit 0)
+gguf_validate: exit 0
+S3_EMIT_DONE
+[2026-12-09T19:04:46Z] Q5 done; df=34G
