@@ -1,0 +1,2148 @@
+{
+ "provenance": {
+  "tree": "~/llama.cpp_mainline",
+  "pin": "b12992-1-g0570c9701",
+  "commit": "0570c970176489f4e89d9168822e1b0516a349d0",
+  "extracted_utc": "2026-12-08T16:06:45Z",
+  "method": "regex over common/arg.cpp (common_param table) + tools/llama-bench/llama-bench.cpp (manual arg == parsing); CPU-only source read",
+  "note": "flag name -> first definition site. Lint table for scripts/test_engine_slice.py; NOT a value/semantics table."
+ },
+ "flags": {
+  "--spec-type": {
+   "file": "common/arg.cpp",
+   "line": 854
+  },
+  "-h": {
+   "file": "common/arg.cpp",
+   "line": 1435
+  },
+  "--help": {
+   "file": "common/arg.cpp",
+   "line": 1435
+  },
+  "--version": {
+   "file": "common/arg.cpp",
+   "line": 1442
+  },
+  "-cl": {
+   "file": "common/arg.cpp",
+   "line": 1450
+  },
+  "--cache-list": {
+   "file": "common/arg.cpp",
+   "line": 1450
+  },
+  "--completion-bash": {
+   "file": "common/arg.cpp",
+   "line": 1462
+  },
+  "--server-base": {
+   "file": "common/arg.cpp",
+   "line": 1469
+  },
+  "--verbose-prompt": {
+   "file": "common/arg.cpp",
+   "line": 1476
+  },
+  "--display-prompt": {
+   "file": "common/arg.cpp",
+   "line": 1483
+  },
+  "--no-display-prompt": {
+   "file": "common/arg.cpp",
+   "line": 1484
+  },
+  "-co": {
+   "file": "common/arg.cpp",
+   "line": 1491
+  },
+  "--color": {
+   "file": "common/arg.cpp",
+   "line": 1491
+  },
+  "-t": {
+   "file": "common/arg.cpp",
+   "line": 1508
+  },
+  "--threads": {
+   "file": "common/arg.cpp",
+   "line": 1508
+  },
+  "-tb": {
+   "file": "common/arg.cpp",
+   "line": 1518
+  },
+  "--threads-batch": {
+   "file": "common/arg.cpp",
+   "line": 1518
+  },
+  "-C": {
+   "file": "common/arg.cpp",
+   "line": 1528
+  },
+  "--cpu-mask": {
+   "file": "common/arg.cpp",
+   "line": 1528
+  },
+  "-Cr": {
+   "file": "common/arg.cpp",
+   "line": 1538
+  },
+  "--cpu-range": {
+   "file": "common/arg.cpp",
+   "line": 1538
+  },
+  "--cpu-strict": {
+   "file": "common/arg.cpp",
+   "line": 1548
+  },
+  "--prio": {
+   "file": "common/arg.cpp",
+   "line": 1555
+  },
+  "--poll": {
+   "file": "common/arg.cpp",
+   "line": 1565
+  },
+  "-Cb": {
+   "file": "common/arg.cpp",
+   "line": 1572
+  },
+  "--cpu-mask-batch": {
+   "file": "common/arg.cpp",
+   "line": 1572
+  },
+  "-Crb": {
+   "file": "common/arg.cpp",
+   "line": 1582
+  },
+  "--cpu-range-batch": {
+   "file": "common/arg.cpp",
+   "line": 1582
+  },
+  "--cpu-strict-batch": {
+   "file": "common/arg.cpp",
+   "line": 1592
+  },
+  "--prio-batch": {
+   "file": "common/arg.cpp",
+   "line": 1599
+  },
+  "--poll-batch": {
+   "file": "common/arg.cpp",
+   "line": 1609
+  },
+  "-lcs": {
+   "file": "common/arg.cpp",
+   "line": 1616
+  },
+  "--lookup-cache-static": {
+   "file": "common/arg.cpp",
+   "line": 1616
+  },
+  "-lcd": {
+   "file": "common/arg.cpp",
+   "line": 1623
+  },
+  "--lookup-cache-dynamic": {
+   "file": "common/arg.cpp",
+   "line": 1623
+  },
+  "-c": {
+   "file": "common/arg.cpp",
+   "line": 1630
+  },
+  "--ctx-size": {
+   "file": "common/arg.cpp",
+   "line": 1630
+  },
+  "--kv-unified-per-slot": {
+   "file": "common/arg.cpp",
+   "line": 1641
+  },
+  "-n": {
+   "file": "common/arg.cpp",
+   "line": 1649
+  },
+  "--predict": {
+   "file": "common/arg.cpp",
+   "line": 1649
+  },
+  "-b": {
+   "file": "common/arg.cpp",
+   "line": 1660
+  },
+  "--batch-size": {
+   "file": "common/arg.cpp",
+   "line": 1660
+  },
+  "-ub": {
+   "file": "common/arg.cpp",
+   "line": 1667
+  },
+  "--ubatch-size": {
+   "file": "common/arg.cpp",
+   "line": 1667
+  },
+  "--keep": {
+   "file": "common/arg.cpp",
+   "line": 1674
+  },
+  "--swa-full": {
+   "file": "common/arg.cpp",
+   "line": 1681
+  },
+  "-ctxcp": {
+   "file": "common/arg.cpp",
+   "line": 1689
+  },
+  "--ctx-checkpoints": {
+   "file": "common/arg.cpp",
+   "line": 1689
+  },
+  "-cms": {
+   "file": "common/arg.cpp",
+   "line": 1697
+  },
+  "--checkpoint-min-step": {
+   "file": "common/arg.cpp",
+   "line": 1697
+  },
+  "-cram": {
+   "file": "common/arg.cpp",
+   "line": 1707
+  },
+  "--cache-ram": {
+   "file": "common/arg.cpp",
+   "line": 1707
+  },
+  "-kvu": {
+   "file": "common/arg.cpp",
+   "line": 1716
+  },
+  "--kv-unified": {
+   "file": "common/arg.cpp",
+   "line": 1716
+  },
+  "-no-kvu": {
+   "file": "common/arg.cpp",
+   "line": 1717
+  },
+  "--no-kv-unified": {
+   "file": "common/arg.cpp",
+   "line": 1717
+  },
+  "--cache-idle-slots": {
+   "file": "common/arg.cpp",
+   "line": 1724
+  },
+  "--no-cache-idle-slots": {
+   "file": "common/arg.cpp",
+   "line": 1725
+  },
+  "--context-shift": {
+   "file": "common/arg.cpp",
+   "line": 1732
+  },
+  "--no-context-shift": {
+   "file": "common/arg.cpp",
+   "line": 1733
+  },
+  "--chunks": {
+   "file": "common/arg.cpp",
+   "line": 1740
+  },
+  "-fa": {
+   "file": "common/arg.cpp",
+   "line": 1746
+  },
+  "--flash-attn": {
+   "file": "common/arg.cpp",
+   "line": 1746
+  },
+  "-p": {
+   "file": "common/arg.cpp",
+   "line": 1762
+  },
+  "--prompt": {
+   "file": "common/arg.cpp",
+   "line": 1762
+  },
+  "-sys": {
+   "file": "common/arg.cpp",
+   "line": 1769
+  },
+  "--system-prompt": {
+   "file": "common/arg.cpp",
+   "line": 1769
+  },
+  "--perf": {
+   "file": "common/arg.cpp",
+   "line": 1776
+  },
+  "--no-perf": {
+   "file": "common/arg.cpp",
+   "line": 1777
+  },
+  "--show-timings": {
+   "file": "common/arg.cpp",
+   "line": 1785
+  },
+  "--no-show-timings": {
+   "file": "common/arg.cpp",
+   "line": 1786
+  },
+  "-f": {
+   "file": "common/arg.cpp",
+   "line": 1793
+  },
+  "--file": {
+   "file": "common/arg.cpp",
+   "line": 1793
+  },
+  "-sysf": {
+   "file": "common/arg.cpp",
+   "line": 1805
+  },
+  "--system-prompt-file": {
+   "file": "common/arg.cpp",
+   "line": 1805
+  },
+  "--in-file": {
+   "file": "common/arg.cpp",
+   "line": 1815
+  },
+  "-bf": {
+   "file": "common/arg.cpp",
+   "line": 1828
+  },
+  "--binary-file": {
+   "file": "common/arg.cpp",
+   "line": 1828
+  },
+  "-e": {
+   "file": "common/arg.cpp",
+   "line": 1844
+  },
+  "--escape": {
+   "file": "common/arg.cpp",
+   "line": 1844
+  },
+  "--no-escape": {
+   "file": "common/arg.cpp",
+   "line": 1845
+  },
+  "-ptc": {
+   "file": "common/arg.cpp",
+   "line": 1852
+  },
+  "--print-token-count": {
+   "file": "common/arg.cpp",
+   "line": 1852
+  },
+  "--prompt-cache": {
+   "file": "common/arg.cpp",
+   "line": 1859
+  },
+  "--prompt-cache-all": {
+   "file": "common/arg.cpp",
+   "line": 1866
+  },
+  "--prompt-cache-ro": {
+   "file": "common/arg.cpp",
+   "line": 1873
+  },
+  "-r": {
+   "file": "common/arg.cpp",
+   "line": 1880
+  },
+  "--reverse-prompt": {
+   "file": "common/arg.cpp",
+   "line": 1880
+  },
+  "-sp": {
+   "file": "common/arg.cpp",
+   "line": 1887
+  },
+  "--special": {
+   "file": "common/arg.cpp",
+   "line": 1887
+  },
+  "-cnv": {
+   "file": "common/arg.cpp",
+   "line": 1894
+  },
+  "--conversation": {
+   "file": "common/arg.cpp",
+   "line": 1894
+  },
+  "-no-cnv": {
+   "file": "common/arg.cpp",
+   "line": 1895
+  },
+  "--no-conversation": {
+   "file": "common/arg.cpp",
+   "line": 1895
+  },
+  "-st": {
+   "file": "common/arg.cpp",
+   "line": 1905
+  },
+  "--single-turn": {
+   "file": "common/arg.cpp",
+   "line": 1905
+  },
+  "-i": {
+   "file": "common/arg.cpp",
+   "line": 1914
+  },
+  "--interactive": {
+   "file": "common/arg.cpp",
+   "line": 1914
+  },
+  "-if": {
+   "file": "common/arg.cpp",
+   "line": 1921
+  },
+  "--interactive-first": {
+   "file": "common/arg.cpp",
+   "line": 1921
+  },
+  "-mli": {
+   "file": "common/arg.cpp",
+   "line": 1928
+  },
+  "--multiline-input": {
+   "file": "common/arg.cpp",
+   "line": 1928
+  },
+  "--in-prefix-bos": {
+   "file": "common/arg.cpp",
+   "line": 1935
+  },
+  "--in-prefix": {
+   "file": "common/arg.cpp",
+   "line": 1943
+  },
+  "--in-suffix": {
+   "file": "common/arg.cpp",
+   "line": 1951
+  },
+  "--warmup": {
+   "file": "common/arg.cpp",
+   "line": 1959
+  },
+  "--no-warmup": {
+   "file": "common/arg.cpp",
+   "line": 1960
+  },
+  "--spm-infill": {
+   "file": "common/arg.cpp",
+   "line": 1967
+  },
+  "--samplers": {
+   "file": "common/arg.cpp",
+   "line": 1977
+  },
+  "-s": {
+   "file": "common/arg.cpp",
+   "line": 1986
+  },
+  "--seed": {
+   "file": "common/arg.cpp",
+   "line": 1986
+  },
+  "--sampler-seq": {
+   "file": "common/arg.cpp",
+   "line": 1993
+  },
+  "--sampling-seq": {
+   "file": "common/arg.cpp",
+   "line": 1993
+  },
+  "--ignore-eos": {
+   "file": "common/arg.cpp",
+   "line": 2000
+  },
+  "--temp": {
+   "file": "common/arg.cpp",
+   "line": 2007
+  },
+  "--temperature": {
+   "file": "common/arg.cpp",
+   "line": 2007
+  },
+  "--top-k": {
+   "file": "common/arg.cpp",
+   "line": 2016
+  },
+  "--top-p": {
+   "file": "common/arg.cpp",
+   "line": 2024
+  },
+  "--min-p": {
+   "file": "common/arg.cpp",
+   "line": 2032
+  },
+  "--top-nsigma": {
+   "file": "common/arg.cpp",
+   "line": 2040
+  },
+  "--top-n-sigma": {
+   "file": "common/arg.cpp",
+   "line": 2040
+  },
+  "--xtc-probability": {
+   "file": "common/arg.cpp",
+   "line": 2047
+  },
+  "--xtc-threshold": {
+   "file": "common/arg.cpp",
+   "line": 2055
+  },
+  "--typical": {
+   "file": "common/arg.cpp",
+   "line": 2063
+  },
+  "--typical-p": {
+   "file": "common/arg.cpp",
+   "line": 2063
+  },
+  "--repeat-last-n": {
+   "file": "common/arg.cpp",
+   "line": 2070
+  },
+  "--repeat-penalty": {
+   "file": "common/arg.cpp",
+   "line": 2082
+  },
+  "--presence-penalty": {
+   "file": "common/arg.cpp",
+   "line": 2096
+  },
+  "--frequency-penalty": {
+   "file": "common/arg.cpp",
+   "line": 2107
+  },
+  "--dry-multiplier": {
+   "file": "common/arg.cpp",
+   "line": 2118
+  },
+  "--dry-base": {
+   "file": "common/arg.cpp",
+   "line": 2125
+  },
+  "--dry-allowed-length": {
+   "file": "common/arg.cpp",
+   "line": 2136
+  },
+  "--dry-penalty-last-n": {
+   "file": "common/arg.cpp",
+   "line": 2143
+  },
+  "--dry-sequence-breaker": {
+   "file": "common/arg.cpp",
+   "line": 2153
+  },
+  "--adaptive-target": {
+   "file": "common/arg.cpp",
+   "line": 2179
+  },
+  "--adaptive-decay": {
+   "file": "common/arg.cpp",
+   "line": 2189
+  },
+  "--dynatemp-range": {
+   "file": "common/arg.cpp",
+   "line": 2199
+  },
+  "--dynatemp-exp": {
+   "file": "common/arg.cpp",
+   "line": 2206
+  },
+  "--mirostat": {
+   "file": "common/arg.cpp",
+   "line": 2213
+  },
+  "--mirostat-lr": {
+   "file": "common/arg.cpp",
+   "line": 2222
+  },
+  "--mirostat-ent": {
+   "file": "common/arg.cpp",
+   "line": 2230
+  },
+  "-l": {
+   "file": "common/arg.cpp",
+   "line": 2238
+  },
+  "--logit-bias": {
+   "file": "common/arg.cpp",
+   "line": 2238
+  },
+  "--grammar": {
+   "file": "common/arg.cpp",
+   "line": 2260
+  },
+  "--grammar-file": {
+   "file": "common/arg.cpp",
+   "line": 2268
+  },
+  "-j": {
+   "file": "common/arg.cpp",
+   "line": 2276
+  },
+  "--json-schema": {
+   "file": "common/arg.cpp",
+   "line": 2276
+  },
+  "-jf": {
+   "file": "common/arg.cpp",
+   "line": 2284
+  },
+  "--json-schema-file": {
+   "file": "common/arg.cpp",
+   "line": 2284
+  },
+  "-bs": {
+   "file": "common/arg.cpp",
+   "line": 2302
+  },
+  "--backend-sampling": {
+   "file": "common/arg.cpp",
+   "line": 2302
+  },
+  "--pooling": {
+   "file": "common/arg.cpp",
+   "line": 2309
+  },
+  "--attention": {
+   "file": "common/arg.cpp",
+   "line": 2321
+  },
+  "--rope-scaling": {
+   "file": "common/arg.cpp",
+   "line": 2330
+  },
+  "--rope-scale": {
+   "file": "common/arg.cpp",
+   "line": 2340
+  },
+  "--rope-freq-base": {
+   "file": "common/arg.cpp",
+   "line": 2347
+  },
+  "--rope-freq-scale": {
+   "file": "common/arg.cpp",
+   "line": 2354
+  },
+  "--yarn-orig-ctx": {
+   "file": "common/arg.cpp",
+   "line": 2361
+  },
+  "--yarn-ext-factor": {
+   "file": "common/arg.cpp",
+   "line": 2368
+  },
+  "--yarn-attn-factor": {
+   "file": "common/arg.cpp",
+   "line": 2375
+  },
+  "--yarn-beta-slow": {
+   "file": "common/arg.cpp",
+   "line": 2382
+  },
+  "--yarn-beta-fast": {
+   "file": "common/arg.cpp",
+   "line": 2389
+  },
+  "-gan": {
+   "file": "common/arg.cpp",
+   "line": 2396
+  },
+  "--grp-attn-n": {
+   "file": "common/arg.cpp",
+   "line": 2396
+  },
+  "-gaw": {
+   "file": "common/arg.cpp",
+   "line": 2403
+  },
+  "--grp-attn-w": {
+   "file": "common/arg.cpp",
+   "line": 2403
+  },
+  "-kvo": {
+   "file": "common/arg.cpp",
+   "line": 2410
+  },
+  "--kv-offload": {
+   "file": "common/arg.cpp",
+   "line": 2410
+  },
+  "-nkvo": {
+   "file": "common/arg.cpp",
+   "line": 2411
+  },
+  "--no-kv-offload": {
+   "file": "common/arg.cpp",
+   "line": 2411
+  },
+  "--repack": {
+   "file": "common/arg.cpp",
+   "line": 2418
+  },
+  "-nr": {
+   "file": "common/arg.cpp",
+   "line": 2419
+  },
+  "--no-repack": {
+   "file": "common/arg.cpp",
+   "line": 2419
+  },
+  "--no-host": {
+   "file": "common/arg.cpp",
+   "line": 2426
+  },
+  "-ctk": {
+   "file": "common/arg.cpp",
+   "line": 2433
+  },
+  "--cache-type-k": {
+   "file": "common/arg.cpp",
+   "line": 2433
+  },
+  "-ctv": {
+   "file": "common/arg.cpp",
+   "line": 2446
+  },
+  "--cache-type-v": {
+   "file": "common/arg.cpp",
+   "line": 2446
+  },
+  "--hellaswag": {
+   "file": "common/arg.cpp",
+   "line": 2459
+  },
+  "--hellaswag-tasks": {
+   "file": "common/arg.cpp",
+   "line": 2466
+  },
+  "--winogrande": {
+   "file": "common/arg.cpp",
+   "line": 2473
+  },
+  "--winogrande-tasks": {
+   "file": "common/arg.cpp",
+   "line": 2480
+  },
+  "--multiple-choice": {
+   "file": "common/arg.cpp",
+   "line": 2487
+  },
+  "--multiple-choice-tasks": {
+   "file": "common/arg.cpp",
+   "line": 2494
+  },
+  "--kl-divergence": {
+   "file": "common/arg.cpp",
+   "line": 2501
+  },
+  "--save-all-logits": {
+   "file": "common/arg.cpp",
+   "line": 2508
+  },
+  "--kl-divergence-base": {
+   "file": "common/arg.cpp",
+   "line": 2508
+  },
+  "--ppl-stride": {
+   "file": "common/arg.cpp",
+   "line": 2515
+  },
+  "--ppl-output-type": {
+   "file": "common/arg.cpp",
+   "line": 2522
+  },
+  "-np": {
+   "file": "common/arg.cpp",
+   "line": 2531
+  },
+  "--parallel": {
+   "file": "common/arg.cpp",
+   "line": 2531
+  },
+  "-ns": {
+   "file": "common/arg.cpp",
+   "line": 2550
+  },
+  "--sequences": {
+   "file": "common/arg.cpp",
+   "line": 2550
+  },
+  "-cb": {
+   "file": "common/arg.cpp",
+   "line": 2557
+  },
+  "--cont-batching": {
+   "file": "common/arg.cpp",
+   "line": 2557
+  },
+  "-nocb": {
+   "file": "common/arg.cpp",
+   "line": 2558
+  },
+  "--no-cont-batching": {
+   "file": "common/arg.cpp",
+   "line": 2558
+  },
+  "-mm": {
+   "file": "common/arg.cpp",
+   "line": 2565
+  },
+  "--mmproj": {
+   "file": "common/arg.cpp",
+   "line": 2565
+  },
+  "-mmu": {
+   "file": "common/arg.cpp",
+   "line": 2573
+  },
+  "--mmproj-url": {
+   "file": "common/arg.cpp",
+   "line": 2573
+  },
+  "--mmproj-auto": {
+   "file": "common/arg.cpp",
+   "line": 2580
+  },
+  "--no-mmproj": {
+   "file": "common/arg.cpp",
+   "line": 2581
+  },
+  "--no-mmproj-auto": {
+   "file": "common/arg.cpp",
+   "line": 2581
+  },
+  "--mmproj-offload": {
+   "file": "common/arg.cpp",
+   "line": 2588
+  },
+  "--no-mmproj-offload": {
+   "file": "common/arg.cpp",
+   "line": 2589
+  },
+  "-mmdev": {
+   "file": "common/arg.cpp",
+   "line": 2597
+  },
+  "--mmproj-device": {
+   "file": "common/arg.cpp",
+   "line": 2597
+  },
+  "--image": {
+   "file": "common/arg.cpp",
+   "line": 2616
+  },
+  "--audio": {
+   "file": "common/arg.cpp",
+   "line": 2616
+  },
+  "--image-min-tokens": {
+   "file": "common/arg.cpp",
+   "line": 2625
+  },
+  "--image-max-tokens": {
+   "file": "common/arg.cpp",
+   "line": 2632
+  },
+  "--mtmd-batch-max-tokens": {
+   "file": "common/arg.cpp",
+   "line": 2639
+  },
+  "--video-fps": {
+   "file": "common/arg.cpp",
+   "line": 2646
+  },
+  "--video-timestamp-interval": {
+   "file": "common/arg.cpp",
+   "line": 2653
+  },
+  "--video-ffmpeg-dir": {
+   "file": "common/arg.cpp",
+   "line": 2660
+  },
+  "--rpc": {
+   "file": "common/arg.cpp",
+   "line": 2667
+  },
+  "-lm": {
+   "file": "common/arg.cpp",
+   "line": 2678
+  },
+  "--load-mode": {
+   "file": "common/arg.cpp",
+   "line": 2678
+  },
+  "-lzm": {
+   "file": "common/arg.cpp",
+   "line": 2697
+  },
+  "--lazy-mode": {
+   "file": "common/arg.cpp",
+   "line": 2697
+  },
+  "--numa": {
+   "file": "common/arg.cpp",
+   "line": 2710
+  },
+  "-dev": {
+   "file": "common/arg.cpp",
+   "line": 2725
+  },
+  "--device": {
+   "file": "common/arg.cpp",
+   "line": 2725
+  },
+  "--list-devices": {
+   "file": "common/arg.cpp",
+   "line": 2733
+  },
+  "-ot": {
+   "file": "common/arg.cpp",
+   "line": 2741
+  },
+  "--override-tensor": {
+   "file": "common/arg.cpp",
+   "line": 2741
+  },
+  "-cmoe": {
+   "file": "common/arg.cpp",
+   "line": 2747
+  },
+  "--cpu-moe": {
+   "file": "common/arg.cpp",
+   "line": 2747
+  },
+  "-ncmoe": {
+   "file": "common/arg.cpp",
+   "line": 2754
+  },
+  "--n-cpu-moe": {
+   "file": "common/arg.cpp",
+   "line": 2754
+  },
+  "--moe-cache-mib": {
+   "file": "common/arg.cpp",
+   "line": 2764
+  },
+  "--moe-cache-cpu-share": {
+   "file": "common/arg.cpp",
+   "line": 2774
+  },
+  "-ncffn": {
+   "file": "common/arg.cpp",
+   "line": 2785
+  },
+  "--n-cpu-ffn": {
+   "file": "common/arg.cpp",
+   "line": 2785
+  },
+  "-ngl": {
+   "file": "common/arg.cpp",
+   "line": 2797
+  },
+  "--gpu-layers": {
+   "file": "common/arg.cpp",
+   "line": 2797
+  },
+  "-sm": {
+   "file": "common/arg.cpp",
+   "line": 2815
+  },
+  "--split-mode": {
+   "file": "common/arg.cpp",
+   "line": 2815
+  },
+  "-ts": {
+   "file": "common/arg.cpp",
+   "line": 2839
+  },
+  "--tensor-split": {
+   "file": "common/arg.cpp",
+   "line": 2839
+  },
+  "-mg": {
+   "file": "common/arg.cpp",
+   "line": 2866
+  },
+  "--main-gpu": {
+   "file": "common/arg.cpp",
+   "line": 2866
+  },
+  "-fit": {
+   "file": "common/arg.cpp",
+   "line": 2876
+  },
+  "--fit": {
+   "file": "common/arg.cpp",
+   "line": 2876
+  },
+  "-fitp": {
+   "file": "common/arg.cpp",
+   "line": 2890
+  },
+  "--fit-print": {
+   "file": "common/arg.cpp",
+   "line": 2890
+  },
+  "-fitt": {
+   "file": "common/arg.cpp",
+   "line": 2904
+  },
+  "--fit-target": {
+   "file": "common/arg.cpp",
+   "line": 2904
+  },
+  "-fitc": {
+   "file": "common/arg.cpp",
+   "line": 2929
+  },
+  "--fit-ctx": {
+   "file": "common/arg.cpp",
+   "line": 2929
+  },
+  "--check-tensors": {
+   "file": "common/arg.cpp",
+   "line": 2936
+  },
+  "--override-kv": {
+   "file": "common/arg.cpp",
+   "line": 2943
+  },
+  "--op-offload": {
+   "file": "common/arg.cpp",
+   "line": 2955
+  },
+  "--no-op-offload": {
+   "file": "common/arg.cpp",
+   "line": 2956
+  },
+  "--lora": {
+   "file": "common/arg.cpp",
+   "line": 2963
+  },
+  "--lora-scaled": {
+   "file": "common/arg.cpp",
+   "line": 2973
+  },
+  "--control-vector": {
+   "file": "common/arg.cpp",
+   "line": 2988
+  },
+  "--control-vector-scaled": {
+   "file": "common/arg.cpp",
+   "line": 2997
+  },
+  "--control-vector-layer-range": {
+   "file": "common/arg.cpp",
+   "line": 3011
+  },
+  "-a": {
+   "file": "common/arg.cpp",
+   "line": 3019
+  },
+  "--alias": {
+   "file": "common/arg.cpp",
+   "line": 3019
+  },
+  "--tags": {
+   "file": "common/arg.cpp",
+   "line": 3031
+  },
+  "-m": {
+   "file": "common/arg.cpp",
+   "line": 3043
+  },
+  "--model": {
+   "file": "common/arg.cpp",
+   "line": 3043
+  },
+  "--ple": {
+   "file": "common/arg.cpp",
+   "line": 3052
+  },
+  "--shard": {
+   "file": "common/arg.cpp",
+   "line": 3052
+  },
+  "-mu": {
+   "file": "common/arg.cpp",
+   "line": 3062
+  },
+  "--model-url": {
+   "file": "common/arg.cpp",
+   "line": 3062
+  },
+  "-dr": {
+   "file": "common/arg.cpp",
+   "line": 3069
+  },
+  "--docker-repo": {
+   "file": "common/arg.cpp",
+   "line": 3069
+  },
+  "-hf": {
+   "file": "common/arg.cpp",
+   "line": 3078
+  },
+  "-hff": {
+   "file": "common/arg.cpp",
+   "line": 3088
+  },
+  "--hf-file": {
+   "file": "common/arg.cpp",
+   "line": 3088
+  },
+  "-hft": {
+   "file": "common/arg.cpp",
+   "line": 3095
+  },
+  "--hf-token": {
+   "file": "common/arg.cpp",
+   "line": 3095
+  },
+  "--mtp": {
+   "file": "common/arg.cpp",
+   "line": 3102
+  },
+  "--dflash": {
+   "file": "common/arg.cpp",
+   "line": 3109
+  },
+  "--eagle3": {
+   "file": "common/arg.cpp",
+   "line": 3116
+  },
+  "--context-file": {
+   "file": "common/arg.cpp",
+   "line": 3123
+  },
+  "--chunk-size": {
+   "file": "common/arg.cpp",
+   "line": 3136
+  },
+  "--chunk-separator": {
+   "file": "common/arg.cpp",
+   "line": 3143
+  },
+  "--junk": {
+   "file": "common/arg.cpp",
+   "line": 3150
+  },
+  "--pos": {
+   "file": "common/arg.cpp",
+   "line": 3157
+  },
+  "-o": {
+   "file": "common/arg.cpp",
+   "line": 3164
+  },
+  "--output": {
+   "file": "common/arg.cpp",
+   "line": 3164
+  },
+  "-ofreq": {
+   "file": "common/arg.cpp",
+   "line": 3172
+  },
+  "--output-frequency": {
+   "file": "common/arg.cpp",
+   "line": 3172
+  },
+  "--output-format": {
+   "file": "common/arg.cpp",
+   "line": 3179
+  },
+  "--save-frequency": {
+   "file": "common/arg.cpp",
+   "line": 3188
+  },
+  "--process-output": {
+   "file": "common/arg.cpp",
+   "line": 3195
+  },
+  "--nextn": {
+   "file": "common/arg.cpp",
+   "line": 3202
+  },
+  "--ppl": {
+   "file": "common/arg.cpp",
+   "line": 3209
+  },
+  "--no-ppl": {
+   "file": "common/arg.cpp",
+   "line": 3210
+  },
+  "--chunk": {
+   "file": "common/arg.cpp",
+   "line": 3217
+  },
+  "--from-chunk": {
+   "file": "common/arg.cpp",
+   "line": 3217
+  },
+  "--show-statistics": {
+   "file": "common/arg.cpp",
+   "line": 3224
+  },
+  "--parse-special": {
+   "file": "common/arg.cpp",
+   "line": 3231
+  },
+  "--ids": {
+   "file": "common/arg.cpp",
+   "line": 3238
+  },
+  "--stdin": {
+   "file": "common/arg.cpp",
+   "line": 3245
+  },
+  "--no-bos": {
+   "file": "common/arg.cpp",
+   "line": 3252
+  },
+  "--no-parse-special": {
+   "file": "common/arg.cpp",
+   "line": 3259
+  },
+  "--show-count": {
+   "file": "common/arg.cpp",
+   "line": 3266
+  },
+  "-pps": {
+   "file": "common/arg.cpp",
+   "line": 3273
+  },
+  "-tgs": {
+   "file": "common/arg.cpp",
+   "line": 3280
+  },
+  "-npp": {
+   "file": "common/arg.cpp",
+   "line": 3287
+  },
+  "-ntg": {
+   "file": "common/arg.cpp",
+   "line": 3295
+  },
+  "-npl": {
+   "file": "common/arg.cpp",
+   "line": 3303
+  },
+  "--embd-normalize": {
+   "file": "common/arg.cpp",
+   "line": 3311
+  },
+  "--embd-output-format": {
+   "file": "common/arg.cpp",
+   "line": 3318
+  },
+  "--embd-separator": {
+   "file": "common/arg.cpp",
+   "line": 3325
+  },
+  "--cls-separator": {
+   "file": "common/arg.cpp",
+   "line": 3332
+  },
+  "--host": {
+   "file": "common/arg.cpp",
+   "line": 3339
+  },
+  "--port": {
+   "file": "common/arg.cpp",
+   "line": 3355
+  },
+  "--reuse-port": {
+   "file": "common/arg.cpp",
+   "line": 3362
+  },
+  "--path": {
+   "file": "common/arg.cpp",
+   "line": 3369
+  },
+  "--cors-origins": {
+   "file": "common/arg.cpp",
+   "line": 3376
+  },
+  "--cors-methods": {
+   "file": "common/arg.cpp",
+   "line": 3387
+  },
+  "--cors-headers": {
+   "file": "common/arg.cpp",
+   "line": 3394
+  },
+  "--cors-credentials": {
+   "file": "common/arg.cpp",
+   "line": 3401
+  },
+  "--no-cors-credentials": {
+   "file": "common/arg.cpp",
+   "line": 3402
+  },
+  "--api-prefix": {
+   "file": "common/arg.cpp",
+   "line": 3412
+  },
+  "--ui-config": {
+   "file": "common/arg.cpp",
+   "line": 3419
+  },
+  "--webui-config": {
+   "file": "common/arg.cpp",
+   "line": 3419
+  },
+  "--ui-config-file": {
+   "file": "common/arg.cpp",
+   "line": 3426
+  },
+  "--webui-config-file": {
+   "file": "common/arg.cpp",
+   "line": 3426
+  },
+  "--ui-mcp-proxy": {
+   "file": "common/arg.cpp",
+   "line": 3433
+  },
+  "--webui-mcp-proxy": {
+   "file": "common/arg.cpp",
+   "line": 3433
+  },
+  "--no-ui-mcp-proxy": {
+   "file": "common/arg.cpp",
+   "line": 3434
+  },
+  "--no-webui-mcp-proxy": {
+   "file": "common/arg.cpp",
+   "line": 3434
+  },
+  "--ui-mcp-proxy-allow-private-urls": {
+   "file": "common/arg.cpp",
+   "line": 3442
+  },
+  "--tools": {
+   "file": "common/arg.cpp",
+   "line": 3450
+  },
+  "--tools-runtime": {
+   "file": "common/arg.cpp",
+   "line": 3460
+  },
+  "--allow-unauthenticated-tools": {
+   "file": "common/arg.cpp",
+   "line": 3471
+  },
+  "--mcp-servers-config": {
+   "file": "common/arg.cpp",
+   "line": 3478
+  },
+  "--mcp-servers-json": {
+   "file": "common/arg.cpp",
+   "line": 3486
+  },
+  "-ag": {
+   "file": "common/arg.cpp",
+   "line": 3494
+  },
+  "--agent": {
+   "file": "common/arg.cpp",
+   "line": 3494
+  },
+  "-no-ag": {
+   "file": "common/arg.cpp",
+   "line": 3495
+  },
+  "--no-agent": {
+   "file": "common/arg.cpp",
+   "line": 3495
+  },
+  "--ui-agent": {
+   "file": "common/arg.cpp",
+   "line": 3510
+  },
+  "--ui": {
+   "file": "common/arg.cpp",
+   "line": 3518
+  },
+  "--webui": {
+   "file": "common/arg.cpp",
+   "line": 3518
+  },
+  "--no-ui": {
+   "file": "common/arg.cpp",
+   "line": 3519
+  },
+  "--no-webui": {
+   "file": "common/arg.cpp",
+   "line": 3519
+  },
+  "--connect": {
+   "file": "common/arg.cpp",
+   "line": 3526
+  },
+  "--connect-code": {
+   "file": "common/arg.cpp",
+   "line": 3533
+  },
+  "--embedding": {
+   "file": "common/arg.cpp",
+   "line": 3546
+  },
+  "--embeddings": {
+   "file": "common/arg.cpp",
+   "line": 3546
+  },
+  "--rerank": {
+   "file": "common/arg.cpp",
+   "line": 3553
+  },
+  "--reranking": {
+   "file": "common/arg.cpp",
+   "line": 3553
+  },
+  "--api-key": {
+   "file": "common/arg.cpp",
+   "line": 3561
+  },
+  "--api-key-file": {
+   "file": "common/arg.cpp",
+   "line": 3572
+  },
+  "--ssl-key-file": {
+   "file": "common/arg.cpp",
+   "line": 3589
+  },
+  "--ssl-cert-file": {
+   "file": "common/arg.cpp",
+   "line": 3596
+  },
+  "--chat-template-kwargs": {
+   "file": "common/arg.cpp",
+   "line": 3603
+  },
+  "-to": {
+   "file": "common/arg.cpp",
+   "line": 3621
+  },
+  "--timeout": {
+   "file": "common/arg.cpp",
+   "line": 3621
+  },
+  "--sse-ping-interval": {
+   "file": "common/arg.cpp",
+   "line": 3629
+  },
+  "--threads-http": {
+   "file": "common/arg.cpp",
+   "line": 3636
+  },
+  "--cache-prompt": {
+   "file": "common/arg.cpp",
+   "line": 3643
+  },
+  "--no-cache-prompt": {
+   "file": "common/arg.cpp",
+   "line": 3644
+  },
+  "--cache-reuse": {
+   "file": "common/arg.cpp",
+   "line": 3651
+  },
+  "--metrics": {
+   "file": "common/arg.cpp",
+   "line": 3661
+  },
+  "--props": {
+   "file": "common/arg.cpp",
+   "line": 3668
+  },
+  "--slots": {
+   "file": "common/arg.cpp",
+   "line": 3675
+  },
+  "--no-slots": {
+   "file": "common/arg.cpp",
+   "line": 3676
+  },
+  "--slot-save-path": {
+   "file": "common/arg.cpp",
+   "line": 3683
+  },
+  "--media-path": {
+   "file": "common/arg.cpp",
+   "line": 3697
+  },
+  "--media-allow-private-urls": {
+   "file": "common/arg.cpp",
+   "line": 3711
+  },
+  "--models-dir": {
+   "file": "common/arg.cpp",
+   "line": 3718
+  },
+  "--models-preset": {
+   "file": "common/arg.cpp",
+   "line": 3725
+  },
+  "--models-max": {
+   "file": "common/arg.cpp",
+   "line": 3732
+  },
+  "--models-memory-margin": {
+   "file": "common/arg.cpp",
+   "line": 3739
+  },
+  "--models-autoload": {
+   "file": "common/arg.cpp",
+   "line": 3746
+  },
+  "--no-models-autoload": {
+   "file": "common/arg.cpp",
+   "line": 3747
+  },
+  "--jinja": {
+   "file": "common/arg.cpp",
+   "line": 3754
+  },
+  "--no-jinja": {
+   "file": "common/arg.cpp",
+   "line": 3755
+  },
+  "--reasoning-format": {
+   "file": "common/arg.cpp",
+   "line": 3762
+  },
+  "-rea": {
+   "file": "common/arg.cpp",
+   "line": 3773
+  },
+  "--reasoning": {
+   "file": "common/arg.cpp",
+   "line": 3773
+  },
+  "--reasoning-effort": {
+   "file": "common/arg.cpp",
+   "line": 3791
+  },
+  "--reasoning-budget": {
+   "file": "common/arg.cpp",
+   "line": 3803
+  },
+  "--reasoning-budget-message": {
+   "file": "common/arg.cpp",
+   "line": 3811
+  },
+  "--reasoning-preserve": {
+   "file": "common/arg.cpp",
+   "line": 3818
+  },
+  "--no-reasoning-preserve": {
+   "file": "common/arg.cpp",
+   "line": 3819
+  },
+  "--chat-template": {
+   "file": "common/arg.cpp",
+   "line": 3833
+  },
+  "--chat-template-file": {
+   "file": "common/arg.cpp",
+   "line": 3845
+  },
+  "--skip-chat-parsing": {
+   "file": "common/arg.cpp",
+   "line": 3857
+  },
+  "--no-skip-chat-parsing": {
+   "file": "common/arg.cpp",
+   "line": 3858
+  },
+  "--prefill-assistant": {
+   "file": "common/arg.cpp",
+   "line": 3868
+  },
+  "--no-prefill-assistant": {
+   "file": "common/arg.cpp",
+   "line": 3869
+  },
+  "-sps": {
+   "file": "common/arg.cpp",
+   "line": 3879
+  },
+  "--slot-prompt-similarity": {
+   "file": "common/arg.cpp",
+   "line": 3879
+  },
+  "--lora-init-without-apply": {
+   "file": "common/arg.cpp",
+   "line": 3886
+  },
+  "--sleep-idle-seconds": {
+   "file": "common/arg.cpp",
+   "line": 3893
+  },
+  "--simple-io": {
+   "file": "common/arg.cpp",
+   "line": 3903
+  },
+  "--positive-file": {
+   "file": "common/arg.cpp",
+   "line": 3910
+  },
+  "--negative-file": {
+   "file": "common/arg.cpp",
+   "line": 3917
+  },
+  "--pca-batch": {
+   "file": "common/arg.cpp",
+   "line": 3924
+  },
+  "--pca-iter": {
+   "file": "common/arg.cpp",
+   "line": 3931
+  },
+  "--method": {
+   "file": "common/arg.cpp",
+   "line": 3938
+  },
+  "--log-disable": {
+   "file": "common/arg.cpp",
+   "line": 3956
+  },
+  "--log-file": {
+   "file": "common/arg.cpp",
+   "line": 3963
+  },
+  "--log-jsonl": {
+   "file": "common/arg.cpp",
+   "line": 3970
+  },
+  "--no-log-jsonl": {
+   "file": "common/arg.cpp",
+   "line": 3971
+  },
+  "--log-prompts-dir": {
+   "file": "common/arg.cpp",
+   "line": 3978
+  },
+  "--log-colors": {
+   "file": "common/arg.cpp",
+   "line": 3990
+  },
+  "-v": {
+   "file": "common/arg.cpp",
+   "line": 4007
+  },
+  "--verbose": {
+   "file": "common/arg.cpp",
+   "line": 4007
+  },
+  "--offline": {
+   "file": "common/arg.cpp",
+   "line": 4015
+  },
+  "-lv": {
+   "file": "common/arg.cpp",
+   "line": 4022
+  },
+  "--verbosity": {
+   "file": "common/arg.cpp",
+   "line": 4022
+  },
+  "--log-prefix": {
+   "file": "common/arg.cpp",
+   "line": 4037
+  },
+  "--no-log-prefix": {
+   "file": "common/arg.cpp",
+   "line": 4038
+  },
+  "--log-timestamps": {
+   "file": "common/arg.cpp",
+   "line": 4045
+  },
+  "--no-log-timestamps": {
+   "file": "common/arg.cpp",
+   "line": 4046
+  },
+  "--spec-draft-hf": {
+   "file": "common/arg.cpp",
+   "line": 4058
+  },
+  "--spec-draft-threads": {
+   "file": "common/arg.cpp",
+   "line": 4065
+  },
+  "--spec-draft-threads-batch": {
+   "file": "common/arg.cpp",
+   "line": 4075
+  },
+  "--spec-draft-cpu-mask": {
+   "file": "common/arg.cpp",
+   "line": 4085
+  },
+  "--spec-draft-cpu-range": {
+   "file": "common/arg.cpp",
+   "line": 4095
+  },
+  "--spec-draft-cpu-strict": {
+   "file": "common/arg.cpp",
+   "line": 4105
+  },
+  "--cpu-strict-draft": {
+   "file": "common/arg.cpp",
+   "line": 4105
+  },
+  "--spec-draft-prio": {
+   "file": "common/arg.cpp",
+   "line": 4112
+  },
+  "--prio-draft": {
+   "file": "common/arg.cpp",
+   "line": 4112
+  },
+  "--spec-draft-poll": {
+   "file": "common/arg.cpp",
+   "line": 4122
+  },
+  "--poll-draft": {
+   "file": "common/arg.cpp",
+   "line": 4122
+  },
+  "--spec-draft-cpu-mask-batch": {
+   "file": "common/arg.cpp",
+   "line": 4129
+  },
+  "--spec-draft-cpu-range-batch": {
+   "file": "common/arg.cpp",
+   "line": 4139
+  },
+  "--spec-draft-cpu-strict-batch": {
+   "file": "common/arg.cpp",
+   "line": 4149
+  },
+  "--cpu-strict-batch-draft": {
+   "file": "common/arg.cpp",
+   "line": 4149
+  },
+  "--spec-draft-prio-batch": {
+   "file": "common/arg.cpp",
+   "line": 4156
+  },
+  "--prio-batch-draft": {
+   "file": "common/arg.cpp",
+   "line": 4156
+  },
+  "--spec-draft-poll-batch": {
+   "file": "common/arg.cpp",
+   "line": 4166
+  },
+  "--poll-batch-draft": {
+   "file": "common/arg.cpp",
+   "line": 4166
+  },
+  "--spec-draft-type-k": {
+   "file": "common/arg.cpp",
+   "line": 4173
+  },
+  "--spec-draft-type-v": {
+   "file": "common/arg.cpp",
+   "line": 4186
+  },
+  "--spec-draft-override-tensor": {
+   "file": "common/arg.cpp",
+   "line": 4199
+  },
+  "--spec-draft-cpu-moe": {
+   "file": "common/arg.cpp",
+   "line": 4205
+  },
+  "--spec-draft-n-cpu-moe": {
+   "file": "common/arg.cpp",
+   "line": 4212
+  },
+  "--spec-draft-ncmoe": {
+   "file": "common/arg.cpp",
+   "line": 4212
+  },
+  "--spec-draft-n-max": {
+   "file": "common/arg.cpp",
+   "line": 4223
+  },
+  "--spec-draft-n-min": {
+   "file": "common/arg.cpp",
+   "line": 4233
+  },
+  "--spec-draft-n-ubatch": {
+   "file": "common/arg.cpp",
+   "line": 4240
+  },
+  "--spec-synth-len": {
+   "file": "common/arg.cpp",
+   "line": 4250
+  },
+  "--spec-synth-rates": {
+   "file": "common/arg.cpp",
+   "line": 4263
+  },
+  "--spec-draft-p-split": {
+   "file": "common/arg.cpp",
+   "line": 4283
+  },
+  "--draft-p-split": {
+   "file": "common/arg.cpp",
+   "line": 4283
+  },
+  "--spec-draft-p-min": {
+   "file": "common/arg.cpp",
+   "line": 4290
+  },
+  "--draft-p-min": {
+   "file": "common/arg.cpp",
+   "line": 4290
+  },
+  "--spec-draft-backend-sampling": {
+   "file": "common/arg.cpp",
+   "line": 4297
+  },
+  "--no-spec-draft-backend-sampling": {
+   "file": "common/arg.cpp",
+   "line": 4298
+  },
+  "--spec-draft-sampling": {
+   "file": "common/arg.cpp",
+   "line": 4306
+  },
+  "--spec-draft-device": {
+   "file": "common/arg.cpp",
+   "line": 4321
+  },
+  "--spec-draft-ngl": {
+   "file": "common/arg.cpp",
+   "line": 4330
+  },
+  "--spec-draft-model": {
+   "file": "common/arg.cpp",
+   "line": 4349
+  },
+  "--spec-ngram-mod-n-min": {
+   "file": "common/arg.cpp",
+   "line": 4367
+  },
+  "--spec-ngram-mod-n-max": {
+   "file": "common/arg.cpp",
+   "line": 4377
+  },
+  "--spec-ngram-mod-n-match": {
+   "file": "common/arg.cpp",
+   "line": 4387
+  },
+  "--spec-ngram-simple-size-n": {
+   "file": "common/arg.cpp",
+   "line": 4398
+  },
+  "--spec-ngram-simple-size-m": {
+   "file": "common/arg.cpp",
+   "line": 4408
+  },
+  "--spec-ngram-simple-min-hits": {
+   "file": "common/arg.cpp",
+   "line": 4418
+  },
+  "--spec-ngram-map-k-size-n": {
+   "file": "common/arg.cpp",
+   "line": 4429
+  },
+  "--spec-ngram-map-k-size-m": {
+   "file": "common/arg.cpp",
+   "line": 4439
+  },
+  "--spec-ngram-map-k-min-hits": {
+   "file": "common/arg.cpp",
+   "line": 4449
+  },
+  "--spec-ngram-map-k4v-size-n": {
+   "file": "common/arg.cpp",
+   "line": 4460
+  },
+  "--spec-ngram-map-k4v-size-m": {
+   "file": "common/arg.cpp",
+   "line": 4470
+  },
+  "--spec-ngram-map-k4v-min-hits": {
+   "file": "common/arg.cpp",
+   "line": 4480
+  },
+  "--draft": {
+   "file": "common/arg.cpp",
+   "line": 4495
+  },
+  "--draft-n": {
+   "file": "common/arg.cpp",
+   "line": 4495
+  },
+  "--draft-min": {
+   "file": "common/arg.cpp",
+   "line": 4502
+  },
+  "--draft-n-min": {
+   "file": "common/arg.cpp",
+   "line": 4502
+  },
+  "--spec-ngram-size-n": {
+   "file": "common/arg.cpp",
+   "line": 4509
+  },
+  "--spec-ngram-size-m": {
+   "file": "common/arg.cpp",
+   "line": 4516
+  },
+  "--spec-ngram-min-hits": {
+   "file": "common/arg.cpp",
+   "line": 4523
+  },
+  "--tts-lang": {
+   "file": "common/arg.cpp",
+   "line": 4535
+  },
+  "--tts-voice": {
+   "file": "common/arg.cpp",
+   "line": 4543
+  },
+  "--tts-speaker-file": {
+   "file": "common/arg.cpp",
+   "line": 4551
+  },
+  "--tts-speaker-text": {
+   "file": "common/arg.cpp",
+   "line": 4558
+  },
+  "--diffusion-steps": {
+   "file": "common/arg.cpp",
+   "line": 4571
+  },
+  "--diffusion-visual": {
+   "file": "common/arg.cpp",
+   "line": 4576
+  },
+  "--diffusion-eps": {
+   "file": "common/arg.cpp",
+   "line": 4581
+  },
+  "--diffusion-algorithm": {
+   "file": "common/arg.cpp",
+   "line": 4586
+  },
+  "--diffusion-alg-temp": {
+   "file": "common/arg.cpp",
+   "line": 4594
+  },
+  "--diffusion-block-length": {
+   "file": "common/arg.cpp",
+   "line": 4599
+  },
+  "--diffusion-cfg-scale": {
+   "file": "common/arg.cpp",
+   "line": 4604
+  },
+  "--diffusion-add-gumbel-noise": {
+   "file": "common/arg.cpp",
+   "line": 4609
+  },
+  "-lr": {
+   "file": "common/arg.cpp",
+   "line": 4614
+  },
+  "--learning-rate": {
+   "file": "common/arg.cpp",
+   "line": 4614
+  },
+  "-lr-min": {
+   "file": "common/arg.cpp",
+   "line": 4618
+  },
+  "--learning-rate-min": {
+   "file": "common/arg.cpp",
+   "line": 4618
+  },
+  "-decay-epochs": {
+   "file": "common/arg.cpp",
+   "line": 4624
+  },
+  "--learning-rate-decay-epochs": {
+   "file": "common/arg.cpp",
+   "line": 4624
+  },
+  "-wd": {
+   "file": "common/arg.cpp",
+   "line": 4629
+  },
+  "--weight-decay": {
+   "file": "common/arg.cpp",
+   "line": 4629
+  },
+  "-val-split": {
+   "file": "common/arg.cpp",
+   "line": 4634
+  },
+  "--val-split": {
+   "file": "common/arg.cpp",
+   "line": 4634
+  },
+  "-epochs": {
+   "file": "common/arg.cpp",
+   "line": 4639
+  },
+  "--epochs": {
+   "file": "common/arg.cpp",
+   "line": 4639
+  },
+  "-opt": {
+   "file": "common/arg.cpp",
+   "line": 4644
+  },
+  "--optimizer": {
+   "file": "common/arg.cpp",
+   "line": 4644
+  },
+  "--check": {
+   "file": "common/arg.cpp",
+   "line": 4653
+  },
+  "--save-logits": {
+   "file": "common/arg.cpp",
+   "line": 4660
+  },
+  "--logits-output-dir": {
+   "file": "common/arg.cpp",
+   "line": 4667
+  },
+  "--tensor-filter": {
+   "file": "common/arg.cpp",
+   "line": 4674
+  },
+  "--embd-gemma-default": {
+   "file": "common/arg.cpp",
+   "line": 4684
+  },
+  "--fim-qwen-1.5b-default": {
+   "file": "common/arg.cpp",
+   "line": 4700
+  },
+  "--fim-qwen-3b-default": {
+   "file": "common/arg.cpp",
+   "line": 4714
+  },
+  "--fim-qwen-7b-default": {
+   "file": "common/arg.cpp",
+   "line": 4728
+  },
+  "--fim-qwen-7b-spec": {
+   "file": "common/arg.cpp",
+   "line": 4742
+  },
+  "--fim-qwen-14b-spec": {
+   "file": "common/arg.cpp",
+   "line": 4758
+  },
+  "--fim-qwen-30b-default": {
+   "file": "common/arg.cpp",
+   "line": 4774
+  },
+  "--gpt-oss-20b-default": {
+   "file": "common/arg.cpp",
+   "line": 4788
+  },
+  "--gpt-oss-120b-default": {
+   "file": "common/arg.cpp",
+   "line": 4807
+  },
+  "--vision-gemma-4b-default": {
+   "file": "common/arg.cpp",
+   "line": 4825
+  },
+  "--vision-gemma-12b-default": {
+   "file": "common/arg.cpp",
+   "line": 4836
+  },
+  "--spec-default": {
+   "file": "common/arg.cpp",
+   "line": 4847
+  },
+  "-hfr": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 538
+  },
+  "--hf-repo": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 538
+  },
+  "--n-prompt": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 560
+  },
+  "--n-gen": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 567
+  },
+  "-pg": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 574
+  },
+  "-d": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 585
+  },
+  "--n-depth": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 585
+  },
+  "--n-gpu-layers": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 695
+  },
+  "-rpc": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 709
+  },
+  "-embd": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 862
+  },
+  "-nopo": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 869
+  },
+  "--repetitions": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 994
+  },
+  "--delay": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 1006
+  },
+  "-oe": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 1018
+  },
+  "--output-err": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 1018
+  },
+  "--progress": {
+   "file": "tools/llama-bench/llama-bench.cpp",
+   "line": 1026
+  }
+ }
+}

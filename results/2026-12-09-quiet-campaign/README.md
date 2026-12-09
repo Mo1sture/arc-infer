@@ -2,9 +2,11 @@
 
 Parent/coordinator record. Original campaign `quiet20261209` (host:
 `~/arc-infer-campaign/quiet20261209/`) ran 06:42–07:03Z; resume campaign
-`quiet20261209r` (`~/arc-infer-campaign/quiet20261209r/`) launched 08:00:38Z.
-Raw evidence: `raw/quiet20261209/` (original) + `raw/quiet20261209r/` (resume,
-added at finalization). Campaign scripts of record:
+`quiet20261209r` (`~/arc-infer-campaign/quiet20261209r/`) launched 08:00:38Z,
+**COMPLETE 08:11:33Z (pass=2 skip=1, elapsed 10min, final probe 5.23s)**;
+S3 determinism re-run `s3_rerun_20261209` 08:16:29–08:17:33Z.
+Raw evidence: `raw/quiet20261209/` (original) + `raw/quiet20261209r/` (resume)
++ `raw/s3_rerun_20261209/` (re-run). Campaign scripts of record:
 `scripts/campaign_quiet20261209.sh` + `scripts/campaign_resume_20261209.sh`.
 
 ## 0. Executive summary
@@ -24,16 +26,21 @@ added at finalization). Campaign scripts of record:
    Fixed in PR #39 (merge f572edf). Collateral: S4's failure path skipped
    `stop` → orphaned servers held VRAM → S5's VAL load OOM'd ("unable to
    allocate SYCL0 buffer") — an OOM from orphans, NOT a VAL artifact problem.
-4. **Resume run**: S0 gate ✓; **S4 PASS** (graph A/B serving-side, quiet
-   window: graph-on +1.29% vs single control, arm drift 0.44% → NEUTRAL, not a
-   regression; ENGINE-SLICE "KEEP DEFAULT OFF" serving recommendation stands);
-   **S3** serve ✓ / smoke ✓ / mtp-sample ✓ (**acceptance 0.788**, 47.3 t/s) /
-   slot round-trip ✗ (**slot-API contract mismatch — 400 "Invalid action"**,
+4. **Resume run (complete)**: S0 gate ✓; **S4 PASS** (graph A/B serving-side,
+   quiet window: graph-on +1.29% vs single control, arm drift 0.44% → NEUTRAL,
+   not a regression; ENGINE-SLICE "KEEP DEFAULT OFF" serving recommendation
+   stands); **S5 PASS VERDICT-GRADE** (VAL graph A-B-A: −0.3% neutral, drift
+   0.8%, controls 36.23 t/s = 18× the thrash gate — the 12-09 A.ii abort's
+   0.76–0.90 t/s "VAL thrash" was window/host-state, not intrinsic; §6.4);
+   **S3** serve ✓ / smoke ✓ / mtp-sample ✓ (**acceptance 0.788** + re-run
+   0.775, 47.1–47.3 t/s — two agreeing quiet-window samples) / slot
+   round-trip ✗ (**slot-API contract mismatch — 400 "Invalid action"**,
    non-fatal by stage design; handoff step 7 unverified → engine-work item);
-   determinism ✗ on a **campaign invocation bug** (missing `--prompt-file` →
-   `{"prompt": null}` → HTTP 400 ×3, both attempts) — harness fail-fast guard
-   PR #40 (merge a7e1d42) + invocation fix in this PR's scripts; **fixture-
-   protocol re-run pending** (§6.4). **S5 IN FLIGHT** at time of writing.
+   determinism: campaign invocation bug fixed (PR #40) → **fixture-protocol
+   re-run ran: DIVERGED — 3/3 distinct token-shas in a QUIET window** (§6.5).
+   MTP-on greedy determinism does not hold under the serving-dev config even
+   quiet, while the 12-08 slice-parity MTP-on record PASSed quiet → the delta
+   is config/build, not the window; bisect next-step recorded.
 
 ## 1. Stack stamps
 
@@ -182,10 +189,9 @@ stage gates 5.22–5.37 s through S4.
 - **determinism ✗ (invocation bug, not a server verdict)**: campaign called
   the harness without `--prompt`/`--prompt-file` → `{"prompt": null}` →
   HTTP 400 ×3, both attempts. Fixed (PR #40 guard + invocation passes the
-  sha-pinned fixture). **Re-run pending** — and it matters: per
-  docs/ENGINE-SLICE.md caveat 2, MTP-on determinism diverged in CONTENDED
-  windows on BOTH arms (fp-noise class); **quiet-window fixture-protocol
-  determinism is the untested cell** — this re-run fills it either way.
+  sha-pinned fixture). The fixture-protocol re-run EXECUTED 08:16Z —
+  verdict in §6.5 (diverged; fills the quiet-window MTP-on cell that
+  docs/ENGINE-SLICE.md caveat 2 left untested).
 
 ### 6.3 S4 graph A/B serving-side — PASS (quiet window)
 256-tok greedy gens (temp0/seed1234, cache_prompt=false, MTP on):
@@ -204,24 +210,68 @@ the +10–15% graph effect lives on the BENCH path (12-08 kernel-fusion
 record). ENGINE-SLICE default-flip recommendation (**KEEP DEFAULT OFF** for
 serving) stands on this evidence. Cross-arm token stability UNMEASURED — the
 mtp-sample record captures timing only (no token list); the determinism
-question is carried by the §6.2 re-run instead. All three arms ran 42–43 t/s:
+question is carried by the §6.5 re-run instead. All three arms ran 42–43 t/s:
 serving decode with MTP is at bench-class rates in this window.
 
-### 6.4 S5 VAL A.ii rerun — IN FLIGHT at time of writing
-Artifacts reproduced 08:09:19Z (val_split_ple + recast; the §5 OOM chain is
-gone — clean load path). Bench arms (graph on/off/on2, `-ot
-per_layer_token_embd=CPU`, thrash gate controls ≥ 2.0 t/s + drift ≤ 25%)
-running; results land here at finalization. Context: the 12-09 engine-op A.ii
-attempt ABORTED under contention (controls 0.76/0.90 t/s — VAL ~24.9 GiB
-thrash); this is the first probe-gated quiet-window VAL arm.
+### 6.4 S5 VAL A.ii rerun — PASS, VERDICT-GRADE (quiet window)
 
-### 6.5 S3 determinism re-run — PENDING
-Plan: after S5 completes (GPU serial), re-run the S3 correctness block with
-the fixed invocation (fixture prompt, 3×64 greedy, temp0/seed1234) against a
-fresh serve; verdict either way stamps the quiet-window MTP-determinism cell.
-Host-side deploy note: the campaign's `scripts/` copy predates PR #40 — the
-re-run passes `--prompt-file` explicitly, and the fixed harness ships with
-this PR's scripts for the next campaign.
+Verdict line (stage log, stamped): `on=36.13/36.09 off(ctrl)=36.38
+mean_ctrl=36.23 drift=0.8% graph_ratio=-0.3% => VERDICT-GRADE`
+(thrash gate: controls ≥ 2.0 t/s ✓ by 18×, drift ≤ 25% ✓; arms REPS=3,
+`-ot per_layer_token_embd=CPU`, graph on/off/on2).
+
+1. **Quiet-window VAL reference now exists**: VAL recast + PLE=CPU decodes
+   at **36 t/s** in this window vs **0.76–0.90 t/s** in the 12-09 engine-op
+   A.ii abort (contended + concurrent download). The "VAL ~24.9 GiB thrash"
+   class was window/host-state, not intrinsic — A.ii's DEFERRED cell is
+   filled, and the recast fix's end-to-end story is consistent (6.82 t/s
+   degraded-window 12-08 → 36 t/s recovered-window).
+2. **Graph capture NEUTRAL on the VAL bench path** (−0.3%, drift 0.8%) —
+   consistent with tonight's serving-side neutral (S4 +1.3%). **Tension
+   flag**: the 12-08 UD-bench graph claim (+10–15%) was measured pre-recovery
+   — treat it as window-inflation suspect until re-measured on the recovered
+   host (analysis item; the KEEP-OFF serving recommendation does not depend
+   on it, and tonight's data independently supports not flipping).
+
+### 6.5 S3 determinism re-run — EXECUTED: DIVERGED (quiet-window MTP-on cell filled)
+
+`s3_rerun_20261209` (08:16:29Z; window quiet, probe 5.27s; fixture sha
+bb6b5357… = pinned ppl_sample.txt; serving-dev config: **graphs-on**
+(GGML_SYCL_ENABLE_GRAPH=1 exported), MTP-on, temp0/seed1234,
+cache_prompt=false, 3×64 greedy):
+
+- serve ✓ / smoke ✓ / mtp-sample ✓ (**acceptance 0.775 = 155/200, 47.1
+  t/s** — second independent sample agreeing with S3's 0.788 / 47.3 t/s).
+- **determinism FAIL — runs 3/3 OK but DIVERGED: 3 distinct token-shas +
+  3 distinct content-shas.** Systematic: every run differs (not a rare
+  tie-break). Divergence position not recorded (harness captures sha
+  counts only — enhancement candidate).
+
+Determinism matrix (all cells to date):
+
+| config | window | MTP | result | source |
+|---|---|---|---|---|
+| slice-parity | quiet 12-08 | on | **PASS** (3×64 identical) | engine-slice record |
+| slice config, MTP-off isolation | contended 12-09 | off | diverged both graph arms | engine-op §A |
+| serving-dev (graphs-on) | contended 12-09 | on | diverged (token-10 class) | engine-op §A.i |
+| **serving-dev (graphs-on)** | **quiet 12-09** | **on** | **diverged 3/3 distinct** | **this record §6.5** |
+| slice | quiet 12-08 | off | PASS | 12-08 isolation |
+
+Reading: window is ruled out as the sole factor (12-08 slice-parity MTP-on
+PASSed quiet; tonight serving-dev MTP-on diverges quiet). The delta is
+CONFIG/BUILD — candidates: `--jinja`, `--spec-draft-n-max 2`, graphs-on,
+the patched tree (pin gc0589dc8c, series 5/5) vs the 12-08 stock pin,
+kernel 7.0.0-48. **Bisect next-step** (engine-work item, ordered):
+(1) slice-parity config in the current window — isolates config-vs-build;
+(2) serving-dev with graphs OFF — isolates graph capture;
+(3) per-flag ablation (`--jinja`, spec params).
+
+Product consequence: **bit-exact greedy serving with MTP-on is not
+available under the serving-dev config today**; MTP-off serving keeps
+determinism (12-08 isolation PASS). The MTP serving-posture contract
+(temp0/seed1234 pins + warmup lead + tail-risk note) must carry this
+explicitly until the bisect lands — determinism-sensitive consumers (replay,
+A/B replay gates) need MTP-off or a fixed build.
 
 ## 7. Reproduction (host-side)
 
@@ -252,13 +302,19 @@ raw/quiet20261209/
   out/serving/           original-run S3 failure evidence (serve.log w/ line-236 kill)
   out/graph_ab/          original-run S4 failure evidence (3 serve logs, same kill)
   out/val/               split/recast logs + bench failure logs (OOM signature)
-raw/quiet20261209r/      (added at finalization: resume run full tree minus VAL ggufs)
+raw/quiet20261209r/      resume run full tree (campaign.log, log/, out/{serving,
+                         graph_ab,val-logs,baseline dirs n/a} — VAL split ggufs
+                         excluded by size; their provenance = val/{split,recast}.log)
+raw/s3_rerun_20261209/   determinism re-run tree (stages.log + out/serving/*
+                         incl. det.json DIVERGED verdict + serve.log config stamp)
 ```
 
 Zero FILL markers. UNMEASURED (explicit): quiet-window MTP-on determinism
-(fixture protocol — §6.5 pending), S4 cross-arm token stability (harness
-captures timing only), S5 results (in flight), slot-state API contract
-re-derivation (§6.2 finding), decode-phase tok/J bracketing (whole-window
-convention used, raw archived).
+under graphs-OFF serving config (bisect step 2, §6.5); determinism divergence
+POSITIONS (harness records sha counts only); slot-state API contract
+re-derivation (§6.2 finding); decode-phase tok/J bracketing (whole-window
+convention used, raw archived); graph-claim re-measurement on the recovered
+host (12-08 UD-bench +10–15% — window-inflation suspect, §6.4); S4 cross-arm
+token stability (mtp-sample captures timing only).
 
 — parent (coordinator), 2026-12-09

@@ -1,0 +1,23 @@
+{
+  "record_type": "engine_slice_determinism",
+  "schema_version": "1.0",
+  "status": "FAIL",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-09T08:06:30Z",
+    "kernel": "7.0.0-48-generic",
+    "llama_cpp_pin": "b12992-6-gc0589dc8c",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "url": "http://127.0.0.1:8120"
+    }
+  },
+  "checks": [
+    {
+      "name": "runs",
+      "status": "FAIL",
+      "detail": "3/3 runs errored: {'i': 0, 'ok': False, 'error': 'HTTP Error 400: Bad Request'}"
+    }
+  ],
+  "detail": ""
+}

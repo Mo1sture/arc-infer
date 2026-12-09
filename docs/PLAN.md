@@ -226,8 +226,13 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
       > results/2026-12-09-quiet-campaign/ §6.2). Two findings: (1) first
       > determinism invocation sent `{"prompt": null}` → HTTP 400 (campaign
       > call lacked --prompt-file; harness fail-fast guard PR #40) —
-      > fixture-protocol re-run PENDING (quiet-window MTP-on determinism is
-      > the untested cell per ENGINE-SLICE caveat 2); (2) slot-state
+      > fixture-protocol
+      > re-run EXECUTED 08:16Z: DIVERGED 3/3 distinct token-shas in a QUIET
+      > window — fills the ENGINE-SLICE caveat-2 untested cell; the 12-08
+      > slice-parity MTP-on record PASSed quiet → delta is config/build
+      > (bisect = engine-work item, ordered: slice-parity config now →
+      > graphs-off → per-flag); bit-exact greedy serving w/ MTP-on
+      > unavailable until then (MTP-off keeps determinism); (2) slot-state
       > save/erase/restore contract mismatch — pinned server answers 400
       > "Invalid action" to the campaign's /slots/0 calls → handoff step 7
       > (SSD slot checkpoint) UNVERIFIED, engine-work item (re-derive the
@@ -381,7 +386,17 @@ in-repo.
   on /slots/0 save/erase/restore → handoff step 7 UNVERIFIED, engine-work
   item) + determinism invocation bug (null prompt → 400; harness guard
   PR #40 a7e1d42 + fixture invocation fix in this PR's scripts).
-  (5) At record time: S5 VAL quiet-arm + S3 determinism fixture-protocol
-  re-run in flight/pending — the re-run fills the quiet-window MTP-on
-  determinism cell (ENGINE-SLICE caveat 2) either way. HF source weights
-  confirmed complete on host (117 G, PR #35) — converter unblocked.
+  (5) FINAL: campaign COMPLETE 08:11:33Z (pass=2 skip=1); S5 VERDICT-GRADE
+  (VAL graph A-B-A −0.3% neutral, drift 0.8%, controls 36.23 t/s — the
+  engine-op A.ii "VAL thrash" 0.76-0.90 t/s was window/host-state, not
+  intrinsic; quiet-window VAL reference 36 t/s now exists; graph neutral on
+  BOTH tonight's paths → 12-08 UD-bench +10-15% graph claim flagged
+  window-inflation suspect, re-measure pending). S3 determinism re-run
+  (fixture protocol, quiet window): DIVERGED 3/3 distinct token-shas —
+  quiet-window MTP-on cell filled (ENGINE-SLICE caveat 2); 12-08 slice-parity
+  MTP-on PASSed quiet → delta is config/build, bisect ordered (slice-parity
+  config now → graphs-off → per-flag); product consequence: bit-exact greedy
+  serving w/ MTP-on unavailable under serving-dev config until bisect lands.
+  Acceptance re-confirmed 0.775/0.788 across two quiet-window serves
+  (47.1-47.3 t/s serving decode). HF source weights confirmed complete on
+  host (117 G, PR #35) — converter unblocked.

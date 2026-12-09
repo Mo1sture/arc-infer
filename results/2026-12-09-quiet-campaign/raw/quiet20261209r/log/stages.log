@@ -1,0 +1,29 @@
+[2026-12-09T08:00:40Z] stack: llama.cpp=b12992-6-gc0589dc8c compute-runtime=26.40.40196.15-1~26.04~ppa1 level-zero=1.34.0-1~26.04~ppa1 kernel=7.0.0-48-generic host=ubuntuai backend=sycl(+vulkan s1b) model=UD-IQ2_XXS(+VAL s5) campaign=quiet20261209r-resume
+[2026-12-09T08:00:40Z] campaign start T0=1796803238 policy=auto-start+skip-continue(retry 1) user-approved 2026-12-09
+[2026-12-09T08:00:45Z] window probe QUIET (1/2) attempt=1
+[2026-12-09T08:03:51Z] window probe QUIET (2/2) attempt=2
+[2026-12-09T08:03:51Z] WINDOW OPEN after 6 min of gating
+[2026-12-09T08:03:51Z] S0 WINDOW OPEN
+[2026-12-09T08:03:51Z] STAGE s3_serving_correct START attempt=1
+[2026-12-09T08:03:56Z] stage-gate: window quiet (probe 5.22s)
+[2026-12-09T08:04:35Z] S3: determinism FAILED
+[2026-12-09T08:04:48Z] S3: correctness block done (rc=1; artifacts in ~/arc-infer-campaign/quiet20261209r/out/serving)
+[2026-12-09T08:04:48Z] STAGE s3_serving_correct ATTEMPT-1 rc=1 — retry in 60 s
+[2026-12-09T08:05:54Z] stage-gate: window quiet (probe 5.32s)
+[2026-12-09T08:06:30Z] S3: determinism FAILED
+[2026-12-09T08:06:44Z] S3: correctness block done (rc=1; artifacts in ~/arc-infer-campaign/quiet20261209r/out/serving)
+[2026-12-09T08:06:44Z] STAGE s3_serving_correct SKIP (rc=1 after retry) — data kept under ~/arc-infer-campaign/quiet20261209r/out
+[2026-12-09T08:06:44Z] STAGE s4_graph_ab START attempt=1
+[2026-12-09T08:06:49Z] stage-gate: window quiet (probe 5.23s)
+[2026-12-09T08:06:49Z] S4: arm A-on start (GGML_SYCL_ENABLE_GRAPH=profile-default-1)
+[2026-12-09T08:07:26Z] S4: arm A-on done
+[2026-12-09T08:07:26Z] S4: arm B-off start (GGML_SYCL_ENABLE_GRAPH=0)
+[2026-12-09T08:08:01Z] S4: arm B-off done
+[2026-12-09T08:08:01Z] S4: arm A2-on start (GGML_SYCL_ENABLE_GRAPH=profile-default-1)
+[2026-12-09T08:08:38Z] S4: arm A2-on done
+[2026-12-09T08:08:44Z] STAGE s4_graph_ab PASS (attempt 1)
+[2026-12-09T08:08:44Z] STAGE s5_val_rerun START attempt=1
+[2026-12-09T08:08:49Z] stage-gate: window quiet (probe 5.37s)
+[2026-12-09T08:09:19Z] S5: artifacts reproduced (~/arc-infer-campaign/quiet20261209r/out/val/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-00001-of-00002.gguf)
+[2026-12-09T08:11:28Z] STAGE s5_val_rerun PASS (attempt 1)
+[2026-12-09T08:11:33Z] CAMPAIGN COMPLETE pass=2 skip=1 elapsed=10min final-probe=5.23s
