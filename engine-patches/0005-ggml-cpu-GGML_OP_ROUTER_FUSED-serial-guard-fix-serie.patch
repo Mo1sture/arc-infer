@@ -1,0 +1,40 @@
+From c0589dc8c0068516cc4a179b779aec4468a5e48c Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Wed, 9 Dec 2026 04:30:31 +0000
+Subject: [PATCH 5/5] ggml-cpu: GGML_OP_ROUTER_FUSED serial guard fix (series
+ 5/5)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+params.nth is pool-wide (tp->n_graph), not per-node n_tasks — the
+ith==0&&nth==1 assert fired on every thread. Tree convention for serial
+ops is a guard (sum_rows_f32:1496). Found by the first scheduler-run
+op-level test (engine-op S1, 2026-12-09): would have aborted the CPU
+fallback path in production too.
+---
+ ggml/src/ggml-cpu/ops.cpp | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/ggml/src/ggml-cpu/ops.cpp b/ggml/src/ggml-cpu/ops.cpp
+index d12e7742d..c54a7fda7 100644
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -11973,7 +11973,13 @@ static void ggml_compute_forward_router_fused_f32(
+     GGML_ASSERT(ids_tensor->type == GGML_TYPE_I32);
+     GGML_ASSERT(dst->type == GGML_TYPE_F32);
+ 
+-    GGML_ASSERT(params->ith == 0 && params->nth == 1);
++    // Serial op: the CPU threadpool passes GRAPH-level nth (tp->n_graph) to
++    // every node — per-node n_tasks is work-size planning only (ggml-cpu.c
++    // compute loop: params built once per pool thread). Tree convention for
++    // serial ops = guard, not assert (cf. ggml_compute_forward_sum_rows_f32).
++    if (params->ith != 0) {
++        return;
++    }
+ 
+     const int64_t K    = x->ne[0];
+     const int64_t T    = x->ne[1];
+-- 
+2.53.0
+

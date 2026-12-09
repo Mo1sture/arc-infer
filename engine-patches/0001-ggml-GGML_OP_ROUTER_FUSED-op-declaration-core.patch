@@ -1,0 +1,157 @@
+From 8d3d0c5e7cbe160b3e2aef86b1ffb84a2cff3361 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Wed, 9 Dec 2026 00:16:59 +0000
+Subject: [PATCH 1/5] ggml: GGML_OP_ROUTER_FUSED op declaration (core)
+
+Fused MoE router chain (gate GEMV + softmax + top-8 + norm) as one op.
+ids i32 written in-place by the op (producer-less leaf; scheduler
+backend-assign pass handles it). dst = top-8 weights f32.
+Series 1/4 of engine-op-router-fused; design: arc-infer
+engine-patches/README.md. Bump GGML_OP_COUNT static asserts 101->102.
+---
+ ggml/include/ggml.h            | 19 ++++++++++++++
+ ggml/src/ggml-backend-meta.cpp |  3 ++-
+ ggml/src/ggml.c                | 48 ++++++++++++++++++++++++++++++++--
+ 3 files changed, 67 insertions(+), 3 deletions(-)
+
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index a223d69f5..9bcfb2c9e 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -415,6 +415,7 @@ extern "C" {
+         GGML_OP_DSV4_HC_PRE,
+         GGML_OP_DSV4_HC_POST,
+         GGML_OP_TOP_K_MASK,
++        GGML_OP_ROUTER_FUSED,
+ 
+         GGML_OP_UNARY,
+ 
+@@ -2597,6 +2598,24 @@ extern "C" {
+             struct ggml_tensor  * blocks,
+             struct ggml_tensor  * extra);
+ 
++    // fused MoE router chain (engine-op step B; single dispatch replaces
++    //   MUL_MAT(gate_inp) + SOFT_MAX + ARGSORT_TOP_K + GET_ROWS + weight-norm):
++    //   x:   [K, T] f32 activation, contiguous rows
++    //   w:   [K, N] f32 router weight, MUL_MAT layout (expert e row = w[:, e], K contiguous)
++    //   ids: [topk, T] i32 — output tensor, written IN-PLACE by the op (producer-less leaf)
++    //   result: [topk, T] f32 — normalized router weights (the op dst)
++    //   logits[e, t] = sum_k w[k, e]*x[k, t];  probs = softmax(logits) (scale=1, max_bias=0);
++    //   ids = top-k of probs per token (value DESC, index ASC tie-break);
++    //   weights[r, t] = probs[ids[r], t] / max(sum_r probs[ids[r], t], 6.103515625e-5)
++    // v1 production contract (pinned shapes; asserted): K == 2048, N == 256, topk == 8, T == 1.
++    // Semantics golden: kernel-lab/src/router_ref.h chain_ref (double-accum GEMV).
++    //
++    GGML_API struct ggml_tensor * ggml_router_fused(
++            struct ggml_context * ctx,
++            struct ggml_tensor  * x,
++            struct ggml_tensor  * w,
++            struct ggml_tensor  * ids);
++
+     // custom operators
+ 
+     typedef void (*ggml_custom1_op_t)(struct ggml_tensor * dst , const struct ggml_tensor * a, int ith, int nth, void * userdata);
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+index 815488f88..d243c7d18 100644
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -1191,7 +1191,8 @@ static struct ggml_backend_meta_split_state ggml_backend_meta_get_split_state(
+             case GGML_OP_DSV4_HC_COMB:
+             case GGML_OP_DSV4_HC_PRE:
+             case GGML_OP_DSV4_HC_POST:
+-            case GGML_OP_TOP_K_MASK: {
++            case GGML_OP_TOP_K_MASK:
++            case GGML_OP_ROUTER_FUSED: {
+                 split_state = handle_generic(src_ss, /*scalar_only =*/ true);
+             } break;
+             case GGML_OP_UNARY: {
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index dff1f3197..b7bbb7aa6 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -1099,6 +1099,7 @@ static const char * GGML_OP_NAME[GGML_OP_COUNT] = {
+     "DSV4_HC_PRE",
+     "DSV4_HC_POST",
+     "TOP_K_MASK",
++    "ROUTER_FUSED",
+ 
+     "UNARY",
+ 
+@@ -1120,7 +1121,7 @@ static const char * GGML_OP_NAME[GGML_OP_COUNT] = {
+     "SIGMOID_BACK",
+ };
+ 
+-static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT != 101");
++static_assert(GGML_OP_COUNT == 102, "GGML_OP_COUNT != 102");
+ 
+ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "none",
+@@ -1216,6 +1217,7 @@ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "dsv4_hc_pre(x, weights)",
+     "dsv4_hc_post(x, residual, post, comb)",
+     "top_k_mask(mask, top_k, score, blocks, extra)",
++    "router_fused(x, w, ids)",
+ 
+     "unary(x)",
+ 
+@@ -1237,7 +1239,7 @@ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "sigmoid_back(x)",
+ };
+ 
+-static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT != 101");
++static_assert(GGML_OP_COUNT == 102, "GGML_OP_COUNT != 102");
+ 
+ static_assert(GGML_OP_POOL_COUNT == 2, "GGML_OP_POOL_COUNT != 2");
+ 
+@@ -6876,6 +6878,48 @@ struct ggml_tensor * ggml_top_k_mask(
+     return result;
+ }
+ 
++// ggml_router_fused
++
++struct ggml_tensor * ggml_router_fused(
++        struct ggml_context * ctx,
++        struct ggml_tensor  * x,
++        struct ggml_tensor  * w,
++        struct ggml_tensor  * ids) {
++    // fused MoE router chain (engine-op step B). Contract pins mirror
++    // src/llama-graph.cpp build_moe_ffn production path (clamp floor
++    // 6.103515625e-5 = 2^-14) and the kernel-lab golden (router_ref.h).
++    GGML_ASSERT(x->type == GGML_TYPE_F32);
++    GGML_ASSERT(w->type == GGML_TYPE_F32);
++    GGML_ASSERT(ids->type == GGML_TYPE_I32);
++
++    const int64_t K = x->ne[0];
++    const int64_t T = x->ne[1];
++
++    GGML_ASSERT(w->ne[0] == K);
++    GGML_ASSERT(x->ne[2] == 1 && x->ne[3] == 1);
++    GGML_ASSERT(w->ne[2] == 1 && w->ne[3] == 1);
++    GGML_ASSERT(ids->ne[1] == T);
++    GGML_ASSERT(ids->ne[0] > 0 && ids->ne[2] == 1 && ids->ne[3] == 1);
++    GGML_ASSERT(ggml_is_contiguous(x));
++    GGML_ASSERT(ggml_is_contiguous(w));
++    GGML_ASSERT(ggml_is_contiguous(ids));
++
++    // v1 production shape gate (Qwen4-35B-A3B router): extend = kernel template work
++    GGML_ASSERT(K == 2048);
++    GGML_ASSERT(w->ne[1] == 256);
++    GGML_ASSERT(ids->ne[0] == 8);
++    GGML_ASSERT(T == 1);
++
++    struct ggml_tensor * result = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, ids->ne[0], T);
++
++    result->op     = GGML_OP_ROUTER_FUSED;
++    result->src[0] = x;
++    result->src[1] = w;
++    result->src[2] = ids; // written in place by the op (producer-less leaf; scheduler assigns via pass-4 "4.cur")
++
++    return result;
++}
++
+ ////////////////////////////////////////////////////////////////////////////////
+ 
+ struct ggml_hash_set ggml_hash_set_new(size_t size) {
+-- 
+2.53.0
+

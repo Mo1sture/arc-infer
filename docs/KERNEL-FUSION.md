@@ -81,6 +81,29 @@ rule is flagged for source-level confirmation, §8). Consequences:
 4. It fragments SYCL graph capture (§7 option 3): each split is captured
    separately, shrinking replay benefit.
 
+**Correction (2026-12-09, engine-op session — results/2026-12-09-engine-op/
+§A.0):** the mechanism inference above is **refuted** for this model. A
+working `GGML_SCHED_DEBUG=2` placement census (trigger: llama-bench `-v`
+plus the env var — llama-bench nulls the ggml log callback unless `-v`,
+llama-bench.cpp:2196/2332; the earlier probe's "no matching output" was
+that, not the debug format) shows the FULL router chain — MUL_MAT logits,
+SOFT_MAX, ARGSORT, GET_ROWS, SUM_ROWS, CLAMP, DIV — assigned **SYCL0** in
+one split per layer, and the only CPU splits in the decode graph are the
+sparse-attention indexer TOP_K_MASK nodes (layers 3,7,…,39). The chain is
+invisible to per-node instruments because the in-tree SYCL fusion pass
+`ggml_sycl_fuse_topk_moe` (ggml/src/ggml-sycl/topk-moe.cpp, #25217)
+consumes SOFT_MAX→RESHAPE→ARGSORT→VIEW→GET_ROWS→RESHAPE→SUM_ROWS→CLAMP→DIV
+→RESHAPE into one fused kernel dispatched under the SOFT_MAX node's window
+(consumed nodes skipped → no rows; the 106.7 µs SOFT_MAX row includes the
+fused kernel). Consequence edits: (1) "up to 80 device↔host split
+boundaries/tok" from the router is retracted — the splits belong to the
+indexer path; (2) consequence 3's "eliminates the CPU split" is moot for
+the router (no split existed) but the GEMV+softmax fusion win stands
+unchanged (334 µs oneMKL GEMV + fused-tail window → single ~60 µs kernel);
+(3) consequence 4 stands for the indexer splits. The empirical observations
+(zero ARGSORT/DIV rows in both instruments) were real; only the CPU-split
+inference was wrong.
+
 ### 1.4 FINDING: why the production F32 router GEMV is 25× off roofline
 
 Code-derived (runtime trace pending, §8): for [2048,256]×[2048,1] f32,
@@ -332,7 +355,12 @@ upstream-dependency lesson).
 - Scheduler split-placement source confirmation for §1.3 (GGML_SCHED_DEBUG
   probe produced no matching output; the debug format at
   `ggml-backend.cpp:1451` needs a different trigger — empirical fact stands
-  on two independent instruments).
+  on two independent instruments). — **RESOLVED 2026-12-09** (engine-op
+  session): trigger = llama-bench `-v` + `GGML_SCHED_DEBUG=2` (bench nulls
+  the log callback without `-v`); census refutes the §1.3 inference — the
+  router chain is SYCL0-assigned and consumed by the in-tree topk-moe
+  fusion pass; the real CPU splits are the indexer TOP_K_MASK nodes
+  (results/2026-12-09-engine-op/ §A.0).
 - VAL-side fused A/B (UD only; router shapes are model-identical).
 - fused_1wg tail optimization (subgroup-shuffle reductions; currently
   thread-0 serial norm/sigmoid over 8 values — negligible but measurable).

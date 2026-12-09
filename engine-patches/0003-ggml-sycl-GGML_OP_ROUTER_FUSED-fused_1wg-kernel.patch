@@ -1,0 +1,247 @@
+From 70af6d8f05dd2d2f665ce789880f93b55d4458e1 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Wed, 9 Dec 2026 00:17:00 +0000
+Subject: [PATCH 3/5] ggml-sycl: GGML_OP_ROUTER_FUSED fused_1wg kernel
+
+Port of the correctness-gated router_fusion lab prototype (fused_1wg
+arm, arithmetic order preserved: 4-chain ILP accum, ascending reduce,
+tree softmax, rank-based top-8 value-desc/index-asc, thread-0 norm).
+Single 1024-thread workgroup, one launch, USM-only. supports_op gates
+on production shapes (N=256, topk=8, f32, T==1).
+---
+ ggml/src/ggml-sycl/ggml-sycl.cpp    |  13 +++
+ ggml/src/ggml-sycl/router-fused.cpp | 154 ++++++++++++++++++++++++++++
+ ggml/src/ggml-sycl/router-fused.hpp |  20 ++++
+ 3 files changed, 187 insertions(+)
+ create mode 100644 ggml/src/ggml-sycl/router-fused.cpp
+ create mode 100644 ggml/src/ggml-sycl/router-fused.hpp
+
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index 6fd21909a..709c50cbe 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -78,6 +78,7 @@
+ #include "ggml-sycl/set_rows.hpp"
+ #include "ggml-sycl/set.hpp"
+ #include "ggml-sycl/dsv4-hc.hpp"
++#include "ggml-sycl/router-fused.hpp"
+ #include "ggml-sycl/lightning-indexer.hpp"
+ #include "ggml-sycl/conv2d.hpp"
+ #include "ggml-sycl/conv2d-dw.hpp"
+@@ -6178,6 +6179,9 @@ static bool ggml_sycl_compute_forward(ggml_backend_sycl_context & ctx, struct gg
+         case GGML_OP_DSV4_HC_POST:
+             ggml_sycl_op_dsv4_hc_post(ctx, dst);
+             break;
++        case GGML_OP_ROUTER_FUSED:
++            ggml_sycl_op_router_fused(ctx, dst);
++            break;
+         case GGML_OP_LIGHTNING_INDEXER:
+             ggml_sycl_op_lightning_indexer(ctx, dst);
+             break;
+@@ -7596,6 +7600,15 @@ static bool do_ggml_backend_sycl_device_supports_op(ggml_backend_dev_t dev, cons
+                 op->src[2]->type == GGML_TYPE_F32 &&
+                 (op->src[3] == nullptr || op->src[3]->type == GGML_TYPE_F32) &&
+                 op->type == GGML_TYPE_F32;
++        case GGML_OP_ROUTER_FUSED:
++            // production contract shapes (ggml_router_fused ctor): K=2048, N=256, topk=8, T=1
++            return op->src[0] && op->src[0]->type == GGML_TYPE_F32 &&
++                   op->src[1] && op->src[1]->type == GGML_TYPE_F32 &&
++                   op->src[2] && op->src[2]->type == GGML_TYPE_I32 &&
++                   op->type == GGML_TYPE_F32 &&
++                   op->src[0]->ne[0] == 2048 && op->src[0]->ne[1] == 1 &&
++                   op->src[1]->ne[0] == 2048 && op->src[1]->ne[1] == 256 &&
++                   op->src[2]->ne[0] == 8    && op->src[2]->ne[1] == 1;
+         case GGML_OP_LIGHTNING_INDEXER:
+             return op->src[0]->type == GGML_TYPE_F32 &&
+                 (op->src[1]->type == GGML_TYPE_F16 || op->src[1]->type == GGML_TYPE_F32 ||
+diff --git a/ggml/src/ggml-sycl/router-fused.cpp b/ggml/src/ggml-sycl/router-fused.cpp
+new file mode 100644
+index 000000000..e5dda3750
+--- /dev/null
++++ b/ggml/src/ggml-sycl/router-fused.cpp
+@@ -0,0 +1,154 @@
++// router-fused.cpp — GGML_OP_ROUTER_FUSED SYCL implementation (engine-op step B).
++//
++// Single-workgroup fused MoE router: split-K GEMV over the 256 expert rows +
++// softmax + rank-based top-8 + weight-normalize, writing ids (in-place src[2])
++// and weights (dst). Direct port of the correctness-gated lab prototype
++// kernel-lab/src/router_fusion.cpp fused_1wg arm — arithmetic order preserved
++// exactly (4-chain ILP accumulators, ascending reduce, tree softmax, rank
++// selection with value-DESC/index-ASC tie-break, thread-0 normalize with the
++// production clamp floor 6.103515625e-5 = 2^-14). Golden semantics:
++// kernel-lab/src/router_ref.h chain_ref (double-accum GEMV); the lab gate
++// (results/2026-12-08-kernel-fusion/) pins ids-exact + weights max_abs <=1e-7.
++//
++// v1 scope: production shapes only (K=2048, N=256, topk=8, T=1 — asserted by
++// the ggml_router_fused ctor and re-checked here). No shared-expert gate row
++// yet (the lab fused the shexp dot as row RN; production shexp stays eager —
++// follow-up). Single launch, single workgroup = minimum dispatch tax,
++// single-CU bandwidth bound (the documented fused_1wg trade-off).
++//
++// Local-memory idiom follows the pinned tree (ggml-sycl.cpp softmax:3043+):
++// local_accessor constructed on the submit handler, captured by the kernel.
++// LZ note: one uniform 1024-thread workgroup (B50 max_wg=1024), no ragged
++// ranges, so no nd_range padding/guard needed beyond the tid < N checks.
++
++#include "ggml-impl.h"
++#include "router-fused.hpp"
++
++static constexpr int rf_n_experts  = 256;             // N (production contract)
++static constexpr int rf_n_embd     = 2048;            // K
++static constexpr int rf_topk       = 8;               // top-k
++static constexpr int rf_wg_size    = 1024;            // = rf_n_experts * SLICES
++static constexpr int rf_slices     = rf_wg_size / rf_n_experts;   // 4 K-slices
++static constexpr int rf_ksplit     = rf_n_embd / rf_slices;       // 512
++static constexpr float rf_wsum_eps = 6.103515625e-5f; // 2^-14 clamp floor (llama-graph.cpp)
++
++static void router_fused_f32_sycl(
++        const float * x, const float * w, int32_t * ids, float * weights,
++        queue_ptr stream) {
++    stream->submit([&](sycl::handler & cgh) {
++        sycl::local_accessor<float, 1> lpart  (sycl::range<1>(rf_wg_size), cgh);
++        sycl::local_accessor<float, 1> llogits(sycl::range<1>(rf_n_experts), cgh);
++        sycl::local_accessor<float, 1> lprobs (sycl::range<1>(rf_n_experts), cgh);
++        sycl::local_accessor<float, 1> lred   (sycl::range<1>(rf_n_experts), cgh);
++        sycl::local_accessor<float, 1> lsel   (sycl::range<1>(rf_topk), cgh);
++
++        cgh.parallel_for(
++            sycl::nd_range<1>(sycl::range<1>(rf_wg_size), sycl::range<1>(rf_wg_size)),
++            [=](sycl::nd_item<1> it) {
++                const int tid = it.get_local_id(0);
++                const int s   = tid / rf_n_experts;   // K-slice index
++                const int e   = tid % rf_n_experts;   // expert (row) index
++
++                // phase A: split-K GEMV partial — thread (s,e) covers row e, slice s
++                {
++                    const float * row = w + (size_t) e * rf_n_embd + (size_t) s * rf_ksplit;
++                    const float * xs  = x + (size_t) s * rf_ksplit;
++                    // 4 independent accumulator chains for ILP (scalar loads:
++                    // memory-bound; matches the lab-proven gemv row pattern)
++                    float a0 = 0.f, a1 = 0.f, a2 = 0.f, a3 = 0.f;
++                    for (int k = 0; k + 3 < rf_ksplit; k += 4) {
++                        a0 += row[k + 0] * xs[k + 0];
++                        a1 += row[k + 1] * xs[k + 1];
++                        a2 += row[k + 2] * xs[k + 2];
++                        a3 += row[k + 3] * xs[k + 3];
++                    }
++                    for (int k = rf_ksplit & ~3; k < rf_ksplit; ++k) a0 += row[k] * xs[k];
++                    lpart[tid] = (a0 + a1) + (a2 + a3);
++                }
++                sycl::group_barrier(it.get_group());
++
++                // phase C: reduce partials -> logits (ascending slice order)
++                if (tid < rf_n_experts) {
++                    float sm = 0.f;
++                    for (int i = 0; i < rf_slices; ++i) sm += lpart[i * rf_n_experts + tid];
++                    llogits[tid] = sm;
++                }
++                sycl::group_barrier(it.get_group());
++
++                // phase D: softmax — tree max, parallel exp, tree sum
++                if (tid < rf_n_experts) lred[tid] = llogits[tid];
++                sycl::group_barrier(it.get_group());
++                for (int st = rf_n_experts / 2; st >= 1; st >>= 1) {
++                    if (tid < st) lred[tid] = sycl::max(lred[tid], lred[tid + st]);
++                    sycl::group_barrier(it.get_group());
++                }
++                const float mx = lred[0];
++                sycl::group_barrier(it.get_group());
++                if (tid < rf_n_experts) lprobs[tid] = sycl::exp(llogits[tid] - mx);
++                sycl::group_barrier(it.get_group());
++                if (tid < rf_n_experts) lred[tid] = lprobs[tid];
++                sycl::group_barrier(it.get_group());
++                for (int st = rf_n_experts / 2; st >= 1; st >>= 1) {
++                    if (tid < st) lred[tid] += lred[tid + st];
++                    sycl::group_barrier(it.get_group());
++                }
++                const float sum = lred[0];
++                sycl::group_barrier(it.get_group());
++
++                // phase E: rank-based top-k (value DESC, index ASC — router_ref
++                // contract) + weight-norm. Normalize-then-barrier so the rank
++                // loop reads a stable array (no write race).
++                if (tid < rf_n_experts) lprobs[tid] = lprobs[tid] / sum;
++                sycl::group_barrier(it.get_group());
++                if (tid < rf_n_experts) {
++                    const float p = lprobs[tid];
++                    int rank = 0;
++                    for (int j = 0; j < rf_n_experts; ++j) {
++                        const float q = lprobs[j];
++                        if (q > p || (q == p && j < tid)) ++rank;
++                    }
++                    if (rank < rf_topk) { ids[rank] = tid; lsel[rank] = p; }
++                }
++                sycl::group_barrier(it.get_group());
++                if (tid == 0) {
++                    float sm = 0.f;
++                    for (int r = 0; r < rf_topk; ++r) sm += lsel[r];
++                    const float denom = sm > rf_wsum_eps ? sm : rf_wsum_eps;
++                    for (int r = 0; r < rf_topk; ++r) weights[r] = lsel[r] / denom;
++                }
++            });
++    });
++}
++
++void ggml_sycl_op_router_fused(ggml_backend_sycl_context & ctx, ggml_tensor * dst) {
++    scope_op_debug_print scope_dbg_print(__func__, dst, /*num_src=*/3);
++
++    const ggml_tensor * x    = dst->src[0];
++    const ggml_tensor * w    = dst->src[1];
++    ggml_tensor * ids_tensor = dst->src[2]; // written IN-PLACE by the kernel
++
++    GGML_ASSERT(x->type == GGML_TYPE_F32);
++    GGML_ASSERT(w->type == GGML_TYPE_F32);
++    GGML_ASSERT(ids_tensor->type == GGML_TYPE_I32);
++    GGML_ASSERT(dst->type == GGML_TYPE_F32);
++
++    // production contract (ggml_router_fused ctor): K=2048, N=256, topk=8, T=1
++    const int64_t K    = x->ne[0];
++    const int64_t T    = x->ne[1];
++    const int64_t N    = w->ne[1];
++    const int64_t topk = dst->ne[0];
++    GGML_ASSERT(K == rf_n_embd && N == rf_n_experts && topk == rf_topk && T == 1);
++    GGML_ASSERT(x->ne[2] == 1 && x->ne[3] == 1);
++    GGML_ASSERT(w->ne[0] == K && w->ne[2] == 1 && w->ne[3] == 1);
++    GGML_ASSERT(ids_tensor->ne[0] == topk && ids_tensor->ne[1] == T);
++    GGML_ASSERT(ggml_is_contiguous(x));
++    GGML_ASSERT(ggml_is_contiguous(w));
++    GGML_ASSERT(ggml_is_contiguous(ids_tensor));
++
++    queue_ptr stream = ctx.stream();
++    ggml_sycl_set_device(ctx.device);
++
++    router_fused_f32_sycl(
++            (const float *) x->data, (const float *) w->data,
++            (int32_t *) ids_tensor->data, (float *) dst->data, stream);
++}
+\ No newline at end of file
+diff --git a/ggml/src/ggml-sycl/router-fused.hpp b/ggml/src/ggml-sycl/router-fused.hpp
+new file mode 100644
+index 000000000..5a2de2c32
+--- /dev/null
++++ b/ggml/src/ggml-sycl/router-fused.hpp
+@@ -0,0 +1,20 @@
++#ifndef GGML_SYCL_ROUTER_FUSED_HPP
++#define GGML_SYCL_ROUTER_FUSED_HPP
++
++#include "common.hpp"
++
++// Fused MoE router op (GGML_OP_ROUTER_FUSED, engine-op step B): single-dispatch
++// replacement for the router chain (split-K GEMV + softmax + top-k + gather +
++// weight-normalize). Port of the correctness-gated kernel-lab prototype
++// (kernel-lab/src/router_fusion.cpp, fused_1wg arm; golden = router_ref.h
++// chain_ref double-accum; measured 59.90 us/chain on B50, results/2026-12-08-
++// kernel-fusion/WINDOW-STATE.md) vs the production eager path's ~440 us/layer
++// (router GEMV 334 us + fused-tail window 107 us, optime census).
++//
++// In-place output: dst->src[2] (ids, i32 [topk, T]) is written by the kernel —
++// a producer-less graph leaf the scheduler assigns to this op's backend via
++// pass-4 "4.cur" (ggml-backend.cpp). The op dst (weights, f32 [topk, T]) is
++// the normal produced tensor.
++void ggml_sycl_op_router_fused(ggml_backend_sycl_context & ctx, ggml_tensor * dst);
++
++#endif  // GGML_SYCL_ROUTER_FUSED_HPP
+\ No newline at end of file
+-- 
+2.53.0
+
