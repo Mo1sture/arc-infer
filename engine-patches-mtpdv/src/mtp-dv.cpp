@@ -314,7 +314,7 @@ bool ggml_sycl_mtp_dv_fused(ggml_backend_sycl_context & ctx,
     // WI-4 v1: allocate the permanent 8-byte overlap counter on first use
     // (single-threaded graph compute; recorded scope decision)
     if (g_mtp_dv_stats.dev == nullptr) {
-        g_mtp_dv_stats.dev = sycl::malloc_device(2 * sizeof(int32_t), stream->get_device());
+        g_mtp_dv_stats.dev = sycl::malloc_device(2 * sizeof(int32_t), *stream);  // oneAPI 2026.1: (size, queue) overload
         stream->memset(g_mtp_dv_stats.dev, 0, 2 * sizeof(int32_t));
         stream->wait();
     }
