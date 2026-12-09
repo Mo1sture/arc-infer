@@ -431,12 +431,17 @@ EOF
 
 main() {
   local cmd="${1:-}"
+  # The usage line advertises an optional [profile] positional — honor it for
+  # every subcommand that reads PROFILE. Before this fix only `validate`/`test`
+  # consumed it; `serve slice-parity` SILENTLY served the serving-dev default
+  # (trapped the 2026-12-09 determinism bisect: served :8120 while the probe
+  # targeted the slice-parity :8100). PROFILE env remains the canonical knob.
   case "$cmd" in
-    --print-cmd|print-cmd) print_cmd ;;
+    --print-cmd|print-cmd) shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; print_cmd ;;
     validate) shift; do_validate "${1:-}" ;;
-    serve)   do_serve ;;
-    smoke)   do_smoke ;;
-    stop)    stop_server ;;
+    serve)   shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; do_serve ;;
+    smoke)   shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; do_smoke ;;
+    stop)    shift; if [ -n "${1:-}" ]; then PROFILE="$1"; fi; stop_server ;;
     handoff) do_handoff ;;
     test)    shift; python3 "$HERE/test_serving_config.py" "$@" ;;
     *) echo "usage: $0 [validate|serve|smoke|stop|--print-cmd|handoff|test] [profile]" >&2; exit 2 ;;
