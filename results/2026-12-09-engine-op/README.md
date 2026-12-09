@@ -237,7 +237,11 @@ REPS=1, probe-gated): FILL.
 `scripts/verify_chain.sh` (deployed `~/arc-infer-engine-op/verify_chain.sh`,
 launched detached **2026-12-09T00:20:20Z** host clock, log
 `~/arc-infer-engine-op/verify-chain.log`) waits for `build-engine-op.done`
-(RC=0 gate, 3h cap), then runs stages: **S1** op-level test (GATE — abort
+(RC=0 gate; 3h cap → **6h after 01:40:46Z relaunch** — build ETA measured
+~05:30Z under ggml.h-dirty full SYCL recompile at ~0.65 .o/min with the
+user download still running; first instance's log kept as
+`verify-chain-run1-cap3h.log`, killed pre-stage = no side effects), then
+runs stages: **S1** op-level test (GATE — abort
 chain on failure) · **S2** fused-on+graph-on smoke (graph-capture × fused-op
 compat) · **S3** run5 graph campaign (both arms, `GGML_ROUTER_FUSED=0`
 exported so the arm isolates the graph variable vs pre-patch runs 1-3) ·
