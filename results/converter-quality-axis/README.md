@@ -409,3 +409,25 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
   load returning + page cache evicted — the first run's 2-min load was
   cache-warm from the orphaned 18:28 process; timeout 1800 bounds it;
   monitoring). Script md5-verified both sides (2be0a04b37cf), bash -n clean.
+- **S5 incident 2 (18:44-19:17Z): load test stalled 31 min — transient
+  environmental, killed by explicit SIGKILL (L rc=137), load.fail → tail stop
+  as designed**: the rerun's llama-cli load burned 107% CPU ONE core in R
+  state with FROZEN spinner log (20+ min), flat page cache (+106MB/20min),
+  zero block I/O, zero swap — and IGNORED SIGTERM (timeout 1800 fired
+  19:14:34, process survived → explicit kill -9 821744/821743 19:17:2x).
+  Discriminating probe (19:18:46Z, same pair, same flags, timeout 600):
+  **completed in ~2m12s clean-exit** (RSS climbing, spinner live, vmstat
+  bi≈624MB/s healthy streaming) → the stall was a non-reproducing transient
+  (candidate classes: SYCL-init busy-wait under co-tenant GPU churn — the
+  18:31Z alloc-failure and this share a root-cause neighborhood; or I/O
+  starvation under a burst). First-run evidence (18:29-18:31Z, L rc=0,
+  load+2-token gen) + probe together re-prove the split contract under two
+  independent loads. **Driver fix**: L-stage rerun guard — skip L when
+  load_test.first-run.log exists (stamped reason in s5.log); P/C/summary
+  byte-identical. md5 fa556f51463e both sides, bash -n clean.
+- **S5 final run (19:27:23Z)**: L skipped (guard), **VRAM gate passed
+  immediately (free=15999MiB ≥ 2000, wait=0)**, t2 arm attempt 1 running
+  19:27:24Z (timeout 4200 budget ≫ the ~2-4min load class). Stale fail/done
+  markers cleared pre-relaunch (evidence preserved in *.vramfail.* +
+  s5.log.summary-fail + summary.txt.failed + load_test.first-run.log +
+  load_probe.log).

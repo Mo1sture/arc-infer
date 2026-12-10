@@ -47,6 +47,15 @@ fi
 echo "[$(stamp)] fixture sha OK ($FSHA)" >> "$S5/s5.log"
 
 # ---- L: load test (the load IS the split-contract test; 'tensor not found' = defect) ----
+# Rerun guard (19:2xZ): the split contract was PROVEN on the 18:29-18:31Z first run
+# (L rc=0, evidence preserved as load_test.first-run.log); the 18:44Z rerun's load
+# burned 31 min without completing under co-tenant pressure (L rc=137 after explicit
+# SIGKILL — environmental; README incident log). Skip L when first-run evidence
+# exists; P/C/summary stages unchanged.
+if [ -f "$S5/load_test.first-run.log" ]; then
+    echo "[$(stamp)] L: skipped on rerun — contract proven 18:31Z (load_test.first-run.log, L rc=0); 18:44Z rerun load hit environmental pressure (rc=137)" >> "$S5/s5.log"
+    echo done > "$S5/load.done"
+else
 echo "[$(stamp)] L: load test (llama-cli -ngl 0, 2-token gen, part-1 of the T2 pair)" >> "$S5/s5.log"
 timeout 1800 "$BIN/llama-cli" -m "$T2_PART1" -ngl 0 -p "The quick brown fox" \
     -n 2 --no-warmup -fa off > "$S5/load_test.log" 2>&1
@@ -57,6 +66,7 @@ fi
 echo "[$(stamp)] L rc=$L_RC" >> "$S5/s5.log"
 if [ $L_RC -ne 0 ]; then echo fail > "$S5/load.fail"; exit 1; fi
 echo done > "$S5/load.done"
+fi
 
 # ---- P: PPL arms via eval_harness.py (t2 + ud same-window control) ---------------------
 # 18:31Z incident + fix: a transient co-tenant VRAM squeeze broke the SYCL pp-buffer
