@@ -1,0 +1,15 @@
+2026-12-09T22:41:41Z === WI-0 census start ===
+2026-12-09T22:41:47Z sha_probe[pre]: 5.12s
+2026-12-09T22:41:47Z == arm mtp-on start (args: --spec-type draft-mtp --spec-draft-n-max 2) ==
+2026-12-09T22:41:47Z arm mtp-on: pid=224988, waiting health (bounded 420s)…
+2026-12-09T22:42:14Z arm mtp-on: healthy — one bounded generation (n_predict=16 temp0 seed1234 cache_prompt=false)
+2026-12-09T22:42:16Z arm mtp-on: generation rc=0 (body bytes: 1821)
+2026-12-09T22:42:22Z arm mtp-on: done (log 21903403 bytes, stray servers: 0)
+2026-12-09T22:42:27Z sha_probe[mid]: 5.11s
+2026-12-09T22:42:27Z == arm mtp-off start (args: ) ==
+2026-12-09T22:42:27Z arm mtp-off: pid=225287, waiting health (bounded 420s)…
+2026-12-09T22:42:53Z arm mtp-off: healthy — one bounded generation (n_predict=16 temp0 seed1234 cache_prompt=false)
+2026-12-09T22:42:55Z arm mtp-off: generation rc=0 (body bytes: 1774)
+2026-12-09T22:43:00Z arm mtp-off: done (log 14786837 bytes, stray servers: 0)
+2026-12-09T22:43:06Z sha_probe[post]: 5.11s
+2026-12-09T22:43:06Z === WI-0 census COMPLETE ===

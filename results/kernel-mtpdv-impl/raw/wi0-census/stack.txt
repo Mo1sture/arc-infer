@@ -1,0 +1,8 @@
+host=ubuntuai date=2026-12-09T22:41:41Z
+tree=~/llama.cpp_mainline pin=b12992-7-g3f185857e head=3f185857e
+kernel=7.0.0-48-generic
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+llama-bench sha=52d955d26c0418cd server sha=ee3cc12620d96091
+libggml-sycl.so.1.2.0 sha=8ad47a341e8a8606
+env-defaults: GGML_SYCL_MMID_SCHED=DEVICE(on) GGML_SYCL_XMX_GATHER_TYPES=default (source-verified ggml-sycl.cpp:124-126)
+vehicle: llama-server (llama-bench carries no --spec-type in this tree — recorded deviation)

@@ -1,0 +1,86 @@
+== wi0/server-mtp-on.log: 59 graph dump(s) ==
+  MUL_MAT_ID nodes total: 2985; splits/dump: min=2 max=22
+  per-role batch-size histogram (role, B) -> count:
+    ffn_moe_down         B=1.0  x622
+    ffn_moe_down         B=2.0  x40
+    ffn_moe_down         B=3.0  x50
+    ffn_moe_down         B=4.0  x41
+    ffn_moe_down         B=512.0  x242
+    ffn_moe_gate         B=1.0  x622
+    ffn_moe_gate         B=2.0  x40
+    ffn_moe_gate         B=3.0  x50
+    ffn_moe_gate         B=4.0  x41
+    ffn_moe_gate         B=512.0  x242
+    ffn_moe_up           B=1.0  x622
+    ffn_moe_up           B=2.0  x40
+    ffn_moe_up           B=3.0  x50
+    ffn_moe_up           B=4.0  x41
+    ffn_moe_up           B=512.0  x242
+  backend purity: 195 NON-SYCL0 ASSIGNMENTS
+    split: dump=0 node=0 GET_ROWS node_0 -> CPU
+    split: dump=0 node=2 GET_ROWS model.input_embed -> CPU
+    split: dump=0 node=3 GET_ROWS node_3 -> CPU
+    split: dump=0 node=638 TOP_K_MASK indexer_sel-3 -> CPU
+    split: dump=0 node=1267 TOP_K_MASK indexer_sel-7 -> CPU
+    split: dump=0 node=1896 TOP_K_MASK indexer_sel-11 -> CPU
+    split: dump=0 node=2525 TOP_K_MASK indexer_sel-15 -> CPU
+    split: dump=0 node=3154 TOP_K_MASK indexer_sel-19 -> CPU
+    split: dump=0 node=3783 TOP_K_MASK indexer_sel-23 -> CPU
+    split: dump=0 node=4412 TOP_K_MASK indexer_sel-27 -> CPU
+  -- evidence: dump #5 B>1 MUL_MAT_ID lines (first 6):
+    0.01.081.781 D node #154 (MUL_MAT_ID):       ffn_moe_gate-0 (   8M) [SYCL0         ] use=1,c=1:0.01.081.781 D  blk.0.ffn_gate_exps. (  66M) [SYCL0         ]0.01.081.782 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.081.782 D        f
+    0.01.081.783 D node #155 (MUL_MAT_ID):         ffn_moe_up-0 (   8M) [SYCL0         ] use=1,c=1:0.01.081.783 D  blk.0.ffn_up_exps.we (  66M) [SYCL0         ]0.01.081.783 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.081.784 D        f
+    0.01.081.786 D node #157 (MUL_MAT_ID):       ffn_moe_down-0 (  32M) [SYCL0         ] use=1,c=1:0.01.081.786 D  blk.0.ffn_down_exps. (  74M) [SYCL0         ]0.01.081.786 D      ffn_moe_swiglu-0 (   8M) [SYCL0         ]0.01.081.786 D        f
+    0.01.082.934 D node #387 (MUL_MAT_ID):       ffn_moe_gate-1 (   8M) [SYCL0         ] use=1,c=1:0.01.082.935 D  blk.1.ffn_gate_exps. (  66M) [SYCL0         ]0.01.082.935 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.082.935 D        f
+    0.01.082.936 D node #388 (MUL_MAT_ID):         ffn_moe_up-1 (   8M) [SYCL0         ] use=1,c=1:0.01.082.936 D  blk.1.ffn_up_exps.we (  66M) [SYCL0         ]0.01.082.937 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.082.937 D        f
+    0.01.082.939 D node #390 (MUL_MAT_ID):       ffn_moe_down-1 (  32M) [SYCL0         ] use=1,c=1:0.01.082.939 D  blk.1.ffn_down_exps. (  74M) [SYCL0         ]0.01.082.939 D      ffn_moe_swiglu-1 (   8M) [SYCL0         ]0.01.082.940 D        f
+  -- evidence: dump #7 B>1 MUL_MAT_ID lines (first 6):
+    0.01.286.725 D node #154 (MUL_MAT_ID):       ffn_moe_gate-0 (   8M) [SYCL0         ] use=1,c=1:0.01.286.726 D  blk.0.ffn_gate_exps. (  66M) [SYCL0         ]0.01.286.726 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.286.726 D        f
+    0.01.286.727 D node #155 (MUL_MAT_ID):         ffn_moe_up-0 (   8M) [SYCL0         ] use=1,c=1:0.01.286.727 D  blk.0.ffn_up_exps.we (  66M) [SYCL0         ]0.01.286.728 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.286.728 D        f
+    0.01.286.730 D node #157 (MUL_MAT_ID):       ffn_moe_down-0 (  32M) [SYCL0         ] use=1,c=1:0.01.286.730 D  blk.0.ffn_down_exps. (  74M) [SYCL0         ]0.01.286.730 D      ffn_moe_swiglu-0 (   8M) [SYCL0         ]0.01.286.731 D        f
+    0.01.290.138 D node #387 (MUL_MAT_ID):       ffn_moe_gate-1 (   8M) [SYCL0         ] use=1,c=1:0.01.290.138 D  blk.1.ffn_gate_exps. (  66M) [SYCL0         ]0.01.290.138 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.290.139 D        f
+    0.01.290.140 D node #388 (MUL_MAT_ID):         ffn_moe_up-1 (   8M) [SYCL0         ] use=1,c=1:0.01.290.140 D  blk.1.ffn_up_exps.we (  66M) [SYCL0         ]0.01.290.140 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.290.141 D        f
+    0.01.290.143 D node #390 (MUL_MAT_ID):       ffn_moe_down-1 (  32M) [SYCL0         ] use=1,c=1:0.01.290.143 D  blk.1.ffn_down_exps. (  74M) [SYCL0         ]0.01.290.143 D      ffn_moe_swiglu-1 (   8M) [SYCL0         ]0.01.290.144 D        f
+== wi0/server-mtp-off.log: 20 graph dump(s) ==
+  MUL_MAT_ID nodes total: 2400; splits/dump: min=2 max=22
+  per-role batch-size histogram (role, B) -> count:
+    ffn_moe_down         B=0.0  x1
+    ffn_moe_down         B=1.0  x565
+    ffn_moe_down         B=2.0  x39
+    ffn_moe_down         B=4.0  x39
+    ffn_moe_down         B=512.0  x156
+    ffn_moe_gate         B=0.0  x1
+    ffn_moe_gate         B=1.0  x565
+    ffn_moe_gate         B=2.0  x39
+    ffn_moe_gate         B=4.0  x39
+    ffn_moe_gate         B=512.0  x156
+    ffn_moe_up           B=0.0  x1
+    ffn_moe_up           B=1.0  x565
+    ffn_moe_up           B=2.0  x39
+    ffn_moe_up           B=4.0  x39
+    ffn_moe_up           B=512.0  x156
+  backend purity: 140 NON-SYCL0 ASSIGNMENTS
+    split: dump=0 node=0 GET_ROWS node_0 -> CPU
+    split: dump=0 node=2 GET_ROWS model.input_embed -> CPU
+    split: dump=0 node=3 GET_ROWS node_3 -> CPU
+    split: dump=0 node=499 TOP_K_MASK indexer_sel-3 -> CPU
+    split: dump=0 node=993 TOP_K_MASK indexer_sel-7 -> CPU
+    split: dump=0 node=1487 TOP_K_MASK indexer_sel-11 -> CPU
+    split: dump=0 node=1981 TOP_K_MASK indexer_sel-15 -> CPU
+    split: dump=0 node=2475 TOP_K_MASK indexer_sel-19 -> CPU
+    split: dump=0 node=2969 TOP_K_MASK indexer_sel-23 -> CPU
+    split: dump=0 node=3463 TOP_K_MASK indexer_sel-27 -> CPU
+  -- evidence: dump #5 B>1 MUL_MAT_ID lines (first 6):
+    0.01.001.287 D node #108 (MUL_MAT_ID):       ffn_moe_gate-0 (   8M) [SYCL0         ] use=1,c=1:0.01.001.288 D  blk.0.ffn_gate_exps. (  66M) [SYCL0         ]0.01.001.288 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.001.288 D        f
+    0.01.001.289 D node #109 (MUL_MAT_ID):         ffn_moe_up-0 (   8M) [SYCL0         ] use=1,c=1:0.01.001.290 D  blk.0.ffn_up_exps.we (  66M) [SYCL0         ]0.01.001.290 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.001.290 D        f
+    0.01.001.292 D node #111 (MUL_MAT_ID):       ffn_moe_down-0 (  32M) [SYCL0         ] use=1,c=1:0.01.001.293 D  blk.0.ffn_down_exps. (  74M) [SYCL0         ]0.01.001.293 D      ffn_moe_swiglu-0 (   8M) [SYCL0         ]0.01.001.293 D        f
+    0.01.005.256 D node #293 (MUL_MAT_ID):       ffn_moe_gate-1 (   8M) [SYCL0         ] use=1,c=1:0.01.005.256 D  blk.1.ffn_gate_exps. (  66M) [SYCL0         ]0.01.005.256 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.005.257 D        f
+    0.01.005.257 D node #294 (MUL_MAT_ID):         ffn_moe_up-1 (   8M) [SYCL0         ] use=1,c=1:0.01.005.258 D  blk.1.ffn_up_exps.we (  66M) [SYCL0         ]0.01.005.258 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.005.259 D        f
+    0.01.005.261 D node #296 (MUL_MAT_ID):       ffn_moe_down-1 (  32M) [SYCL0         ] use=1,c=1:0.01.005.261 D  blk.1.ffn_down_exps. (  74M) [SYCL0         ]0.01.005.261 D      ffn_moe_swiglu-1 (   8M) [SYCL0         ]0.01.005.262 D        f
+  -- evidence: dump #7 B>1 MUL_MAT_ID lines (first 6):
+    0.01.186.194 D node #108 (MUL_MAT_ID):       ffn_moe_gate-0 (   8M) [SYCL0         ] use=1,c=1:0.01.186.195 D  blk.0.ffn_gate_exps. (  66M) [SYCL0         ]0.01.186.195 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.186.195 D        f
+    0.01.186.196 D node #109 (MUL_MAT_ID):         ffn_moe_up-0 (   8M) [SYCL0         ] use=1,c=1:0.01.186.196 D  blk.0.ffn_up_exps.we (  66M) [SYCL0         ]0.01.186.197 D  hc_mixed-0 (reshaped (   4M) [SYCL0         ]0.01.186.197 D        f
+    0.01.186.199 D node #111 (MUL_MAT_ID):       ffn_moe_down-0 (  32M) [SYCL0         ] use=1,c=1:0.01.186.200 D  blk.0.ffn_down_exps. (  74M) [SYCL0         ]0.01.186.200 D      ffn_moe_swiglu-0 (   8M) [SYCL0         ]0.01.186.201 D        f
+    0.01.187.735 D node #293 (MUL_MAT_ID):       ffn_moe_gate-1 (   8M) [SYCL0         ] use=1,c=1:0.01.187.736 D  blk.1.ffn_gate_exps. (  66M) [SYCL0         ]0.01.187.736 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.187.737 D        f
+    0.01.187.738 D node #294 (MUL_MAT_ID):         ffn_moe_up-1 (   8M) [SYCL0         ] use=1,c=1:0.01.187.738 D  blk.1.ffn_up_exps.we (  66M) [SYCL0         ]0.01.187.739 D  hc_mixed-1 (reshaped (   4M) [SYCL0         ]0.01.187.739 D        f
+    0.01.187.742 D node #296 (MUL_MAT_ID):       ffn_moe_down-1 (  32M) [SYCL0         ] use=1,c=1:0.01.187.742 D  blk.1.ffn_down_exps. (  74M) [SYCL0         ]0.01.187.743 D      ffn_moe_swiglu-1 (   8M) [SYCL0         ]0.01.187.743 D        f

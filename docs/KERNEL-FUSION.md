@@ -487,3 +487,46 @@ framing:
   legitimate verdict per the honesty clause; **F-EP2 (different-arithmetic
   dot, lab ceiling +63.6-67.3% = 63-97% roof) is the recorded upside
   bound**. Expert-path backlog item 2: CLOSED-integrated.
+
+## 13. Status append (2026-12-10, MTP fused draft-verify — item 3)
+
+Full record: `results/kernel-mtpdv-impl/README.md` (evidence index §9).
+Summary for the fusion thread:
+
+- **What landed**: the fused batched expert-read for the B>1 MTP verify
+  batch, selected inside `ggml_sycl_mul_mat_id` (no new GGML_OP — the
+  census proved the expert path split-free at B>1, WI-0 §2). F-EP1-synced
+  arithmetic (int-accum v3; the ksigns-parity == iq_sign_bits fold verified
+  against ggml-common.h:509-527 — value-identical to the landed dots),
+  device-side stable grouping (single-WI counting sort; -1 ids → sentinel
+  zero-fill), zero host syncs, eligibility-gated + `GGML_SYCL_MTP_DV`
+  toggle. The B=8 IQ2_XXS local-memory wall class is sidestepped by the
+  int form (no w[32]/xptr[B] materialization — record §4.1); the lab's
+  smem-staging A/B (WI-1) measured the fp-path wall that motivated it.
+- **The production-layout discovery** (probe3 — the run's most reusable
+  finding): production verify nodes differ from the design's RE assumption
+  — gate/up src1 [K,1,B] broadcast BUT ids a STRIDED view (topk transpose);
+  down src1 [K, n_expert_used, B] PER-SLOT activations (the
+  weight_before_ffn graph path). Kernel v2 handles both layouts; the
+  eligibility debug probe (`GGML_SYCL_MTP_DV_DEBUG`) that found it is kept
+  as a diagnostic. The reorder-bail hypothesis was tested and dead (IQ2 is
+  never reordered — ggml-sycl.cpp:5120-5144).
+- **Verdict (verdict-grade, quiet window)**: leg 1 fused-vs-stock **+4.1%**
+  (VERDICT-GRADE; direction robust; conservative read +1.7..+4.1%) +
+  tok/J MTP path 1.44→1.60 (+10.6%); leg 2 fused-vs-nomtp **-4.4%** — MTP
+  speculation is net-negative vs no-MTP on t/s for this workload even with
+  the kernel (the serving-level MTP value question is the parent/serve-doc
+  decision). Overlap realized **1.43-1.45×** — the design's value-model
+  correction confirmed by measurement: the prize is the overhead delta at
+  partial overlap, not the 4.73×/token full-overlap ceiling. V-D
+  output-preservation hypothesis verification: DIFFER at char 143 —
+  batched-verify fp association is not bitwise (the same sensitivity any
+  batched spec-decoding implementation has); recorded either way per the
+  honesty clause. Sub-expectation-class verdict recorded.
+- **Correctness posture**: G6 kernel-vs-kernel 400/400 (worst 3.4e-05, both
+  ids layouts) + TBO filtered pre/post STATUS-IDENTICAL + PPL 1.1022 vs ref
+  1.1030 + fused-vs-CPU 6.2-6.6e-05/token; the strict G1 1e-8 op-level gate
+  did not complete a full clean run (a harness-flow device-lost — the
+  production interleave is verified clean: probe4 210 selections,
+  server-alive); the MTP-off contract holds (PPL + TBO + the B=1 path
+  untouched: the branch sits after the MMVQ block, B>1-only).

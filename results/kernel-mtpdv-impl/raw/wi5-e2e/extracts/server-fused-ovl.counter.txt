@@ -1,0 +1,4 @@
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=31632 distinct=21877 realized=1.446x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=31656 distinct=21891 realized=1.446x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=31680 distinct=21905 realized=1.446x
+0.29.909.672 I slot print_timing: id  0 | task 0 | draft acceptance = 0.65385 (   17 accepted /    26 generated), mean len =  2.31
