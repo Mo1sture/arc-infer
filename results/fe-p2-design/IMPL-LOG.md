@@ -260,3 +260,38 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   controls>=15 t/s + drift<=10% => VERDICT-GRADE, tok/J per the energy
   convention, rc=2 DEFERRED valid; gate logic dry-run-verified against
   synthetic real-format logs).
+
+### S1 chain run-1 results + D9 (MTP-DV gate redesign) — 2026-12-10 ~23:2xZ
+
+- **S3 BITWISE 3-way: PASS** — 80/80 files: `pre_mmvq == post_fep2on ==
+  post_fep2off` sha256-identical (the production codebook dot is bitwise-exact
+  vs the scalar chains it replaces, BOTH knob states; the core S1 contract).
+- **D9 (measured, mid-lane, before any verdict use)**: the MTP-DV **B>1 fused
+  path is intrinsically run-to-run non-deterministic** — 240-320 of 400 dump
+  files differ between ANY two runs of the SAME binary (pre-patch ctrl 320/400;
+  post-patch orig-vs-r2 240/400, r2-vs-r3 296/400; fp accumulation order). The
+  pre==post cross-run bitwise gate was therefore ILL-DEFINED (it would fail
+  pre-vs-pre too). Evidence preserved in `~/arc-infer-fep2/dumps-determinism/`
+  (1600 files, 4 run-prefixes).
+- **Device-lost (environmental, patch-independent)**: the G1 check-inclusive
+  default path faults with UR_RESULT_ERROR_DEVICE_LOST (rc=134; dmesg: xe
+  Tile0 GT0 fault + timed-out job in test_mtp_dv_fus + GPU coredump) — measured
+  **4/4 identical failures on BOTH the post-patch lib AND the pre-patch ctrl
+  lib** (plus the 22:23Z pre-patch --stats-verbose occurrence) => the
+  item-3-documented, parent-reproduced class, NOT a patch effect. The
+  `--no-check --sycl-only` fused path runs 400+ instances clean (pre-dumps,
+  post-dumps, determinism runs, selection probe — all rc=0). Device recovered
+  every time (TRIVIAL_KERNEL_OK preflight; no pci recovery needed).
+- **S4 gate redesign (committed before chain run-2)**: 4a-0 SELECTION PROOF
+  (hard: `[mtp-dv] node` lines >= 1 — measured **402 lines** post-patch,
+  B=2/3/4 realized 1.000-1.385x) + 4a G1 in-process gate device-lost-tolerant
+  (retry x2; device-lost => WARN+CONTINUE; explicit FAIL/non-device-lost =>
+  abort) + 4b dump comparison noise-floor-calibrated (band 240-320/400
+  measured same-day; >360/400 => investigate). The sync claim then carries on:
+  selection proof + **S3 transitivity** (the sync uses the SAME shared helpers
+  `fep2_spread4`/`fep2_dot4_packed` as the B=1 dot that S3 verified bitwise
+  == pre-patch — single source of truth, design §4.4.1) + the 4b band. G1
+  semantic gate (NMSE<=1e-08) recorded BLOCKED-environmental; retry on a later
+  pass when the check path is stable.
+- Chain run-2 relaunched (fresh log; run-1 archived `verify-chain-run1.log`):
+  S1-S4 re-run + S5 TBO post + S6 PPL pending.
