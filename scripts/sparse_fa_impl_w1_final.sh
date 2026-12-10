@@ -111,7 +111,11 @@ wait_health() {
 }
 
 start_server() { # <gate:0|1> <debug:0|1> <ctx> <logfile>
-    local g="$1" dbg="$2" ctx="$3" lg="$4" c=$((ctx + 256))
+    local g="$1" dbg="$2" ctx="$3" lg="$4"
+    # NB: separate local statement — `$((ctx + 256))` in the SAME local line as
+    # `ctx="$3"` expands BEFORE the assignment runs (unbound variable under
+    # set -u — the 2026-12-10 stage-B crash, the mtpdv warmup lesson's class).
+    local c=$((ctx + 256))
     GGML_SYCL_SPARSE_FA=$g GGML_SYCL_SPARSE_FA_DEBUG=$dbg "$BIN/llama-server" \
         -m "$MODEL" -ngl 99 -fa on -c "$c" --port "$PORT" --host 127.0.0.1 --no-webui \
         > "$lg" 2>&1 < /dev/null &

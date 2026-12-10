@@ -98,7 +98,6 @@ static void top_k_mask_launch(
         const tkm_layout L,
         queue_ptr stream) {
 
-    constexpr size_t TS = sizeof(CT);
     constexpr uint64_t NEG_INF = (uint64_t) tkmt<CT>::neg_inf;
 
     // ---- phase 1: fill every dst row with the -inf bit pattern -------------

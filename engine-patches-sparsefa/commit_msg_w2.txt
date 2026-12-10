@@ -1,0 +1,33 @@
+ggml-sycl: GGML_OP_TOP_K_MASK SYCL kernel (backlog item 4 / W2)
+
+The QSA keep-list builder: a backend-only patch completing the fused
+emission path the tree already carries (op enum + CPU reference +
+qwen4exp fused emission + resolve_fused_ops probe all pre-exist; only the
+SYCL kernel was missing — so the probe disabled the fused emission at ctx
+init and production fell back to a ~22-node/layer device mask chain,
+~220 nodes/token; census: production decode 3184/3424 nodes vs the 2964
+probe graph). Semantics = ggml_compute_forward_top_k_mask
+(ggml-cpu/ops.cpp) EXACTLY, transcribed as raw-bit data movement (the
+output is discrete: mask-value bits / -inf bits — F16 0xFC00 / F32
+0xFF800000) => bit-exact parity with the CPU golden is the gate class (no
+fp tolerance — the FMA-contraction lesson does not apply to data
+movement).
+
+- top-k-mask.{hpp,cpp}: two ordered launches (fill -inf across the dst
+  rows; scatter keeps — one thread per (row, selection) carrying the
+  reference's range / score-liveness / blocks / extra gates; duplicate
+  writes are same-value idempotent). WG-padded nd_range + gid guards (LZ
+  uniform-WG class); USM-only pointers; POD layout captured by value (no
+  host-struct derefs in-kernel); no host syncs (graph-capture safe).
+- ggml-sycl.cpp: supports_op + dispatch cases next to GGML_OP_TOP_K, plus
+  the GGML_SYCL_TOP_K_MASK env knob (default 1; =0 => unsupported => the
+  probe disables the fused emission => the pre-W2 fallback chain — a
+  same-binary A/B control, the GGML_ROUTER_FUSED / GGML_SYCL_MTP_DV
+  pattern).
+- Op-level gate: test_top_k_mask.cpp (repo engine-patches-sparsefa/) —
+  bit-level golden (CPU reference + the sparse_fa_mask_semantics.py T1/T2
+  fixtures), 74 cases: n_kv {512, 8192, 143360} x {F16, F32} x T=1 plus
+  T=4 broadcast-mask; EXACT byte equality; --cpu-only cross-checks the
+  golden against the in-tree CPU reference.
+
+Record: results/kernel-sparsefa-impl/ (arc-infer repo).
