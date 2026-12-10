@@ -1,0 +1,147 @@
+{
+  "input": "~/models/converter/t2/split",
+  "type_table": {
+    "path": "tools/data/ggml_type_sizes.json",
+    "provenance": {
+      "derived_from": "C probe (ggml_blck_size/ggml_type_size/ggml_is_quantized/ggml_type_name) compiled against pinned headers and linked to host build-sycl/bin/libggml-base.so.1.2.0; run on host gpu-host",
+      "pin": "llama.cpp b12992-1-g0570c9701 (git 0570c9701, commit date 2026-12-04), host ~/llama.cpp_mainline",
+      "enum_source": "ggml/include/ggml.h enum ggml_type; gguf_name column cross-checked against scripts/gguf_model_info.py TYPES map (verified identical 2026-12-08)",
+      "derived_date": "2026-12-08",
+      "row_size_formula": "ggml_row_size (ggml.c:1360-1365): type_size * ne / blck_size (ne expected block-multiple); GGUF files store tensors 32-byte aligned (GGUF spec / GGUF_DEFAULT_ALIGNMENT)",
+      "warning": "ggml type IDs drift across llama.cpp versions (removed types leave holes; IQ range renumbered historically) \u2014 NEVER treat this map as version-independent truth; re-derive from the pinned tree's ggml.h + ggml.c (probe pattern: kernel work, type_probe.c) before trusting. Consumers must skip size checks for types absent here."
+    }
+  },
+  "summary": {
+    "pass": 19,
+    "warn": 0,
+    "fail": 0,
+    "info": 0,
+    "valid": true
+  },
+  "sets": [
+    {
+      "label": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-*-of-00002",
+      "kind": "split",
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf"
+      ],
+      "results": [
+        {
+          "sev": "PASS",
+          "cid": "C1",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "magic=GGUF version=3"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C1",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "magic=GGUF version=3"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C3",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "split.count type=UINT16(2) value=2"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C3",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "split.no type=UINT16(2) value=0"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C3",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "split.tensors.count type=INT32(5) value=912"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C3",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "split.count type=UINT16(2) value=2"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C3",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "split.no type=UINT16(2) value=1"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C3",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "split.tensors.count type=INT32(5) value=912"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C4",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-*-of-00002",
+          "msg": "split set complete: 2 parts, split.no=[0, 1], filenames aligned"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C5",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-*-of-00002",
+          "msg": "split.tensors.count=912 == sum of parts (912)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C6",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "first offset == 0 (911 tensors)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C6",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "offsets monotonic (file order == offset order)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C7",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "info_end=11006741 data_start(align32)=11006752 (padding 11 B < 32)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C8",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+          "msg": "tensor data contained in data section (last end 11002899968 <= 11002899968)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C6",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "first offset == 0 (1 tensors)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C6",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "offsets monotonic (file order == offset order)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C7",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "info_end=173 data_start(align32)=192 (padding 19 B < 32)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C8",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+          "msg": "tensor data contained in data section (last end 11520258048 <= 11520258048)"
+        },
+        {
+          "sev": "PASS",
+          "cid": "C11",
+          "scope": "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-*-of-00002",
+          "msg": "PLE isolated: exactly one per_layer_token_embd.weight in PLE-only part Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf (is_ple_only path eligible)"
+        }
+      ]
+    }
+  ]
+}

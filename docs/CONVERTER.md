@@ -202,3 +202,34 @@ HF safetensors ──► [S1 ingest+map] ──► [S2 quantize/select] ──�
    is loader-legal (llama-model-loader.cpp:707-731) but not yet a validated
    topology in the gate's fixture set (INFO-level handling exists; add a
    fixture case when a real artifact uses it).
+
+## 6. Follow-up executed — quality-axis T2: the imatrix route (D3/D6), 2026-12-10
+
+The tier-1 record's D3/D6 follow-up (close or honestly quantify the +12.2% PPL delta
+between the converter-produced IQ2-family tier and the official UD artifact) was executed
+on branch converter/quality-axis-imatrix: full single Q8_0 re-conversion (the --no-ple body
+form is not inference-loader-loadable — the D3 probe failure class), D6-corpus imatrix on
+CPU only (-ngl 0, zero GPU contention; **corpus fact correction: the staged bundle
+tokenizes to 83×2048 windows ≈170k tokens — D6's ~57/~118k figure was a byte-count
+estimate**), parity requant with --imatrix, val_split_ple split, S4 gates, S5 PPL vs
+same-window UD control under the tier-1-pinned protocol.
+
+**Result (honest, scoped)**: the delta did NOT close at the coverage actually achieved —
+T2 1.2448±0.04997 vs same-window UD 1.1039±0.02462 = **+12.76%** (prior +12.2%; T2 mean
+0.56% worse than tier-1) — but the imatrix **halved the cross-chunk spread (0.087→0.040)**:
+a uniformity improvement without mean improvement. Coverage at measurement: 10 imatrix
+chunks (20,480 tokens ≈ 12.3% of corpus) after a pre-registered stop rule (spin-class
+pathology at a second corpus position; per-thread CPU-delta sampling as the discriminator).
+**Load-bearing lesson for future imatrix runs**: llama-quantize's very-low-bit guard makes
+imatrix coverage a VALIDITY floor, not just a quality knob — 10 chunks proved below the
+routing-coverage floor for the rarest expert set (blk.40 never routed → guard bail →
+Q2_K-exempt override deviation recorded). Gates improved on tier-1: gate#2 FAST-VERIFIED
+the 120 IQ2-family expert tensors against the UD optime rate rows (tier-1: UNMEASURED).
+PLE decomposition: the split's part-2 was byte-identical to tier-1's (deterministic
+IQ4_NL requant path) → the delta is entirely body-attributable. Tooling lessons: staged
+tool copies need their data/ siblings staged (two gate verdicts were artifacts of missing
+tables until fixed); a sha256 window probe must hash a REAL 1GB file (/dev/zero = infinite);
+harness stamp pin-labels must be verified against the actual binary tree (one run stamped a
+foreign checkout's describe). Full stamped record, incident log, disk ledger, raw evidence,
+and follow-up paths (watched-continuation-walk to 37-55%+, corpus expansion, UD-exact
+type-file, direct-conversion D3 alternative): **results/converter-quality-axis/README.md**.

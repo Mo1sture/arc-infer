@@ -1,0 +1,8 @@
+[2026-12-10T18:44:28Z] tail start (FULL_CHUNKS=-1)
+[2026-12-10T18:44:28Z] PROBE_FAIL_OK=1 — proceeding past probe fail marker (probe hard-stopped 2026-12-10T10:25:04Z at pass-1 77min; recorded in README)
+[2026-12-10T18:44:28Z] probe done; rate line: 
+[2026-12-10T18:44:28Z] imatrix full: already done — skip
+[2026-12-10T18:44:28Z] imatrix full done: 389436512 B df=88G
+[2026-12-10T18:44:28Z] quantize chain: already done — skip
+./run_s5_t2.sh: line 52: 821743 Killed                     timeout 1800 "$BIN/llama-cli" -m "$T2_PART1" -ngl 0 -p "The quick brown fox" -n 2 --no-warmup -fa off > "$S5/load_test.log" 2>&1
+[2026-12-10T19:17:30Z] tail stop: s5 failed (s5/s5.log)

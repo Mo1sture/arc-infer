@@ -1,0 +1,18 @@
+[2026-12-10T18:29:21Z] S5 start (CPU-only: load + PPL t2/ud + compare)
+[2026-12-10T18:29:31Z] health probe real=8.13s -> window_class=contended (informational: CPU arms are window-robust; PPL is deterministic compute)
+[2026-12-10T18:29:31Z] fixture sha OK (bb6b535765436542b802ae501e29e06cbfc4272fd8fabe8d7b6734daa55c88c5)
+[2026-12-10T18:29:31Z] L: load test (llama-cli -ngl 0, 2-token gen, part-1 of the T2 pair)
+[2026-12-10T18:31:47Z] L rc=0
+[2026-12-10T18:31:47Z] P:t2 harness ppl arm (label=t2-iq2xxs-imatrix)
+RUN: ~/llama.cpp_stockpin/build-sycl/bin/llama-perplexity -m ~/models/converter/t2/split/Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf -f ~/models/converter/ppl_sample.txt -c 512 -b 512 --chunks 2 --ppl-output-type 0 --no-warmup -ngl 0 -ot per_layer_token_embd=CPU -fa off
+wrote ~/models/converter/t2/s5/ppl_t2.json
+wrote ~/models/converter/t2/s5/ppl_t2.md
+[2026-12-10T18:32:11Z] P:t2 rc=0
+[2026-12-10T18:32:11Z] P:ud harness ppl arm (label=ud-reference-control)
+RUN: ~/llama.cpp_stockpin/build-sycl/bin/llama-perplexity -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -f ~/models/converter/ppl_sample.txt -c 512 -b 512 --chunks 2 --ppl-output-type 0 --no-warmup -ngl 0 -ot per_layer_token_embd=CPU -fa off
+wrote ~/models/converter/t2/s5/ppl_ud.json
+wrote ~/models/converter/t2/s5/ppl_ud.md
+[2026-12-10T18:32:44Z] P:ud rc=0
+wrote ~/models/converter/t2/s5/compare_t2_vs_ud.json
+[2026-12-10T18:32:46Z] C rc=0
+[2026-12-10T18:32:47Z] S5 summary validation FAILED (OK=0) — see summary.txt
