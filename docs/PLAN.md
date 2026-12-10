@@ -965,3 +965,23 @@ in-repo.
   verdict-grade) → S3/S4 (conditional, separate PRs) in the record §8;
   implementation child dispatch-ready. Decision-log entry appended per the
   append-only rule (keep-both-chronological on rebase).
+- **2026-12-10 (user interview) — FIVE decision points RATIFIED** (clarify
+  form, answers verbatim; context = morning brief 72cae2c + 16:05Z addendum
+  82e8bba): (1) **Exit-anchor: KEEP CHASING** — record the BELOW-50 composite
+  verdict (44.43 t/s, PR #61), ship the next kernel project (F-EP2-impl),
+  then re-take the anchor question; the ~85 t/s 2× anchor is neither lowered
+  nor abandoned now. (2) **MTP posture: OFF by default** — throughput serving
+  ships MTP-off (only determinism-stable cell, SERVING.md §6.1; composite
+  legB −4.7%/−11.5% verdict-grade); MTP-on retained as opt-in latency mode
+  (~47 t/s @ 0.78 acceptance); the queued posture memo becomes confirmatory.
+  (3) **Quality axis: PARTIAL-coverage artifact ACCEPTED** — the 12.3%-coverage
+  imatrix (band(3) STOP-AND-USE-PARTIAL at the clamp floor) is the honest
+  corpus-limited record; checkpoint retry (resume lever source-verified) stays
+  pre-approved as a later option if stronger evidence is wanted. (4) **Q1 disk
+  lever: RATIFIED** (parent + user) — child's regenerable VAL-split-duplicate
+  deletion (79c1f97, df 24→74G) stands. (5) **Upstream bf16-GEMV filing: user
+  drops a fresh GitHub PAT into a persistent path on the host machine** (suggested
+  ~/.config/github_token — never chat) → on their notice, file from
+  docs/UPSTREAM-BF16-GEMV-GATE.md. Queue consequences: F-EP2-impl dispatch
+  unchanged (holds until imatrix lane lands); imatrix lane completes with
+  corpus-limited scope as planned; MTP-posture memo records ratification.
