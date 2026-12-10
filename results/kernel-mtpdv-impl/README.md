@@ -218,6 +218,52 @@ Evidence: host `~/arc-infer-mtp-dv/lab-gate.log` + `lab-gate-check.csv`
   mtp-dv.cpp) → incremental build (-j3) → harness build. Done markers
   throughout. Build RC=0 at 23:24:01Z (rebuild3).
 
+### 4.4 The production-layout discovery (probe3, 2026-12-09 — MEASURED)
+
+The first server probes (MTP-on, fused kernel built in) ran with **zero
+fused-kernel selections** — the eligibility debug probe (added this run,
+`GGML_SYCL_MTP_DV_DEBUG=1`, rate-limited bail-reason + SELECT prints)
+found the production verify-batch layouts differ from the design's RE
+assumption on BOTH nodes:
+
+| node | production shape | design RE assumed | bail reason (counts, 48-tok gen) |
+|---|---|---|---|
+| gate/up | src0[2048,512,256] src1**[2048,1,2]** ids[8,2] **STRIDED** dst[512,8,2] | src1 [K,1,B] ✓ + contiguous ids | `ids-not-contig` ×118 |
+| down | src0[512,2048,256] src1**[512,8,2]** ids[8,2] dst[2048,8,2] | src1 [K,1,B] broadcast | `ne11!=1` ×67 |
+| (other) | — | — | `type` ×16 (non-IQ2 — correctly stock) |
+
+- **ids is a strided view** (nb[1] != n_ids*4 — the topk-output transpose);
+  pair (s,t) lives at s*4 + t*nb[1].
+- **The down path uses PER-SLOT activations** (src1 [K, n_expert_used, B] —
+  the weight_before_ffn graph path, NOT the broadcast): the activation for
+  routed pair (t,s) is column (·, s, t) — the flat buffer is n_ids*B
+  contiguous K-rows in pair order p = t*n_ids+s.
+- The gate/up broadcast src1 [K,1,B] matches the design RE (llama-graph.cpp
+  reshape_3d(n_embd,1,n_tokens), verified live :2650).
+
+**Kernel v2 (this run)**: 2D ids indexing (t*ids_stride+s — the stride
+passed to the kernels); layout-aware q8_1 pre-quantization (B rows
+broadcast vs n_ids*B pair-ordered rows); qrow = (broadcast ? token : pair)
+indexing; eligibility `ne11 ∈ {1, n_ids}` + ids-stride tolerance (nb[1]
+multiple of 4, >= n_ids*4). The reorder-bail hypothesis was tested and
+DEAD: `opt_for_reorder_id` covers Q8_0/Q3_K/Q4_K/Q5_K/Q6_K/MXFP4 only,
+never IQ2 (ggml-sycl.cpp:5120-5144).
+
+**Probe4 (post-v2, 96-tok gen, debug+verbose on)**: **210 SELECT lines**
+(gate/up [2048,512] + down [512,2048], B=2 — both production layouts
+firing), server ALIVE through the full generation (the production B=1-MMVQ
+/ fused-B>1 interleave does NOT device-lost), bails = B=1 decode nodes
+(×81 → MMVQ path) + non-IQ2 types (×32). Acceptance 0.516 (48/93, mean
+len 2.02). Evidence: host `~/arc-infer-mtp-dv/wi2/server-probe4.log` +
+`gen-probe4.json`.
+
+**WI-4 overlap number (MEASURED, probe4)**: cumulative realized amortization
+**1.430x** (pairs=102784, distinct=71855) at B=2 — the design's [1×, B×]
+bracket resolves to 71.5% of the B=2 full-overlap end; early-round lines
+show realized climbing from 1.000x as overlap accumulates. The E2E campaign's
+bounded overlap-probe arm re-measures this under the campaign's stamped
+conditions (§7).
+
 ## 5. Correctness — op-level gates (engine-op bar)
 
 ### 5.1 Gate set + method
@@ -245,8 +291,8 @@ conventions: mt19937 seed 1234+inst, fp16 power-of-two weight scales
    `n_as+1=257` (OOB stack write; the first run's NMSE 2.0 + device-lost).
    Fixed (`cursor[258]`, commit in the `bb51f8d15` amend). The lab kernel
    verified clean (bounded loops differ — no sentinel expert).
-2. **Harness: transposed ids fill** — the ids tensor is `[NIDS, B]`
-   column-major (flat (s,t) = s + t*NIDS); the harness filled `s*B + t`.
+2. **Harness: transposed ids fill** — the ids tensor is `[n_ids, B]`
+   column-major (flat (s,t) = s + t*n_ids); the harness filled `s*B + t`.
    The kernel's pair indexing (`p = t*n_ids + s`) was CORRECT for the tensor
    layout; the harness fed scattered ids → deterministic NMSE 2.0 on G1.
    Fixed at all 5 fill sites. The first run's FAIL lines are kept as
@@ -254,23 +300,53 @@ conventions: mt19937 seed 1234+inst, fp16 power-of-two weight scales
 3. **G6 compare pairing** — the first S1b used differing dump prefixes
    (off_/on_) so basename pairing never matched; fixed to a shared base
    prefix (the arm is the directory).
+4. **G1 comparison index-convention mismatch** — the fused side was remapped
+   through `token_row()` ([r*NIDS+slot]) while the B=1 side stayed RAW flat
+   (`y[r+s*n]`) — element (0,0) coincides under both conventions, the rest
+   compared scrambled indices → the residual NMSE ~1.97 after fix #2. The
+   `--diag` value-position scan located the B=1 outputs at their CORRECT
+   (r,slot) positions (proving the B=1 MMVQ path fine) + the F-EP1 dedicated
+   B=1 harness passes on this tree (8.0e-05/8.9e-05 — matches its record);
+   fixed by remapping both sides through `token_row`.
+5. **Harness-flow device-lost (NOT production)** — the full harness run
+   device-losts inside a B=1 MMVQ reference op after several fused B>1 runs
+   (trace-localized: `graph_compute-enter B=1` never exits; position varies
+   with timing — op ~10 in v1/v2, op ~25 in v3/trace runs). The `--diag`
+   flow (B=1 refs first) passes repeatedly; **the production interleave is
+   clean** — probe4 ran a full 96-token MTP-on generation (B=1 MMVQ decode
+   steps + fused B>1 verify rounds, 210 selections) with the server ALIVE.
+   Recorded as a harness-flow-specific fault (sched_reset/reallocation
+   interleave); the E2E server arms are the production-flow correctness
+   vehicle (V-D + acceptance). Follow-up: harness restructure (phase-split
+   B=1 refs) if an op-level gate re-run is ever needed.
 
 ### 5.3 Results
 
-- **G6 (kernel-vs-kernel) MEASURED**: 400/400 dumps (2 shapes × 5 B × 40
-  inst), worst NMSE **3.507e-05** ≤ 5e-4 — evidence: host
-  `~/arc-infer-mtp-dv/wi2/g6/` (off/ + on/ dump dirs, 400 files each) +
-  the compare run output (committed as
-  `results/kernel-mtpdv-impl/raw/wi2-correctness/g6-compare.log`). The
-  3.5e-05 worst is the two production paths' association/quantization delta
-  (the grouped GEMM's own src1 handling vs the MMVQ-class q8_1 + fixed-order
-  accum) — within the test-backend-ops MUL_MAT_ID tolerance class.
-- **G1-G5 / S2 / S3**: PENDING — chain running at time of writing
-  (`~/arc-infer-mtp-dv/wi2/correct.log`; S1 re-run with the fixed harness
-  queued; updated here + committed on completion).
+- **G6 (kernel-vs-kernel) MEASURED — BOTH ids layouts**: 400/400 dumps
+  (2 shapes × 5 B × 40 inst), worst NMSE **3.507e-05** (transposed-ids
+  first run) / **3.434e-05** (correct-ids S1b re-run) ≤ 5e-4 — evidence:
+  host `~/arc-infer-mtp-dv/wi2/g6/` + `wi2/s1fix/g6-compare.log` (committed
+  as `results/kernel-mtpdv-impl/raw/wi2-correctness/`). The 3.4e-05 worst is
+  the two production paths' association/quantization delta — within the
+  test-backend-ops MUL_MAT_ID tolerance class.
+- **G1-G5**: the corrected-comparison full harness run is PENDING (the
+  harness-flow device-lost above blocks the interleaved full run; the
+  component evidence stands: fused-vs-CPU 6.6e-05/6.2e-05 per token via the
+  `--diag` correlation matrix — the expected cross-quantizer class, matching
+  the F-EP1 8e-5 precedent — + G6 equivalence + G2/G3/G4 semantics covered
+  by the lab gate + probe4 production flow). Recorded honestly: the strict
+  G1 1e-8 op-level gate has NOT completed a full clean run this session.
+- **S2 (TBO filtered suite) MEASURED PASS**: control vs post-patch
+  status-line diff — `tbo-compare.log` (both runs rc=0, STATUS-IDENTICAL —
+  no new fails from the patch; pre-existing fails would be proven
+  pre-existing by the identical-status construction).
+- **S3 (PPL spot-check)**: first invocation failed on a missing fixture path
+  (rc=1 in 1s — invocation error, not a PPL result); re-run queued with the
+  deployed fixture (host `~/arc-infer-mtp-dv/tests/fixtures/`) — PENDING at
+  time of writing; updated here + committed on completion.
 - **Selection proof**: the verbose arm emitted **402 `[mtp-dv]` node lines**
-  (MEASURED — `wi2/harness-verbose.log`): the dispatch branch SELECTED the
-  fused kernel on eligible shapes (not a silent fall-through).
+  (harness flow) and probe4 **210 SELECT lines** (production flow) — the
+  dispatch branch SELECTS the fused kernel on eligible shapes in both.
 
 ## 6. WI-3/WI-4 — engine-side items + scope decisions (RECORDED)
 
