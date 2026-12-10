@@ -147,6 +147,15 @@ struct run_out {
     double compute_ms = 0.0;
 };
 
+// env-gated trace (GGML_MTPDV_TRACE=1): crash-localization checkpoints
+static int g_trace_n = 0;
+static inline void trace(const char * what, int B, const void * sched = nullptr) {
+    if (getenv("GGML_MTPDV_TRACE")) {
+        fprintf(stderr, "[trace] #%d %s B=%d sched=%p\n", ++g_trace_n, what, B, sched);
+        fflush(stderr);
+    }
+}
+
 // run one MUL_MAT_ID instance: b [k, 1, B], ids [NIDS, B] -> out [n, NIDS, B]
 static bool run_instance(ggml_backend_sched_t sched, const shape_spec & s,
                          const std::vector<uint8_t> & w, const std::vector<float> & x,
@@ -180,8 +189,11 @@ static bool run_instance(ggml_backend_sched_t sched, const shape_spec & s,
     ggml_backend_tensor_set(idf, ids.data(), 0, (size_t) NIDS * B * sizeof(int32_t));
 
     const auto t0 = std::chrono::steady_clock::now();
+    trace("graph_compute-enter", B, sched);
     ggml_backend_sched_graph_compute(sched, gf);
+    trace("graph_compute-exit", B, sched);
     ggml_backend_sched_synchronize(sched);
+    trace("synchronize-exit", B, sched);
     const auto t1 = std::chrono::steady_clock::now();
     ro.compute_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
 

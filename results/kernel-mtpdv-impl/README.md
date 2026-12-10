@@ -2,7 +2,8 @@
 
 **Branch**: `feature/kernel-mtpdv` · **Host**: ubuntuai@gpu-host (B50 KVM
 guest) · **Tree**: `~/llama.cpp_mainline` branch `feature/kernel-mtpdv` (off
-fep1-mmvq-iq2xxs @ `3f185857e`; host commit `bb51f8d15`) · **Date**: 2026-12-09
+fep1-mmvq-iq2xxs @ `3f185857e`; host commit `324f4e7c2` — squashed 1-commit
+series incl. the fixes logged in §5.2) · **Date**: 2026-12-09..10
 
 Status legend (kernel-expert-path convention): MEASURED = tool-backed number
 with a committed evidence file · DERIVED = arithmetic from MEASURED inputs ·
@@ -216,7 +217,9 @@ Evidence: host `~/arc-infer-mtp-dv/lab-gate.log` + `lab-gate-check.csv`
 
 - Repo: `engine-patches-mtpdv/src/mtp-dv.{hpp,cpp}` +
   `test_mtp_dv_fused.cpp` (commits `e118e6c`, `4d28696bf` [malloc_device
-  overload fix], `bb51f8d15` [cursor OOB fix] — host tree amended to match).
+  overload fix], cursor OOB fix — host tree squashed to the final 1-commit
+  series `324f4e7c2`; format-patch verified: `git am` on 3f185857e applies
+  clean + all 3 files byte-identical to the built tree).
 - Host apply: `scripts/mtp_dv_wi2_apply_build.sh` — control snapshot
   (`~/arc-infer-mtp-dv/control/`: 4 binaries + 3 libs + SHA256SUMS +
   stack.txt with the ldd resolution — the 1.1.1-vs-1.2.0 orphan-file trap
@@ -297,7 +300,7 @@ conventions: mt19937 seed 1234+inst, fp16 power-of-two weight scales
 
 1. **Kernel: grouping cursor off-by-one** — `cursor[257]` written at index
    `n_as+1=257` (OOB stack write; the first run's NMSE 2.0 + device-lost).
-   Fixed (`cursor[258]`, commit in the `bb51f8d15` amend). The lab kernel
+   Fixed (`cursor[258]`; in the final squashed series `324f4e7c2`). The lab kernel
    verified clean (bounded loops differ — no sentinel expert).
 2. **Harness: transposed ids fill** — the ids tensor is `[n_ids, B]`
    column-major (flat (s,t) = s + t*n_ids); the harness filled `s*B + t`.
