@@ -1,0 +1,50 @@
+preflight ok: trivial kernel ALL_OK on level_zero:gpu:0
+host=ubuntuai date_utc=2026-12-10T22:17:34Z
+kernel=7.0.0-48-generic
+compiler=Intel(R) oneAPI DPC++/C++ Compiler 2026.1.1 (2026.1.1.20260724)
+compute-runtime=26.40.40196.15-1~26.04~ppa1
+level-zero=1.34.0-1~26.04~ppa1
+selector=level_zero:gpu:0 reps_ms=400 passes=2
+binary=4d9c5ca2e75cdf2b
+src_md5=a199545e32432b11
+[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
+=== PROBE-PRE 5.35 s  2026-12-10T22:17:40Z
+--- PROBE pre-expert_gate_iq2xxs-pass1: 5.27 s 2026-12-10T22:17:45Z
+--- expert_gate_iq2xxs pass1 rc=0 end=2026-12-10T22:17:49Z csv_rows=22 checks=33 fails=0
+--- PROBE pre-expert_up_iq2xxs-pass1: 5.34 s 2026-12-10T22:17:55Z
+--- expert_up_iq2xxs pass1 rc=0 end=2026-12-10T22:17:59Z csv_rows=22 checks=33 fails=0
+--- PROBE pre-expert_down_iq2xs-pass1: 5.33 s 2026-12-10T22:18:04Z
+--- expert_down_iq2xs pass1 rc=0 end=2026-12-10T22:18:08Z csv_rows=20 checks=31 fails=0
+--- PROBE pre-expert_gate_iq2xxs-pass2: 5.36 s 2026-12-10T22:18:13Z
+--- expert_gate_iq2xxs pass2 rc=0 end=2026-12-10T22:18:17Z csv_rows=22 checks=33 fails=0
+--- PROBE pre-expert_up_iq2xxs-pass2: 5.33 s 2026-12-10T22:18:23Z
+--- expert_up_iq2xxs pass2 rc=0 end=2026-12-10T22:18:27Z csv_rows=22 checks=33 fails=0
+--- PROBE pre-expert_down_iq2xs-pass2: 5.37 s 2026-12-10T22:18:32Z
+--- expert_down_iq2xs pass2 rc=0 end=2026-12-10T22:18:36Z csv_rows=20 checks=31 fails=0
+=== PROBE-POST 5.30 s  2026-12-10T22:18:41Z
+=== fep2_lab parse: ~/arc-infer-campaign/fe_p2_lab_ab_20261210r2
+window: probes=['5.35', '5.27', '5.34', '5.33', '5.36', '5.33', '5.37', '5.30'] -> QUIET
+correctness: 194 CHECK lines, 0 FAIL -> PASS
+expert_gate_iq2xxs     V0(gatherB1v0prodxxs) med=29.69/29.69 us gbps=72.8/72.8  drift=0.0%
+    gatherB1v1a      p1:+12.7%(82.1GB/s) p2:+21.3%(88.3GB/s)
+    gatherB1v1b      p1:+49.2%(108.7GB/s) p2:+48.4%(108.1GB/s)
+    gatherB1v1c      p1:+23.9%(90.3GB/s) p2:+26.1%(91.9GB/s)
+    gatherB1v1d      p1:+24.5%(90.7GB/s) p2:+25.0%(91.1GB/s)
+    gatherB1v1e      p1:+22.8%(89.5GB/s) p2:+23.4%(89.9GB/s)
+    GATE: best=gatherB1v1b ratios=['+49.2', '+48.4'] -> SHIP(>=+10%% both passes)
+expert_up_iq2xxs       V0(gatherB1v0prodxxs) med=29.69/29.69 us gbps=72.8/72.8  drift=0.0%
+    gatherB1v1a      p1:+7.1%(78.1GB/s) p2:+21.8%(88.7GB/s)
+    gatherB1v1b      p1:+47.7%(107.6GB/s) p2:+48.4%(108.1GB/s)
+    gatherB1v1c      p1:+26.7%(92.3GB/s) p2:+27.2%(92.7GB/s)
+    gatherB1v1d      p1:+25.5%(91.5GB/s) p2:+26.1%(91.9GB/s)
+    gatherB1v1e      p1:+22.8%(89.5GB/s) p2:+22.8%(89.5GB/s)
+    GATE: best=gatherB1v1b ratios=['+47.7', '+48.4'] -> SHIP(>=+10%% both passes)
+expert_down_iq2xs      V0(gatherB1v0prodxs) med=25.73/26.04 us gbps=94.2/93.1  drift=1.2%
+    gatherB1v1b      p1:+42.0%(133.8GB/s) p2:+42.9%(133.0GB/s)
+    gatherB1v1c      p1:+12.3%(105.8GB/s) p2:+16.8%(108.8GB/s)
+    gatherB1v1e      p1:+19.9%(113.0GB/s) p2:+22.5%(114.1GB/s)
+    GATE: best=gatherB1v1b ratios=['+42.0', '+42.9'] -> SHIP(>=+10%% both passes)
+=== decision (pre-registered R1-R3):
+  R1 SHIP: all 3 shapes >= +10% both passes + drift OK + correctness PASS
+=== parse complete
+=== fep2_lab_ab done rc-chain=0 2026-12-10T22:18:41Z

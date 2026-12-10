@@ -183,3 +183,39 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   ships"). If the ship gate ever fails, the ESIMD v2 probe (R4) is the formal ISA
   answer. Artifacts kept: kernel-lab/tools/isa_probe.cpp (compiles clean for
   spir64_gen).
+- **2026-12-10T22:18Z (S0 run-2 = VERDICT, OUT=~/arc-infer-campaign/fe_p2_lab_ab_20261210r2;
+  evidence: results/fe-p2-design/evidence/s0-lab-ab-r2/ + -r1/)**:
+  window QUIET (8 probes 5.27-5.37s, spread 0.10s); correctness 194 CHECK / 0 FAIL;
+  V0 drift 0.0%/1.2% (warmup fix effective — V0 med identical across passes).
+  **R1 SHIP — all 3 shapes >= +10% both passes vs V0-replica:**
+  | shape | V0 GB/s | v1a | v1b | v1c | v1d | v1e |
+  |---|---|---|---|---|---|---|
+  | gate | 72.8 | +12.7/+21.3 | **+49.2/+48.4 (108.7/108.1)** | +23.9/+26.1 | +24.5/+25.0 | +22.8/+23.4 |
+  | up   | 72.8 | +7.1/+21.8  | **+47.7/+48.4 (107.6/108.1)** | +26.7/+27.2 | +25.5/+26.1 | +22.8/+22.8 |
+  | down | 94.2/93.1 | — | **+42.0/+42.9 (133.8/133.0)** | +12.3/+16.8 | — | +19.9/+22.5 |
+  (ratios p1/p2 vs per-pass V0 med; med-based, same-window). Winner = **v1b (packed
+  vec<int16> MAC + in-kernel sign spread)** on ALL shapes, both passes — the
+  design's stretch band (+25-45% -> 85-135 gate/up, 110-160 down; §7.1) is met
+  (108 gate/up, 133 down = 59.7% roof) => the packed-MAC-exists case is
+  empirically confirmed (the ISA dump is blocked but the rate A/B IS the design's
+  decision evidence). Residual to the ceiling anchors (v2kraw 141-224 GB/s) = the
+  format-inherent unpack cost (§9) — recorded, not chased.
+  **Negative recorded (D7's v1e hypothesis)**: table+packed (v1e) is MEASURED SLOWER
+  than spread+packed (v1b) — +22.8% vs +48.4% gate, +19.9/+22.5 vs +42.0/+42.9 down,
+  consistent across passes/shapes. The op-budget ordering (table strictly fewer ops)
+  lost to latency/scheduling (the table load sits on the pack chain's critical path;
+  the spread is register-only). Ship form = v1b. This is exactly why §9 mandates
+  measurement over budget analysis.
+  **Ship decision (R1)**: ship v1b to S1 — IQ2_XXS: entry load + in-kernel sign
+  spread + XOR two's-complement pack + packed int16 MAC + production epilogue;
+  IQ2_XS: same with the production iq_sign_bits/iq_sign_mask spread kept. ESIMD v2
+  probe (R4) does NOT fire (ship gate met). S3 not triggered.
+- **D8 (ksigns64 finding)**: the production tree ALREADY contains the expanded-sign
+  table in uint64 form — ggml-common.h `ksigns64[128]` (GGML_TABLE block after
+  ksigns_iq2xs). Verified 128/128: ksigns64[i] == (spread4(ksigns_iq2xs[i]>>4) << 32)
+  | spread4(ksigns_iq2xs[i] & 0xF) == the lab's ksigns_exp literal (host-side
+  python check, both trees' tables md5-identical mainline<->stockpin). S1 therefore
+  needs NO new table literal — but the shipped v1b form uses in-kernel spread anyway
+  (v1e/table measured slower), so ksigns64 stays an in-tree alternative; recorded
+  for any future table-swap revisit. Lab keeps its generated ksigns_exp literal
+  (runtime-verified equivalent; quant_tables.inc has no ksigns64 block).
