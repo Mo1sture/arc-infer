@@ -5,8 +5,7 @@ bf16 GEMV dispatch gap on ple_conv1d — not quant-tier kernel immaturity) AND
 recast **CONFIRMED end-to-end** (Round 6: tg128 0.97→6.82 t/s same-day =
 7.0×, 84.5% of UD control; host degradation — 806 MHz vCPU cap + PLE mmap
 refaults — depresses absolutes 2–4×, re-measure after recovery). Remaining
-outbound: upstream bug-report filing (BLOCKED on expired github PAT — draft
-approved, docs/UPSTREAM-BF16-GEMV-GATE.md). Host-recovery re-measure DONE
+outbound: upstream bug-report filing — DONE 2026-12-10: ggml-org/llama.cpp issue #34322 (filed via fresh PAT at ~/.config/github_token; record + duplicate-scan in docs/UPSTREAM-BF16-GEMV-GATE.md). Host-recovery re-measure DONE
 2026-12-08T07:28Z: host still degraded, CPU-side (idle UD tg 5.70, zero
 majflt, 806.4 MHz cpuinfo, sha256 64 MB/s, ~54% CPU util) — investigation
 doc Round 6 addendum; ratios stand, absolutes await the host fix.
@@ -207,7 +206,8 @@ live. Nothing in the §5/§7 evidence base is wasted on either path.
    watch ssm_beta_alpha-class spike tails; UD-class decode on tuned tiers
    CONFIRMED (tg 0.97→6.82 t/s same-day = 7.0×, 84.5% of UD control).
 2. **Upstream the bug:** bf16 src0 misses the F16-only GEMV fast-path chain
-   (ggml-sycl.cpp:5256–5271 class) — file/patch upstream; rescues stock
+   (ggml-sycl.cpp:5256–5271 class) — FILED 2026-12-10 as ggml-org/llama.cpp issue #34322
+   (https://github.com/ggml-org/llama.cpp/issues/34322); rescues stock
    serving for all bf16 artifacts.
 3. **Decision #2 input:** Option A-lean (§6 middle path) — stock stopgap +
    upstream fixes + scoped engine kernels; revisit B/C only if A-lean stalls.
@@ -231,5 +231,4 @@ Raw evidence: results/2026-12-07-baseline/, results/2026-12-08-tier-envelope/
 (pathology investigation + optime/ per-op tables), results/2026-12-07-
 gemv-roofline.md. Repo PRs #13–#19 + this memo's PR.
 **Appended:** recast confirmation (Round 6, 2026-12-08T06:29Z — tg 0.97→
-6.82 t/s same-day = 7.0×). **Pending:** host-recovery re-measure, upstream
-bug-report link.
+6.82 t/s same-day = 7.0×). **Pending:** none — host-recovery re-measure closed 2026-12-10; upstream bug-report FILED 2026-12-10 as ggml-org/llama.cpp#34322 (https://github.com/ggml-org/llama.cpp/issues/34322).
