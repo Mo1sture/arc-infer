@@ -20,7 +20,10 @@ while [ ! -f imatrix_probe.done ] && [ ! -f imatrix_probe.fail ]; do
     fi
 done
 if [ -f imatrix_probe.fail ]; then
-    echo "[$(stamp)] tail stop: imatrix_probe.fail present (manual review required)" >> "$LOG"; exit 1
+    if [ -z "${PROBE_FAIL_OK:-}" ]; then
+        echo "[$(stamp)] tail stop: imatrix_probe.fail present (manual review required)" >> "$LOG"; exit 1
+    fi
+    echo "[$(stamp)] PROBE_FAIL_OK=1 — proceeding past probe fail marker (probe hard-stopped 2026-12-10T10:25:04Z at pass-1 77min; recorded in README)" >> "$LOG"
 fi
 echo "[$(stamp)] probe done; rate line: $(grep -E 'PROBE rate' imatrix_probe.log | tail -1)" >> "$LOG"
 

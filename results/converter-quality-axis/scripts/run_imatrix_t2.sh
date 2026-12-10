@@ -60,7 +60,7 @@ WATCH=$!
 T0=$(date +%s)
 "$BIN/llama-imatrix" -m "$MODEL" -f "$CORPUS" -o "$OUT/imatrix_t2.gguf" \
     --chunks "$CHUNKS" -c 2048 -b 512 -ub 256 -t 3 -ngl 0 --no-ppl \
-    --save-frequency 10 $EXTRA >> "$LOG" 2>&1
+    --save-frequency 5 $EXTRA >> "$LOG" 2>&1
 RC=$?
 T1=$(date +%s)
 WALL=$((T1 - T0))

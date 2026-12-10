@@ -83,8 +83,8 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
 |---|---|---|---|---|
 | recon + tier-1 deletion | 08:30 | 08:41 | ~11m | 82G free; sha256s recorded |
 | conversion (full Q8_0, detached) | 08:42 | 09:00:27 | **1099 s (18.3m)** | **PASS**: full-q8.gguf **59,979,714,944 B** (tier-1 two-file total was 59,979,717,824 B — 2,880 B delta = KV/metadata, cosmetic), converter self-report n_tensors=912/60.0G, header check 912 PASS |
-| imatrix probe (2 chunks) | 09:00:44 | | | geometry CONFIRMED: `computing over 2 chunks, n_ctx=2048, batch_size=512, n_seq=1` (D6 window size ✓). Pass 0 (window 0) = **405.14 s** (imatrix.cpp:1552 per-pass line); pass 1 running >38 min at 09:46 (5.7× pass 0) — see execution notes |
-| imatrix full | | | | |
+| imatrix probe (2 chunks) | 09:00:44 | 10:25:04 (hard-stop) | 5059 s | geometry CONFIRMED: `computing over 2 chunks, n_ctx=2048, batch_size=512, n_seq=1` (D6 window size ✓). Pass 0 (window 0) = **405.14 s**; pass 1 ran >77 min without completing → **hard-stopped at 10:25:04Z by explicit PID** (pass-1 pathology: structural cache-thrash class, NOT co-tenant arrival — load was 1.9-2.7 during BOTH passes). No official RATE line (rc line shows rc=127, a kill-path artifact; the 84.3-min wall is the observed truth). Fail marker + PROBE_FAIL_OK restart recorded below |
+| imatrix FULL (83 windows) | 10:26:34 | | | **CORPUS FACT CORRECTION: the staged corpus tokenizes to 83 × 2048 windows ≈ 170k tokens — D6's "~118k tokens ≈ 57 chunks" was a byte-count estimate; the file is sha-identical (56f1b8cc…, verified at runtime by the driver). 83 windows is CLOSER to UD's 93-chunk calibration scale than the recorded estimate.** Launched via marker-aware tail with PROBE_FAIL_OK=1, `--chunks -1` (all 83, D6-faithful), `--save-frequency 5` (measurement points at chunks 5/10/…), `--output-frequency 5`, `-ngl 0 -t 3 -c 2048`. Measure-then-commit bands RECALIBRATED for 83 windows (see notes) |
 | quantize Q0-Q4 | | | | |
 | S5 (load + PPL + compare) | | | | |
 
@@ -115,6 +115,33 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
   with the corpus-scale deviation recorded honestly (D6 partial-corpus caveat
   then feeds the verdict interpretation); 500-900 s → decide with full data.
   Probe completion still yields the official RATE line for the record.
+- **Probe hard-stop + tail restart (10:25-10:27Z)**: pass 1 reached 77 min
+  without completing (pass 0 = 6.75 min; the window-to-window variance is the
+  finding — 0.14×-5.7×+ class, structural). Killed imatrix PID 536435 at
+  10:25:04Z (explicit PID, no pattern kills); probe script wrote
+  `imatrix_probe.fail` (geometry line `chunks=2 n_ctx=2048` PASS captured;
+  rc line `rc=127 wall_s=5059` = kill-path artifact, wall is the truth);
+  first tail exited on the fail marker at 10:25:59Z as designed. Tail then
+  patched (AFTER it stopped — never edit a running bash script in place) with
+  a `PROBE_FAIL_OK=1` override + `--save-frequency` 10→5 (finer measurement
+  points), restarted 10:26:34Z; attempt-1 logs preserved as
+  `pipeline_tail.attempt1.log` / `tail.attempt1.out`.
+- **Recalibrated measure-then-commit bands (83 windows, from 10:27Z)**:
+  first save = chunk 5 at start + 5R (R = s/window). Decision checks at the
+  chunk-5 save (~11:33-12:20Z band) and chunk-10; NO save by 12:57Z
+  (start+2.5h) implies R > 1800 → reduce immediately. R_meas from save
+  timestamps: **≤500 s → commit** (83×R ≤ 11.5h, completes in-day-ish);
+  **500-900 s → judgment** (11.5-20.75h; commit only if ≤14h projected AND
+  host stable AND session continuity realistic, else reduce); **>900 s →
+  reduce**: chunks = clamp(floor(28800/R_meas), 12, 45) (~8h budget), deviation
+  recorded with the measured-rate rationale + corpus-scale caveat feeding the
+  verdict interpretation. Resume lever (verify semantics before use):
+  `--in-file partial.gguf --chunk 5` continues accumulation from a saved
+  partial (imatrix.cpp:1611/1876 load_imatrix path) — a reduced re-run could
+  reuse windows 0-4 instead of recomputing; from-scratch fallback stays clean
+  if merge semantics are not trustworthy under time pressure. Optimism-bias
+  caveat: early windows may be faster than late ones (document-style locality);
+  the chunk-10 save re-checks the chunk-5 estimate before committing.
 
 
 ## Results (fill at completion)
