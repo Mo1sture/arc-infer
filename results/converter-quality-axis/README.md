@@ -200,6 +200,24 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
   sampling (utime-delta ≈ 2-3× wall = healthy parallel compute; ≈ 1× + futex
   workers = spin class → per-window decision framework re-applies; load 2.5-3
   healthy vs ~1 spin).
+- **Commit decision (13:35Z, rules v3.1 applied — recorded)**: first post-skip
+  window measurement = **window 2 at 421.88 s** (tool per-pass line, logged
+  ~13:24Z, ETA-9h29m = 81×422 internally consistent) — fast class, ≤520 s
+  threshold → **COMMIT to the full 81-window run** (projected ≈ 9.5h from
+  13:17Z → ~22:40Z; + quantize ~1-1.5h + S5 → chain-complete ~01:00Z class).
+  Health sampling at 13:24/13:33Z: main thread R/D (IO-wait weight streaming),
+  workers partially active (17%×2), load 1.6-2.4 — IO-bound healthy, distinctly
+  NOT the v3.2 spin class (main pinned R 95% + all workers futex). Variance
+  guards remain armed: (a) recheck at ~10 flushed pass lines or 16:00Z outer
+  bound (median pass time → confirm-commit vs reduce-on-evidence if further
+  pathological windows appear — window 1 was fast-then-pathological too);
+  (b) per-poll health-class sampling catches silent spins within one poll;
+  (c) Q1 disk guard (≥24G) pre-checked: df steady 26G, emergency lever
+  (campaign out/val duplicates, 50G, documented) held in reserve. Reduction
+  was considered and REJECTED per rules: 40-window reduce (~48% corpus) would
+  further weaken the corpus-limited question this task exists to answer; the
+  full-coverage run (81/83 = 97.6%) is the scientifically honest artifact, and
+  the marker/orchestrator design carries completion across session loss.
 
 
 ## Results (fill at completion)
