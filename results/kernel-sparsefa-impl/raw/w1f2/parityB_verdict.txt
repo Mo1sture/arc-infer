@@ -1,0 +1,4 @@
+parity_0: LOAD-FAIL [Errno 2] No such file or directory: '~/arc-infer-sparsefa/w1f2/completionB_0.json'
+parity_1: LOAD-FAIL [Errno 2] No such file or directory: '~/arc-infer-sparsefa/w1f2/completionB_1.json'
+on-arm firing proof: LOG-MISSING
+VERDICT: DATA-MISSING

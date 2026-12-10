@@ -1,0 +1,20 @@
+[2026-12-10T04:22:09Z] sharp prompt built: ~27976 chars (~6994 tok est; need > 5120 gate)
+[2026-12-10T04:22:09Z] parity_ctl_off start (gate=0 ctx=2048 npred=64)
+[2026-12-10T04:22:40Z] parity_ctl_off done rc=0 orphans=0 probes=8.35/17.64
+[2026-12-10T04:22:40Z] parity_ctl_on start (gate=1 ctx=2048 npred=64)
+[2026-12-10T04:23:11Z] parity_ctl_on done rc=0 orphans=0 probes=8.08/16.97
+[2026-12-10T04:23:11Z] parity_sharp_off start (gate=0 ctx=8192 npred=128)
+[2026-12-10T04:23:40Z] parity_sharp_off done rc=0 orphans=0 probes=8.08/15.95
+[2026-12-10T04:23:40Z] parity_sharp_on start (gate=1 ctx=8192 npred=128)
+[2026-12-10T04:24:10Z] parity_sharp_on done rc=0 orphans=0 probes=8.25/16.73
+[2026-12-10T04:24:10Z] correct2 verdict: ctl_off: tokens=MISSING ctl_on: tokens=MISSING sharp_off: tokens=MISSING sharp_on: tokens=MISSING --- G-CONTROL: DATA-MISSING G-SHARP: DATA-MISSING --- VERDICT: control=FAIL sharp_match=NA overall=FAIL 
+[2026-12-10T04:51:01Z] sharp prompt built: ~27976 chars (~6994 tok est; need > 5120 gate)
+[2026-12-10T04:51:01Z] parity_ctl_off start (gate=0 ctx=2048 npred=64)
+[2026-12-10T04:52:29Z] parity_ctl_off done rc=0 orphans=0 probes=9.10/8.57
+[2026-12-10T04:52:29Z] parity_ctl_on start (gate=1 ctx=2048 npred=64)
+[2026-12-10T04:53:56Z] parity_ctl_on done rc=0 orphans=0 probes=10.13/8.59
+[2026-12-10T04:53:56Z] parity_sharp_off start (gate=0 ctx=8192 npred=128)
+[2026-12-10T04:55:44Z] parity_sharp_off done rc=0 orphans=0 probes=9.17/8.22
+[2026-12-10T04:55:44Z] parity_sharp_on start (gate=1 ctx=8192 npred=128)
+[2026-12-10T04:57:31Z] parity_sharp_on done rc=0 orphans=0 probes=8.31/11.50
+[2026-12-10T04:57:31Z] correct2 verdict: ctl_off: tokens=64 ctl_on: tokens=64 sharp_off: tokens=128 sharp_on: tokens=128 --- G-CONTROL (ctx2048 inert, on-vs-off): match 16/64 first_div=10 set_eq=False => FAIL (inert arms differ — harness/stack non-determinism!) G-SHARP (ctx8192 engaged, sharp prompt): match 79/128 = 61.7% first_div=78 set_eq=False   => LOW match: investigate before claiming W1 correctness (real path difference?) --- VERDICT: control=FAIL sharp_match=61.7% overall=FAIL 

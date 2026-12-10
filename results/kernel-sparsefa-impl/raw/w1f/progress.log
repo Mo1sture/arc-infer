@@ -1,0 +1,53 @@
+[2026-12-10T02:24:24Z] probe-pre-campaign: 6.47 s
+[2026-12-10T02:24:24Z] stageA: DEBUG -pg arm ctx=2048 (-pg 1920,8 -p 0 -n 0, SPARSE_FA=1 DEBUG=1)
+[2026-12-10T02:25:45Z] stageA: ctx=2048 rc=0 => ctx=2048 rc=0 fa_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: INERT-AS-DESIGNED 
+[2026-12-10T02:25:45Z] stageA: DEBUG -pg arm ctx=8192 (-pg 8064,8 -p 0 -n 0, SPARSE_FA=1 DEBUG=1)
+[2026-12-10T02:27:46Z] stageA: ctx=8192 rc=0 => ctx=8192 rc=0 fa_lines=90 finite_min=2048 finite_max=2051 overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: PASS 
+[2026-12-10T02:27:46Z] stageA: DEBUG -pg arm ctx=32768 (-pg 32640,8 -p 0 -n 0, SPARSE_FA=1 DEBUG=1)
+[2026-12-10T02:30:41Z] stageA: ctx=32768 rc=0 => ctx=32768 rc=0 fa_lines=90 finite_min=2048 finite_max=2051 overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: PASS 
+[2026-12-10T02:30:41Z] stageA: DEBUG -pg arm ctx=143360 (-pg 143232,8 -p 0 -n 0, SPARSE_FA=1 DEBUG=1)
+[2026-12-10T02:46:15Z] stageA: ctx=143360 rc=0 => ctx=143360 rc=0 fa_lines=90 finite_min=2048 finite_max=2051 overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: PASS 
+[2026-12-10T02:46:15Z] stageB: parity arm SPARSE_FA=0 DEBUG=0
+[2026-12-10T02:55:50Z] probe-pre-campaign: 8.22 s
+[2026-12-10T02:55:50Z] stageA: skip debugA_2048
+[2026-12-10T02:55:50Z] stageA: skip debugA_8192
+[2026-12-10T02:55:50Z] stageA: skip debugA_32768
+[2026-12-10T02:55:50Z] stageA: skip debugA_143360
+[2026-12-10T02:55:50Z] stageB: parity arm SPARSE_FA=0 DEBUG=0
+curl_rc=0
+[2026-12-10T02:57:06Z] stageB: parity_0 done orphans=0 env=[GGML_SYCL_SPARSE_FA_DEBUG=0 GGML_SYCL_SPARSE_FA=0 ]
+[2026-12-10T02:57:06Z] stageB: parity arm SPARSE_FA=1 DEBUG=1
+curl_rc=0
+[2026-12-10T02:58:28Z] stageB: parity_1 done orphans=0 env=[GGML_SYCL_SPARSE_FA_DEBUG=1 GGML_SYCL_SPARSE_FA=1 ]
+[2026-12-10T02:58:28Z] stageB: parity verdict: parity_0: prompt_n=7631 pred_n=64 pred_tps=16.04 tokens=64 parity_1: prompt_n=7631 pred_n=64 pred_tps=13.46 tokens=64 on-arm firing proof: fa_lines=630 finite_max=2051 overflow=0 first_divergence=0 divergent=63/64 VERDICT: ORDER-DRIFT (pre-W3 tolerated — record; W3 upgrades the gate) 
+[2026-12-10T02:58:28Z] stageC: ladder arm off_a1_ctx2048 start (SPARSE_FA=0 target prompt 1920 tok)
+curl_rc=0
+[2026-12-10T02:59:39Z] stageC: ladder arm off_a1_ctx2048 done prompt_n=1854 tps=19.361 probes=7.43/7.55s
+[2026-12-10T02:59:39Z] stageC: ladder arm on_b_ctx2048 start (SPARSE_FA=1 target prompt 1920 tok)
+curl_rc=0
+[2026-12-10T03:00:55Z] stageC: ladder arm on_b_ctx2048 done prompt_n=1854 tps=18.11 probes=7.68/7.49s
+[2026-12-10T03:00:55Z] stageC: ladder arm off_a2_ctx2048 start (SPARSE_FA=0 target prompt 1920 tok)
+curl_rc=0
+[2026-12-10T03:02:14Z] stageC: ladder arm off_a2_ctx2048 done prompt_n=1854 tps=16.35 probes=7.84/8.35s
+[2026-12-10T03:02:14Z] stageC: ladder arm off_a1_ctx8192 start (SPARSE_FA=0 target prompt 8064 tok)
+curl_rc=0
+[2026-12-10T03:03:43Z] stageC: ladder arm off_a1_ctx8192 done prompt_n=7958 tps=18.922 probes=8.00/7.96s
+[2026-12-10T03:03:43Z] stageC: ladder arm on_b_ctx8192 start (SPARSE_FA=1 target prompt 8064 tok)
+curl_rc=0
+[2026-12-10T03:05:04Z] stageC: ladder arm on_b_ctx8192 done prompt_n=7958 tps=19.317 probes=7.67/7.63s
+[2026-12-10T03:05:04Z] stageC: ladder arm off_a2_ctx8192 start (SPARSE_FA=0 target prompt 8064 tok)
+curl_rc=0
+[2026-12-10T03:06:27Z] stageC: ladder arm off_a2_ctx8192 done prompt_n=7958 tps=19.369 probes=7.69/7.67s
+[2026-12-10T03:06:27Z] stageC: ladder arm off_a1_ctx32768 start (SPARSE_FA=0 target prompt 32640 tok)
+curl_rc=0
+[2026-12-10T03:08:33Z] stageC: ladder arm off_a1_ctx32768 done prompt_n=32592 tps=16.554 probes=7.93/9.20s
+[2026-12-10T03:08:33Z] stageC: ladder arm on_b_ctx32768 start (SPARSE_FA=1 target prompt 32640 tok)
+curl_rc=0
+[2026-12-10T03:10:41Z] stageC: ladder arm on_b_ctx32768 done prompt_n=32592 tps=17.381 probes=9.02/8.66s
+[2026-12-10T03:10:41Z] stageC: ladder arm off_a2_ctx32768 start (SPARSE_FA=0 target prompt 32640 tok)
+curl_rc=0
+[2026-12-10T03:12:59Z] stageC: ladder arm off_a2_ctx32768 done prompt_n=32592 tps=9.16 probes=8.37/11.04s
+[2026-12-10T03:12:59Z] GATE: control off_a2_ctx32768 < 15 t/s => WINDOW-CONTENDED — aborting campaign
+[2026-12-10T03:12:59Z] campaign aborted (window contended) — data kept
+[2026-12-10T03:13:09Z] probe-post-campaign: 9.65 s
+[2026-12-10T03:13:09Z] W1-FINAL COMPLETE

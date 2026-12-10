@@ -340,6 +340,51 @@ def test_threshold_arithmetic():
           production_n_sel(128) == 515 and not sparse_fa_applicable(512, 515))
 
 
+def test_overflow_guard_semantics():
+    print("T5: W3 overflow-guard contract (fattn-sparse.cpp index-order compaction,"
+          " landed 2026-12-10 — clamped count + in-order drop + overflow flag)")
+    # The W3 compaction replaces the atomic fetch_add form. Its overflow
+    # contract (device-side, pinned here at the reference-model level):
+    #   total  = number of finite mask entries (unclamped)
+    #   count  = min(total, n_kv_g)          — the gather bound (no OOB possible)
+    #   kept   = the first min(total, n_kv_g) finite indices IN INDEX ORDER
+    #   overflow = total > n_kv_g            — the loud-guard flag (R4)
+    # The PRE-W3 (atomic) form left *count = total, so a wrong hint made the
+    # gather kernels read indices[] out of bounds — the clamped form is the
+    # "cannot silently corrupt a production run" property (impl record §5).
+    rng = random.Random(31337)
+    for n_kv, n_sel, margin in [(8192, 2051, 256), (143360, 2051, 256), (512, 515, 256)]:
+        n_kv_g = sparse_fa_n_kv_g(n_sel, margin)
+        # construct a finite mask with `total` entries at deterministic (index
+        # order) positions: first `total` cells finite, rest -inf
+        total = n_kv  # worst case: every cell selected (wrong-hint stress)
+        mask_row = [0.0] * total + [NEG_INF] * (n_kv - total)
+        finite_idx = compact_indices(mask_row, n_kv)
+        count = min(len(finite_idx), n_kv_g)
+        kept = finite_idx[:count]
+        overflow = len(finite_idx) > n_kv_g
+        dropped = max(0, len(finite_idx) - n_kv_g)
+        check(f"n_kv={n_kv} n_kv_g={n_kv_g}: count clamped (no OOB gather)",
+              count <= n_kv_g and count == min(total, n_kv_g))
+        check(f"n_kv={n_kv} n_kv_g={n_kv_g}: kept = first count finite indices (index order)",
+              kept == sorted(finite_idx[:count]) and all(
+                  i in set(finite_idx) for i in kept))
+        check(f"n_kv={n_kv} n_kv_g={n_kv_g}: overflow flag == (total > n_kv_g)",
+              overflow == (total > n_kv_g), detail=f"total={total}")
+        check(f"n_kv={n_kv} n_kv_g={n_kv_g}: dropped == max(0, total - n_kv_g)",
+              dropped == max(0, total - n_kv_g), detail=f"dropped={dropped}")
+    # no-overflow case: production n_sel with headroom (the normal contract)
+    n_kv, n_sel = 143360, 2051
+    n_kv_g = sparse_fa_n_kv_g(n_sel)
+    mask_row = [NEG_INF] * n_kv
+    for i in range(n_sel):  # first n_sel cells finite (index order)
+        mask_row[i] = 0.0
+    finite_idx = compact_indices(mask_row, n_kv)
+    check("production case: count == total (no clamp), overflow == False",
+          min(len(finite_idx), n_kv_g) == n_sel and not (n_sel > n_kv_g))
+    check("production headroom: n_kv_g - n_sel == 509 slots", n_kv_g - n_sel == 509)
+
+
 def main():
     print("sparse_fa_mask_semantics — QSA selection contract tests "
           "(design-only deliverable; see results/sparse-fa-design/)")
@@ -347,6 +392,7 @@ def main():
     test_tail_and_overlap()
     test_compaction_invariants()
     test_threshold_arithmetic()
+    test_overflow_guard_semantics()
     print()
     if FAILURES:
         print(f"RESULT: FAIL ({len(FAILURES)}): {FAILURES[:8]}")

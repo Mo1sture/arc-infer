@@ -1,0 +1,24 @@
+[2026-12-10T01:27:11Z] probe-pre-campaign: 5.47 s
+[2026-12-10T01:27:11Z] stageA: debug arm ctx=2048 (SPARSE_FA=1 DEBUG=1, -p 1920 -n 8)
+[2026-12-10T01:27:22Z] stageA: ctx=2048 rc=1 => ctx=2048 rc=1 fa_sparse_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: INERT-AS-DESIGNED (gate: 2k inert=0 lines; >=8k lines finite<=2051 no OVERFLOW) 
+[2026-12-10T01:27:22Z] stageA: debug arm ctx=8192 (SPARSE_FA=1 DEBUG=1, -p 8064 -n 8)
+[2026-12-10T01:27:34Z] stageA: ctx=8192 rc=1 => ctx=8192 rc=1 fa_sparse_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: NO-LINES-UNEXPECTED (gate: 2k inert=0 lines; >=8k lines finite<=2051 no OVERFLOW) 
+[2026-12-10T01:27:34Z] stageA: debug arm ctx=32768 (SPARSE_FA=1 DEBUG=1, -p 32640 -n 8)
+[2026-12-10T01:27:45Z] stageA: ctx=32768 rc=1 => ctx=32768 rc=1 fa_sparse_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: NO-LINES-UNEXPECTED (gate: 2k inert=0 lines; >=8k lines finite<=2051 no OVERFLOW) 
+[2026-12-10T01:27:45Z] stageA: debug arm ctx=143360 (SPARSE_FA=1 DEBUG=1, -p 143232 -n 8)
+[2026-12-10T01:27:57Z] stageA: ctx=143360 rc=1 => ctx=143360 rc=1 fa_sparse_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1'] VERDICT: NO-LINES-UNEXPECTED (gate: 2k inert=0 lines; >=8k lines finite<=2051 no OVERFLOW) 
+[2026-12-10T01:27:57Z] stageB: parity arm SPARSE_FA=0 start
+completion_rc=0
+[2026-12-10T01:28:48Z] stageB: parity_0 done orphans=0 (smoke: serve+completion+explicit-PID stop)
+[2026-12-10T01:28:48Z] stageB: parity arm SPARSE_FA=1 start
+completion_rc=0
+[2026-12-10T01:29:40Z] stageB: parity_1 done orphans=0 (smoke: serve+completion+explicit-PID stop)
+[2026-12-10T01:29:40Z] stageB: parity verdict: VERDICT: PARITY-EXACT (64 tokens identical) — pre-W3 this is already bit-class parity 
+[2026-12-10T01:29:40Z] stageC: ppl arm ref_repro (fa=off SPARSE_FA=0)
+[2026-12-10T01:30:19Z] stageC: ppl ref_repro => arm=ref_repro rc=0 fa=off sparse_fa=0 final_ppl=1.1015 +/-0.02397 chunks=[('1', '1.1011'), ('2', '1.1015')] VERDICT: PASS vs reference 1.1030 tol 0.02 (delta -0.0015) 
+[2026-12-10T01:30:19Z] stageC: ppl arm faon_off (fa=on SPARSE_FA=0)
+[2026-12-10T01:30:59Z] stageC: ppl faon_off => arm=faon_off rc=0 fa=on sparse_fa=0 final_ppl=1.1025 +/-0.02419 chunks=[('1', '1.1019'), ('2', '1.1025')] VERDICT: PASS vs reference 1.1030 tol 0.02 (delta -0.0005) 
+[2026-12-10T01:30:59Z] stageC: ppl arm faon_on (fa=on SPARSE_FA=1)
+[2026-12-10T01:31:40Z] stageC: ppl faon_on => arm=faon_on rc=0 fa=on sparse_fa=1 final_ppl=1.1034 +/-0.02435 chunks=[('1', '1.1036'), ('2', '1.1034')] VERDICT: PASS vs reference 1.1030 tol 0.02 (delta +0.0004) 
+[2026-12-10T01:31:40Z] stageC: ppl cross-check: faon_off=1.1025 faon_on=1.1034 |delta|=0.0009 VERDICT: PASS (ctx 512 => sparse gated OFF => arms must agree within 0.02) 
+[2026-12-10T01:31:40Z] W1-CORRECT COMPLETE

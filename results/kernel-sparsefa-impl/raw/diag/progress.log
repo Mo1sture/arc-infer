@@ -1,0 +1,8 @@
+[2026-12-10T02:05:41Z] diag build start (incremental: fattn-sparse.cpp only)
+[2026-12-10T02:07:30Z] diag build rc=0 (lib sha: 9353d028362afa48)
+[2026-12-10T02:07:30Z] probe arm: 8k DEBUG -n 4 (SPARSE_FA=1 DEBUG=1)
+[2026-12-10T02:08:49Z] probe arm rc=0
+[2026-12-10T02:08:49Z] diag lines: 2
+[FA-SPARSE-DIAG small#1] applicable=0 n_kv_g=0 gate=0> 256? 0 hint=259 Q=[256,1,16,1]nb=[4,16384,1024,16384]t=0 K=[256,256,2,1]nb=[2,1024,512,262144]t=1 V=[256,256,2,1]nb=[2,1024,512,262144]t=1 M=[256,1,1,1]nb=[2,512,512,512]t=1 bias=0 cap=0 Knb0_ok=1 k_row=512 krow_mod4=0 Mne0_lt_Kne1=0
+[FA-SPARSE-DIAG small#2] applicable=0 n_kv_g=0 gate=0> 256? 0 hint=259 Q=[256,1,16,1]nb=[4,16384,1024,16384]t=0 K=[256,256,2,1]nb=[2,1024,512,262144]t=1 V=[256,256,2,1]nb=[2,1024,512,262144]t=1 M=[256,1,1,1]nb=[2,512,512,512]t=1 bias=0 cap=0 Knb0_ok=1 k_row=512 krow_mod4=0 Mne0_lt_Kne1=0
+[2026-12-10T02:08:49Z] DIAG COMPLETE

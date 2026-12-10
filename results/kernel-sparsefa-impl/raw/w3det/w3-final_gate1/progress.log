@@ -1,0 +1,10 @@
+[2026-12-10T04:42:48Z] session 1 start (SPARSE_FA=1)
+[2026-12-10T04:47:37Z] session 1 completion 1 sha=7614247b00a8195c
+[2026-12-10T04:47:51Z] session 1 completion 2 sha=7614247b00a8195c
+[2026-12-10T04:47:56Z] session 2 start (SPARSE_FA=1)
+[2026-12-10T04:49:07Z] session 2 completion 1 sha=7614247b00a8195c
+[2026-12-10T04:49:21Z] session 2 completion 2 sha=7614247b00a8195c
+[2026-12-10T04:49:26Z] session 3 start (SPARSE_FA=1)
+[2026-12-10T04:50:41Z] session 3 completion 1 sha=7614247b00a8195c
+[2026-12-10T04:50:54Z] session 3 completion 2 sha=7614247b00a8195c
+[2026-12-10T04:50:58Z] W3-DET[w3-final_gate1] COMPLETE: VERDICT: DETERMINISTIC (6/6 identical)

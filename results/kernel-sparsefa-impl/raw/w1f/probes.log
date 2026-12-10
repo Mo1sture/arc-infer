@@ -1,0 +1,16 @@
+[2026-12-10T02:24:24Z] probe-pre-campaign: 6.47 s
+debugA_2048 probe-pre=8.83s
+debugA_2048 probe-post=10.81s
+debugA_8192 probe-pre=10.98s
+debugA_8192 probe-post=7.50s
+debugA_32768 probe-pre=6.90s
+debugA_32768 probe-post=7.13s
+debugA_143360 probe-pre=7.13s
+debugA_143360 probe-post=12.34s
+parityB_0 probe-pre=12.20s
+[2026-12-10T02:55:50Z] probe-pre-campaign: 8.22 s
+parityB_0 probe-pre=7.92s
+parityB_0 probe-post=8.07s
+parityB_1 probe-pre=8.01s
+parityB_1 probe-post=7.73s
+[2026-12-10T03:13:09Z] probe-post-campaign: 9.65 s

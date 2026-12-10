@@ -1,0 +1,26 @@
+[2026-12-10T03:50:47Z] probe-pre-campaign: 7.62 s
+[2026-12-10T03:50:47Z] stageA: skip debugA_143360
+[2026-12-10T03:50:47Z] stageA: skip debugA_32768
+[2026-12-10T03:50:47Z] stageB: skip parityB_0
+[2026-12-10T03:50:47Z] stageB: skip parityB_1
+[2026-12-10T03:50:47Z] stageB: parity verdict: parity_0: LOAD-FAIL [Errno 2] No such file or directory: '~/arc-infer-sparsefa/w1f2/completionB_0.json' parity_1: LOAD-FAIL [Errno 2] No such file or directory: '~/arc-infer-sparsefa/w1f2/completionB_1.json' on-arm firing proof: LOG-MISSING VERDICT: DATA-MISSING 
+[2026-12-10T03:50:47Z] stageC: ladder arm off_a1_ctx143360 start (SPARSE_FA=0 target prompt 143232 tok)
+curl_rc=0
+[2026-12-10T03:58:22Z] stageC: ladder arm off_a1_ctx143360 done prompt_n=143227 tps=11.556 probes=7.63/7.83s
+[2026-12-10T03:58:22Z] stageC: ladder arm on_b_ctx143360 start (SPARSE_FA=1 target prompt 143232 tok)
+curl_rc=0
+[2026-12-10T04:06:13Z] stageC: ladder arm on_b_ctx143360 done prompt_n=143227 tps=11.373 probes=8.18/9.68s
+[2026-12-10T04:06:13Z] stageC: ladder arm off_a2_ctx143360 start (SPARSE_FA=0 target prompt 143232 tok)
+curl_rc=0
+[2026-12-10T04:14:15Z] stageC: ladder arm off_a2_ctx143360 done prompt_n=143227 tps=10.71 probes=9.82/9.43s
+[2026-12-10T04:14:15Z] stageC: ladder arm off_a1_ctx32768 start (SPARSE_FA=0 target prompt 32640 tok)
+curl_rc=0
+[2026-12-10T04:16:48Z] stageC: ladder arm off_a1_ctx32768 done prompt_n=32592 tps=10.979 probes=9.71/9.59s
+[2026-12-10T04:16:48Z] stageC: ladder arm on_b_ctx32768 start (SPARSE_FA=1 target prompt 32640 tok)
+curl_rc=0
+[2026-12-10T04:19:20Z] stageC: ladder arm on_b_ctx32768 done prompt_n=32592 tps=8.97 probes=9.49/11.96s
+[2026-12-10T04:19:20Z] stageC: ladder arm off_a2_ctx32768 start (SPARSE_FA=0 target prompt 32640 tok)
+curl_rc=0
+[2026-12-10T04:21:56Z] stageC: ladder arm off_a2_ctx32768 done prompt_n=32592 tps=14.144 probes=8.69/8.21s
+[2026-12-10T04:22:05Z] probe-post-campaign: 8.86 s
+[2026-12-10T04:22:05Z] W1-FINAL COMPLETE

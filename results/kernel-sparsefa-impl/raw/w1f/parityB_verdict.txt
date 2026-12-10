@@ -1,0 +1,5 @@
+parity_0: prompt_n=7631 pred_n=64 pred_tps=16.04 tokens=64
+parity_1: prompt_n=7631 pred_n=64 pred_tps=13.46 tokens=64
+on-arm firing proof: fa_lines=630 finite_max=2051 overflow=0
+first_divergence=0 divergent=63/64
+VERDICT: ORDER-DRIFT (pre-W3 tolerated — record; W3 upgrades the gate)

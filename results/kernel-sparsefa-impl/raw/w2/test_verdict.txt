@@ -1,0 +1,5 @@
+=== W2 op-level test summary 2026-12-10T05:07:17Z
+preflight_rc=0 build_rc=0
+cpu_only_rc=0 (0 => the in-tree CPU reference matches the golden bit-exactly)
+sycl_rc=0 (0 => the SYCL kernel matches the golden bit-exactly)
+VERDICT: PASS

@@ -530,3 +530,86 @@ Summary for the fusion thread:
   production interleave is verified clean: probe4 210 selections,
   server-alive); the MTP-off contract holds (PPL + TBO + the B=1 path
   untouched: the branch sits after the MMVQ block, B>1-only).
+
+## 14. Status append (2026-12-10, sparse-gather FA / QSA indexer — item 4)
+
+Full record: `results/kernel-sparsefa-impl/README.md` (evidence index + raw
+logs under `raw/`). The LAST kernel-backlog item; merge-order F-EP1 ✓ →
+item-3 ✓ → this. Three landed pieces, three honest verdicts:
+
+**W1 — enable + validate the env-gated sparse-gather FA (`GGML_SYCL_SPARSE_FA`):
+NEUTRAL (no single-stream decode speedup).** The kernel was already in the tree
+(additive #28796 + ordering #30812 + graph #28725) but UNMEASURED. Two findings
+the design predated: (1) the *verification methodology* — this `llama-bench`
+builds separate tests per `-p`/`-n`, so a `tg` test decodes from an EMPTY prompt
+(n_kv ≤ n_gen, below the 5120 MIN_RATIO gate); the path only engages under
+`-pg PP,TG` / a server `/completion` at ctx. An instrumented probe proved the
+path FIRES correctly (`applicable=1 n_kv=8192 hint=2051 finite=2049`, K in the
+post-permute `[d,n_kv,heads]` layout the gather expects) — the design's "W1
+needs no port" premise HOLDS; the earlier "never engages" reading was a bench
+artifact, not a code defect. (2) the *envelope* — a window-gated server-based
+A-B-A ladder (2k/8k/32k/140k, decode t/s at ctx via `predicted_per_second`)
+measures **8k +0.9% (quiet, verdict-grade, drift 2.3%)** and **140k +2.2%
+(drift 7.6%, within noise)**; 32k inconclusive (window contamination both
+runs); 2k inert (the gate). Correctness is clean: DEBUG first-decode at
+8k/32k/140k = fa_lines 90, finite ∈ [2048,2051] (= n_sel − tail overlap; 2051 =
+top_k 2048 + 3), OVERFLOW 0; PPL reproduces the reference (1.1031 vs 1.1030,
+tol 0.02). **Why neutral:** single-stream decode at these ctx is NOT
+KV-bandwidth-bound — the 140k full-KV read is ~3-5 ms of an ~87 ms/token step
+(the rest is MoE FFN, the indexer's own full-cache scoring pass that sparse-FA
+does NOT remove, gather indirection, launch overhead), so cutting the attention
+KV read ~94.5% moves wall-clock ~0-2%. The design's "−94.5% KV ≈ 56% of the
+byte budget" was a MEMORY-TRAFFIC figure; the wall-clock prize it implied does
+not exist single-stream. The batch/multi-stream SERVING win (where KV bandwidth
+is contended) is NOT what this ladder measures — recorded UNMEASURED (a W4/W5-
+class follow-up), not refuted.
+
+**W2 — SYCL `GGML_OP_TOP_K_MASK` kernel (the QSA keep-list builder): a real,
+verdict-grade win.** The op + CPU reference + qwen4exp fused emission +
+resolve_fused_ops probe all pre-existed; only the SYCL kernel was missing, so
+the probe disabled the fused emission at ctx init and production fell back to a
+~22-node/layer device mask chain (~220 nodes/token). `top-k-mask.{hpp,cpp}` is
+a raw-bit data-movement transcription of `ggml_compute_forward_top_k_mask` (the
+output is discrete — mask-value bits / -inf bits — so bit-exact parity is the
+gate class; the FMA-contraction tolerance does not apply), two ordered launches
+(fill -inf, scatter keeps), USM-only, WG-padded nd_range + gid guards, no host
+syncs. `GGML_SYCL_TOP_K_MASK=0` is a same-binary A/B knob (the
+GGML_ROUTER_FUSED / GGML_SYCL_MTP_DV pattern). Evidence: **census 3424 → 3204
+nodes (−220), fused TOP_K_MASK now ON SYCL0 (10/dump)** with the resolve line
+flipping "not supported, disabled" → "enabled"; **PPL preserved** (knob1 1.1030
+vs knob0 1.1028, |Δ| 0.0002, both vs ref 1.1030); **tg128 A-B-A +15.7%
+verdict-grade** (knob0 15.67/16.48 vs knob1 18.60, drift 5.0%, quiet probes) —
+the same −220-node class as the router-fusion +7.4% anchor, a larger effect
+(the mask chain's per-node overhead exceeds the router's); **bit-exact vs the
+in-tree CPU reference, 74/74 cases** (n_kv {512,8192,143360} × {F16,F32} × T=1
++ T=4 broadcast; the kernel output is byte-identical to the CPU reference — the
+op-test's hand-written golden had a blocks-tensor layout bug, fixed, now
+74/74). Caveat recorded: tg128 is the overhead-dominated empty-prompt regime
+(the win shrinks at production ctx where compute dominates), but it is the
+convention-comparable metric (the router anchor used it too).
+
+**W3 — determinism hardening (index-order compaction + loud overflow guard):
+DETERMINISTIC.** The upstream atomic `fetch_add` mask compaction made the
+gather order run-to-run variable (fp32 online-softmax accumulation ⇒ ulp drift
+⇒ a threat to the MTP-off bit-stability contract, design risk R5). Replaced with
+a 3-pass index-order (stable) compaction — per-chunk finite counts → exclusive
+prefix sum → in-order scatter — so the gathered SET is identical and the ORDER
+is ascending-index deterministic every run. The silent drop-on-overflow
+(fattn-sparse.cpp:52-54, a wrong hint read `indices[]` out of bounds) becomes a
+CLAMPED count (no OOB possible) + in-order drop + an `overflow`/`total` flag the
+DEBUG path reports loudly (production-loud-without-a-host-sync is impossible by
+construction — any host read serializes the queue — so the clamp makes overflow
+bounded+deterministic and the DEBUG flag + first-decode gates are the loud
+validation). A 3-server-session × 2-completion determinism probe (MTP-off,
+SPARSE_FA=1, 7631-tok prompt ⇒ path engaged) = **6/6 identical token-sha
+⇒ VERDICT: DETERMINISTIC** — the contract holds with the path on. The contract
+suite `scripts/sparse_fa_mask_semantics.py` was extended with T5 (the W3
+overflow-guard semantics: clamped count + index-order kept + overflow flag +
+dropped accounting) — 91/91 PASS.
+
+**Net for the fusion thread:** item 4 lands a verdict-grade +15.7% (W2, node
+reduction — the same lever as router-fusion) and a determinism/contract fix
+(W3), but the sparse-ATTENTION KV-read reduction (W1) is wall-clock-neutral
+single-stream on this stack — the long-context serving win the design hoped for
+is a batch-regime question, left UNMEASURED (W4/W5). Decision-log entry:
+2026-12-10 kernel-sparsefa. Results: results/kernel-sparsefa-impl/README.md.

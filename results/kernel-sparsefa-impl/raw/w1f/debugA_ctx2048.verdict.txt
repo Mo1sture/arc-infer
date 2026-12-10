@@ -1,0 +1,2 @@
+ctx=2048 rc=0 fa_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1']
+VERDICT: INERT-AS-DESIGNED

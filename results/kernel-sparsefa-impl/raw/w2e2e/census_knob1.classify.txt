@@ -1,0 +1,11 @@
+dumps=10
+dump 0 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 1 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 2 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 3 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 4 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 5 [probe]: nodes=3204 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 6 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 7 [probe]: nodes=3204 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 8 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1
+dump 9 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('SYCL0',): 10} splits=2 cpu_splits=1

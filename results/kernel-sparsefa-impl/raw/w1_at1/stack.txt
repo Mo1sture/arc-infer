@@ -1,0 +1,7 @@
+=== sparse_fa_impl_w1_correct stamp host=ubuntuai date=2026-12-10T01:26:05Z
+tree_head=324f4e7c248250de1e1601db903f8789dbe2e039 branch=feature/kernel-sparsefa
+kernel=7.0.0-48-generic compute-runtime=1.34.0-1~26.04~ppa1
+model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+bench_sha=52d955d26c0418cd server_sha=ee3cc12620d96091 ppl_sha=5ba6d1b591c4dc13
+parity_prompt_sha=438dc7bd86710ef4 parity_prompt_bytes=44100
+request_body: n_predict=64 temperature=0 seed=1234 cache_prompt=default return_tokens=true (MTP-off: no --spec-type)

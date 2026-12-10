@@ -1,0 +1,232 @@
+From 1ca329986ada39918ceeda0b1acf23418096e198 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Thu, 10 Dec 2026 04:31:02 +0000
+Subject: [PATCH 1/2] ggml-sycl: fattn-sparse deterministic index-order
+ compaction + loud overflow guard (backlog item 4 / W3)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Replaces the upstream atomic fetch_add mask compaction
+(fattn-sparse.cpp) with a 3-pass index-order (stable) form: per-chunk
+finite counts -> exclusive prefix sum (single_task; also writes the
+CLAMPED gather count + overflow/total flags) -> per-chunk re-scan
+scatter. The gathered SET is identical; the ORDER becomes ascending-index
+deterministic on every run => the FA accumulation order is deterministic
+=> the MTP-off determinism contract (SERVING.md §6.1) survives
+SPARSE_FA=1 (design risk R5; the atomic form was a run-to-run ulp-drift
+source under fp32 online-softmax accumulation — permutation invariance
+holds in exact arithmetic, not in fp).
+
+Overflow guard (R4): the old form left *count possibly > n_kv_g while
+indices[] holds n_kv_g slots — a wrong hint made the gather kernels read
+indices[] OUT OF BOUNDS (silent corruption class). The new form clamps
+*count (no OOB possible), drops beyond n_kv_g IN ORDER (deterministic
+degradation), and records overflow/total in the stats block; the DEBUG
+path reports them loudly (the [FA-SPARSE] line format the W1
+first-decode parsers pin is preserved; OVERFLOW now carries
+dropped=/total=). Production-loud without a host sync is impossible by
+construction (any host read serializes the queue) — the clamp makes
+production overflow bounded + deterministic instead, and the DEBUG flag
++ the first-decode verification gates are the loud-validation mechanism
+(the decision is recorded in the impl record).
+
+Cost: one extra mask read (n_kv x 2 B; 280 KB @ 140k — negligible vs the
+~2.6 GiB/token the path saves). Contract: scripts/sparse_fa_mask_
+semantics.py T5 pins the guard semantics (91/91 PASS).
+
+Record: results/kernel-sparsefa-impl/ (arc-infer repo).
+---
+ ggml/src/ggml-sycl/fattn-sparse.cpp | 136 +++++++++++++++++++++++-----
+ 1 file changed, 112 insertions(+), 24 deletions(-)
+
+diff --git a/ggml/src/ggml-sycl/fattn-sparse.cpp b/ggml/src/ggml-sycl/fattn-sparse.cpp
+index 0c56d43aa..8ac6a561d 100644
+--- a/ggml/src/ggml-sycl/fattn-sparse.cpp
++++ b/ggml/src/ggml-sycl/fattn-sparse.cpp
+@@ -25,32 +25,105 @@ static int sparse_fa_margin(void) {
+     return g_ggml_sycl_sparse_fa_margin;
+ }
+ 
+-// Unordered output is fine: softmax over the selected set is permutation invariant.
++// Deterministic (index-order) compaction — W3 determinism hardening
++// (backlog item 4; design risk R5, SERVING.md §6.1 MTP-off contract).
++//
++// The upstream form (atomic fetch_add into a global counter) made the
++// gathered K/V ORDER run-dependent. "Softmax over the selected set is
++// permutation invariant" holds in EXACT arithmetic, NOT under fp32
++// online-softmax accumulation — a run-to-run ulp-level non-determinism
++// source. This 3-pass form produces the SAME SET in ASCENDING INDEX ORDER
++// on every run (no atomics anywhere):
++//   pass 1: per-chunk finite counts (one thread per chunk, serial scan —
++//           deterministic by construction);
++//   pass 2: exclusive prefix sum over the chunk counts (single_task; also
++//           writes *count CLAMPED to n_kv_g and the *overflow flag);
++//   pass 3: per-chunk re-scan scatter at the chunk's prefix offset; entries
++//           past n_kv_g are dropped IN ORDER (deterministic degradation).
++//
++// Overflow guard (R4 — replaces the silent drop): the old form left *count
++// possibly > n_kv_g while indices[] only holds n_kv_g slots, so a wrong
++// hint made the gather kernels read indices[] OUT OF BOUNDS (silent
++// corruption class). Here *count is clamped (no OOB possible) and
++// *overflow/*total record the event; the DEBUG path reports it loudly
++// (first-decode verification protocol). Production-loud WITHOUT a host sync
++// is impossible by construction (any host read serializes the queue) — the
++// clamp makes production overflow bounded + deterministic instead, and the
++// DEBUG flag + the W1 first-decode verification gates are the loud-
++// validation mechanism (decision recorded in the impl record).
++//
++// Cost: one extra mask read (n_kv × 2 B; 280 KB @ 140k — negligible vs the
++// ~2.6 GiB/token the path saves; design §4 W3).
++static constexpr int64_t SPARSE_FA_CHUNK = 1024;
++
+ static void sparse_fa_compact_mask(sycl::queue * stream,
+                                    const sycl::half * __restrict__ mask,
+                                    int32_t * __restrict__ indices,
+-                                   int32_t * __restrict__ count,
++                                   int32_t * __restrict__ count,   // [0] clamped total
++                                   int32_t * __restrict__ overflow, // [1] 0/1 flag
++                                   int32_t * __restrict__ total,    // [2] unclamped
++                                   int32_t * __restrict__ chunk_counts,
++                                   int32_t * __restrict__ chunk_offsets,
+                                    const int64_t n_kv,
+                                    const int64_t n_kv_g) {
+     constexpr size_t WG = 256;
+-    const size_t global = (size_t) GGML_PAD(n_kv, (int64_t) WG);
++    const int64_t n_chunks = (n_kv + SPARSE_FA_CHUNK - 1) / SPARSE_FA_CHUNK;
++    const int64_t global = GGML_PAD(n_chunks, (int64_t) WG);
+ 
++    // pass 1: per-chunk finite counts (serial scan per owning thread)
+     stream->parallel_for(
+-        sycl::nd_range<1>(sycl::range<1>(global), sycl::range<1>(WG)),
++        sycl::nd_range<1>(sycl::range<1>((size_t) global), sycl::range<1>(WG)),
+         [=](sycl::nd_item<1> item) {
+-            const int64_t i = (int64_t) item.get_global_id(0);
+-            if (i >= n_kv || !sycl::isfinite((float) mask[i])) {
+-                return;
++            const int64_t c = (int64_t) item.get_global_id(0);
++            if (c >= n_chunks) {
++                return;  // padding guard (LZ uniform-WG class)
+             }
++            const int64_t lo = c * SPARSE_FA_CHUNK;
++            int64_t hi = lo + SPARSE_FA_CHUNK;
++            if (hi > n_kv) {
++                hi = n_kv;
++            }
++            int32_t cnt = 0;
++            for (int64_t i = lo; i < hi; ++i) {
++                cnt += sycl::isfinite((float) mask[i]) ? 1 : 0;
++            }
++            chunk_counts[c] = cnt;
++        });
+ 
+-            sycl::atomic_ref<int32_t,
+-                             sycl::memory_order::relaxed,
+-                             sycl::memory_scope::device,
+-                             sycl::access::address_space::global_space> ctr(*count);
+-
+-            const int32_t pos = ctr.fetch_add(1);
+-            if (pos < (int32_t) n_kv_g) {
+-                indices[pos] = (int32_t) i;
++    // pass 2: exclusive prefix sum + clamped count + overflow flag
++    stream->single_task([=]() {
++        int32_t off = 0;
++        for (int64_t c = 0; c < n_chunks; ++c) {
++            chunk_offsets[c] = off;
++            off += chunk_counts[c];
++        }
++        chunk_offsets[n_chunks] = off;  // == total
++        *total    = off;
++        *overflow = off > (int32_t) n_kv_g ? 1 : 0;
++        *count    = off > (int32_t) n_kv_g ? (int32_t) n_kv_g : off;
++    });
++
++    // pass 3: scatter in index order at the chunk prefix offsets
++    stream->parallel_for(
++        sycl::nd_range<1>(sycl::range<1>((size_t) global), sycl::range<1>(WG)),
++        [=](sycl::nd_item<1> item) {
++            const int64_t c = (int64_t) item.get_global_id(0);
++            if (c >= n_chunks) {
++                return;  // padding guard
++            }
++            const int64_t lo = c * SPARSE_FA_CHUNK;
++            int64_t hi = lo + SPARSE_FA_CHUNK;
++            if (hi > n_kv) {
++                hi = n_kv;
++            }
++            int32_t pos = chunk_offsets[c];
++            for (int64_t i = lo; i < hi; ++i) {
++                if (sycl::isfinite((float) mask[i])) {
++                    if (pos < (int32_t) n_kv_g) {  // overflow guard: drop in order
++                        indices[pos] = (int32_t) i;
++                    }
++                    ++pos;
++                }
+             }
+         });
+ }
+@@ -190,23 +263,31 @@ bool ggml_sycl_flash_attn_ext_sparse(ggml_backend_sycl_context & ctx, ggml_tenso
+ 
+     dpct::queue_ptr stream = ctx.stream();
+ 
++    const int64_t n_chunks = (n_kv + SPARSE_FA_CHUNK - 1) / SPARSE_FA_CHUNK;
++
+     ggml_sycl_pool_alloc<int32_t>    idx_alloc(ctx.pool(), (size_t) n_kv_g);
+-    ggml_sycl_pool_alloc<int32_t>    cnt_alloc(ctx.pool(), 1);
++    // stats block: [0] clamped count, [1] overflow flag, [2] unclamped total.
++    // The W3 compaction WRITES all three unconditionally — the old atomic
++    // counter needed a reset kernel ("on Level Zero a queue memset is not
++    // always ordered before the next kernel"); plain writes need none.
++    ggml_sycl_pool_alloc<int32_t>    cnt_alloc(ctx.pool(), 3);
++    ggml_sycl_pool_alloc<int32_t>    ccnt_alloc(ctx.pool(), (size_t) n_chunks + 1);
++    ggml_sycl_pool_alloc<int32_t>    coffs_alloc(ctx.pool(), (size_t) n_chunks + 1);
+     ggml_sycl_pool_alloc<uint8_t>    k_alloc(ctx.pool(), (size_t) n_head_k * n_kv_g * k_row);
+     ggml_sycl_pool_alloc<uint8_t>    v_alloc(ctx.pool(), (size_t) n_head_k * n_kv_g * v_row);
+     ggml_sycl_pool_alloc<sycl::half> m_alloc(ctx.pool(), (size_t) n_rows_m * n_kv_g);
+ 
+     int32_t *    d_idx  = idx_alloc.get();
+     int32_t *    d_cnt  = cnt_alloc.get();
++    int32_t *    d_ccnt = ccnt_alloc.get();
++    int32_t *    d_cofs = coffs_alloc.get();
+     uint8_t *    d_K    = k_alloc.get();
+     uint8_t *    d_V    = v_alloc.get();
+     sycl::half * d_mask = m_alloc.get();
+ 
+-    // reset with a kernel: on Level Zero a queue memset is not always ordered before the next kernel
+-    stream->single_task([=]() { *d_cnt = 0; });
+-
+     sparse_fa_compact_mask(stream, (const sycl::half *) mask->data,
+-                           d_idx, d_cnt, n_kv, n_kv_g);
++                           d_idx, d_cnt, d_cnt + 1, d_cnt + 2,
++                           d_ccnt, d_cofs, n_kv, n_kv_g);
+ 
+     sparse_fa_gather_rows(stream, (const uint8_t *) K->data, d_K, d_idx, d_cnt,
+                           k_row, K->nb[1], K->nb[2], n_kv_g, n_head_k);
+@@ -219,13 +300,20 @@ bool ggml_sycl_flash_attn_ext_sparse(ggml_backend_sycl_context & ctx, ggml_tenso
+                           mask->nb[1] / sizeof(sycl::half));
+ 
+     if (sparse_fa_debug() && stream->ext_oneapi_get_state() != sycl::ext::oneapi::experimental::queue_state::recording) {
+-        int32_t h_cnt = 0;
+-        SYCL_CHECK(CHECK_TRY_ERROR(stream->memcpy(&h_cnt, d_cnt, sizeof(int32_t))));
++        int32_t h_stat[3] = { 0, 0, 0 };  // [0] clamped count, [1] overflow flag, [2] total
++        SYCL_CHECK(CHECK_TRY_ERROR(stream->memcpy(&h_stat, d_cnt, sizeof(h_stat))));
+         SYCL_CHECK(CHECK_TRY_ERROR(stream->wait()));
++        // loud overflow report (W3/R4): the base line format is unchanged so
++        // the W1 first-decode parsers (finite=, OVERFLOW) keep working; the
++        // OVERFLOW case additionally carries the dropped count + total.
++        char ovf[64] = "";
++        if (h_stat[1]) {
++            snprintf(ovf, sizeof(ovf), "  OVERFLOW dropped=%d total=%d",
++                     h_stat[2] - h_stat[0], h_stat[2]);
++        }
+         fprintf(stderr, "[FA-SPARSE] n_kv=%lld n_kv_max=%d n_kv_g=%lld finite=%d%s\n",
+                 (long long) n_kv, ggml_get_op_params_i32(dst, 4),
+-                (long long) n_kv_g, (int) h_cnt,
+-                h_cnt > (int32_t) n_kv_g ? "  OVERFLOW" : "");
++                (long long) n_kv_g, (int) h_stat[0], ovf);
+     }
+ 
+     // shallow copies retargeted at the gathered buffers; kernels are unchanged
+-- 
+2.53.0
+

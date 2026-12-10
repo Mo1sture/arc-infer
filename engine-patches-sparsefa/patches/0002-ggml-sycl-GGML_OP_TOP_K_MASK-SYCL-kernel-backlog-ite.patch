@@ -1,0 +1,423 @@
+From 848682f127bb4eebfcf10f969c11117942280e5e Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Thu, 10 Dec 2026 05:07:23 +0000
+Subject: [PATCH 2/2] ggml-sycl: GGML_OP_TOP_K_MASK SYCL kernel (backlog item 4
+ / W2)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The QSA keep-list builder: a backend-only patch completing the fused
+emission path the tree already carries (op enum + CPU reference +
+qwen4exp fused emission + resolve_fused_ops probe all pre-exist; only the
+SYCL kernel was missing — so the probe disabled the fused emission at ctx
+init and production fell back to a ~22-node/layer device mask chain,
+~220 nodes/token; census: production decode 3184/3424 nodes vs the 2964
+probe graph). Semantics = ggml_compute_forward_top_k_mask
+(ggml-cpu/ops.cpp) EXACTLY, transcribed as raw-bit data movement (the
+output is discrete: mask-value bits / -inf bits — F16 0xFC00 / F32
+0xFF800000) => bit-exact parity with the CPU golden is the gate class (no
+fp tolerance — the FMA-contraction lesson does not apply to data
+movement).
+
+- top-k-mask.{hpp,cpp}: two ordered launches (fill -inf across the dst
+  rows; scatter keeps — one thread per (row, selection) carrying the
+  reference's range / score-liveness / blocks / extra gates; duplicate
+  writes are same-value idempotent). WG-padded nd_range + gid guards (LZ
+  uniform-WG class); USM-only pointers; POD layout captured by value (no
+  host-struct derefs in-kernel); no host syncs (graph-capture safe).
+- ggml-sycl.cpp: supports_op + dispatch cases next to GGML_OP_TOP_K, plus
+  the GGML_SYCL_TOP_K_MASK env knob (default 1; =0 => unsupported => the
+  probe disables the fused emission => the pre-W2 fallback chain — a
+  same-binary A/B control, the GGML_ROUTER_FUSED / GGML_SYCL_MTP_DV
+  pattern).
+- Op-level gate: test_top_k_mask.cpp (repo engine-patches-sparsefa/) —
+  bit-level golden (CPU reference + the sparse_fa_mask_semantics.py T1/T2
+  fixtures), 74 cases: n_kv {512, 8192, 143360} x {F16, F32} x T=1 plus
+  T=4 broadcast-mask; EXACT byte equality; --cpu-only cross-checks the
+  golden against the in-tree CPU reference.
+
+Record: results/kernel-sparsefa-impl/ (arc-infer repo).
+---
+ ggml/src/ggml-sycl/ggml-sycl.cpp  |  36 +++++
+ ggml/src/ggml-sycl/top-k-mask.cpp | 258 ++++++++++++++++++++++++++++++
+ ggml/src/ggml-sycl/top-k-mask.hpp |  18 +++
+ 3 files changed, 312 insertions(+)
+ create mode 100644 ggml/src/ggml-sycl/top-k-mask.cpp
+ create mode 100644 ggml/src/ggml-sycl/top-k-mask.hpp
+
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index 58dd8442b..1c97a9df0 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -80,6 +80,7 @@
+ #include "ggml-sycl/set.hpp"
+ #include "ggml-sycl/dsv4-hc.hpp"
+ #include "ggml-sycl/router-fused.hpp"
++#include "ggml-sycl/top-k-mask.hpp"
+ #include "ggml-sycl/lightning-indexer.hpp"
+ #include "ggml-sycl/conv2d.hpp"
+ #include "ggml-sycl/conv2d-dw.hpp"
+@@ -161,6 +162,7 @@ int g_ggml_sycl_get_mem_api = MEMORY_API_TYPE_LEVEL_ZERO;
+ int g_ggml_sycl_enable_sparse_fa = 0;
+ int g_ggml_sycl_debug_sparse_fa = 0;
+ int g_ggml_sycl_sparse_fa_margin = 256;
++int g_ggml_sycl_topk_mask = 1;  // GGML_SYCL_TOP_K_MASK=0 forces the fallback mask chain (A/B knob; GGML_ROUTER_FUSED pattern)
+ int g_ggml_sycl_graph_eviction_timeout = 10;
+ 
+ #if GGML_SYCL_DNNL
+@@ -498,6 +500,7 @@ static void ggml_check_sycl() try {
+         g_ggml_sycl_enable_sparse_fa = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA", 0);
+         g_ggml_sycl_debug_sparse_fa = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_DEBUG", 0);
+         g_ggml_sycl_sparse_fa_margin = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_MARGIN", 256);
++        g_ggml_sycl_topk_mask = ggml_sycl_get_env("GGML_SYCL_TOP_K_MASK", 1);
+ 
+         GGML_SYCL_DEBUG("[SYCL] call ggml_check_sycl\n");
+ 
+@@ -635,6 +638,7 @@ static void ggml_check_sycl() try {
+ 
+         GGML_LOG_INFO("  GGML_SYCL_SPARSE_FA: %d\n", g_ggml_sycl_enable_sparse_fa);
+         GGML_LOG_INFO("  GGML_SYCL_SPARSE_FA_DEBUG: %d\n", g_ggml_sycl_debug_sparse_fa);
++        GGML_LOG_INFO("  GGML_SYCL_TOP_K_MASK: %d\n", g_ggml_sycl_topk_mask);
+         GGML_LOG_INFO("  GGML_SYCL_SPARSE_FA_MARGIN: %d\n", g_ggml_sycl_sparse_fa_margin);
+ 
+ /* NOT REMOVE, keep it for next optimize for XMX.
+@@ -6449,6 +6453,9 @@ static bool ggml_sycl_compute_forward(ggml_backend_sycl_context & ctx, struct gg
+         case GGML_OP_TOP_K:
+             ggml_sycl_op_top_k(ctx, dst);
+             break;
++        case GGML_OP_TOP_K_MASK:
++            ggml_sycl_op_top_k_mask(ctx, dst);
++            break;
+         case GGML_OP_TIMESTEP_EMBEDDING:
+             ggml_sycl_op_timestep_embedding(ctx, dst);
+             break;
+@@ -7834,6 +7841,35 @@ static bool do_ggml_backend_sycl_device_supports_op(ggml_backend_dev_t dev, cons
+                 ggml_is_contiguous(src0) &&
+                 k > 0 && k <= src0->ne[0];
+         }
++        case GGML_OP_TOP_K_MASK: {
++            // QSA keep-list builder (ggml.h:2580-2598 contract; CPU reference
++            // ggml-cpu/ops.cpp ggml_compute_forward_top_k_mask). Backend-only
++            // addition (backlog item 4 / W2): op + CPU ref + emission + probe
++            // all pre-exist; this case lets resolve_fused_ops keep the fused
++            // emission alive on SYCL (removes the ~22-node/layer fallback
++            // mask chain, ~220 nodes/token). Discrete output => the kernel is
++            // a raw-bit data-movement transcription (top-k-mask.cpp).
++            // GGML_SYCL_TOP_K_MASK=0 => unsupported => the probe disables the
++            // fused emission => the pre-W2 fallback chain (A/B knob, same
++            // pattern as GGML_ROUTER_FUSED / GGML_SYCL_MTP_DV).
++            if (!g_ggml_sycl_topk_mask) {
++                return false;
++            }
++            const ggml_tensor * mask   = op->src[0];
++            const ggml_tensor * top_k  = op->src[1];
++            const ggml_tensor * score  = op->src[2];
++            const ggml_tensor * blocks = op->src[3];
++            const ggml_tensor * extra  = op->src[4];
++            return mask && top_k &&
++                (op->type == GGML_TYPE_F16 || op->type == GGML_TYPE_F32) &&
++                op->type == mask->type &&
++                op->ne[0] == mask->ne[0] &&
++                op->nb[0] == (size_t) ggml_type_size(op->type) &&
++                top_k->type == GGML_TYPE_I32 &&
++                (!score  || score->type  == GGML_TYPE_F32) &&
++                (!blocks || blocks->type == GGML_TYPE_I32) &&
++                (!extra  || extra->type  == GGML_TYPE_I32);
++        }
+         case GGML_OP_POOL_2D:
+         case GGML_OP_POOL_1D:
+         case GGML_OP_ACC:
+diff --git a/ggml/src/ggml-sycl/top-k-mask.cpp b/ggml/src/ggml-sycl/top-k-mask.cpp
+new file mode 100644
+index 000000000..96b7afcf3
+--- /dev/null
++++ b/ggml/src/ggml-sycl/top-k-mask.cpp
+@@ -0,0 +1,258 @@
++// top-k-mask.cpp — GGML_OP_TOP_K_MASK SYCL implementation (arc-infer kernel
++// backlog item 4, W2 — the QSA keep-list builder).
++//
++// Contract: ggml/include/ggml.h:2580-2598 (ggml_top_k_mask) + the CPU
++// reference ggml_compute_forward_top_k_mask (ggml/src/ggml-cpu/ops.cpp,
++// "ggml_compute_forward_top_k_mask") — this kernel is a line-by-line device
++// transcription of that reference:
++//   res[c, i] = mask[c, i % m]  when c is a cell of a LIVE pick of row i or
++//   an extra (tail) cell of row i;  -inf otherwise.
++//     - pick p comes from top_k[i][j]; skipped when p < 0 or p >= n_pick.
++//     - with `score`, a pick is LIVE only if score[p][i] > -inf
++//       (`!(s > -inf)` skips -inf AND NaN, exactly as the reference).
++//     - with `blocks`, a live pick keeps blocks[k][p] for every k (qwen4exp:
++//       kpool=4 member cells per picked pool); without blocks the pick IS the
++//       cell.
++//     - `extra` cells are kept unconditionally (range-checked only).
++//     - duplicate keeps are idempotent (same mask value written twice).
++//
++// The op output is DISCRETE (mask-value bits / -inf bits — pure data
++// movement, no fp arithmetic), so this kernel copies RAW BITS (uint16 for
++// F16, uint32 for F32 — the same memcpy semantics as the CPU reference) and
++// writes the type's -inf bit pattern (F16 0xFC00 = GGML_CPU_FP32_TO_FP16(-inf);
++// F32 0xFF800000 = float -inf). Bit-exact parity with the CPU golden is
++// therefore achievable and is the gate (engine-op §B.ii-5's FMA-contraction
++// tolerance class does not apply to data movement).
++//
++// Structure: TWO ordered launches on the compute stream (in-order queue =>
++// phase 2 observes phase 1's completion; a single launch would race fills
++// against scatters across workgroups):
++//   phase 1 (fill):  -inf across every dst row cell — flat, fully parallel;
++//   phase 2 (keep):  one thread per (row, selection) — top_k path (range +
++//                    score-liveness gates, blocks fan-out) then extra path;
++//                    duplicate writes are same-value idempotent (benign).
++//
++// Tree lessons applied (results/sparse-fa-design/IMPLEMENTATION-BRIEF.md §2.2):
++//   - nd_range global padded to WG multiples + in-kernel gid guards (LZ
++//     rejects non-uniform workgroups; fattn-sparse.cpp:36-39 idiom);
++//   - USM device pointers ONLY — tensor->data under SYCL compute, passed as
++//     raw void* (host-pointer kernel args = the 2026-10/12 wedge class);
++//     tensor metadata is extracted to a POD layout struct captured BY VALUE
++//     (never dereference a host struct inside the kernel);
++//   - no host waits/memcpys inside (graph-capture safe).
++//
++// Why this op exists (results/sparse-fa-design/README.md §2.1-2.3): the op,
++// CPU reference, graph emission (qwen4exp.cpp fused branch) and the
++// resolve_fused_ops probe ALL pre-exist; only the SYCL kernel was missing,
++// so the probe disabled the fused emission at ctx init and production fell
++// back to a ~22-node/layer device mask chain (~220 nodes/token). This kernel
++// makes the fused emission survive on SYCL (census gate: decode graph
++// 3424 -> ~3204 nodes, TOP_K_MASK=10/dump ON SYCL0).
++
++#include "ggml-impl.h"
++#include "top-k-mask.hpp"
++
++#include <cmath>
++#include <cstdint>
++
++namespace {
++
++static constexpr int64_t TKM_WG = 256;
++
++// -inf bit patterns per copy type (see header comment)
++template <typename CT> struct tkmt;
++template <> struct tkmt<uint16_t> { static constexpr uint16_t neg_inf = 0xFC00u;    };  // f16 -inf
++template <> struct tkmt<uint32_t> { static constexpr uint32_t neg_inf = 0xFF800000u; };  // f32 -inf
++
++// All strides/shapes extracted host-side into a POD, captured by value.
++// nb[] are byte strides exactly as ggml stores them; the index arithmetic
++// mirrors the CPU reference line-for-line (including the i % ne[] row
++// broadcasting for mask and the (i1, i2, i3) decomposition of the flat row id).
++struct tkm_layout {
++    int64_t n_kv;      // mask->ne[0] == dst->ne[0]
++    int64_t ne1, ne2, ne3;
++    int64_t n_rows;    // ne1*ne2*ne3
++    int64_t n_top;     // top_k->ne[0]
++    int64_t n_blk;     // blocks ? blocks->ne[0] : 1
++    int64_t n_pick;    // blocks ? blocks->ne[1] : score ? score->ne[0] : n_kv
++    int64_t n_extra;   // extra ? extra->ne[0] : 0
++    bool    has_score, has_blocks, has_extra;
++
++    size_t mask_nb[4];    // [n_kv, m1, m2, m3] broadcast source
++    size_t mask_ne[4];
++    size_t dst_nb[4];     // [n_kv, ne1, ne2, ne3] result
++    size_t topk_nb[4];    // [n_top, ne1, ne2, ne3] i32 picks
++    size_t score_nb[4];   // [n_pick, ne1, ne2, ne3] f32 liveness
++    size_t blocks_nb[2];  // [n_blk, n_pick] i32 member cells
++    size_t extra_nb[4];   // [n_extra, ne1, ne2, ne3] i32 always-kept cells
++};
++
++template <typename CT>
++static void top_k_mask_launch(
++        const void * __restrict__ mask,
++        const void * __restrict__ top_k,
++        const void * __restrict__ score,
++        const void * __restrict__ blocks,
++        const void * __restrict__ extra,
++        void * __restrict__ dst,
++        const tkm_layout L,
++        queue_ptr stream) {
++
++    constexpr uint64_t NEG_INF = (uint64_t) tkmt<CT>::neg_inf;
++
++    // ---- phase 1: fill every dst row with the -inf bit pattern -------------
++    {
++        const int64_t total = L.n_rows * L.n_kv;
++        const int64_t global = GGML_PAD(total, (int64_t) TKM_WG);
++        stream->parallel_for(
++            sycl::nd_range<1>(sycl::range<1>((size_t) global), sycl::range<1>((size_t) TKM_WG)),
++            [=](sycl::nd_item<1> item) {
++                const int64_t gid = (int64_t) item.get_global_id(0);
++                if (gid >= total) {
++                    return;  // padding guard (LZ uniform-WG class)
++                }
++                const int64_t ir = gid / L.n_kv;
++                const int64_t c  = gid % L.n_kv;
++                const int64_t i1 = ir % L.ne1;
++                const int64_t i2 = (ir / L.ne1) % L.ne2;
++                const int64_t i3 = ir / (L.ne1 * L.ne2);
++                char * dst_row = (char *) dst
++                    + (size_t) (i1 * L.dst_nb[1] + i2 * L.dst_nb[2] + i3 * L.dst_nb[3]);
++                ((CT *) dst_row)[c] = (CT) NEG_INF;
++            });
++    }
++
++    // ---- phase 2: keep cells — one thread per (row, selection) -------------
++    {
++        const int64_t n_sel_total = L.n_top + L.n_extra;
++        const int64_t total = L.n_rows * n_sel_total;
++        if (total <= 0) {
++            return;
++        }
++        const int64_t global = GGML_PAD(total, (int64_t) TKM_WG);
++        stream->parallel_for(
++            sycl::nd_range<1>(sycl::range<1>((size_t) global), sycl::range<1>((size_t) TKM_WG)),
++            [=](sycl::nd_item<1> item) {
++                const int64_t gid = (int64_t) item.get_global_id(0);
++                if (gid >= total) {
++                    return;  // padding guard
++                }
++                const int64_t ir = gid / n_sel_total;
++                const int64_t j  = gid % n_sel_total;
++
++                const int64_t i1 = ir % L.ne1;
++                const int64_t i2 = (ir / L.ne1) % L.ne2;
++                const int64_t i3 = ir / (L.ne1 * L.ne2);
++
++                const char * mask_row = (const char *) mask
++                    + (size_t) ((i1 % (int64_t) L.mask_ne[1]) * L.mask_nb[1]
++                              + (i2 % (int64_t) L.mask_ne[2]) * L.mask_nb[2]
++                              + (i3 % (int64_t) L.mask_ne[3]) * L.mask_nb[3]);
++                char * dst_row = (char *) dst
++                    + (size_t) (i1 * L.dst_nb[1] + i2 * L.dst_nb[2] + i3 * L.dst_nb[3]);
++
++                // keep(c): raw-bit copy of the mask value (CPU reference memcpy
++                // semantics; idempotent for duplicate selections)
++                auto keep = [&](int32_t c) {
++                    if (c >= 0 && (int64_t) c < L.n_kv) {
++                        ((CT *) dst_row)[c] = ((const CT *) mask_row)[c];
++                    }
++                };
++
++                if (j < L.n_top) {
++                    const char * top_k_row = (const char *) top_k
++                        + (size_t) (i1 * L.topk_nb[1] + i2 * L.topk_nb[2] + i3 * L.topk_nb[3]);
++                    const int32_t p = *(const int32_t *) (top_k_row + (size_t) j * L.topk_nb[0]);
++                    if (p < 0 || (int64_t) p >= L.n_pick) {
++                        return;  // out-of-range pick skipped
++                    }
++                    if (L.has_score) {
++                        const float s = *(const float *) ((const char *) score
++                            + (size_t) p * L.score_nb[0]
++                            + (size_t) (i1 * L.score_nb[1] + i2 * L.score_nb[2] + i3 * L.score_nb[3]));
++                        if (!(s > -INFINITY)) {
++                            return;  // invisible pool (-inf) or NaN — skipped
++                        }
++                    }
++                    if (!L.has_blocks) {
++                        keep(p);
++                        return;
++                    }
++                    for (int64_t k = 0; k < L.n_blk; ++k) {
++                        const int32_t c = *(const int32_t *) ((const char *) blocks
++                            + (size_t) k * L.blocks_nb[0] + (size_t) p * L.blocks_nb[1]);
++                        keep(c);
++                    }
++                } else {
++                    const int64_t je = j - L.n_top;
++                    const char * extra_row = (const char *) extra
++                        + (size_t) (i1 * L.extra_nb[1] + i2 * L.extra_nb[2] + i3 * L.extra_nb[3]);
++                    const int32_t c = *(const int32_t *) (extra_row + (size_t) je * L.extra_nb[0]);
++                    keep(c);
++                }
++            });
++    }
++}
++
++}  // namespace
++
++void ggml_sycl_op_top_k_mask(ggml_backend_sycl_context & ctx, ggml_tensor * dst) {
++    scope_op_debug_print scope_dbg_print(__func__, dst, /*num_src=*/5);
++
++    ggml_tensor * mask   = dst->src[0];
++    ggml_tensor * top_k  = dst->src[1];
++    ggml_tensor * score  = dst->src[2];  // nullable
++    ggml_tensor * blocks = dst->src[3];  // nullable
++    ggml_tensor * extra  = dst->src[4];  // nullable
++
++    GGML_ASSERT(mask && top_k);
++    GGML_ASSERT(dst->type == mask->type);
++    GGML_ASSERT(dst->nb[0] == (size_t) ggml_type_size(dst->type));
++    GGML_ASSERT(top_k->type == GGML_TYPE_I32);
++    GGML_ASSERT(!score  || score->type  == GGML_TYPE_F32);
++    GGML_ASSERT(!blocks || blocks->type == GGML_TYPE_I32);
++    GGML_ASSERT(!extra  || extra->type  == GGML_TYPE_I32);
++    GGML_ASSERT(dst->type == GGML_TYPE_F16 || dst->type == GGML_TYPE_F32);
++
++    tkm_layout L = {};
++    L.n_kv    = mask->ne[0];
++    L.ne1     = dst->ne[1];
++    L.ne2     = dst->ne[2];
++    L.ne3     = dst->ne[3];
++    L.n_rows  = dst->ne[1] * dst->ne[2] * dst->ne[3];
++    L.n_top   = top_k->ne[0];
++    L.n_blk   = blocks ? blocks->ne[0] : 1;
++    L.n_pick  = blocks ? blocks->ne[1] : score ? score->ne[0] : L.n_kv;
++    L.n_extra = extra ? extra->ne[0] : 0;
++    L.has_score  = score  != nullptr;
++    L.has_blocks = blocks != nullptr;
++    L.has_extra  = extra  != nullptr;
++
++    for (int i = 0; i < 4; ++i) {
++        L.mask_nb[i]   = mask->nb[i];
++        L.mask_ne[i]   = (size_t) mask->ne[i];
++        L.dst_nb[i]    = dst->nb[i];
++        L.topk_nb[i]   = top_k->nb[i];
++        L.score_nb[i]  = score  ? score->nb[i]  : 0;
++        L.extra_nb[i]  = extra  ? extra->nb[i]  : 0;
++    }
++    L.blocks_nb[0] = blocks ? blocks->nb[0] : 0;
++    L.blocks_nb[1] = blocks ? blocks->nb[1] : 0;
++
++    GGML_ASSERT(L.n_kv > 0);
++
++    queue_ptr stream = ctx.stream();
++    ggml_sycl_set_device(ctx.device);
++
++    if (dst->type == GGML_TYPE_F16) {
++        top_k_mask_launch<uint16_t>(
++            mask->data, top_k->data, score ? score->data : nullptr,
++            blocks ? blocks->data : nullptr, extra ? extra->data : nullptr,
++            dst->data, L, stream);
++    } else {
++        top_k_mask_launch<uint32_t>(
++            mask->data, top_k->data, score ? score->data : nullptr,
++            blocks ? blocks->data : nullptr, extra ? extra->data : nullptr,
++            dst->data, L, stream);
++    }
++}
+\ No newline at end of file
+diff --git a/ggml/src/ggml-sycl/top-k-mask.hpp b/ggml/src/ggml-sycl/top-k-mask.hpp
+new file mode 100644
+index 000000000..b2ab557ac
+--- /dev/null
++++ b/ggml/src/ggml-sycl/top-k-mask.hpp
+@@ -0,0 +1,18 @@
++#ifndef GGML_SYCL_TOP_K_MASK_HPP
++#define GGML_SYCL_TOP_K_MASK_HPP
++
++#include "common.hpp"
++
++// QSA keep-list builder op (GGML_OP_TOP_K_MASK, backlog item 4 / W2): device
++// replacement for the ~22-node/layer fallback mask chain in the qwen4exp
++// indexer path (src/models/qwen4exp.cpp fused branch). Semantics = the CPU
++// reference ggml_compute_forward_top_k_mask EXACTLY (ggml-cpu/ops.cpp); the
++// output is discrete (mask-value bits / -inf bits), so the kernel is a raw-bit
++// data-movement transcription and bit-exact parity with the CPU golden is the
++// gate (no fp tolerance class — engine-op §B.ii-5 does not apply).
++//
++// Two ordered launches (fill -inf, then scatter keeps) on the compute stream;
++// USM-only pointers; WG-padded nd_range with gid guards (LZ uniform-WG class).
++void ggml_sycl_op_top_k_mask(ggml_backend_sycl_context & ctx, ggml_tensor * dst);
++
++#endif  // GGML_SYCL_TOP_K_MASK_HPP
+\ No newline at end of file
+-- 
+2.53.0
+

@@ -1,0 +1,31 @@
+ggml-sycl: fattn-sparse deterministic index-order compaction + loud overflow guard (backlog item 4 / W3)
+
+Replaces the upstream atomic fetch_add mask compaction
+(fattn-sparse.cpp) with a 3-pass index-order (stable) form: per-chunk
+finite counts -> exclusive prefix sum (single_task; also writes the
+CLAMPED gather count + overflow/total flags) -> per-chunk re-scan
+scatter. The gathered SET is identical; the ORDER becomes ascending-index
+deterministic on every run => the FA accumulation order is deterministic
+=> the MTP-off determinism contract (SERVING.md §6.1) survives
+SPARSE_FA=1 (design risk R5; the atomic form was a run-to-run ulp-drift
+source under fp32 online-softmax accumulation — permutation invariance
+holds in exact arithmetic, not in fp).
+
+Overflow guard (R4): the old form left *count possibly > n_kv_g while
+indices[] holds n_kv_g slots — a wrong hint made the gather kernels read
+indices[] OUT OF BOUNDS (silent corruption class). The new form clamps
+*count (no OOB possible), drops beyond n_kv_g IN ORDER (deterministic
+degradation), and records overflow/total in the stats block; the DEBUG
+path reports them loudly (the [FA-SPARSE] line format the W1
+first-decode parsers pin is preserved; OVERFLOW now carries
+dropped=/total=). Production-loud without a host sync is impossible by
+construction (any host read serializes the queue) — the clamp makes
+production overflow bounded + deterministic instead, and the DEBUG flag
++ the first-decode verification gates are the loud-validation mechanism
+(the decision is recorded in the impl record).
+
+Cost: one extra mask read (n_kv x 2 B; 280 KB @ 140k — negligible vs the
+~2.6 GiB/token the path saves). Contract: scripts/sparse_fa_mask_
+semantics.py T5 pins the guard semantics (91/91 PASS).
+
+Record: results/kernel-sparsefa-impl/ (arc-infer repo).

@@ -1,0 +1,11 @@
+dumps=10
+dump 0 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('CPU',): 10} splits=22 cpu_splits=11
+dump 1 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('CPU',): 10} splits=22 cpu_splits=11
+dump 2 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('CPU',): 10} splits=22 cpu_splits=11
+dump 3 [probe]: nodes=2964 top_k_mask_nodes=10 placements={('CPU',): 10} splits=22 cpu_splits=11
+dump 4 [production]: nodes=3184 top_k_mask_nodes=0 placements={} splits=2 cpu_splits=1
+dump 5 [production]: nodes=3424 top_k_mask_nodes=0 placements={} splits=2 cpu_splits=1
+dump 6 [production]: nodes=3184 top_k_mask_nodes=0 placements={} splits=2 cpu_splits=1
+dump 7 [production]: nodes=3424 top_k_mask_nodes=0 placements={} splits=2 cpu_splits=1
+dump 8 [production]: nodes=3184 top_k_mask_nodes=0 placements={} splits=2 cpu_splits=1
+dump 9 [production]: nodes=3184 top_k_mask_nodes=0 placements={} splits=2 cpu_splits=1

@@ -1,0 +1,19 @@
+[2026-12-10T01:27:11Z] probe-pre-campaign: 5.47 s
+debug_2048 probe-pre=5.32s
+debug_2048 probe-post=5.30s
+debug_8192 probe-pre=5.44s
+debug_8192 probe-post=6.19s
+debug_32768 probe-pre=5.47s
+debug_32768 probe-post=5.42s
+debug_143360 probe-pre=5.47s
+debug_143360 probe-post=5.44s
+parity_0 probe-pre=5.54s
+parity_0 probe-post=5.45s
+parity_1 probe-pre=5.37s
+parity_1 probe-post=5.43s
+ppl_ref_repro probe-pre=5.39s
+ppl_ref_repro probe-post=5.43s
+ppl_faon_off probe-pre=5.62s
+ppl_faon_off probe-post=5.51s
+ppl_faon_on probe-pre=5.65s
+ppl_faon_on probe-post=5.40s

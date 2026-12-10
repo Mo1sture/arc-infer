@@ -1,0 +1,1 @@
+VERDICT: PARITY-EXACT (64 tokens identical) — pre-W3 this is already bit-class parity

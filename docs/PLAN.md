@@ -830,3 +830,42 @@ in-repo.
 > = parent/serve-doc decision. F-EP2-class arithmetic remains the recorded
 > upside bound. Decision-log entry: 2026-12-10 kernel-mtpdv. Results:
 > results/kernel-mtpdv-impl/README.md.
+
+> **2026-12-10 kernel-sparsefa — sparse-gather FA / QSA indexer (backlog
+> item 4): IMPLEMENTED + verdict measured (W2 verdict-grade win; W1 NEUTRAL;
+> W3 determinism fixed).** The LAST kernel-backlog item (merge-order F-EP1 ✓
+> → item-3 ✓ → this). **W1** — the env-gated sparse-gather FA
+> (`GGML_SYCL_SPARSE_FA`, already in-tree via #28796/#30812/#28725) was
+> UNMEASURED; a measurement-METHODOLOGY finding (this llama-bench decodes `tg`
+> tests from an EMPTY prompt ⇒ below the 5120 MIN_RATIO gate; `-pg`/server
+> `/completion` is the correct tool) + an instrumented probe proved the path
+> FIRES correctly (the design's "no port" premise HOLDS — the earlier "never
+> engages" was a bench artifact, not a defect). Window-gated server-based A-B-A
+> ctx ladder (2k/8k/32k/140k, decode t/s at ctx): **NEUTRAL — no single-stream
+> decode speedup** (8k +0.9% verdict-grade drift 2.3%; 140k +2.2% within 7.6%
+> drift; 32k contaminated both runs; 2k inert) — decode is NOT
+> KV-bandwidth-bound (140k KV read ≈ 3-5 ms of an ~87 ms/token step; the rest
+> is MoE FFN + the indexer's own full-cache scan that sparse-FA does not remove
+> + gather/launch overhead), so the design's "−94.5% KV ≈ 56% of byte budget"
+> (a MEMORY-TRAFFIC figure) implies no single-stream wall-clock prize; the
+> batch/serving win is UNMEASURED (W4/W5-class), not refuted. Correctness
+> clean (DEBUG first-decode finite ∈ [2048,2051], OVERFLOW 0 at 8k/32k/140k;
+> PPL 1.1031 vs ref 1.1030 tol 0.02). **W2** — the SYCL `GGML_OP_TOP_K_MASK`
+> keep-list kernel (raw-bit transcription of the CPU reference; discrete output
+> ⇒ bit-exact gate class; `GGML_SYCL_TOP_K_MASK=0` same-binary A/B knob) —
+> **census 3424→3204 (−220 nodes), fused mask now ON SYCL0, tg128 A-B-A +15.7%
+> VERDICT-GRADE (drift 5.0%, quiet), PPL preserved (knob1 1.1030 vs knob0
+> 1.1028, |Δ| 0.0002), bit-exact vs the in-tree CPU reference 74/74** — the
+> same node-reduction lever as the router-fusion +7.4% anchor with a larger
+> effect (mask-chain per-node overhead > router's); tg128 is the
+> overhead-dominated regime (win shrinks at production ctx) but is the
+> convention-comparable metric. **W3** — index-order (stable) compaction
+> replacing the atomic `fetch_add` + clamped-count overflow guard (no OOB;
+> loud DEBUG flag; production-loud-without-host-sync impossible by
+> construction) — **determinism 6/6 identical token-sha (MTP-off, SPARSE_FA=1,
+> path engaged) ⇒ the bit-stability contract HOLDS with the path on**; contract
+> suite extended (T5 overflow-guard semantics) 91/91. **Item 4: CLOSED** (W2
+> kernel +15.7% verdict-grade; W1 neutral recorded with the measured envelope;
+> W3 determinism fixed; W4/W5 batch-serving + indexer-GEMV coordination left
+> UNMEASURED/deferred). Decision-log entry: 2026-12-10 kernel-sparsefa.
+> Results: results/kernel-sparsefa-impl/README.md.
