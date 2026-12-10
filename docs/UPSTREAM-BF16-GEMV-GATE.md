@@ -10,8 +10,10 @@ in `<details>` blocks (template console-fence convention for logs), pure-ASCII
 prose, two-sentence what+why lead, SHA-pinned master code link
 (ggml-sycl.cpp#L4096-L4112 @ 9aeaa889c6f6 — the F16-only dispatch gate
 RE-VERIFIED live on current master, issue is current not stale), template
-title prefix "Eval bug: ", and the mandatory agent footer `_Written with
-Hermes_`. Filed with a fresh classic PAT at ~/.config/github_token (600 perms,
+title prefix "Eval bug: ", and the mandatory agent footer — consolidated
+2026-12-10 (user) into a single non-redundant line: `_Written with Hermes
+(AI agent; human-supervised; every number above is from real hardware runs
+on the stamped environment)_`. Filed with a fresh classic PAT at ~/.config/github_token (600 perms,
 persistent path — value never in chat/logs), authenticated as Mo1sture.
 Duplicate scan pre-filing: no prior SYCL bf16-GEMV report (nearest open hits
 were BF16X-type proposal #29896, Vulkan topics #29165/#34069/#18808/#33704 —
