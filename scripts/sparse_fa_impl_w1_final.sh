@@ -228,8 +228,18 @@ else:
     n = min(len(t0), len(t1))
     first = next((i for i in range(n) if t0[i] != t1[i]), None)
     div = sum(1 for i in range(n) if t0[i] != t1[i])
-    print(f"first_divergence={first} divergent={div}/{n}")
-    print("VERDICT: ORDER-DRIFT (pre-W3 tolerated — record; W3 upgrades the gate)" if first is not None else "VERDICT: PARITY-EXACT")
+    set_eq = sorted(t0) == sorted(t1)
+    print(f"first_divergence={first} divergent={div}/{n} set_equal={set_eq}")
+    # 2026-12-10: the first parity run mislabelled a set-DIFFERING divergence
+    # as ORDER-DRIFT (this parser lacked the set check). Classify properly:
+    #  - set-equal but reordered  => pure fp-order drift (W3 target class)
+    #  - set-differing            => semantic divergence (near-tie flip on a
+    #    pathological prompt, or a real path difference — the PPL gate +
+    #    natural-prompt parity decide which; see the record)
+    if set_eq:
+        print("VERDICT: ORDER-DRIFT (set-preserving fp-order drift — pre-W3 tolerated; W3 upgrades the gate)")
+    else:
+        print("VERDICT: SEMANTIC-DIVERGENCE (token sets differ — near-tie flip or real path difference; PPL gate + natural-prompt parity decide acceptability)")
 EOF
 log "stageB: parity verdict: $(tr '\n' ' ' < "$OUT/parityB_verdict.txt")"
 
