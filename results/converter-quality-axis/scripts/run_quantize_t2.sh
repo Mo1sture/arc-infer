@@ -35,7 +35,9 @@ dfree() { df -BG --output=avail / | tail -1 | tr -dc '0-9'; }
             --matrix-src "$OUT/tools/ud_ground_truth.json" --imatrix-mode parity \
             --coverage-from-gguf "$OUT/full-q8.gguf" > "$OUT/logs/q0_coverage.log" 2>&1
         echo "[$(stamp)] S2 coverage rc=$? (logs/q0_coverage.log)"
-        grep -iE "uncovered" "$OUT/logs/q0_coverage.log" | tail -3
+        # || true: pipefail trap — healthy case = ZERO "uncovered" lines -> grep rc 1
+        grep -iE "uncovered" "$OUT/logs/q0_coverage.log" | tail -3 || true
+        grep -icE "uncovered" "$OUT/logs/q0_coverage.log" | sed 's/^/[coverage] uncovered-line-count: /' || true
     else
         echo "[$(stamp)] S2 coverage check SKIPPED (tools/data not staged) — type-file coverage rests on tier-1 parity manifest (31 roles / 0 uncovered on body) + PLE pattern present in types_parity.txt"
     fi
