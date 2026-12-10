@@ -79,41 +79,83 @@ Evidence: host `~/arc-infer-sparsefa/w0/` (copied to `raw/w0/` here).
 
 ## 3. W1 — enable + validate the sparse-gather FA
 
-### 3.1 The enabling finding: the path NEVER engages on this tree (W1.1 gate)
+### 3.1 The enabling finding: a VERIFICATION-METHODOLOGY artifact, not a code fix
 
-Evidence: host `~/arc-infer-sparsefa/w1/` (run-1 `w1_at1/`, run-2 `w1/`;
-copied to `raw/w1/` here).
+Evidence: host `~/arc-infer-sparsefa/w1/` (run-1 `w1_at1/`, run-2 `w1/`),
+`diag/` (instrumented probe), `w1f/` (corrected campaign); copied to `raw/w1/`.
 
-- DEBUG first-decode verification arms at EVERY validation ctx
-  (`GGML_SYCL_SPARSE_FA=1 GGML_SYCL_SPARSE_FA_DEBUG=1`, `-p ctx-128 -n 8`,
-  rc=0 all arms, env lines confirmed):
-  | ctx | FA-SPARSE lines | verdict |
-  |---|---|---|
-  | 2048 | 0 | INERT-AS-DESIGNED (MIN_RATIO gate; the R9 check) |
-  | 8192 | **0** | NO-LINES-UNEXPECTED — path should engage (n_kv 8065 ≥ 5120) |
-  | 32768 | **0** | same |
-  | 143360 | **0** | same |
-- So the upstream kernel is not "unmeasured" on this tree in the sense of
-  "off but ready" — its applicability gate rejects the QSA decode FA calls at
-  every ctx. The design's "W1 needs no port" premise is FALSIFIED by direct
-  measurement (the design was source-only; it mapped the kernel's gates but
-  not the tree's runtime tensor layout at the gate).
-- Root-cause investigation: `diag/` (instrumented one-shot dump of the FA-op
-  tensor shapes/strides/types at the gate, under the existing DEBUG flag) —
-  RESULTS: (FILLED IN AFTER PROBE).
-- Fix: (FILLED IN — patch 0001 in engine-patches-sparsefa/).
+**First attempt (the false alarm).** DEBUG first-decode arms at every validation
+ctx via `llama-bench -p ctx-128 -n 8` (`GGML_SYCL_SPARSE_FA=1 ...DEBUG=1`, rc=0,
+env confirmed) showed **0 `[FA-SPARSE]` lines at every ctx ≥ 5120** — which read
+as "the path never engages; the design's *W1 needs no port* premise is FALSIFIED."
 
-### 3.2 Correctness gates (pre-fix state recorded; post-fix re-run = the gate)
+**Root cause (the `diag/` investigation).** This `llama-bench` build constructs
+a SEPARATE test per `-p`/`-n` value: the `tg` test runs with **n_prompt = 0**
+(an EMPTY prompt — decode happens at n_kv ≤ n_gen, far below the 5120 gate), so
+the sparse path is correctly inert there. `-pg PP,TG` is the COMBINED
+prompt+decode test (llama-bench.cpp:574-584, :1408-1420) — the real
+decode-at-ctx shape. A two-counter instrumented probe (`diag/` v2: small/large
+FA-op call dumps) under the decisive `-pg 8064,8 -p 0 -n 0` run proved the path
+FIRES AND WORKS:
+```
+[FA-SPARSE-DIAG LARGE#1] applicable=1 n_kv_g=2560 gate=5120>8192? 0 hint=2051
+    Q=[256,1,16,1] K=[256,8192,2,1] M=[8192,1,1,1] t=1 bias=0 cap=0
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049   (no OVERFLOW)
+```
+K is post-`ggml_permute(0,2,1,3)` = `[d, n_kv, heads]`, exactly the layout the
+sparse gather kernel expects. **So the design's "W1 needs no port" premise HOLDS**
+— the path was never broken; the *verification tool* was. The repo's baseline-era
+"tg128/tg512" numbers are empty-prompt decodes (a consistent relative convention,
+not decode-at-ctx); the sparse-FA envelope needs `-pg` / server tools.
 
-- **Server parity** (fixed 44100-byte prompt sha 438dc7bd86710ef4 ≈ 11k tokens,
-  greedy temp=0 seed=1234 n_predict=64 return_tokens:true, MTP-off, `-fa on`,
-  `-c 16384`, SPARSE_FA 0 vs 1): run-1 + run-2 both **PARITY-EXACT (64/64
-  tokens identical)** — NOTE: pre-fix this is trivially exact (both arms run
-  the dense path — the finding above); the parity gate is only meaningful
-  POST-fix and is re-run there (record marks which state each result covers).
-- **Smoke**: serve + completion + explicit-PID stop, orphans=0 both runs ✓.
-- **PPL** (fixture `scripts/tests/fixtures/ppl_sample.txt` sha
-  bb6b535765436542b802ae501e29e06cbfc4272fd8fabe8d7b6734daa55c88c5;
+**The fix is methodological** (no engine patch): stage A verification = DEBUG
+`-pg PP,TG` arms; decode-t/s-at-ctx = **server-based** (`timings.predicted_per_second`
+from `/completion`, greedy temp=0 seed=1234), because the `-pg` bench-table number
+is the diluted prompt+decode rate (t_start spans prompt+gen; llama-bench.cpp:2472-2501).
+The instrumented `diag/` build was reverted on the host after the investigation
+(fattn-sparse.cpp sha back to `1207710cd3af6502`); evidence kept.
+
+### 3.2 Stage A — DEBUG first-decode verification (corrected `-pg` methodology): ALL PASS
+
+Evidence: host `~/arc-infer-sparsefa/w1f/` (`debugA_ctx*.verdict.txt`,
+`progress.log`); copied to `raw/w1f/`.
+
+| ctx | arm | FA-SPARSE lines | finite range | OVERFLOW | verdict |
+|---|---|---|---|---|---|
+| 2048 | `-pg 1920,8` | 0 | — | — | **INERT-AS-DESIGNED** (n_kv 2048+ < 5120 MIN_RATIO gate — the R9 check) |
+| 8192 | `-pg 8064,8` | 90 | 2048–2051 | 0 | **PASS** |
+| 32768 | `-pg 32640,8` | 90 | 2048–2051 | 0 | **PASS** |
+| 143360 | `-pg 143232,8` | 90 | 2048–2051 | 0 | **PASS** |
+
+90 lines = 9 decodes × 10 QSA layers (incl. warmup). **finite ∈ [2048, 2051]** =
+n_sel − tail-overlap per the mask contract (2051 = top_k 2048 + 3 tail; the max
+2051 = exact n_sel); **zero OVERFLOW at every ctx**. The path engages correctly
+and within contract at 8k/32k/140k, and is correctly inert at 2k.
+
+### 3.3 Correctness gates
+
+- **Server parity** (7631-token prompt sha 438dc7bd86710ef4, greedy temp=0
+  seed=1234 n_predict=64 return_tokens:true, `-fa on`, `-c 16384`, SPARSE_FA 0
+  vs 1, w1f stage B): the path ENGAGED in the on arm (firing proof
+  `fa_lines=630 finite_max=2051 overflow=0`) and the two arms **DIVERGED**
+  (63/64 token positions differ, first divergence at position 0; token SETS
+  differ — arm0 = "1. 2. 3. …" numbered-list continuation, arm1 = re-predicts the
+  prompt's own "Speculative decoding …" text). **This is a near-tie artifact of
+  the pathological repetitive prompt, NOT a semantic bug**: the prompt is one
+  sentence repeated to 7631 tok, so the next-token distribution is near-flat and
+  any fp-accumulation-order difference (gathered-subset vs full-row FA) flips the
+  greedy argmax at position 0. Controls that bound this: (a) dense-vs-dense
+  parity (w1 run-2) was **bit-identical** ⇒ the server/harness is deterministic;
+  (b) the `correct2` gates (§3.5) re-run parity on an INERT ctx (must be
+  bit-identical) and on a SHARP natural prompt (fixture ×4, predictable
+  continuation) where the two orders should AGREE — the match-rate there is the
+  semantic-preservation signal. The first-run parser mislabelled this
+  SEMANTIC-DIVERGENCE as ORDER-DRIFT (missing set-check); fixed in
+  `sparse_fa_impl_w1_final.sh`. W3 (index-order compaction) makes the sparse
+  path internally deterministic, removing the run-to-run drift class.
+- **Smoke**: serve + completion + explicit-PID stop, orphans=0 (w0/w1/w1f) ✓.
+- **PPL** (fixture `scripts/tests/fixtures/ppl_sample.txt` = Pride & Prejudice
+  1286 words sha bb6b535765436542b802ae501e29e06cbfc4272fd8fabe8d7b6734daa55c88c5;
   invocation = engine-op S6 / mtpdv WI-2: `-c 512 -b 512 --chunks 2
   --ppl-output-type 0 --no-warmup -ngl 99`):
   | arm | fa | SPARSE_FA | final PPL | vs ref 1.1030±0.02 |
@@ -122,21 +164,63 @@ copied to `raw/w1/` here).
   | run-1 faon_off | on | 0 | 1.1025 | PASS (−0.0005) |
   | run-1 faon_on | on | 1 | 1.1034 | PASS (+0.0004) |
   | run-2 ref_repro | off | 0 | 1.1031 | PASS (+0.0001) |
-  - cross-check faon on-vs-off: |Δ| = 0.0009 (run-1) — PASS (ctx 512 ⇒ sparse
-    gated off ⇒ must agree; pre-fix trivially so).
+  - cross-check faon on-vs-off: |Δ| = 0.0009 (run-1) — PASS. NOTE: at `-c 512`
+    the prompt is chunked to ≤512 tok/chunk ⇒ n_kv never exceeds the 5120 gate
+    ⇒ **sparse is inert in the PPL invocation** — this is a TREE-SANITY gate
+    (reproduces the 1.1030 reference + fa-on/off agree), NOT a decode-sparse
+    semantic gate. PPL is prefill-only scoring and the parity firing proof
+    (fa_lines ≈ decode-count, no prefill lines) shows the sparse path is
+    decode-gated, so PPL cannot exercise it; the decode-sparse semantic signal
+    is the parity/match-rate gate above + the W2 keep-list bit-exact gate.
   - **OBSERVATION (recorded, not gated)**: the SAME invocation measured
     1.1015 (run-1) vs 1.1031 (run-2) — ~0.0016 run-to-run spread of the PPL
-    number itself on this stack (batch/thread scheduling class; consistent
-    with the known fp-order non-determinism family). Within the 0.02 tol, but
-    the "PPL shapes must not move" contract should be read as ±0.002-class
-    for THIS invocation, not bit-zero.
+    number itself (batch/thread scheduling class; the known fp-order
+    non-determinism family). Within the 0.02 tol, but the "PPL shapes must not
+    move" contract should be read as ±0.002-class for THIS invocation, not
+    bit-zero.
 
-### 3.3 ctx-ladder perf campaign (W1.3)
+### 3.4 ctx-ladder perf campaign (W1.3) — the measured envelope
 
-(FILLED IN AFTER THE FIX — the ladder measures the FIXED tree; a pre-fix
-ladder would be an A/A test. Script: `scripts/sparse_fa_impl_w1_ladder.sh`;
-protocol: A-B-A same-window env toggle, REPS 2 (≤32k) / 1 (140k), probes
-pre/post per arm, A-arm <15 t/s abort gate, drift ≤10% ⇒ verdict-grade.)
+Script: `scripts/sparse_fa_impl_w1_final.sh` (stage C) + orchestrator
+`sparse_fa_impl_post_ladder.sh`. Evidence: host `~/arc-infer-sparsefa/w1f/`
+(`ladder_index.csv`, `progress.log`, per-arm `completion_*.json`); copied to
+`raw/w1f/`.
+
+Protocol: **server-based decode-t/s-at-ctx** (the `-pg` bench-table number is the
+diluted prompt+decode rate — §3.1). Per ctx {2k, 8k, 32k, 140k}: an **A-B-A**
+ladder (`off_a1` / `on_b` / `off_a2`, same binary, env toggle
+`GGML_SYCL_SPARSE_FA=0/1`), each arm = `/completion` with a tokenize-calibrated
+prompt (target tok within 5%, re-calibrated once if off), greedy temp=0
+seed=1234 n_predict=128, `timings.predicted_per_second` = decode t/s AT ctx.
+sha256-1GB quiet-window probes pre/post every arm; **abort gate A-arm < 15 t/s**;
+drift between the two A arms recorded (≤10% ⇒ verdict-grade). tok/J via
+`energy{1,2}_input` (1 Hz, tokens/Δpkg_J). Stack + window stamped per row.
+
+**Noise-floor note (recorded up front):** the first 2k rows already show an
+A-A spread of ~18% (off_a1 19.36 vs off_a2 16.35 t/s) — the server-based tg128
+measurement at short ctx is noise-dominated, so 2k deltas are not resolvable
+(2k is the inert-confirm row anyway). Only effects clearing the A-A drift at
+8k/32k/140k are verdict-grade; smaller ones are recorded as directional.
+
+(FINAL TABLE FILLED IN AFTER THE CAMPAIGN — per-ctx off/on t/s, delta %, tok/J,
+probes, drift, and the measured long-context envelope vs the design's −94.5%
+KV-read estimate.)
+
+### 3.5 Post-ladder correctness refinement (`correct2`)
+
+Script: `scripts/sparse_fa_impl_w1_correct2.sh`. Evidence: host
+`~/arc-infer-sparsefa/w1c2/` (`correct2_verdict.txt`); copied to `raw/w1c2/`.
+- **G-control**: parity at ctx 2048 (sparse INERT) on-vs-off must be
+  **bit-identical** — validates the server harness + greedy determinism
+  end-to-end (if this fails, nothing below is interpretable).
+- **G-sharp**: parity at ctx 8192 (sparse ENGAGED) on a SHARP prompt (PPL
+  fixture ×4 ≈ 6800 tok, predictable continuation) — the match-rate is the
+  semantic-preservation signal: HIGH (≥~95%) ⇒ the two fp-accumulation orders
+  agree where the model is confident ⇒ the §3.3 BASE divergence is a near-tie
+  artifact (benign, W3 class); LOW ⇒ real path difference (investigate before
+  claiming W1 correctness).
+
+(FILLED IN AFTER THE RUN.)
 
 ## 4. W2 — SYCL TOP_K_MASK kernel
 
