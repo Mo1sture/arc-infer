@@ -108,7 +108,7 @@ static std::vector<uint8_t> golden(const case_desc & d, const inputs & in) {
             }
             if (!d.has_blocks) { keep(p); continue; }
             for (int64_t k = 0; k < d.n_blk; ++k) {
-                keep(in.blocks[(size_t) k * d.n_pick + p]);
+                keep(in.blocks[(size_t) p * d.n_blk + k]);  // ggml tensor memory order lin(k,p)=p*n_blk+k (see make_case)
             }
         }
         if (d.has_extra) {
@@ -171,9 +171,16 @@ static inputs make_case(const case_desc & d, variant_t v, std::mt19937 & rng) {
     std::vector<int32_t> blocks;
     if (d.has_blocks) {
         blocks.assign((size_t) d.n_blk * n_pool, 0);
+        // ggml tensor ne=[n_blk, n_pick] contiguous memory order is
+        // lin(k,p) = p*n_blk + k (nb[0]=sz, nb[1]=sz*n_blk => dim0 k fastest).
+        // Fill in THAT order so tensor(k,p) == the intended p*KPOOL+k; the
+        // kernel/CPU-ref read via nb[] and the golden below reads the same
+        // order. (The original k*n_pick+p fill scrambled block->cell for the
+        // subset-selection cases — masked at n_kv=512 where every pool is
+        // selected, exposed at 8192/143360 — the 2026-12-10 golden bug.)
         for (int64_t k = 0; k < d.n_blk; ++k)
-            for (int64_t p = 0; p < n_pool; ++p) blocks[(size_t) k * n_pool + p] = (int32_t) (p * KPOOL + k);
-        if (v == V_OVERLAP && !picks.empty()) blocks[0 * n_pool + picks[0]] = d.n_kv - 1; // tail cell inside a picked pool
+            for (int64_t p = 0; p < n_pool; ++p) blocks[(size_t) p * d.n_blk + k] = (int32_t) (p * KPOOL + k);
+        if (v == V_OVERLAP && !picks.empty()) blocks[(size_t) picks[0] * d.n_blk + 0] = d.n_kv - 1; // tail cell inside a picked pool
     }
     // extra (tail): last 3 cells; sentinel variant carries the n_kv sentinel
     std::vector<int32_t> extra;
