@@ -1,0 +1,7 @@
+=== sparse_fa_w2_amend stamp host=ubuntuai date=2026-12-10T06:55:58Z
+tree_head=848682f127bb4eebfcf10f969c11117942280e5e branch=feature/kernel-sparsefa
+kernel=7.0.0-48-generic compute-runtime=1.34.0-1~26.04~ppa1
+model_sha=514843cfeff9b3d6 bench_sha=52d955d26c0418cd lib_sha=3d22ddd2fe95bc92
+reps=3 power=1 window_class_trigger=QUIET quiet_ceiling=6.2s gate_tps=15
+original_stamp_ref=raw/w2e2e/stack.txt bench_sha=52d955d26c0418cd lib_sha=3d22ddd2fe95bc92 model_sha=514843cfeff9b3d6
+host_note=kswapd0 etime=23:08:43 mem_avail_gb=7 — RAM-pressure hint noted per amendment brief (active since ~Dec09 17:33 host-local), NOT chased

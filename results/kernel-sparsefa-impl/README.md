@@ -384,6 +384,36 @@ fix: the test must link `-lggml` (the umbrella lib holding the registry /
   shrinks at production ctx where compute dominates), but it is the
   convention-comparable metric (the router anchor used it too).
 
+> **AMENDMENT 2026-12-10 (window-class correction + quiet-window re-stamp;
+> evidence `raw/w2e2e-amend/`; plain-English summary §9):** the "quiet probes
+> 8.8-9.6s" label above is **wrong** — the w2e2e probes were 8.68-9.63s
+> (`w2e2e/progress.log`), the **DEGRADED** band (quiet band 5.3-6.2s; this
+> record's own §2 W0 window — the 42.09 t/s control — read 5.38-6.01s).
+> Node-count-reduction levers are window-sensitive on this box (precedents:
+> S2 fused-router contended +29-34% → honest quiet product **+7.4%**,
+> `results/2026-12-09-quiet-campaign/` §4; graph-capture +10-15% refuted to
+> −1.1% by a quiet re-measure, same record §6.8), and W2's −220-node lever is
+> the same class as the router's −240. The headline was re-stamped with window
+> discipline — SAME binary (bench_sha 52d955d2… / lib_sha 3d22ddd2… re-verified
+> at `raw/w2e2e-amend/stack.txt`), EXACT stage3 protocol, plus the W0-class
+> control anchor and a sha256 probe before/after every arm
+> (`scripts/sparse_fa_w2_amend.sh`): a quiet window (probe-gated: 2 consecutive
+> ≤6.2s after 86 min of polling; campaign probes 5.31-5.62s, control **43.76
+> t/s** — quiet/healthy class) gave **A1=40.76 / B=43.34 / A2=42.06 ⇒ +4.66%,
+> drift 3.14%, VERDICT-GRADE** (`raw/w2e2e-amend/ab_verdict.txt`).
+> **+4.66% tg128 is the honest quiet-window product number**; the +15.7% stands
+> as a real degraded-window measurement, window-amplified ~3.4× (the fallback
+> arm alone ran 2.55-2.60× faster degraded→quiet, so the fused lever's
+> advantage shrinks as host dispatch overhead collapses). The §4 "LARGER
+> effect than the router" comparison mixed window classes (+15.7% degraded vs
+> +7.4% quiet) and is withdrawn — quiet-vs-quiet the router's product number
+> is the larger. The STRUCTURAL claims above are window-independent and STAND
+> (census 3424→3204 committed + resolve flip, bit-exact 74/74 both modes, PPL
+> |Δ|0.0002, W3 6/6). Host-state note: kswapd0 active on the KVM host through
+> both windows (etime 23:08h stamped at re-stamp; the amendment brief notes
+> activity since ~Dec09 17:33 host-local) — RAM-pressure hint (9.1 GiB VM),
+> candidate contributor to degraded windows; noted, not chased.
+
 ## 5. W3 — determinism hardening + overflow guard: LANDED, DETERMINISTIC
 
 Change: `engine-patches-sparsefa/w3-staging/fattn-sparse.cpp` (host tree
@@ -451,7 +481,8 @@ suite at HEAD; the suite is green at 91.
 | probe-disable mechanism live on this tree (pre-W2) | MEASURED | w0 census resolve lines + TOP_K_MASK on CPU in probe dumps; w2e2e knob=0 resolve "not supported, disabled" |
 | production decode = 3184 (T=1) / 3424 (T>1) nodes, 0 TOP_K_MASK (pre-W2) | MEASURED | w0 census dumps 4-9 |
 | W2 census: fused TOP_K_MASK ⇒ 3424 → 3204 nodes (−220), ON SYCL0 | MEASURED | w2e2e census_knob{0,1}.classify.txt + resolve "enabled" |
-| W2 tg128 A-B-A +15.7% VERDICT-GRADE (drift 5.0%, quiet) | MEASURED | w2e2e stage3: knob0 15.67/16.48 vs knob1 18.60 |
+| W2 tg128 A-B-A +15.7% VERDICT-GRADE (drift 5.0%, ~~quiet~~ **DEGRADED-band window — label corrected 2026-12-10, §4/§9**) | MEASURED (window label corrected) | w2e2e stage3: knob0 15.67/16.48 vs knob1 18.60; probes 8.68-9.63s = degraded band, NOT the 5.3-6.2s quiet band (record's own §2 W0 window: 5.38-6.01s + 42.09 t/s control) |
+| W2 quiet-window re-stamp: **+4.66% tg128 VERDICT-GRADE (drift 3.14%) = the honest product number** — the +15.7% was degraded-window-amplified ~3.4× | MEASURED | raw/w2e2e-amend/ (A1=40.76 B=43.34 A2=42.06; probes 5.31-5.62s QUIET; control anchor 43.76 t/s; same binary shas) + scripts/sparse_fa_w2_amend.sh; precedents: quiet-campaign §4 (router +29-34%→+7.4%) + §6.8 (graph refuted −1.1%); "larger than router" claim withdrawn (quiet-vs-quiet +4.7% < +7.4%) |
 | W2 kernel bit-identical to the in-tree CPU reference, 74/74 | MEASURED | op-test: identical fail signatures (kernel==CPU-ref) + `--cpu-only` 74/74 after the golden-layout fix; **SYCL-mode re-run 74/74 PASS confirmed** (W2 committed `848682f12`) |
 | W2 op-test golden had a blocks-layout bug (test artifact, NOT a kernel bug) | MEASURED | the 38/74 fails were golden-vs-both with byte-identical signatures; fixed ⇒ 74/74 |
 | W2 PPL preserved (knob1 1.1030 vs knob0 1.1028, \|Δ\| 0.0002) | MEASURED | w2e2e stage2 |
@@ -496,3 +527,65 @@ fixed <15 misfires on the inherently-slow 140k dense baseline); W2 op-test
 `./sparse_fa_impl_w2_test.sh`; W3 det `./sparse_fa_impl_w3_det.sh w3-final 1 3 2`;
 W2 e2e `./sparse_fa_impl_w2_e2e.sh`. Determinism probes are lottery tickets —
 the W3 6/6 is one clean session-set on the final build state (§6.7 discipline).
+The window-class amendment re-stamp is `./sparse_fa_w2_amend.sh` (deployed
+next to these scripts on the host; probe-gated quiet-window wait phase + W0-
+class control anchor + per-arm probes; `OUT=`/`REPS=`/`QUIET_PROBE=` env
+overrides; evidence `raw/w2e2e-amend/`; §9) — re-runnable as-is for any
+future quiet-window re-measure after stack changes.
+
+## 9. W2 window-class amendment (2026-12-10) — plain-English summary
+
+**What was wrong.** The W2 headline in §4 ("+15.7% tg128, VERDICT-GRADE,
+quiet probes 8.8-9.6s") labeled a DEGRADED window as quiet. This box's quiet
+band is 5.3-6.2s on the sha256-1GB probe; the w2e2e campaign ran at 8.68-
+9.63s — while this very record's §2 documents the true quiet window (5.38-
+6.01s probes, 42.09 t/s control). Two earlier incidents on this box show why
+the label matters for exactly this kind of lever: the fused-router measured
++29-34% in a contended window but its honest quiet product was +7.4%
+(quiet-campaign §4), and a graph-capture "+10-15% bench-path win" was refuted
+to −1.1% by a quiet re-measure (§6.8). Node-removal kernels look bigger when
+the host is dispatch-starved — the removed nodes are exactly what a slow host
+cannot afford to dispatch.
+
+**What was done.** Re-ran the EXACT stage3 A-B-A protocol (knob 0/1/0, REPS=3,
+`-p 0 -n 128 -ngl 99 -fa 1`) on the SAME built binary (bench/lib shas
+re-verified identical at `raw/w2e2e-amend/stack.txt` — no rebuild), with a
+sha256 probe before and after every arm, plus the W0-class control arm
+(`-p 512 -n 128 -r 3`) as a window-quality anchor —
+`scripts/sparse_fa_w2_amend.sh`, probe-gated: it polls for a quiet window (2
+consecutive probes ≤6.2s) and runs the campaign there. The box oscillated at
+7.7-13.9s for ~84 minutes (kswapd0/RAM-pressure hint, §4 note); a quiet
+window appeared at 06:53Z (trigger confirmed 06:55:58Z) and the whole campaign
+ran inside it (probes
+5.31-5.62s; control 43.76 t/s = quiet/healthy class, matching the 42.09 W0
+control). The original `raw/w2e2e/` evidence is untouched; the re-stamp lives
+in `raw/w2e2e-amend/`.
+
+**What the number is now.** Quiet-window A-B-A: fallback 40.76/42.06 t/s vs
+fused 43.34 t/s ⇒ **+4.66%, drift 3.14%, VERDICT-GRADE** by the protocol's
+own rules. **+4.7% tg128 is the honest product number** for the W2 lever in
+this regime (the overhead-dominated empty-prompt tg128 convention). The
+original +15.7% stands as a real degraded-window measurement — but
+window-amplified ~3.4×: the fallback arm alone ran 2.55-2.60× faster from the
+degraded to the quiet window, and the fused arm's advantage over it shrinks
+to the true product effect. Consequences: (1) the §4 "LARGER effect than the
+router" comparison mixed window classes (+15.7% degraded vs +7.4% quiet) and
+is withdrawn — quiet-vs-quiet the router's product number is the larger;
+(2) tok/J is near-neutral (fused 2.091 vs A-mean 2.056 tok/J at ~20.1-20.7 W
+pkg, single-run class — the win is t/s-class, not energy-class); (3)
+everything structural is unaffected and still stands: census 3424→3204
+(−220 nodes/token, committed), bit-exact 74/74 both modes, PPL |Δ|0.0002, W3
+determinism 6/6, contract suite 91/91 — the kernel is real, the lever is real,
+the product number is just smaller than the degraded window suggested. This
+also fits W1's NEUTRAL verdict: single-stream decode on this stack is not
+KV-bandwidth-bound, so sparse-FA's wins are overhead-class — and overhead-
+class wins are exactly what bad windows inflate. The regime caveat in §4
+(the win shrinks at production ctx where compute dominates) stands and is
+reinforced: the win is largest where host overhead is largest.
+
+**Evidence + follow-up.** Original: `raw/w2e2e/` (untouched). Re-stamp:
+`raw/w2e2e-amend/` (ab_index.csv, ab_verdict.txt, bench_{control,tkmoff_a1,
+tkmon_b,tkmoff_a2}.log, probes.log, progress.log, stack.txt, *.energy.csv,
+w2_amend.done). Protocol/script: `scripts/sparse_fa_w2_amend.sh` — committed
+so a later child can re-run the gated protocol (any window class, honestly
+stamped) without archaeology; `OUT=` override keeps evidence sets separate.
