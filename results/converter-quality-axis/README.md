@@ -250,3 +250,28 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
   each (rolling + snapshots; fixed structure, stats in place — small disk
   footprint; df steady 25G; the 26→25G drift 13:35-13:43Z was a co-tenant
   write, not this job).
+- **Rules v3.3 (15:25Z — pre-registered before the 16:00Z recheck; pace-slowdown
+  contingency)**: context — .at_10 fired 14:25; .at_15 not present at 15:22
+  (57-min gap vs the 36m44s .at_5→.at_10 interval); health green but worker
+  bursts dipped (16.5%→9.8%); only clean per-window rate sample remains
+  window-2's 421.88 s. Unit↔window mapping is estimated (10 units ≈ windows
+  2-11), intervals may be non-uniform (routing-accumulation varies by content).
+  Decision tree at 16:00Z recheck (evidence: .at_N set + interval cadence,
+  flushed pass lines, health class, elapsed):
+  (1) pace ≤520 s/unit (cadence ≤~43 min/5 units) or projected completion
+      ≤~14h → CONTINUE (unchanged commit);
+  (2) pace 520-900 s/unit AND health green AND projected ≤16h → CONTINUE with
+      recorded judgment + .at_30 checkpoint re-decision armed (~17:30-18:30Z:
+      cadence worse than 900 s/unit there → stop-and-use-partial);
+  (3) pace >900 s/unit OR health degrades (spin class) OR projected >16h →
+      STOP-AND-USE-PARTIAL: kill at the next .at_N save boundary (clean
+      quantize-compatible state), record coverage (windows 2..K = X% of corpus),
+      proceed to quantize with the partial imatrix — the honest
+      corpus-limited outcome class the task explicitly allows (verdict scoped
+      accordingly);
+  (4) outer bound: incomplete by 04:00Z → stop-and-use-partial at the next
+      save boundary (protects the night; chain/parent finalizes from markers).
+  Resume-lever note: --in-file resume was source-verified but the unit↔window
+  mapping uncertainty makes exact skip-offsets unreliable → stop-and-use-partial
+  (no restart) is the preferred reduce mechanics (the rolling imatrix file at
+  kill time IS a valid, quantize-compatible, lower-coverage imatrix).
