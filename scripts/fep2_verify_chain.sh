@@ -63,13 +63,14 @@ def sha(p):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
-def key(n):  # strip the run prefix
-    return n.split("_", 1)[1]
-sets = {
-    "pre":          {key(os.path.basename(p)): p for p in glob.glob(os.path.join(root, "dumps", "pre_mmvq_*"))},
-    "post_fep2on":  {key(os.path.basename(p)): p for p in glob.glob(os.path.join(root, "dumps", "post_mmvq_fep2on_*"))},
-    "post_fep2off": {key(os.path.basename(p)): p for p in glob.glob(os.path.join(root, "dumps", "post_mmvq_fep2off_*"))},
-}
+# dump files are <PREFIX>_<harness-suffix>.bin; the suffix (sycl_<shape>_NN.bin)
+# is harness-deterministic, so keys = names minus their dump prefix
+sets = {}
+for tag, pfx in (("pre", "pre_mmvq_"),
+                 ("post_fep2on", "post_mmvq_fep2on_"),
+                 ("post_fep2off", "post_mmvq_fep2off_")):
+    sets[tag] = {os.path.basename(p)[len(pfx):]: p
+                 for p in glob.glob(os.path.join(root, "dumps", pfx + "*.bin"))}
 ok = True
 names = sorted(set(sets["pre"]) | set(sets["post_fep2on"]) | set(sets["post_fep2off"]))
 for n in names:
@@ -106,8 +107,11 @@ def sha(p):
     return h.hexdigest()
 ok = True
 for mode in (1, 0):
-    pre  = {os.path.basename(p): p for p in glob.glob(os.path.join(root, "dumps", f"pre_mtpdv_dv{mode}_*"))}
-    post = {os.path.basename(p): p for p in glob.glob(os.path.join(root, "dumps", f"post_mtpdv_dv{mode}_*"))}
+    # keys = dump names minus their run prefix (suffix fused_/mmvq_b1_<shape>_B<n>_inst<N>.bin is harness-deterministic)
+    pre  = {os.path.basename(p)[len(f"pre_mtpdv_dv{mode}_"):]: p
+            for p in glob.glob(os.path.join(root, "dumps", f"pre_mtpdv_dv{mode}_*.bin"))}
+    post = {os.path.basename(p)[len(f"post_mtpdv_dv{mode}_"):]: p
+            for p in glob.glob(os.path.join(root, "dumps", f"post_mtpdv_dv{mode}_*.bin"))}
     common = sorted(set(pre) & set(post))
     mism = [n for n in common if sha(pre[n]) != sha(post[n])]
     print(f"dv{mode}: pre={len(pre)} post={len(post)} common={len(common)} mismatch={len(mism)}")
