@@ -140,3 +140,46 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   ggml-common.h tables :513/:560). Pre-registered rules R1-R12 + design decisions D1-D6
   committed. Host trees: mainline 848682f12 (clean except untracked out.txt), stockpin
   0570c9701.
+- **2026-12-10T22:0xZ (S0 build+smoke)**: lab arms + gates built (icx 2026.1.1, RC=0).
+  Smoke surfaced 4 defects, all fixed + re-verified: B1 (prod arm ternary swapped — XS
+  set ran on XXS shapes; the "PASS" bitwise lines were three copies of one kernel via the
+  launcher default branch), B2 (packed v1b missed the hi half; XS packed also wrote sumi1
+  unconditionally, breaking the ls1/ls2 split), B3 (both exactness refs dequantized row 0
+  vs sampled row r — isolated with a host-only debug program that proved formula+mirror
+  CONSISTENT at 2.7e-6 before the fix), B4 (driver preflight single-marker check
+  false-failed a healthy device — run_lab-flavored /tmp/sycl_min prints TRIVIAL_KERNEL_OK).
+  Post-fix smoke: ALL gates PASS (bitwise mini+prod both formats; exactness max_rel
+  1.2e-7..2.9e-6 = fp-epilogue noise class per §5.1.1).
+- **2026-12-10T22:11Z (S0 run-1, OUT=~/arc-infer-campaign/fe_p2_lab_ab_20261210)**:
+  window QUIET (8 probes 5.29-5.87s, spread 0.58s); correctness 176 CHECK / 0 FAIL;
+  same-window ratios vs per-pass V0: gate v1a +37.0/+5.1 v1b +60.7/+30.0 v1c +38.8/+7.4
+  v1d +38.2/+8.3 (%); up v1b +67.2/+24.1; down v1b +54.0/+61.2 v1c +24.3/+34.1.
+  **V0 baseline drift artifact**: gate V0 med 32.81us(sd 8.4)/25.73us(sd 3.9) = 24.2%
+  cross-pass, up 30.1%, down 8.5% — while ALL V1 arms are ±2% stable in both passes.
+  Diagnosis (CSV evidence): V0 is the FIRST timed arm, run right after the gate's
+  host-side exactness re-pack (~1-3 s) + idle gap => GPU downclock => ramp-contaminated
+  med (p1); p2 runs hot. Not window contention (probes stable; V1 stable). Consequence:
+  the parser's drift gate marked gate/up NOT-SHIP despite v1b >= +24% vs per-pass V0 on
+  BOTH passes on ALL 3 shapes (R1's ratio clause met; the drift clause is window-quality
+  control, and the window was clean).
+- **D7 (2026-12-10T22:1xZ, pre-rerun)**: (a) GPU warmup burn (~3000 back-to-back V0
+  submits, ~100 ms) before each pass's timing block — kills the idle-ramp artifact;
+  (b) NEW arm v1e / v1e-xs = expanded-sign table + packed MAC (the complete §4.1
+  compression stack: table-swap + XOR-pack + packed-MAC; bitwise-identical by §5.2 —
+  verified at the mini+prod gates). Rationale: run-1's winner (packed MAC) is consistently
+  the best compression, and table+packed strictly dominates packed+spread in the op
+  budget (~14-20 vs ~20-36 ops/8-weight subgroup) — the ship form should be the measured
+  best, and the combination was the one untested cell of the §4.1 matrix. Gates
+  unchanged (R1-R3); this is the "resolve before deciding" re-run, NOT a gate change.
+  ESIMD v2 probe (R4) fires only if the re-run leaves the ratio clause unmet.
+- **ISA dump (v1b static companion, NEGATIVE — recorded honestly)**: three routes
+  attempted, all blocked by the host toolchain: (1) spir64_gen AOT offload bundle —
+  extracted (5240 B, sha in /tmp/isa_temps/bundle.bin) but no SPIR-V magic inside
+  (opaque container) and no disassembler present (no spirv-dis/llvm-dis/llvm-objdump);
+  (2) JIT cache artifacts — none produced (~/.cache/intel-sycl* absent, no recent
+  /tmp artifacts); (3) ocloc — not installed (find /opt/intel: 0 hits). The decisive
+  evidence remains the RATE A/B (v1b packed-bet vs v1a emulated-shape, same window) —
+  the design's own decision procedure is rate-based (§4.2 "whatever wins the lab A/B
+  ships"). If the ship gate ever fails, the ESIMD v2 probe (R4) is the formal ISA
+  answer. Artifacts kept: kernel-lab/tools/isa_probe.cpp (compiles clean for
+  spir64_gen).

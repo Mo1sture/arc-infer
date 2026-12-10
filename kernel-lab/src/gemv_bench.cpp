@@ -622,7 +622,7 @@ inline void row_fep2_v1_xxs(const uint8_t* row, const int8_t* act8, const float*
                 const uint32_t gl = (uint32_t)entry, gh = (uint32_t)(entry >> 32);
                 const uint32_t sidx = aux32 & 127u;
                 uint32_t s_lo, s_hi;
-                if (MODE == 2 || MODE == 3) {
+                if (MODE == 2 || MODE == 3 || MODE == 4) {
                     s_lo = ksigns_exp[sidx].lo;   // table swap (§4.1.2)
                     s_hi = ksigns_exp[sidx].hi;
                 } else {
@@ -632,7 +632,7 @@ inline void row_fep2_v1_xxs(const uint8_t* row, const int8_t* act8, const float*
                 }
                 const uint32_t wl = (gl ^ s_lo) + (s_lo & 0x01010101u);   // XOR two's-complement pack
                 const uint32_t wh = (gh ^ s_hi) + (s_hi & 0x01010101u);
-                if (MODE == 1) {
+                if (MODE == 1 || MODE == 4) {
                     // v1b: packed-MAC compiler bet — int8 lanes sign-extended to
                     // int16 (exact: |43*128| = 5504 < 32768), lane products exact.
                     // BOTH halves (smoke-fix B2: the first draft missed the hi half).
@@ -675,7 +675,7 @@ inline void row_fep2_v1_xs(const uint8_t* row, const int8_t* act8, const float* 
                 const uint16_t v = qs[4 * ib32 + l];
                 const uint64_t grid = iq2xs_grid[v & 511];
                 uint32_t s_lo, s_hi;
-                if (MODE == 2) {
+                if (MODE == 2 || MODE == 3) {
                     s_lo = ksigns_exp[v >> 9].lo;   // table swap; parity pre-baked (D5)
                     s_hi = ksigns_exp[v >> 9].hi;
                 } else {
@@ -687,8 +687,8 @@ inline void row_fep2_v1_xs(const uint8_t* row, const int8_t* act8, const float* 
                 const uint32_t wl = ((uint32_t)grid ^ s_lo) + (s_lo & 0x01010101u);
                 const uint32_t wh = ((uint32_t)(grid >> 32) ^ s_hi) + (s_hi & 0x01010101u);
                 int& sumi = (l < 2) ? sumi1 : sumi2;
-                if (MODE == 1) {
-                    // v1b-xs: packed MAC (smoke-fix B2: BOTH halves + the dual-acc
+                if (MODE == 1 || MODE == 3) {
+                    // v1b-xs/v1e-xs: packed MAC (smoke-fix B2: BOTH halves + the dual-acc
                     // `sumi` reference — the first draft missed the hi half and wrote
                     // sumi1 unconditionally, breaking the ls1/ls2 scale split).
                     const sycl::vec<int8_t, 4> w8 = sycl::vec<int32_t, 1>((int32_t)wl).as<sycl::vec<int8_t, 4>>();
@@ -1276,13 +1276,15 @@ static void expert_gather_v2k_q81_h(handler& h, qbb::Fmt F, const uint8_t* W_ful
                     case 1:  dev::row_fep2_v1_xxs<0>(blkptr, aa, ad, 1, a); break;
                     case 2:  dev::row_fep2_v1_xxs<1>(blkptr, aa, ad, 1, a); break;
                     case 3:  dev::row_fep2_v1_xxs<2>(blkptr, aa, ad, 1, a); break;
-                    default: dev::row_fep2_v1_xxs<3>(blkptr, aa, ad, 1, a); break;
+                    case 4:  dev::row_fep2_v1_xxs<3>(blkptr, aa, ad, 1, a); break;
+                    default: dev::row_fep2_v1_xxs<4>(blkptr, aa, ad, 1, a); break;  // 5 = v1e (D7)
                 }
             } else {
                 switch (variant) {
                     case 10: dev::row_fep2_v0_xs(blkptr, aa, ad, 1, a); break;
                     case 11: dev::row_fep2_v1_xs<1>(blkptr, aa, ad, 1, a); break;
-                    default: dev::row_fep2_v1_xs<2>(blkptr, aa, ad, 1, a); break;
+                    case 12: dev::row_fep2_v1_xs<2>(blkptr, aa, ad, 1, a); break;
+                    default: dev::row_fep2_v1_xs<3>(blkptr, aa, ad, 1, a); break;  // 13 = v1e-xs (D7)
                 }
             }
         }
@@ -1881,8 +1883,8 @@ static void run_checks(queue& q, const std::string& selector) {
             float* yfin = (float*)malloc_device(sizeof(float) * nout, q);
 
             std::vector<std::pair<int, const char*>> arms = xs
-                ? std::vector<std::pair<int, const char*>>{{10, "v0prodxs"}, {11, "v1b-xs"}, {12, "v1c-xs"}}
-                : std::vector<std::pair<int, const char*>>{{0, "v0prodxxs"}, {1, "v1a"}, {2, "v1b"}, {3, "v1c"}, {4, "v1d"}};
+                ? std::vector<std::pair<int, const char*>>{{10, "v0prodxs"}, {11, "v1b-xs"}, {12, "v1c-xs"}, {13, "v1e-xs"}}
+                : std::vector<std::pair<int, const char*>>{{0, "v0prodxxs"}, {1, "v1a"}, {2, "v1b"}, {3, "v1c"}, {4, "v1d"}, {5, "v1e"}};
             std::vector<std::vector<float>> outs(arms.size());
             for (size_t vi = 0; vi < arms.size(); ++vi) {
                 auto e1 = q.submit([&](handler& h) {
@@ -2488,9 +2490,9 @@ int main(int argc, char** argv) {
                         std::vector<std::pair<int, const char*>> arms = is_xxs
                             ? std::vector<std::pair<int, const char*>>{
                                   {0, "gatherB1v0prodxxs"}, {1, "gatherB1v1a"}, {2, "gatherB1v1b"},
-                                  {3, "gatherB1v1c"}, {4, "gatherB1v1d"}}
+                                  {3, "gatherB1v1c"}, {4, "gatherB1v1d"}, {5, "gatherB1v1e"}}
                             : std::vector<std::pair<int, const char*>>{
-                                  {10, "gatherB1v0prodxs"}, {11, "gatherB1v1b"}, {12, "gatherB1v1c"}};
+                                  {10, "gatherB1v0prodxs"}, {11, "gatherB1v1b"}, {12, "gatherB1v1c"}, {13, "gatherB1v1e"}};
                         auto run_variant = [&](int var, std::vector<float>& out) {
                             auto e1 = q.submit([&](handler& h) {
                                 expert_gather_v2k_q81_h(h, sd.fmt, Wf, eidd, act8d, actdsd, ypart,
@@ -2548,6 +2550,20 @@ int main(int argc, char** argv) {
                                    max_abs, max_ref, max_rel, 1e-3 * max_ref + 1e-5, ok ? "PASS" : "FAIL", nsm);
                             fflush(stdout);
                         }
+                        // GPU clock warmup burn: the gate's host-side work (exactness
+                        // re-pack) + any idle gap leaves the GPU downclocked; run-1
+                        // showed the first timed arm's med ramp-contaminated (V0 p1
+                        // 32.8us/sd8.4 vs p2 25.7us/sd3.9 — arm-position artifact,
+                        // NOT window contention: probes stable 5.3s). Burn ~100 ms
+                        // of the V0 kernel back-to-back (host submits overlap the
+                        // queue) so every timed arm starts hot. r2 addition (D7).
+                        for (int i = 0; i < 3000; ++i) {
+                            q.submit([&](handler& h) {
+                                expert_gather_v2k_q81_h(h, sd.fmt, Wf, eidd, act8d, actdsd, ypart,
+                                                        sd.K, sd.N, B1, RSf, arms[0].first);
+                            });
+                        }
+                        q.wait_and_throw();
                         // (c) timing arms
                         for (size_t vi = 0; vi < arms.size(); ++vi) {
                             const int var = arms[vi].first;

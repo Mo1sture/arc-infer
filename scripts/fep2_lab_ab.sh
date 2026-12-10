@@ -124,9 +124,9 @@ shapes = ["expert_gate_iq2xxs", "expert_up_iq2xxs", "expert_down_iq2xs"]
 V0 = {"expert_gate_iq2xxs": "gatherB1v0prodxxs",
       "expert_up_iq2xxs":   "gatherB1v0prodxxs",
       "expert_down_iq2xs":  "gatherB1v0prodxs"}
-V1 = {"expert_gate_iq2xxs": ["gatherB1v1a", "gatherB1v1b", "gatherB1v1c", "gatherB1v1d"],
-      "expert_up_iq2xxs":   ["gatherB1v1a", "gatherB1v1b", "gatherB1v1c", "gatherB1v1d"],
-      "expert_down_iq2xs":  ["gatherB1v1b", "gatherB1v1c"]}
+V1 = {"expert_gate_iq2xxs": ["gatherB1v1a", "gatherB1v1b", "gatherB1v1c", "gatherB1v1d", "gatherB1v1e"],
+      "expert_up_iq2xxs":   ["gatherB1v1a", "gatherB1v1b", "gatherB1v1c", "gatherB1v1d", "gatherB1v1e"],
+      "expert_down_iq2xs":  ["gatherB1v1b", "gatherB1v1c", "gatherB1v1e"]}
 print("=== fep2_lab parse: %s" % out)
 
 probes = []
