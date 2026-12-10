@@ -1,0 +1,6 @@
+=== mtp_dv_e2e stamp host=ubuntuai date=2026-12-10T00:30:20Z
+tree-pin=b12992-10-g5177a5186 branch=feature/kernel-mtpdv head=5177a5186 compute-runtime=1.34.0-1~26.04~ppa1
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+server_sha=ee3cc12620d96091 lib_sha=36f6ab67b038f554
+request_body: prompt=<fixed 33-word instruction> n_predict=256 temperature=0 seed=1234 cache_prompt=false
+reps_per_arm=3 power=1 (/sys/class/drm/card1/device/hwmon/hwmon0)

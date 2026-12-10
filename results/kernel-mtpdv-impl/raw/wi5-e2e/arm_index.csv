@@ -1,0 +1,9 @@
+stock-1,stock,0,256,0,ok,5.42,5.38,47
+fused-1,fused,0,256,0,ok,5.47,5.40,49
+nomtp-1,nomtp,0,256,0,ok,5.48,5.41,47
+fused-2,fused,0,256,0,ok,5.43,5.41,51
+stock-2,stock,0,256,0,ok,5.34,5.39,49
+nomtp-2,nomtp,0,256,0,ok,5.40,5.44,48
+fused-ovl,fused,1,32,FAIL,pid,5.46,-, 0
+# arm re-run appended 2026-12-10T00:30:19Z ARMS=fused-ovl
+fused-ovl,fused,1,32,0,ok,5.40,5.45,30
