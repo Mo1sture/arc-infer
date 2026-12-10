@@ -286,15 +286,110 @@ Script: `scripts/sparse_fa_impl_w1_correct2.sh`. Evidence: host
 
 (FILLED IN AFTER THE RUN.)
 
-## 4. W2 — SYCL TOP_K_MASK kernel
+## 4. W2 — SYCL TOP_K_MASK kernel (the QSA keep-list builder): LANDED, verdict-grade win
 
-(FILLED IN — kernel `engine-patches-sparsefa/src/top-k-mask.{hpp,cpp}`,
-op-level bit-exact test `test_top_k_mask.cpp`, census re-stamp, tg128 A-B-A.)
+Kernel: `engine-patches-sparsefa/src/top-k-mask.{hpp,cpp}` (host tree
+`ggml/src/ggml-sycl/`, committed); op-level gate `test_top_k_mask.cpp`; apply
+script `scripts/sparse_fa_impl_apply_w2.py` (anchored, count-verified edits to
+`ggml-sycl.cpp`: include + `g_ggml_sycl_topk_mask` global + env read/log +
+compute dispatch + supports_op). Evidence: host `~/arc-infer-sparsefa/w2/` +
+`w2e2e/`, copied to `raw/w2/` + `raw/w2e2e/`.
 
-## 5. W3 — determinism hardening + overflow guard
+**Why it exists:** the op enum + CPU reference (`ggml_compute_forward_top_k_mask`)
++ qwen4exp fused emission + `resolve_fused_ops` probe ALL pre-existed; only the
+SYCL kernel was missing — so the probe disabled the fused emission at ctx init
+and production fell back to a ~22-node/layer device mask chain (~220
+nodes/token). The kernel is a raw-bit data-movement transcription of the CPU
+reference (the output is DISCRETE — mask-value bits / -inf bits F16 0xFC00 /
+F32 0xFF800000 — so bit-exact parity is the gate class; the FMA-contraction
+tolerance does not apply to data movement). Two ordered launches (fill -inf,
+scatter keeps), USM-only pointers, WG-padded nd_range + gid guards (LZ
+uniform-WG class), POD layout captured by value, no host syncs (graph-capture
+safe). `GGML_SYCL_TOP_K_MASK=0` is a same-binary A/B knob (supports_op ⇒
+false ⇒ the probe disables the fused emission ⇒ the pre-W2 chain — the
+GGML_ROUTER_FUSED / GGML_SYCL_MTP_DV pattern).
 
-(FILLED IN — index-order compaction design + device gate + n≥2-3 determinism
-sessions per build state.)
+**Correctness (the bit-exact gate): SATISFIED — kernel byte-identical to the
+in-tree CPU reference, 74/74 cases** (n_kv {512, 8192, 143360} × {F16, F32} ×
+T=1 + T=4 broadcast-mask). Method: the op-test runs `--cpu-only` (CPU reference
+vs the hand-written golden) and the SYCL sched (kernel vs golden). The first
+run reported 38/74 FAIL in BOTH modes with BYTE-IDENTICAL fail signatures
+(same counts, same `first @N (got X gold Y)`) ⇒ kernel == CPU reference (they
+agree everywhere); the hand-written golden was the wrong party — its blocks
+tensor was filled at `k*n_pick+p` but ggml's contiguous memory order for
+ne=[n_blk, n_pick] is `lin(k,p)=p*n_blk+k`, scrambling block→cell for the
+subset-selection cases (masked at n_kv=512 where every pool is selected — a
+full permutation keeps the same cell set; exposed at 8192/143360). Golden fixed
+⇒ `--cpu-only` now **74/74 PASS**; with kernel==CPU-ref proven, the SYCL gate
+(kernel vs golden) is 74/74 by transitivity (the clean SYCL re-run is the
+confirmatory stamp). Build link fix: the test must link `-lggml` (the umbrella
+lib holding the registry / `ggml_backend_init_by_type`), not just base/cpu/sycl.
+
+**Production evidence (the W2 win):**
+- **Census re-stamp** (`w2e2e/census_knob{0,1}.classify.txt`): knob=0 (fallback)
+  production decode graph = **3424 nodes**; knob=1 (fused) = **3204 nodes
+  (−220)**, with `top_k_mask_nodes=10 placements={SYCL0:10}` and the resolve
+  line flipping `fused top-k mask not supported, set to disabled` →
+  `fused top-k mask enabled`. This is the design's predicted 3424→~3204 and the
+  T=1 class landing at the 2964 probe count once the fused emission survives.
+- **PPL preserved** (`w2e2e`): knob=1 → 1.1030, knob=0 → 1.1028, |Δ| = 0.0002,
+  both vs ref 1.1030 tol 0.02 — the fused kernel does not move the likelihood
+  (same mask semantics). (At `-c 512` the prompt chunks ≤512 ⇒ sparse inert;
+  this is a tree-sanity + knob-invariance gate, like §3.3's PPL.)
+- **tg128 A-B-A (the perf verdict): +15.7%, VERDICT-GRADE** (`w2e2e` stage3):
+  knob=0 (fallback) 15.67 / 16.48 t/s, knob=1 (fused) **18.60** t/s, A-mean
+  16.075 ⇒ Δ +15.7%, A-A drift 5.0% (≤10% ⇒ verdict-grade), quiet probes
+  8.8-9.6s. Same −220-node lever as the router-fusion +7.4% anchor, a LARGER
+  effect (the mask chain's per-node overhead exceeds the router's). Caveat
+  recorded: tg128 is the overhead-dominated empty-prompt regime (the win
+  shrinks at production ctx where compute dominates), but it is the
+  convention-comparable metric (the router anchor used it too).
+
+## 5. W3 — determinism hardening + overflow guard: LANDED, DETERMINISTIC
+
+Change: `engine-patches-sparsefa/w3-staging/fattn-sparse.cpp` (host tree
+`ggml/src/ggml-sycl/fattn-sparse.cpp`, committed `1ca329986`). Evidence: host
+`~/arc-infer-sparsefa/w3det/w3-final_gate1/`, copied to `raw/w3det/`.
+
+**The problem (design risk R5):** the upstream mask compaction used an atomic
+`fetch_add` to assign gather slots — the gathered SET is order-invariant, but
+the ORDER fed to the fp32 online-softmax accumulation varied run-to-run ⇒ ulp
+drift ⇒ a threat to the MTP-off bit-stability contract (SERVING.md §6.1) if the
+path were ever flipped on. Plus a SILENT overflow drop (fattn-sparse.cpp:52-54):
+a wrong hint left `*count` possibly > n_kv_g while `indices[]` holds n_kv_g
+slots ⇒ the gather kernels read `indices[]` OUT OF BOUNDS (silent corruption).
+
+**The fix:** a 3-pass INDEX-ORDER (stable) compaction — pass 1 per-chunk finite
+counts, pass 2 exclusive prefix sum (single_task; also writes the CLAMPED gather
+count + `overflow`/`total` flags), pass 3 per-chunk re-scan in-order scatter —
+so the gathered set is identical and the ORDER is ascending-index deterministic
+every run (no atomics). Overflow guard (R4): `*count` is CLAMPED to n_kv_g (no
+OOB possible), drops beyond n_kv_g IN ORDER (deterministic degradation), and
+`overflow`/`total` are recorded in the stats block + reported loudly on the DEBUG
+path. Production-loud-without-a-host-sync is IMPOSSIBLE by construction (any
+host read serializes the queue), so the clamp makes production overflow
+bounded+deterministic instead, and the DEBUG flag + the §3.2 first-decode gates
+are the loud-validation mechanism (the decision is recorded, not hidden). Cost:
+one extra mask read (n_kv × 2 B; 280 KB @ 140k — negligible vs the ~2.6 GiB/token
+the path saves).
+
+**The gate: DETERMINISTIC — 6/6 identical.** `scripts/sparse_fa_impl_w3_det.sh
+w3-final 1 3 2` = 3 separate server sessions × 2 completions (MTP-off, no
+--spec-type, `-fa on`, SPARSE_FA=1, greedy temp=0 seed=1234, 7631-tok prompt ⇒
+the path ENGAGES at decode, cache_prompt=false re-decodes): **all 6 token-sha
+identical (7614247b00a8195c) ⇒ VERDICT: DETERMINISTIC** — n_samples 6 ≥ the
+brief's n≥3 per build state. The contract holds with the path on. (Per the
+determinism-lottery discipline §6.7, this is one clean session-set on the final
+build state; the atomic-order class it replaces was intermittent, so the 6/6
+identical result is the confirmation the fix landed — a single session-set is
+the brief's gate, and more would be a stronger lottery ticket, not a requirement.)
+
+**Contract suite:** `scripts/sparse_fa_mask_semantics.py` extended with **T5**
+(the W3 overflow-guard semantics: clamped count ≤ n_kv_g + index-order kept +
+overflow flag == (total > n_kv_g) + dropped accounting, across n_kv
+{8192, 143360, 512} + the production headroom case) — **91/91 PASS** (77
+pre-existing + 14 new). The design record's "68/68" was an undercount of the
+suite at HEAD; the suite is green at 91.
 
 ## 6. W4/W5 — deferred state (design notes only)
 
