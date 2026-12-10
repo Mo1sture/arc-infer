@@ -157,19 +157,27 @@ run_arm() { # <label> <ctrl|treat|w0>
     sampler_stop
     post="$(PROBE_V="$(probe)"; echo "$PROBE_V")"
     echo "[$(date -u +%FT%TZ)] ARM $label probe-post=${post}s" >> "$OUT/probes.log"
+    # the verdict/anchor metric is the tg128 line for EVERY arm (w0 included:
+    # -p 512 -n 128 also emits tg128, and the 42-44 healthy class / 44.43
+    # campaign anchor are tg rates; pp512 is a much higher compute-bound number)
     tg="$(grep -oE 'tg128[ ]*\|[ ]*[0-9]+\.?[0-9]*' "$logf" | head -1)"
-    [ "$which" = w0 ] && tg="$(grep -oE 'pp512[ ]*\|[ ]*[0-9]+\.?[0-9]*' "$logf" | head -1)"
     echo "    rc=$rc wall_s=$((t1-t0)) end=$(date -u +%FT%TZ) probe-post=${post}s class-post=$(classify "$post")  ${tg:-NO-LINE}"
     log "ARM $label end rc=$rc probe-post=${post}s class-post=$(classify "$post") ${tg:-NO-LINE}"
     echo "$label,$which,$rc,$(date -u +%FT%TZ),$pre,$post,$((t1-t0))" >> "$OUT/arm_index.csv"
     return $rc
 }
 
-# W0-class window anchor FIRST (its rate stamps the window; healthy quiet 42-44, floor >=34.9)
+# W0-class window anchor FIRST (its tg128 rate stamps the window; healthy
+# quiet class 42-44 t/s, floor >=34.9 — the window-quality companion; a GPU
+# contention the sha-probe can't see shows up HERE)
 run_arm w0-ctrl w0
-W0_TG="$(grep -oE 'pp512[ ]*\|[ ]*[0-9]+\.?[0-9]*' "$OUT/w0-ctrl.log" 2>/dev/null | head -1 | grep -oE '[0-9]+\.?[0-9]*$' || true)"
-log "W0 anchor: ${W0_TG:-NO-LINE} t/s (healthy quiet class 42-44, floor >=34.9)"
+W0_TG="$(grep -oE 'tg128[ ]*\|[ ]*[0-9]+\.?[0-9]*' "$OUT/w0-ctrl.log" 2>/dev/null | head -1 | grep -oE '[0-9]+\.?[0-9]*$' || true)"
+log "W0 anchor: ${W0_TG:-NO-LINE} t/s tg128 (healthy quiet class 42-44, floor >=34.9)"
 echo "$WINDOW_CLASS" > "$OUT/window_class.txt"
+if [ -n "$W0_TG" ] && awk "BEGIN{exit !($W0_TG < 34.9)}"; then
+  log "WARNING: W0 anchor $W0_TG < 34.9 healthy floor — window SUSPECT despite the probe class (the sha-probe measures system load, not GPU contention); verdict carries this caveat"
+  echo "w0_below_floor($W0_TG)" >> "$OUT/window_class.txt"
+fi
 
 run_arm ctrl-1  ctrl
 run_arm treat-1 treat
