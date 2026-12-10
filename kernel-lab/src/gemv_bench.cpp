@@ -29,6 +29,10 @@
 // ============================================================================
 #include <sycl/sycl.hpp>
 #include "quant_common.h"
+// F-EP2-A expanded-sign table literal (generated: kernel-lab/tools/gen_ksigns_exp.py;
+// validity + runtime check in run_checks, IMPL-LOG D5/D6). Global scope: the dev::
+// kernels reference it exactly like the iq2xxs_grid/ksigns_iq2xs globals.
+#include "../tools/ksigns_exp_literal.inc"
 
 #include <algorithm>
 #include <chrono>
@@ -488,6 +492,226 @@ inline void row_iq2_xs_fused(const uint8_t* row, const float* const* xs, float* 
     }
 }
 
+// ============================================================================
+// F-EP2-A (2026-12-10): int8 codebook dot — lab arms. Design of record:
+// results/fe-p2-design/README.md §4.1; gates §5.1; decisions D1-D6 in
+// results/fe-p2-design/IMPL-LOG.md (committed pre-data).
+//
+// V0 replica = the production dot structure verbatim (post-F-EP1 IQ2_XXS
+// scalar chain; IQ2_XS iq_sign_bits + 2x iq_sign_mask + XOR two's-complement
+// pack + emulated dp4a + dual accumulators) on the q8_1-mirror activation
+// (D2/D3). V1 arms = the F-EP2-A codebook dot: entry load (kept) + XOR
+// two's-complement pack + int dot4 accumulation, with §4.1's compressions:
+// in-kernel sign spread (v1a), packed sycl::vec MAC (v1b), the expanded-sign
+// table ksigns_exp (v1c), dual accumulators (v1d).
+//
+// BITWISE CONTRACT (§5.2): weight values are {+-8,+-25,+-43} (verified from
+// the verbatim tables), |x8| <= 128, per-32-group |sumi| <= 176128, per row
+// <= 11.3M << 2^31 => int accumulation is exact and order-free => all V0/V1
+// arms produce the IDENTICAL int32 sumi and share the production fp epilogue
+// expression => bitwise-identical outputs (the §5.1.2 gate).
+// ============================================================================
+
+// iq_sign_mask (vecdotq.hpp:1526-1532) generalized: bit k -> byte k = 0xFF.
+static inline uint32_t fep2_spread4(uint32_t b) {
+    const uint32_t bits = (b & 0x01u) | ((b & 0x02u) << 7) | ((b & 0x04u) << 14) | ((b & 0x08u) << 21);
+    return bits * 0xffu;
+}
+
+// dpct::dp4a LZ-emulation mirror (dpct/helper.hpp:1859-1869: per-lane
+// sign-extended byte mul-add, little-endian lane order, ascending-k adds).
+static inline int32_t fep2_dp4a_emul(int32_t a, int32_t b, int32_t c) {
+    int32_t r = c;
+#pragma unroll
+    for (int k = 0; k < 4; ++k) {
+        r += (int32_t)(int8_t)((uint32_t)a >> (8 * k)) * (int32_t)(int8_t)((uint32_t)b >> (8 * k));
+    }
+    return r;
+}
+
+// ---- V0 replica row kernels (production structure x q8_1-mirror activation) ----
+// Epilogue = the production fp expression order verbatim (D3):
+//   XXS: d = d_w * (0.5f + scale4) * ds * 0.25f ; acc += d * (float)sumi
+//   XS : d = d_w * ds * 0.25f ; acc += d * ((0.5f + ls1)*sumi1 + (0.5f + ls2)*sumi2)
+// Lab accumulation across 32-groups is serial-fixed-order (lab-internal
+// contract; production bitwise identity is the S1 160/160 gate, not a lab
+// claim — production's MMVQ reduce is a lane-xor tree).
+
+inline void row_fep2_v0_xxs(const uint8_t* row, const int8_t* act8, const float* actds,
+                            int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xxs* B = (const block_iq2_xxs*)(row + (size_t)66 * b);
+        const float d_w = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint32_t lo = (uint32_t)qs[4 * ib32] | ((uint32_t)qs[4 * ib32 + 1] << 16);
+            const uint32_t hi = (uint32_t)qs[4 * ib32 + 2] | ((uint32_t)qs[4 * ib32 + 3] << 16);
+            const uint8_t* aux8 = (const uint8_t*)&lo;
+            uint32_t aux32 = hi;
+            const int8_t* q8 = act8 + 32 * (8 * b + ib32);
+            int sumi = 0;
+            for (int l = 0; l < 4; ++l) {
+                const uint64_t entry = iq2xxs_grid[aux8[l]];
+                const uint8_t signs = ksigns_iq2xs[aux32 & 127];
+                for (int j = 0; j < 8; ++j) {
+                    const uint8_t gridj = (uint8_t)((entry >> (8 * j)) & 0xff);
+                    sumi += q8[j] * gridj * (signs & kmask_iq2xs[j] ? -1 : 1);
+                }
+                q8 += 8;
+                aux32 >>= 7;
+            }
+            const float d = d_w * (0.5f + (float)(hi >> 28)) * actds[8 * b + ib32] * 0.25f;
+            acc += d * (float)sumi;
+        }
+    }
+}
+
+inline void row_fep2_v0_xs(const uint8_t* row, const int8_t* act8, const float* actds,
+                           int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xs* B = (const block_iq2_xs*)(row + (size_t)74 * b);
+        const float d_w = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint8_t s = B->scales[ib32];
+            const uint8_t ls1 = s & 0xf, ls2 = s >> 4;
+            const int8_t* q8 = act8 + 256 * b + 32 * ib32;
+            int sumi1 = 0, sumi2 = 0;
+            for (int l = 0; l < 4; ++l) {
+                const uint16_t v = qs[4 * ib32 + l];
+                const uint64_t grid = iq2xs_grid[v & 511];
+                const uint32_t e7 = (uint32_t)(v >> 9) & 127u;
+                const uint32_t sb = e7 | ((uint32_t)(__builtin_popcount(e7) & 1u) << 7);  // iq_sign_bits
+                const uint32_t signs0 = fep2_spread4(sb);
+                const uint32_t signs1 = fep2_spread4(sb >> 4);
+                const int grid_l = (int)(((uint32_t)grid ^ signs0) + (signs0 & 0x01010101u));
+                const int grid_h = (int)(((uint32_t)(grid >> 32) ^ signs1) + (signs1 & 0x01010101u));
+                int& sumi = (l < 2) ? sumi1 : sumi2;
+                sumi = fep2_dp4a_emul(grid_l, *(const int*)q8, sumi);
+                sumi = fep2_dp4a_emul(grid_h, *(const int*)(q8 + 4), sumi);
+                q8 += 8;
+            }
+            const float d = d_w * actds[8 * b + ib32] * 0.25f;
+            acc += d * ((0.5f + (float)ls1) * (float)sumi1 + (0.5f + (float)ls2) * (float)sumi2);
+        }
+    }
+}
+
+// ---- V1 codebook-dot row kernels ----
+// MODE (IQ2_XXS): 0=v1a in-kernel spread, 1=v1b packed vec MAC, 2=v1c table,
+//                 3=v1d table+dual-acc.  MODE (IQ2_XS): 1=v1b-xs packed,
+//                 2=v1c-xs table. All modes produce the identical int32 sumi
+// (§5.2 order-free) and share the V0 epilogue expression => bitwise-identical.
+template <int MODE>
+inline void row_fep2_v1_xxs(const uint8_t* row, const int8_t* act8, const float* actds,
+                            int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xxs* B = (const block_iq2_xxs*)(row + (size_t)66 * b);
+        const float d_w = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint32_t lo = (uint32_t)qs[4 * ib32] | ((uint32_t)qs[4 * ib32 + 1] << 16);
+            const uint32_t hi = (uint32_t)qs[4 * ib32 + 2] | ((uint32_t)qs[4 * ib32 + 3] << 16);
+            const uint8_t* aux8 = (const uint8_t*)&lo;
+            uint32_t aux32 = hi;
+            const int8_t* q8 = act8 + 32 * (8 * b + ib32);
+            int32_t sumi1 = 0;
+            int32_t sumi2 = 0;  // MODE 3 only (dual-acc ILP); else dead
+            for (int l = 0; l < 4; ++l) {
+                const uint64_t entry = iq2xxs_grid[aux8[l]];
+                const uint32_t gl = (uint32_t)entry, gh = (uint32_t)(entry >> 32);
+                const uint32_t sidx = aux32 & 127u;
+                uint32_t s_lo, s_hi;
+                if (MODE == 2 || MODE == 3) {
+                    s_lo = ksigns_exp[sidx].lo;   // table swap (§4.1.2)
+                    s_hi = ksigns_exp[sidx].hi;
+                } else {
+                    const uint8_t signs = ksigns_iq2xs[sidx];
+                    s_lo = fep2_spread4(signs & 0xfu);
+                    s_hi = fep2_spread4(signs >> 4);
+                }
+                const uint32_t wl = (gl ^ s_lo) + (s_lo & 0x01010101u);   // XOR two's-complement pack
+                const uint32_t wh = (gh ^ s_hi) + (s_hi & 0x01010101u);
+                if (MODE == 1) {
+                    // v1b: packed-MAC compiler bet — int8 lanes sign-extended to
+                    // int16 (exact: |43*128| = 5504 < 32768), lane products exact.
+                    // BOTH halves (smoke-fix B2: the first draft missed the hi half).
+                    const sycl::vec<int8_t, 4> w8 = sycl::vec<int32_t, 1>((int32_t)wl).as<sycl::vec<int8_t, 4>>();
+                    const sycl::vec<int8_t, 4> x8 = *reinterpret_cast<const sycl::vec<int8_t, 4>*>(q8);
+                    const sycl::vec<int8_t, 4> w8h = sycl::vec<int32_t, 1>((int32_t)wh).as<sycl::vec<int8_t, 4>>();
+                    const sycl::vec<int8_t, 4> x8h = *reinterpret_cast<const sycl::vec<int8_t, 4>*>(q8 + 4);
+                    const sycl::vec<int16_t, 4> pr = w8.convert<int16_t>() * x8.convert<int16_t>();
+                    const sycl::vec<int16_t, 4> prh = w8h.convert<int16_t>() * x8h.convert<int16_t>();
+                    sumi1 += (int32_t)pr[0] + (int32_t)pr[1] + (int32_t)pr[2] + (int32_t)pr[3]
+                           + (int32_t)prh[0] + (int32_t)prh[1] + (int32_t)prh[2] + (int32_t)prh[3];
+                } else {
+                    int32_t& sumi = (MODE == 3) ? ((l < 2) ? sumi1 : sumi2) : sumi1;
+                    sumi = fep2_dp4a_emul((int32_t)wl, *(const int*)q8, sumi);
+                    sumi = fep2_dp4a_emul((int32_t)wh, *(const int*)(q8 + 4), sumi);
+                }
+                q8 += 8;
+                aux32 >>= 7;
+            }
+            const int32_t sumi = (MODE == 3) ? sumi1 + sumi2 : sumi1;
+            const float d = d_w * (0.5f + (float)(hi >> 28)) * actds[8 * b + ib32] * 0.25f;
+            acc += d * (float)sumi;
+        }
+    }
+}
+
+template <int MODE>
+inline void row_fep2_v1_xs(const uint8_t* row, const int8_t* act8, const float* actds,
+                           int nblk, float& acc) {
+    for (int b = 0; b < nblk; ++b) {
+        const block_iq2_xs* B = (const block_iq2_xs*)(row + (size_t)74 * b);
+        const float d_w = f16_to_f32(B->d);
+        const uint16_t* qs = B->qs;
+        for (int ib32 = 0; ib32 < 8; ++ib32) {
+            const uint8_t s = B->scales[ib32];
+            const uint8_t ls1 = s & 0xf, ls2 = s >> 4;
+            const int8_t* q8 = act8 + 256 * b + 32 * ib32;
+            int sumi1 = 0, sumi2 = 0;
+            for (int l = 0; l < 4; ++l) {
+                const uint16_t v = qs[4 * ib32 + l];
+                const uint64_t grid = iq2xs_grid[v & 511];
+                uint32_t s_lo, s_hi;
+                if (MODE == 2) {
+                    s_lo = ksigns_exp[v >> 9].lo;   // table swap; parity pre-baked (D5)
+                    s_hi = ksigns_exp[v >> 9].hi;
+                } else {
+                    const uint32_t e7 = (uint32_t)(v >> 9) & 127u;
+                    const uint32_t sb = e7 | ((uint32_t)(__builtin_popcount(e7) & 1u) << 7);
+                    s_lo = fep2_spread4(sb);
+                    s_hi = fep2_spread4(sb >> 4);
+                }
+                const uint32_t wl = ((uint32_t)grid ^ s_lo) + (s_lo & 0x01010101u);
+                const uint32_t wh = ((uint32_t)(grid >> 32) ^ s_hi) + (s_hi & 0x01010101u);
+                int& sumi = (l < 2) ? sumi1 : sumi2;
+                if (MODE == 1) {
+                    // v1b-xs: packed MAC (smoke-fix B2: BOTH halves + the dual-acc
+                    // `sumi` reference — the first draft missed the hi half and wrote
+                    // sumi1 unconditionally, breaking the ls1/ls2 scale split).
+                    const sycl::vec<int8_t, 4> w8 = sycl::vec<int32_t, 1>((int32_t)wl).as<sycl::vec<int8_t, 4>>();
+                    const sycl::vec<int8_t, 4> x8 = *reinterpret_cast<const sycl::vec<int8_t, 4>*>(q8);
+                    const sycl::vec<int8_t, 4> w8h = sycl::vec<int32_t, 1>((int32_t)wh).as<sycl::vec<int8_t, 4>>();
+                    const sycl::vec<int8_t, 4> x8h = *reinterpret_cast<const sycl::vec<int8_t, 4>*>(q8 + 4);
+                    const sycl::vec<int16_t, 4> pr = w8.convert<int16_t>() * x8.convert<int16_t>();
+                    const sycl::vec<int16_t, 4> prh = w8h.convert<int16_t>() * x8h.convert<int16_t>();
+                    sumi += (int32_t)pr[0] + (int32_t)pr[1] + (int32_t)pr[2] + (int32_t)pr[3]
+                           + (int32_t)prh[0] + (int32_t)prh[1] + (int32_t)prh[2] + (int32_t)prh[3];
+                } else {
+                    sumi = fep2_dp4a_emul((int32_t)wl, *(const int*)q8, sumi);
+                    sumi = fep2_dp4a_emul((int32_t)wh, *(const int*)(q8 + 4), sumi);
+                }
+                q8 += 8;
+            }
+            const float d = d_w * actds[8 * b + ib32] * 0.25f;
+            acc += d * ((0.5f + (float)ls1) * (float)sumi1 + (0.5f + (float)ls2) * (float)sumi2);
+        }
+    }
+}
+
+
 }  // namespace dev
 
 // ============================================================================
@@ -776,6 +1000,70 @@ static void ref_gemv_all(qbb::Fmt fmt, const uint8_t* W, const float* x, float* 
     }
 }
 
+// ---- F-EP2-A host helpers (D2): fp16-RNE codec + q8_1 activation mirror ----
+// fp32 -> fp16 round-to-nearest-even. The production q8_1 pre-kernel stores
+// ds as sycl::half (RNE) and the dot promotes it to float; the lab's existing
+// f32_to_f16 is round-up-on-sticky (synthetic-weight use only) — NOT used for
+// activations (IMPL-LOG D2).
+static inline uint16_t fep2_f32_to_f16_rne(float f) {
+    uint32_t bits;
+    __builtin_memcpy(&bits, &f, 4);
+    const uint32_t sign = (bits >> 16) & 0x8000u;
+    const int e32 = (int32_t)((bits >> 23) & 0xFFu);
+    const uint32_t man = bits & 0x7FFFFFu;
+    if (e32 == 0xFF)  // inf / nan
+        return (uint16_t)(sign | 0x7C00u | (man ? ((man >> 13) | 1u) : 0u));
+    int e16 = e32 - 112;  // fp16 biased exponent = fp32 exp - 127 + 15
+    if (e16 >= 0x1F) return (uint16_t)(sign | 0x7C00u);  // overflow -> inf
+    if (e16 >= 1) {  // normal result
+        const uint32_t rem = man & 0x1FFFu;
+        uint32_t m16 = man >> 13;
+        if (rem > 0x1000u || (rem == 0x1000u && (m16 & 1u))) ++m16;  // RNE
+        if (m16 == 0x400u) {  // mantissa carry
+            m16 = 0;
+            ++e16;
+            if (e16 >= 0x1F) return (uint16_t)(sign | 0x7C00u);
+        }
+        return (uint16_t)(sign | ((uint32_t)e16 << 10) | m16);
+    }
+    // e16 <= 0: fp16 subnormal (or underflow). shift = 14 - e16 >= 14.
+    const uint32_t m24 = man | 0x800000u;
+    const int shift = 14 - e16;
+    if (shift >= 32) return (uint16_t)sign;  // underflow to zero (m24 < 2^24, tie class unreachable)
+    uint32_t m16 = m24 >> shift;
+    const uint32_t rem = m24 & ((1u << shift) - 1u);
+    const uint32_t half = 1u << (shift - 1);
+    if (rem > half || (rem == half && (m16 & 1u))) ++m16;  // RNE; m16 == 0x400 carries into the exp field = min normal (correct)
+    return (uint16_t)(sign | m16);
+}
+
+static inline float fep2_f32_to_f16_rne_as_f32(float f) {
+    return qbb::f16_to_f32(fep2_f32_to_f16_rne(f));
+}
+
+struct q81_act { std::vector<int8_t> qs; std::vector<float> ds; };  // per-32 q8_1 mirror
+
+// Mirror of quantize_row_q8_1_sycl / quantize_q8_1_impl (quantize.hpp:24-56,
+// engine tree 848682f12): per-32 amax -> d = amax/127 (fp32; the quantize
+// divide uses the fp32 d) -> qs = round(x/d) (round-half-away: lround ==
+// sycl::round) -> stored ds = fp16-RNE(d) (production stores sycl::half; the
+// dot promotes to float). amax == 0 -> d_stored = 0, qs = 0 (production:
+// d = 1 for the divide, 0 stored — all-zero block). sum (ds[1]) is unused by
+// the dot and not mirrored.
+static void quantize_q81_mirror(const float* x, int K, q81_act& out) {
+    const int nb = K / 32;
+    out.qs.assign(K, 0);
+    out.ds.assign(nb, 0.f);
+    for (int b = 0; b < nb; ++b) {
+        const float* xb = x + 32 * b;
+        float amax = 0.f;
+        for (int l = 0; l < 32; ++l) amax = std::max(amax, std::fabs(xb[l]));
+        const float d = (amax == 0.f) ? 1.f : amax / 127.f;
+        out.ds[b] = (amax == 0.f) ? 0.f : fep2_f32_to_f16_rne_as_f32(d);
+        for (int l = 0; l < 32; ++l) out.qs[32 * b + l] = (int8_t)std::lround(xb[l] / d);
+    }
+}
+
 // ============================================================================
 // Kernel launchers
 // ============================================================================
@@ -949,6 +1237,57 @@ static void expert_gather_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const
 static void expert_gather(queue& q, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
                           const float* x, float* y, int K, int N, int B) {
     q.submit([&](handler& h) { expert_gather_h(h, F, W_full, eid, x, y, K, N, B); }).wait_and_throw();
+}
+
+// ---- F-EP2-A arms: v2k split-K mapping x q8_1-mirror activation x V0/V1 row
+// kernels (design §4.1/§7.1; IMPL-LOG D1/D4). variant codes:
+//   IQ2_XXS: 0=v0prodxxs 1=v1a 2=v1b 3=v1c 4=v1d
+//   IQ2_XS : 10=v0prodxs 11=v1b-xs 12=v1c-xs
+static void expert_gather_v2k_q81_h(handler& h, qbb::Fmt F, const uint8_t* W_full, const int32_t* eid,
+                                    const int8_t* act8, const float* actds, float* ypart,
+                                    int K, int N, int B, int RS, int variant) {
+    const size_t mb = mat_bytes_of(F, K, N);
+    const size_t rb = row_bytes_of(F, K);
+    const int nblk = nblk_of_shape(F, K);
+    const int bps = nblk / RS;  // blocks per split (production shapes: 1)
+    const size_t bb = qbb::fmt_meta(F).blk_bytes;
+    const int total = B * 8 * N * RS;
+    const int blk = 128;
+    h.parallel_for(nd_range<1>(pad_to(total, blk), blk), [=](nd_item<1> it) {
+        int gid = it.get_global_id(0);
+        if (gid >= total) return;
+        int bs = gid / (N * RS);
+        int rem = gid % (N * RS);
+        int r = rem / RS, g = rem % RS;
+        int b = bs / 8;
+        int e = eid[bs];
+        const uint8_t* row = W_full + (size_t)e * mb + (size_t)r * rb + (size_t)g * bps * bb;
+        const int8_t* a8 = act8 + (size_t)b * K + (size_t)g * bps * 256;
+        const float* ads = actds + (size_t)b * (K / 32) + (size_t)g * bps * 8;
+        float acc0 = 0.f, acc1 = 0.f;
+        for (int i = 0; i < bps; ++i) {
+            float& a = (i & 1) ? acc1 : acc0;
+            const uint8_t* blkptr = row + (size_t)i * bb;
+            const int8_t* aa = a8 + (size_t)i * 256;
+            const float* ad = ads + (size_t)i * 8;
+            if (F == qbb::FMT_IQ2_XXS) {
+                switch (variant) {
+                    case 0:  dev::row_fep2_v0_xxs(blkptr, aa, ad, 1, a); break;
+                    case 1:  dev::row_fep2_v1_xxs<0>(blkptr, aa, ad, 1, a); break;
+                    case 2:  dev::row_fep2_v1_xxs<1>(blkptr, aa, ad, 1, a); break;
+                    case 3:  dev::row_fep2_v1_xxs<2>(blkptr, aa, ad, 1, a); break;
+                    default: dev::row_fep2_v1_xxs<3>(blkptr, aa, ad, 1, a); break;
+                }
+            } else {
+                switch (variant) {
+                    case 10: dev::row_fep2_v0_xs(blkptr, aa, ad, 1, a); break;
+                    case 11: dev::row_fep2_v1_xs<1>(blkptr, aa, ad, 1, a); break;
+                    default: dev::row_fep2_v1_xs<2>(blkptr, aa, ad, 1, a); break;
+                }
+            }
+        }
+        ypart[(size_t)bs * N * RS + (size_t)r * RS + g] = acc0 + acc1;
+    });
 }
 
 // ---- raw load-pattern probe (expert-path increment 2026-12-09) ----
@@ -1489,6 +1828,113 @@ static void run_checks(queue& q, const std::string& selector) {
         fflush(stdout);
         free(Wfd, q); free(xbd, q); free(eidd, q); free(eidsh, q); free(yd, q);
     }
+
+    // ---- F-EP2-A gates (§5.1, IMPL-LOG D6): ksigns_exp validity + mini-instance
+    // exactness (double-ref, SAME packed bytes + SAME quantized activations) +
+    // bitwise (V1 arms == V0 arm on identical inputs, full outputs). Mini
+    // instances: 16 experts x [512,64], v2k mapping (RS=2) — the arm mapping.
+    {
+        int texp_bad = 0;
+        for (int i = 0; i < 128; ++i) {
+            const uint32_t s = ksigns_iq2xs[i];
+            if (ksigns_exp[i].lo != dev::fep2_spread4(s & 0xfu) ||
+                ksigns_exp[i].hi != dev::fep2_spread4(s >> 4)) ++texp_bad;
+        }
+        printf("CHECK %-34s %s (ksigns_exp literal vs computed spread, 128 entries, %d bad)\n",
+               "fep2-ksigns_exp[table]", texp_bad == 0 ? "PASS" : "FAIL", texp_bad);
+        fflush(stdout);
+
+        for (int xs = 0; xs <= 1; ++xs) {  // 0 = IQ2_XXS mini, 1 = IQ2_XS mini
+            const qbb::Fmt F = xs ? qbb::FMT_IQ2_XS : qbb::FMT_IQ2_XXS;
+            const char* fname = xs ? "xs" : "xxs";
+            const int KE = 512, NE = 64, NE_experts = 16, B = 4;
+            const size_t mb = mat_bytes_of(F, KE, NE);
+            const int RS = gather_rs_for(KE / 256);
+            std::vector<uint8_t> Wf((size_t)mb * NE_experts);
+            std::mt19937 rng(31337u + (uint32_t)mb);
+            for (int e = 0; e < NE_experts; ++e) pack_matrix(F, Wf.data() + (size_t)e * mb, KE, NE, rng);
+            std::vector<float> xB((size_t)B * KE);
+            std::uniform_real_distribution<float> ux(-0.5f, 0.5f);
+            for (auto& v : xB) v = ux(rng);
+            std::vector<int32_t> eid((size_t)B * 8);
+            std::uniform_int_distribution<int> ue(0, NE_experts - 1);
+            for (auto& v : eid) v = ue(rng);
+            // q8_1-mirror activations (D2) — the SAME bytes/scales every arm sees
+            std::vector<int8_t> act8((size_t)B * KE);
+            std::vector<float> actds((size_t)B * (KE / 32));
+            for (int b = 0; b < B; ++b) {
+                q81_act a;
+                quantize_q81_mirror(xB.data() + (size_t)b * KE, KE, a);
+                std::memcpy(act8.data() + (size_t)b * KE, a.qs.data(), (size_t)KE);
+                std::memcpy(actds.data() + (size_t)b * (KE / 32), a.ds.data(), (size_t)(KE / 32) * sizeof(float));
+            }
+            uint8_t* Wfd = (uint8_t*)malloc_device((size_t)mb * NE_experts, q);
+            q.memcpy(Wfd, Wf.data(), (size_t)mb * NE_experts).wait();
+            int8_t* a8d = (int8_t*)malloc_device((size_t)B * KE, q);
+            q.memcpy(a8d, act8.data(), (size_t)B * KE).wait();
+            float* adsd = (float*)malloc_device((size_t)B * (KE / 32) * sizeof(float), q);
+            q.memcpy(adsd, actds.data(), (size_t)B * (KE / 32) * sizeof(float)).wait();
+            int32_t* eidd = (int32_t*)malloc_device(sizeof(int32_t) * (size_t)B * 8, q);
+            q.memcpy(eidd, eid.data(), sizeof(int32_t) * (size_t)B * 8).wait();
+            const size_t nout = (size_t)B * 8 * NE;
+            float* ypart = (float*)malloc_device(sizeof(float) * nout * RS, q);
+            float* yfin = (float*)malloc_device(sizeof(float) * nout, q);
+
+            std::vector<std::pair<int, const char*>> arms = xs
+                ? std::vector<std::pair<int, const char*>>{{10, "v0prodxs"}, {11, "v1b-xs"}, {12, "v1c-xs"}}
+                : std::vector<std::pair<int, const char*>>{{0, "v0prodxxs"}, {1, "v1a"}, {2, "v1b"}, {3, "v1c"}, {4, "v1d"}};
+            std::vector<std::vector<float>> outs(arms.size());
+            for (size_t vi = 0; vi < arms.size(); ++vi) {
+                auto e1 = q.submit([&](handler& h) {
+                    expert_gather_v2k_q81_h(h, F, Wfd, eidd, a8d, adsd, ypart, KE, NE, B, RS, arms[vi].first);
+                });
+                auto e2 = q.submit([&](handler& h) { h.depends_on(e1); reduce_kernel_h(h, ypart, yfin, (int)nout, RS); });
+                (void)e2;
+                q.wait_and_throw();
+                outs[vi].resize(nout);
+                q.memcpy(outs[vi].data(), yfin, sizeof(float) * nout).wait();
+            }
+            // (a) bitwise: every V1 arm == the V0 arm (full outputs)
+            for (size_t vi = 1; vi < arms.size(); ++vi) {
+                const bool bit = (outs[0] == outs[vi]);
+                int ndiff = 0;
+                if (!bit) for (size_t i = 0; i < nout; ++i) ndiff += (outs[0][i] != outs[vi][i]);
+                printf("CHECK %-34s %s (bitwise vs %s[mini %s], %zu outputs, %d differ)\n",
+                       arms[vi].second, bit ? "PASS" : "FAIL", arms[0].second, fname, nout, ndiff);
+                fflush(stdout);
+            }
+            // (b) exactness: sampled outputs vs double-accum reference built from
+            //     the SAME packed bytes + the SAME quantized activations (§5.1.1;
+            //     the int side is exact, so the only delta is fp-epilogue noise)
+            std::vector<float> row(KE);
+            const int nsm = 64;
+            double max_abs = 0, max_ref = 0, max_rel = 0;
+            for (int t = 0; t < nsm; ++t) {
+                const size_t o = (size_t)t * nout / nsm;
+                const int bs = (int)(o / NE);
+                const int r = (int)(o % NE);   // smoke-fix B3: the ref must dequant
+                const int b = bs / 8;          // the SAMPLED row, not row 0
+                const int e = eid[bs];
+                ref_dequant_row(F, Wf.data() + (size_t)e * mb + (size_t)r * row_bytes_of(F, KE),
+                                row.data(), KE);
+                double a = 0;
+                for (int k = 0; k < KE; ++k)
+                    a += (double)row[k] * (double)act8[(size_t)b * KE + k] *
+                         (double)actds[(size_t)b * (KE / 32) + k / 32];
+                const double got = (double)outs[0][o];
+                max_abs = std::max(max_abs, std::fabs(a - got));
+                max_ref = std::max(max_ref, std::fabs(a));
+                if (std::fabs(a) > 1e-9) max_rel = std::max(max_rel, std::fabs(a - got) / std::fabs(a));
+            }
+            const bool ok = max_abs <= 1e-3 * max_ref + 1e-5;
+            printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (sampled %d/%zu, double-ref, same q8_1 bytes)\n",
+                   (std::string("fep2-exact-") + fname + "[mini]").c_str(),
+                   max_abs, max_ref, max_rel, 1e-3 * max_ref + 1e-5, ok ? "PASS" : "FAIL", nsm, nout);
+            fflush(stdout);
+            free(Wfd, q); free(a8d, q); free(adsd, q); free(eidd, q); free(ypart, q); free(yfin, q);
+        }
+    }
+
 }
 
 // ============================================================================
@@ -2018,6 +2464,111 @@ int main(int argc, char** argv) {
                             print_bench(r);
                         }
                         free(ypart, q); free(yfin, q);
+                    }
+                    // ---- F-EP2-A (S0): production-shape gates + V0/V1 timing arms ----
+                    // (a) bitwise: V1 arms == V0 arm on the REAL tensors (full outputs);
+                    // (b) exactness: sampled outputs vs double-ref from re-packed expert
+                    //     bytes (deterministic rng replay of alloc_experts) + the same
+                    //     q8_1-mirror activations (§5.1.1, production shapes, D6);
+                    // (c) timing arms: v2k mapping x q8_1 mirror, same window as the
+                    //     ceiling anchors (D1/D4). Gates run before timing (checks-first
+                    //     contract preserved).
+                    {
+                        const int RSf = gather_rs_for(nblk);
+                        const bool is_xxs = (sd.fmt == qbb::FMT_IQ2_XXS);
+                        q81_act act;
+                        quantize_q81_mirror(xB1.data(), sd.K, act);
+                        int8_t* act8d = (int8_t*)malloc_device(act.qs.size(), q);
+                        q.memcpy(act8d, act.qs.data(), act.qs.size()).wait();
+                        float* actdsd = (float*)malloc_device(act.ds.size() * sizeof(float), q);
+                        q.memcpy(actdsd, act.ds.data(), act.ds.size() * sizeof(float)).wait();
+                        const int nout = B1 * 8 * sd.N;
+                        float* ypart = (float*)malloc_device(sizeof(float) * (size_t)nout * RSf, q);
+                        float* yfin = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                        std::vector<std::pair<int, const char*>> arms = is_xxs
+                            ? std::vector<std::pair<int, const char*>>{
+                                  {0, "gatherB1v0prodxxs"}, {1, "gatherB1v1a"}, {2, "gatherB1v1b"},
+                                  {3, "gatherB1v1c"}, {4, "gatherB1v1d"}}
+                            : std::vector<std::pair<int, const char*>>{
+                                  {10, "gatherB1v0prodxs"}, {11, "gatherB1v1b"}, {12, "gatherB1v1c"}};
+                        auto run_variant = [&](int var, std::vector<float>& out) {
+                            auto e1 = q.submit([&](handler& h) {
+                                expert_gather_v2k_q81_h(h, sd.fmt, Wf, eidd, act8d, actdsd, ypart,
+                                                        sd.K, sd.N, B1, RSf, var);
+                            });
+                            auto e2 = q.submit([&](handler& h) {
+                                h.depends_on(e1); reduce_kernel_h(h, ypart, yfin, nout, RSf);
+                            });
+                            (void)e2;
+                            q.wait_and_throw();
+                            out.resize((size_t)nout);
+                            q.memcpy(out.data(), yfin, sizeof(float) * (size_t)nout).wait();
+                        };
+                        // (a) bitwise gate
+                        std::vector<float> y0;
+                        run_variant(arms[0].first, y0);
+                        for (size_t vi = 1; vi < arms.size(); ++vi) {
+                            std::vector<float> yv;
+                            run_variant(arms[vi].first, yv);
+                            const bool bit = (y0 == yv);
+                            printf("CHECK %-34s %s (bitwise vs %s, %d floats, production shape)\n",
+                                   arms[vi].second, bit ? "PASS" : "FAIL", arms[0].second, nout);
+                            fflush(stdout);
+                        }
+                        // (b) exactness gate (sampled; replay alloc_experts' rng chain
+                        //     for byte-exact host weights — same seed sequence)
+                        {
+                            std::vector<uint8_t> W0(mb * 256);
+                            std::mt19937 rng0(424242u + (uint32_t)mb);
+                            pack_matrix(sd.fmt, W0.data(), sd.K, sd.N, rng0);
+                            for (int e = 1; e < 256; ++e)
+                                pack_matrix(sd.fmt, W0.data() + (size_t)e * mb, sd.K, sd.N, rng0);
+                            std::vector<float> row(sd.K);
+                            const int nsm = 8;
+                            double max_abs = 0, max_ref = 0, max_rel = 0;
+                            for (int t = 0; t < nsm; ++t) {
+                                const int bs = t;                     // B=1: slots 0..7
+                                const int r = (t * 131 + 7) % sd.N;   // spread rows
+                                const int e = eid[bs];
+                                ref_dequant_row(sd.fmt, W0.data() + (size_t)e * mb
+                                                        + (size_t)r * row_bytes_of(sd.fmt, sd.K),  // B3 fix
+                                                row.data(), sd.K);
+                                double a = 0;
+                                for (int k = 0; k < sd.K; ++k)
+                                    a += (double)row[k] * (double)act.qs[(size_t)k] * (double)act.ds[k / 32];
+                                const double got = (double)y0[(size_t)bs * sd.N + r];
+                                max_abs = std::max(max_abs, std::fabs(a - got));
+                                max_ref = std::max(max_ref, std::fabs(a));
+                                if (std::fabs(a) > 1e-9)
+                                    max_rel = std::max(max_rel, std::fabs(a - got) / std::fabs(a));
+                            }
+                            const bool ok = max_abs <= 1e-3 * max_ref + 1e-5;
+                            printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (sampled %d, production shape)\n",
+                                   (std::string("fep2-exact-") + (is_xxs ? "xxs" : "xs") + "[prod]").c_str(),
+                                   max_abs, max_ref, max_rel, 1e-3 * max_ref + 1e-5, ok ? "PASS" : "FAIL", nsm);
+                            fflush(stdout);
+                        }
+                        // (c) timing arms
+                        for (size_t vi = 0; vi < arms.size(); ++vi) {
+                            const int var = arms[vi].first;
+                            const char* vn = arms[vi].second;
+                            auto fn = [&, var](int rep) -> RepEvents {
+                                auto e1 = q.submit([&](handler& h) {
+                                    expert_gather_v2k_q81_h(h, sd.fmt, Wf, eidd, act8d, actdsd, ypart,
+                                                            sd.K, sd.N, B1, RSf, var);
+                                });
+                                auto e2 = q.submit([&](handler& h) {
+                                    h.depends_on(e1);
+                                    reduce_kernel_h(h, ypart, yfin, nout, RSf);
+                                });
+                                return {e1, e2};
+                            };
+                            auto r = bench_config(q, sd.name, vn, device_str, dname, fn, 1, wb1g, fl1g, reps_ms);
+                            r.split = RSf;
+                            g_results.push_back(r);
+                            print_bench(r);
+                        }
+                        free(ypart, q); free(yfin, q); free(act8d, q); free(actdsd, q);
                     }
                     free(xbd1, q);
                 }
