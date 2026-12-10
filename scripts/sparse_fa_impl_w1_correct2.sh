@@ -83,13 +83,18 @@ run_parity() { # <label> <gate:0|1> <promptfile> <ctx> <npred>
     log "parity_$label start (gate=$g ctx=$ctx npred=$np)"
     pre="$(probe)"; echo "parity_$label probe-pre=${pre}s" | tee -a "$OUT/probes.log"
     start_server "$g" 0 "$ctx" "$OUT/server_$label.log"
-    # wait for health
+    # wait for the model to be READY — check the HTTP STATUS == 200, not curl's
+    # exit code (exit 0 on ANY response, incl. the 503 "Loading model" the
+    # server returns while the model loads — the 2026-12-10 first-run bug that
+    # made all 4 arms return 503). Mirrors w1_final's wait_health (grep -q 200).
     local ok=0
-    for _ in $(seq 1 60); do
-        curl -s "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && { ok=1; break; }
+    for _ in $(seq 1 150); do
+        if curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/health" 2>/dev/null | grep -q 200; then
+            ok=1; break
+        fi
         sleep 2
     done
-    [ "$ok" = 1 ] || { log "parity_$label SERVER-FAIL"; stop_pid "$OUT/last.pid"; return 1; }
+    [ "$ok" = 1 ] || { log "parity_$label SERVER-FAIL (health-timeout)"; stop_pid "$OUT/last.pid"; return 1; }
     local body
     body=$(python3 -c "
 import json,sys
@@ -97,8 +102,17 @@ prompt = open('$pf').read()
 print(json.dumps({'prompt': prompt, 'n_predict': $np, 'temperature': 0, 'seed': 1234, 'return_tokens': True}))
 ")
     echo "$body" > "$OUT/body_$label.json"
+    # completion with a 503-retry safety net (model may finish loading just
+    # after /health flips to 200): retry while the body is a 503 unavailable.
+    local rc=0 tries=0
     curl -s "http://127.0.0.1:$PORT/completion" -H "Content-Type: application/json" -d @"$OUT/body_$label.json" > "$OUT/completion_$label.json" 2>"$OUT/curl_$label.err"
-    local rc=$?
+    rc=$?
+    while grep -q '"code":503\|unavailable_error\|Loading model' "$OUT/completion_$label.json" 2>/dev/null && [ "$tries" -lt 90 ]; do
+        tries=$((tries+1)); sleep 2
+        curl -s "http://127.0.0.1:$PORT/completion" -H "Content-Type: application/json" -d @"$OUT/body_$label.json" > "$OUT/completion_$label.json" 2>"$OUT/curl_$label.err"
+        rc=$?
+    done
+    [ "$tries" -gt 0 ] && log "parity_$label: waited $tries retries for model-load"
     post="$(probe)"; echo "parity_$label probe-post=${post}s" | tee -a "$OUT/probes.log"
     stop_pid "$OUT/last.pid"; rm -f "$OUT/last.pid"
     orphan=$(ps aux | grep "[l]lama-server" | wc -l)
