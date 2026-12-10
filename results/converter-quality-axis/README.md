@@ -336,3 +336,43 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
   (q1.attempt1.log / q1.fail.attempt1 / watch_q.attempt1.log); df recovered
   to 74G. **Q1 attempt-2 relaunched 17:12Z** (pid 793001; verified running
   with t2fix type-file in effect at 17:13Z; ETA ~18:23Z at attempt-1 pace).
+- **Q1 attempt-2 PASSED (18:18:02Z, rc=0, wall 4080 s, out 22,534,164,768 B)** —
+  the blk.40→Q2_K override cleared the guard; full 912-tensor requant with the
+  10-chunk imatrix complete. Cascade same window: Q1v PASS (912 tensors,
+  18:18:03Z), Q2 intermediate deleted (df→88G), Q3 split pair emitted +
+  renamed (part-1 11,013,906,720 B / 911 tensors; part-2 11,520,258,240 B /
+  1 tensor = PLE sibling — part-2 size EXACTLY the tier-1/UD class), Q4 gates
+  rc=0/0 (18:18:32Z).
+- **Gate verdicts (final, with two tooling fixes recorded)**:
+  - gate#1 gguf_validate: **VALID — 19 pass / 0 warn / 0 fail** (== tier-1
+    profile). First Q4 run emitted 17/2/0: both warns = C8 "type-size table
+    unavailable — data containment skipped" (staging artifact: table not
+    passed). Re-run with `--type-sizes tools/data/ggml_type_sizes.json` →
+    19/0/0; the warn-version preserved as gate1_validate_t2.c8warn.json;
+    driver Q4 line patched for reproducibility (md5-verified redeploy).
+  - gate#2 vet_dispatch: **PASS-CONDITIONAL — GAP 0, GAP-RISK 0,
+    LATENCY-BOUND 4, FAST 4, FAST-VERIFIED 3 groups / 120 tensors,
+    UNMEASURED 41** — vs tier-1 (FAST-VERIFIED 0; expert classes UNMEASURED).
+    **The IQ2-family expert classes (40 blocks × gate/up IQ2_XXS + down
+    IQ2_XS = 120 tensors) are now FAST-VERIFIED against the UD optime rate
+    rows** (agg_UD/VAL.csv, 1309 rows each — the rate corpus DOES cover the
+    IQ2 expert ops, built from the UD artifact's own measurements): the
+    tier-1 UNMEASURED expert class is RESOLVED, a dispatch-coverage
+    improvement over tier-1. Shared classes unchanged (4+4+41 == tier-1).
+    First Q4 run had emitted all-52-UNMEASURED with TYPE_{id} names — a
+    tooling artifact: vet_dispatch_coverage.py resolves data/ggml_type_sizes.json
+    RELATIVE TO ITS OWN DIR (line 362-368); the table was not staged next to
+    the tool copy at Q4 time → type names unresolved → every rate lookup
+    missed. Staged table → re-run → real verdicts; artifact preserved as
+    gate2_vet_t2.typeid-artifact.json. Lesson recorded: staged tool copies
+    need their data/ siblings staged too (same class as the C8 miss).
+- **S5 probe defect + fix (recorded)**: run_s5_t2.sh preflight originally
+    probed `sha256sum /dev/zero` — an INFINITE stream (probe spun 6+ min,
+    script wedged in do_wait; also wrong measurement: no disk component).
+    Killed by explicit PID (812439/812437 → 811967 → 811950; tail exited its
+    fail path as designed 18:28:35Z), patched to the tier-1 proven pattern
+    (dd real 1GB → `timeout 90` sha256 → rm; md5-verified redeploy), fails
+    cleared, tail relaunched 18:29Z. **Window probe real=8.13 s →
+    window_class=contended** (honest stamp; CPU arms window-robust, PPL
+    deterministic compute). Fixture sha OK (bb6b5357…). Load test running
+    (llama-cli -ngl 0 on the T2 pair part-1, 18:29:31Z+).

@@ -29,8 +29,10 @@ echo "[$(stamp)] S5 start (CPU-only: load + PPL t2/ud + compare)" > "$S5/s5.log"
 {
     echo "== uptime =="; uptime
     echo "== long jobs (bracket patterns) =="; ps aux | grep -E "[l]lama-|[c]c1plus|[n]inja|[i]matrix" | head -5
-    echo "== health probe: sha256 1GB (quiet ~5-6s vs contended 9-30s; window class stamp) =="
-    /usr/bin/time -f "real=%e" sha256sum /dev/zero 2>&1 | tail -1
+    echo "== health probe: sha256 of a real 1GB file (quiet ~5-6s vs contended 9-30s) =="
+    dd if=/dev/zero of=/tmp/s5probe.bin bs=1M count=1024 status=none 2>/dev/null
+    timeout 90 /usr/bin/time -f "real=%e" sha256sum /tmp/s5probe.bin 2>&1 | tail -1
+    rm -f /tmp/s5probe.bin
 } > "$S5/preflight.log" 2>&1
 PROBE=$(grep -oE "real=[0-9.]+" "$S5/preflight.log" | tail -1 | cut -d= -f2)
 WINDOW=$(python3 -c "print('quiet' if float('${PROBE:-99}') < 7.0 else 'contended')")

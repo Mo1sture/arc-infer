@@ -113,7 +113,7 @@ echo done > "$Q/q3.done"
 # ---- Q4: S4 gates on the emitted pair (fresh tool copies, version-aligned) ----------
 {
     echo "[$(stamp)] Q4 start: gates"
-    python3 "$OUT/tools/gguf_validate.py" "$SPLIT" --json > "$GATES/gate1_validate_t2.json" 2>> "$Q/q4.log"
+    python3 "$OUT/tools/gguf_validate.py" "$SPLIT" --json --type-sizes "$OUT/tools/data/ggml_type_sizes.json" > "$GATES/gate1_validate_t2.json" 2>> "$Q/q4.log"
     V_RC=$?
     python3 "$OUT/tools/vet_dispatch_coverage.py" "$SPLIT" \
         --rates "$CONV/optime/agg_UD.csv" "$CONV/optime/agg_VAL.csv" --json \
