@@ -84,7 +84,8 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
 | recon + tier-1 deletion | 08:30 | 08:41 | ~11m | 82G free; sha256s recorded |
 | conversion (full Q8_0, detached) | 08:42 | 09:00:27 | **1099 s (18.3m)** | **PASS**: full-q8.gguf **59,979,714,944 B** (tier-1 two-file total was 59,979,717,824 B — 2,880 B delta = KV/metadata, cosmetic), converter self-report n_tensors=912/60.0G, header check 912 PASS |
 | imatrix probe (2 chunks) | 09:00:44 | 10:25:04 (hard-stop) | 5059 s | geometry CONFIRMED: `computing over 2 chunks, n_ctx=2048, batch_size=512, n_seq=1` (D6 window size ✓). Pass 0 (window 0) = **405.14 s**; pass 1 ran >77 min without completing → **hard-stopped at 10:25:04Z by explicit PID** (pass-1 pathology: structural cache-thrash class, NOT co-tenant arrival — load was 1.9-2.7 during BOTH passes). No official RATE line (rc line shows rc=127, a kill-path artifact; the 84.3-min wall is the observed truth). Fail marker + PROBE_FAIL_OK restart recorded below |
-| imatrix FULL (83 windows) | 10:26:34 | | | **CORPUS FACT CORRECTION: the staged corpus tokenizes to 83 × 2048 windows ≈ 170k tokens — D6's "~118k tokens ≈ 57 chunks" was a byte-count estimate; the file is sha-identical (56f1b8cc…, verified at runtime by the driver). 83 windows is CLOSER to UD's 93-chunk calibration scale than the recorded estimate.** Launched via marker-aware tail with PROBE_FAIL_OK=1, `--chunks -1` (all 83, D6-faithful), `--save-frequency 5` (measurement points at chunks 5/10/…), `--output-frequency 5`, `-ngl 0 -t 3 -c 2048`. Measure-then-commit bands RECALIBRATED for 83 windows (see notes) |
+| imatrix FULL (83 windows) | 10:26:34 | 13:16:20 (killed) | attempt-1 | **CORPUS FACT CORRECTION: the staged corpus tokenizes to 83 × 2048 windows ≈ 170k tokens — D6's "~118k tokens ≈ 57 chunks" was a byte-count estimate; the file is sha-identical (56f1b8cc…, verified at runtime by the driver). 83 windows is CLOSER to UD's 93-chunk calibration scale than the recorded estimate.** Attempt-1: window 0 = **389.34 s** (tool per-pass line; ETA-8h58m = 83×389 consistent); window 1 (the probe's pathological corpus position) ground **2:49:44 without completing** — single-threaded spin class (13:15:26Z diagnostics: main thread 94.8% CPU user-space R/no-wchan, ALL 4 worker threads futex-sleeping 0-2.3%, zero saves, zero IO, 26× non-proportional vs window 0) → **killed at 13:16:20Z by the pre-registered pit check** (explicit PIDs; evidence preserved as `*.attempt1`). Attempt-2 = skip-restart (`--chunk 2`, windows 2..82): runtime-verified `removing initial 2 chunks (4096 tokens)` + `computing over 81 chunks, n_ctx=2048`; **coverage 81/83 windows = 97.6%** (window-1 exclusion = host-budget/pathology-driven, window-0's 389 s discarded as sunk — recorded in verdict scoping) |
+| imatrix FULL attempt-2 (81 windows) | 13:16:26 | | | running (skip-restart driver `run_imatrix_skip.sh`, markers `imatrix_skip.*`, hand-off writes `imatrix_full.done` on success; tail restarts post-completion with PROBE_FAIL_OK=1 → quantize → S5) |
 | quantize Q0-Q4 | | | | |
 | S5 (load + PPL + compare) | | | | |
 
@@ -178,6 +179,27 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
   by 13:30Z (2.9h on one window) → bottomless-pit investigation (/proc/PID/stack
   sample) before any restart decision. Hard outer bound: no pass beyond window 5
   by 16:00Z → reduce on whatever rate evidence exists (protects the day).
+- **Rules v3.2 EXECUTED (13:15-13:17Z — pit check fired, skip-restart live)**: the
+  13:15:26Z diagnostics confirmed the pathological class (main thread 94.8% CPU
+  user-space, workers all futex-sleeping, 2:48:50 on window 1, zero saves/IO/pass
+  lines) — 26× non-proportional vs window 0's identical-size input, so NOT a
+  slow-but-proportional phase. Ceremony (script-file executed, guarded): tail killed
+  first (577790), then imatrix (578279), wrapper exited its own path, evidence
+  preserved (`imatrix_full.attempt1.log`, `watch_full.attempt1.log`,
+  `imatrix_full.fail.attempt1` — renamed, never deleted), skip-restart launched
+  13:16:26Z (`run_imatrix_skip.sh`: `--chunk 2 --chunks -1`, same corpus sha /
+  model / geometry / CPU-only flags; markers `imatrix_skip.*`; on success writes
+  `imatrix_full.done` as the tail hand-off). `--chunk` semantics runtime-verified
+  in the new process's first log lines. **Coverage scoping for the verdict**: the
+  imatrix accumulates windows 2-82 = 97.6% of the staged corpus; window 1 is
+  excluded as a host-budget pathology (reproducible across two independent
+  processes at the same corpus position — an llama.cpp imatrix-side defect class
+  worth an upstream note, NOT a corpus-content verdict), window 0's completed
+  389 s was discarded with the kill (sunk). Post-completion chain: tail restart
+  (PROBE_FAIL_OK=1) → quantize Q0-Q4 → S5; monitoring switches to health-class
+  sampling (utime-delta ≈ 2-3× wall = healthy parallel compute; ≈ 1× + futex
+  workers = spin class → per-window decision framework re-applies; load 2.5-3
+  healthy vs ~1 spin).
 
 
 ## Results (fill at completion)
