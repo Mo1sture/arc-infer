@@ -275,3 +275,34 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
   mapping uncertainty makes exact skip-offsets unreliable → stop-and-use-partial
   (no restart) is the preferred reduce mechanics (the rolling imatrix file at
   kill time IS a valid, quantize-compatible, lower-coverage imatrix).
+- **Rules v3.3 band (3) EXECUTED — STOP-AND-USE-PARTIAL (15:42-15:48Z)**: the
+  spin class recurred at a SECOND corpus position (~window 12): 77+ min save
+  silence past .at_10 (14:25:13Z), no new pass lines, and the decisive
+  per-thread 30s CPU distribution at 15:42:23Z = main +3000 ticks (one core
+  pinned) vs workers +0/+14/+0/+0 (frozen) — the window-1 signature exactly
+  (ps %CPU lifetime-average "trends" had been drifting the same way: main
+  62%→78%, worker bursts 16.5%→9.1% across 14:33-15:22Z — the per-thread
+  delta sampling is the reliable discriminator, recorded as a method lesson).
+  Kill 15:47:11Z (wrappers 638230/638703 then imatrix 638708, explicit PIDs,
+  fail-marker race avoided, alive-check 0/0). **Preserved imatrix verified
+  quantize-ready**: rolling file BYTE-IDENTICAL to .at_10 (cmp; 389,436,512 B),
+  GGUF v3, 2532 F32 stats tensors, KV self-describes coverage
+  (general.type=imatrix, imatrix.chunk_count=10, imatrix.chunk_size=2048,
+  dataset=staged corpus). **Coverage at stop: 10 chunks x 2048 = 20,480 tokens
+  ≈ 12.3% of the skip-run target (windows 2-11 of 81) ≈ 12% of the ~170k-token
+  corpus** — vs UD's 93-chunk calibration. Evidence: SPIN_NOTE.txt +
+  imatrix_skip.attempt2-spin.log + watch_skip.attempt2-spin.log on host.
+  Hand-off: imatrix_full.done written by the stop path (NOTE alongside) → tail
+  restarts (PROBE_FAIL_OK=1) → quantize consumes the partial imatrix.
+  **Defect-class finding for the upstream note**: reproducible single-threaded
+  spin at specific corpus positions (2 of ~12 positions observed: window 1 x3
+  processes, ~window 12 x1), main-thread user-space pinned + workers futex-
+  frozen, no IO, no saves — NOT co-tenant (load steady ~2, host shared all day).
+  **Follow-up (recorded, not executed)**: watched-continuation-walk
+  (--in-file resume + --chunk K per-window watchdog) could lift coverage toward
+  37-55%; rejected this run on unit↔window mapping uncertainty (skip-offset
+  correctness), session-risk, and scope discipline — the task's valid-outcome
+  provision covers the corpus-limited verdict this produces. Quoting incident
+  noted for the record: an apostrophe inside a single-quoted ssh heredoc
+  truncated the first SPIN_NOTE write (fixed via stdin-pipe heredoc; the note
+  file documents its own rewrite).
