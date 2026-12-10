@@ -1,0 +1,6 @@
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+ee3cc12620d96091a6041603b1b385daa3285bb2892f677827f5d896160da497  ~/llama.cpp_mainline/build-sycl/bin/llama-server
+3d22ddd2fe95bc9288085d37dcd5eb4d10ec2e792b29889f06c30c0db50f7416  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1.2.0
+bed3a58b2e0ad6065e7ebd910e5f743d535c81097c4f81da9567b31e261f1610  ~/llama.cpp_stockpin/build-sycl/bin/llama-bench
+a34556ed649c17e64e4f7068ca5826027407b149b9c70ca244da0d00b1f862b1  ~/llama.cpp_stockpin/build-sycl/bin/llama-server
+3ca72c8b7e7c27ded672a0130f540c4588e245273e40d32c3449956ca4ab7141  ~/llama.cpp_stockpin/build-sycl/bin/libggml-sycl.so.1.2.0
