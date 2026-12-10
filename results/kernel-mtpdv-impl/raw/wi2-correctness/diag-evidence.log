@@ -1,0 +1,78 @@
+Build with Macros:
+  GGML_SYCL_DNNL: yes
+  GGML_SYCL_F16: yes
+  GGML_SYCL_FORCE_MMQ: no
+  GGML_SYCL_SUPPORT_XMX: yes
+  GGML_SYCL_GRAPH: yes
+  GGML_SYCL_SUPPORT_LEVEL_ZERO_API: yes
+  GGML_SYCL_SUPPORT_VMM: yes
+Running with Environment Variables:
+  GGML_SYCL_DEBUG: 0
+  GGML_SYCL_DEV_DEBUG: 0
+  GGML_SYCL_FA_TILE_DEBUG: 0
+  GGML_SYCL_DEV2DEV_MEMCPY: 0 (SYCL API)
+  GGML_SYCL_GET_MEM_API: 0 (Level Zero API)
+  GGML_SYCL_ENABLE_DNN: 1
+  GGML_SYCL_FA_ONEDNN: 1
+  GGML_SYCL_FA_ONEDNN_MAX_KV: 0
+  GGML_SYCL_ENABLE_MKL_FA: 1
+  GGML_SYCL_FA_DPAS: 1
+  GGML_SYCL_MEMTRACE: 0
+  GGML_SYCL_MEMTRACE_STEP: 64
+  GGML_SYCL_ENABLE_FLASH_ATTN: 1
+  GGML_SYCL_ENABLE_GRAPH: 0
+  GGML_SYCL_GRAPH_EVICTION_TIMEOUT: 10
+  GGML_SYCL_ENABLE_OPT: 1
+  GGML_SYCL_XMX_GATHER_TYPES: -1
+  GGML_SYCL_MMID_SCHED: 1
+  GGML_SYCL_MMID_ESIMD: 1
+  GGML_SYCL_XMX_GATHER_SHAPES: 255
+  GGML_SYCL_DYNAMIC_PRECISION: F16
+  GGML_SYCL_DYNAMIC_REQUIRED_PRECISION: F32
+  GGML_SYCL_ENABLE_VMM: 1
+  GGML_SYCL_ENABLE_FUSION: 1
+  GGML_SYCL_FUSE_CONV_WINDOW: 1
+  GGML_SYCL_UPLOAD_STAGING_SLOTS: 4
+  GGML_SYCL_ENABLE_ESIMD: 1
+  GGML_SYCL_MMVQ_WIDE: 1
+  GGML_SYCL_ENABLE_XMX_ESIMD: 1
+  GGML_SYCL_XMX_MAX_COLS: 80
+  GGML_SYCL_XMX_GLU_MAX_COLS: 16
+  GGML_SYCL_PRIORITIZE_DMMV: 0
+  GGML_SYCL_USE_ASYNC_MEM_OP: 1
+  GGML_SYCL_USE_LEVEL_ZERO_API: 1
+  GGML_SYCL_USM_SYSTEM: 0
+  GGML_SYCL_BMG_VRAM_CHECK: 1
+  GGML_SYCL_ENABLE_HOST_PINNED_MEM: 1
+  GGML_SYCL_HOST_PINNED_MEM_2G: 0
+  GGML_SYCL_SPARSE_FA: 0
+  GGML_SYCL_SPARSE_FA_DEBUG: 0
+  GGML_SYCL_SPARSE_FA_MARGIN: 256
+Found 1 SYCL devices:
+|  |                   |                                       |       |Max    |        |Max  |Global |                     |
+|  |                   |                                       |       |compute|Max work|sub  |mem    |                     |
+|ID|        Device Type|                                   Name|Version|units  |group   |group|size   |       Driver version|
+|--|-------------------|---------------------------------------|-------|-------|--------|-----|-------|---------------------|
+| 0| [level_zero:gpu:0]|             Intel Arc Pro B50 Graphics|   20.1|    128|    1024|   32| 17095M|        1.18.40196+15|
+SYCL Optimization Feature:
+|ID|        Device Type|Reorder|
+|--|-------------------|-------|
+| 0| [level_zero:gpu:0]|      Y|
+# test_mtp_dv_fused — MTP fused draft-verify kernel op-level gates
+# gates: G1 fused-vs-B1-MMVQ NMSE<=1e-08 | G2 self-det bitwise | G3 cross-B bitwise | G4 sentinel zero | G5 vs-CPU NMSE<=5e-04
+DIAG corr-matrix (NMSE; rows=fused-B2 tokens, cols=refs):
+  fused_t0 vs mmvq_t0: 1.974e+00 | vs mmvq_t1: 1.894e+00 | vs cpu_t0: 6.638e-05 | vs cpu_t1: 1.976e+00
+  fused_t1 vs mmvq_t0: 2.000e+00 | vs mmvq_t1: 1.975e+00 | vs cpu_t0: 1.977e+00 | vs cpu_t1: 6.168e-05
+  mmvq_t0 vs cpu_t0: 1.973e+00 | mmvq_t1 vs cpu_t1: 1.975e+00
+  raw first-4: fused_t0=[-109.598 -24.8809 30.8246 89.1954] mmvq_t0=[-109.598 -59.4567 0.669769 12.7903] cpu_t0=[-108.922 -24.0597 29.9618 88.5858]
+  raw first-4: fused_t1=[-71.6639 -31.3565 28.3877 76.1123] mmvq_t1=[-71.6639 9.28605 -93.0977 28.7772] cpu_t1=[-72.2279 -31.7312 28.1278 76.1078]
+  MATCH mmvq_t0[1]=-59.4567 found in fusedB2 at (r=1,slot=0,t=0) flat=1 (B=2)
+  MATCH mmvq_t0[1]=-59.4567 found in fusedB2 at (r=88,slot=4,t=1) flat=6232 (B=2)
+  MATCH mmvq_t0[2]=0.669769 found in fusedB2 at (r=2,slot=0,t=0) flat=2 (B=2)
+  MATCH mmvq_t0[3]=12.7903 found in fusedB2 at (r=3,slot=0,t=0) flat=3 (B=2)
+  MATCH mmvq_t0[1]=-59.4567 found in cpuB2 at (r=321,slot=5,t=0) flat=2881 (B=2)
+  MATCH mmvq_t0[1]=-59.4567 found in cpuB2 at (r=0,slot=6,t=0) flat=3072 (B=2)
+  MATCH mmvq_t0[1]=-59.4567 found in mmvqB1a at (r=1,slot=0,t=0) flat=1 (B=1)
+  MATCH mmvq_t0[2]=0.669769 found in mmvqB1a at (r=2,slot=0,t=0) flat=2 (B=1)
+  MATCH mmvq_t0[3]=12.7903 found in mmvqB1a at (r=3,slot=0,t=0) flat=3 (B=1)
+  MATCH mmvq_t0[1]=-59.4567 found in mmvqB1b at (r=88,slot=4,t=0) flat=2136 (B=1)

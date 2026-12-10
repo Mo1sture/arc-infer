@@ -1,0 +1,11 @@
+captured 2026-12-10T00:12:44Z
+git branch=feature/kernel-mtpdv head=5177a518608c89a3c1ea5d5572afee37baa0c1da
+5177a5186 ggml-sycl: MTP fused draft-verify kernel (WI-2) — fused batched expert-read for the B>1 verify batch inside mul_mat_id (eligibility-gated, zero host syncs, GGML_SYCL_MTP_DV=0 falls through)
+5f13e1e93 ggml-sycl: MTP fused draft-verify kernel (WI-2) — fused batched expert-read for the B>1 verify batch inside mul_mat_id (eligibility-gated, zero host syncs, GGML_SYCL_MTP_DV=0 falls through)
+749d7dac6 ggml-sycl: MTP fused draft-verify kernel (WI-2) — fused batched expert-read for the B>1 verify batch inside mul_mat_id (eligibility-gated, zero host syncs, GGML_SYCL_MTP_DV=0 falls through)
+?? out.txt
+Linux ubuntuai 7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 13:12:37 UTC 2026 x86_64 GNU/Linux
+--- ldd resolution (the 1.1.1-vs-1.2.0 orphan-file trap footnote, results/kernel-fep1/) ---
+	libggml-sycl.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1 (0x00007abc5e400000)
+	libggml-base.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-base.so.1 (0x00007abc63cd0000)
+	libggml-sycl.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1 (0x000078d1a1800000)

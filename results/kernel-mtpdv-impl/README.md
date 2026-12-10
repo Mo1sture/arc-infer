@@ -9,11 +9,19 @@ with a committed evidence file · DERIVED = arithmetic from MEASURED inputs ·
 RECORDED/DESIGNED = decision without a new measurement this run ·
 UNMEASURED/DEFERRED = marked as such, never papered over.
 
-> **STATE: IN PROGRESS** — WI-0 census GO + WI-1 lab gate PASS committed
-> (`f74da4e`); WI-2 production kernel implemented + applied + built on the
-> host tree; op-level correctness chain running at time of writing. This
-> record is updated in place as stages complete; every number below carries
-> its evidence path.
+> **STATE: VERDICT COMPLETE (2026-12-10)** — WI-0 census GO; WI-1 lab gate
+> PASS; WI-2 production kernel built + applied on the host tree + production
+> flow verified (probe4: 210 selections, server-alive); E2E verdict-grade
+> campaign measured (quiet window): **leg 1 fused-vs-stock +4.1%
+> VERDICT-GRADE**, leg 2 fused-vs-nomtp **-4.4%** (MTP net-negative on t/s
+> for this workload — recorded), tok/J +10.6% for the MTP path, V-D
+> hypothesis-verification result recorded (DIFFER at the fp-association
+> class). Correctness: G6 kernel-vs-kernel 400/400 PASS (both ids layouts),
+> S2 TBO pre/post STATUS-IDENTICAL PASS, fused-vs-CPU 6.2-6.6e-05 per token
+> (diag); the strict G1 1e-8 op-level gate did not complete a full clean run
+> (harness-flow device-lost — §5.2 item 5 — component evidence stands).
+> S3 PPL spot-check PASS (1.1022 vs ref 1.1030, rel 7.3e-4 ≤ 0.02 — §5.3).
+> Every number below carries its evidence path; pending items are marked as such.
 
 ---
 
@@ -340,10 +348,15 @@ conventions: mt19937 seed 1234+inst, fp16 power-of-two weight scales
   status-line diff — `tbo-compare.log` (both runs rc=0, STATUS-IDENTICAL —
   no new fails from the patch; pre-existing fails would be proven
   pre-existing by the identical-status construction).
-- **S3 (PPL spot-check)**: first invocation failed on a missing fixture path
-  (rc=1 in 1s — invocation error, not a PPL result); re-run queued with the
-  deployed fixture (host `~/arc-infer-mtp-dv/tests/fixtures/`) — PENDING at
-  time of writing; updated here + committed on completion.
+- **S3 (PPL spot-check) MEASURED PASS**: first invocation failed on a
+  missing fixture path (rc=1 in 1s — invocation error, not a PPL result);
+  re-run with the deployed fixture (engine-op lineage, committed under
+  `tests/fixtures/`): **final_ppl = 1.1022** vs the recorded 1.1030
+  reference — rel-delta **7.3e-4 ≤ 0.02** PASS (the run-to-run band
+  1.1022-1.1034 — F-EP1 measured 1.1034, the parent chain 1.1031 — straddles
+  the reference; the MTP-off contract gate holds: the fused path does not
+  fire on PPL shapes and the engine output does not move). Evidence:
+  `raw/wi2-correctness/ppl2.{json,md}` + `ppl-post2.log` + `s3-rerun.log`.
 - **Selection proof**: the verbose arm emitted **402 `[mtp-dv]` node lines**
   (harness flow) and probe4 **210 SELECT lines** (production flow) — the
   dispatch branch SELECTS the fused kernel on eligible shapes in both.
@@ -376,26 +389,89 @@ conventions: mt19937 seed 1234+inst, fp16 power-of-two weight scales
   mirrored pass — HYPOTHESIS verification, reported either way per the
   brief). **STATUS: PENDING (§7).**
 
-## 7. WI-5 E2E — verdict-grade campaign (PENDING)
+## 7. WI-5 E2E — verdict-grade campaign (MEASURED — quiet window)
 
 Driver: `scripts/mtp_dv_impl_e2e.sh` (server-based — the census finding that
 llama-bench lacks spec args makes the server the only verify-batch producer;
 F-EP1's tg128 llama-bench protocol measured the B=1 path, not this one).
-Design: arms stock (MTP_DV=0 + spec flags — SAME binary, env toggle: the
-cleanest control) / fused (MTP_DV=1 + spec flags) / nomtp (no spec flags);
-mirrored passes [stock-1, fused-1, nomtp-1] + [fused-2, stock-2, nomtp-2];
-per arm: one server instance, 3 bounded generations (n_predict=256 temp0
-seed1234 cache_prompt=false — request body stamped, the attribution
-lesson), explicit-PID stops, sha256-1GB probes pre/post per arm + campaign
-(quiet band ~5.3-6.2s vs contended 13-30s), energy2 (pkg) sampler for tok/J
-(quiet-campaign convention), acceptance parse per arm, V-D content
-comparison per pass, and a bounded overlap-probe arm (verbose counters —
-NOT a timing arm). Legs: fused-vs-stock (the fusion prize) + fused-vs-nomtp
-(the MTP value). Gates (pre-registered, fep1 class): controls ≥ 15 t/s +
-control drift ≤ 10% ⇒ VERDICT-GRADE else NOT (data kept + labelled);
-cross-pass direction agreement recorded (≤5pp flag). **RESULTS: PENDING —
-updated here + committed on completion** (`results/kernel-mtpdv-impl/raw/
-wi5-e2e/`).
+Evidence: `results/kernel-mtpdv-impl/raw/wi5-e2e/` (47 files: arm_index.csv,
+verdict.txt, stack.txt, driver logs, all gen JSONs, energy CSVs, server-log
+counter extracts). Campaign 2026-12-10T00:19-00:32Z; **all probes 5.34-5.48s
+= quiet band** (~5.3-6.2s class — window-gated per docs/HOST.md).
+
+**Arms**: stock = MTP-on + `GGML_SYCL_MTP_DV=0` (SAME binary — env toggle,
+zero binary/lib delta) / fused = `=1` / nomtp = no spec flags; mirrored
+passes [stock-1, fused-1, nomtp-1] + [fused-2, stock-2, nomtp-2]; per arm
+3 bounded generations (n_predict=256 temp0 seed1234 cache_prompt=false —
+request body stamped; all arms produced predicted_n=256).
+
+### 7.1 Verdict (pre-registered gates: controls ≥15 t/s + drift ≤10%)
+
+| leg | ctrl mean | treat mean | ratio | drift | direction | grade |
+|---|---|---|---|---|---|---|
+| **leg 1 fused-vs-stock** (the fusion prize) | 37.10 | 38.60 | **+4.1%** | 5.3% ≤10% ✓ | agree (+6.5%/+1.7%) | **VERDICT-GRADE** |
+| **leg 2 fused-vs-nomtp** (the MTP value) | 40.37 | 38.60 | **-4.4%** | 1.0% ✓ | agree (-4.2%/-4.5%) | VERDICT-GRADE |
+
+- **Leg 1: +4.1% t/s** — every fused arm beats every stock arm (4/4
+  separation); pass-2-only ratio +1.7%, pass-1 +6.5% (stock-1 was a slow
+  arm — 36.11 vs stock-2 38.09 — the 5.3% control drift inflated pass 1;
+  the conservative read is +1.7..+4.1%, direction robust across passes).
+- **Leg 2: -4.4% — MTP speculation is NET-NEGATIVE vs no-MTP** on t/s for
+  this workload even with the fused kernel (draft-model overhead + ~0.56-0.63
+  acceptance does not pay back). The fused kernel LIFTS MTP by +4.1% over
+  stock-MTP but does not make MTP t/s-positive here.
+- **tok/J (pkg rail, quiet-campaign convention)**: fused 1.605/1.600 vs
+  stock-MTP 1.449/1.429 (**+10.6%** energy efficiency for the MTP path) vs
+  nomtp 1.615/1.626 — the fused kernel makes MTP energy-NEUTRAL vs no-MTP
+  (1.60 ≈ 1.62), where stock-MTP was energy-EXPENSIVE (1.44).
+- **Acceptance**: stock 0.556 (134/241), fused 0.628 (142/226) — each path
+  internally deterministic across mirrored arms (bitwise-identical counts);
+  the cross-path delta is the fp-association class (below).
+- **V-D output-preservation (HYPOTHESIS verification — REPORTED EITHER WAY
+  per the brief)**: **DIFFER** — fused-MTP-on vs nomtp content diverges at
+  char 143 ("generate multiple ca…" vs "propose multiple fut…"), both passes,
+  different lengths (1135 vs 1261 chars). Interpretation (RECORDED): the
+  batched verify forward's fp association is NOT bitwise to the B=1 decode
+  path (G6: 3.4e-05 NMSE vs the stock grouped path — same class), so on
+  near-tie logits the accepted-token sequence diverges from pure B=1 greedy
+  — the same sensitivity ANY batched speculative-decoding implementation
+  has; NOT a structural kernel fault (per-arm determinism ✓, G6 equivalence
+  ✓, probe4 production flow ✓, acceptance internally consistent ✓). The
+  design's V-D hypothesis ("speculation is output-preserving at greedy") is
+  FALSE at the bitwise level for batched verify on this stack — recorded as
+  the hypothesis-verification result, either way per the honesty contract.
+- **WI-4 overlap (the go/no-go number)**: realized amortization **1.430x**
+  (probe4, B=2, pairs=102784/distinct=71855) and **1.446x** (campaign ovl
+  arm re-run, B=2/B=3 mix, pairs=31680/distinct=21905, 1320 counter lines)
+  — the design's [1×, B×] bracket resolves to ~1.43-1.45x realized: the
+  fusion prize is the OVERHEAD DELTA at ~1.4x realized amortization (the
+  §2 value-model correction made concrete), not the 4.73×/token ceiling
+  (the full-overlap end).
+
+### 7.2 Honest bottom line (sub-expectation class — recorded)
+
+The fusion kernel delivers a REAL, well-measured, direction-robust **+4.1%
+(conservative read +1.7..+4.1%) over stock-MTP** and a **+10.6% tok/J**
+improvement, at realized router overlap ~1.43-1.45x — but (a) the absolute
+gain is far below the 4.73×/token ceiling framing because the stock grouped
+path is already read-once-at-r_e≈1 and production overlap is partial (the
+design's own value-model correction, §2, confirmed by measurement), and
+(b) **MTP speculation itself is net-negative vs no-MTP on t/s for this
+workload** (leg 2, -4.4%, direction-robust) — the serving-level MTP value
+question stays open/declined on this box regardless of the kernel. The
+fused kernel is the right production form for MTP-on serving (it dominates
+stock-MTP on both t/s and tok/J); whether MTP-on serving is worth its
+overhead at all is the parent/serve-doc decision (the design's §6 framing).
+
+### 7.3 Campaign anomalies (RECORDED)
+
+1. fused-ovl first run: the verbose env was passed via a command-substitution
+   prefix that does not re-parse assignments after expansion ("VAR=1: command
+   not found") → the arm's server never launched; fixed (explicit export +
+   ARMS filter) and re-run successfully (the 1320-line measurement above).
+2. The re-run's verdict-python crashed parsing a NUL-byte energy CSV written
+   by the overwritten sampler (cosmetic — the tok/J section survives from
+   the original run's verdict.txt; both are committed).
 
 ## 8. Follow-ups (RECORDED)
 

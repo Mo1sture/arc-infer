@@ -1,0 +1,125 @@
+Build with Macros:
+  GGML_SYCL_DNNL: yes
+  GGML_SYCL_F16: yes
+  GGML_SYCL_FORCE_MMQ: no
+  GGML_SYCL_SUPPORT_XMX: yes
+  GGML_SYCL_GRAPH: yes
+  GGML_SYCL_SUPPORT_LEVEL_ZERO_API: yes
+  GGML_SYCL_SUPPORT_VMM: yes
+Running with Environment Variables:
+  GGML_SYCL_DEBUG: 0
+  GGML_SYCL_DEV_DEBUG: 0
+  GGML_SYCL_FA_TILE_DEBUG: 0
+  GGML_SYCL_DEV2DEV_MEMCPY: 0 (SYCL API)
+  GGML_SYCL_GET_MEM_API: 0 (Level Zero API)
+  GGML_SYCL_ENABLE_DNN: 1
+  GGML_SYCL_FA_ONEDNN: 1
+  GGML_SYCL_FA_ONEDNN_MAX_KV: 0
+  GGML_SYCL_ENABLE_MKL_FA: 1
+  GGML_SYCL_FA_DPAS: 1
+  GGML_SYCL_MEMTRACE: 0
+  GGML_SYCL_MEMTRACE_STEP: 64
+  GGML_SYCL_ENABLE_FLASH_ATTN: 1
+  GGML_SYCL_ENABLE_GRAPH: 0
+  GGML_SYCL_GRAPH_EVICTION_TIMEOUT: 10
+  GGML_SYCL_ENABLE_OPT: 1
+  GGML_SYCL_XMX_GATHER_TYPES: -1
+  GGML_SYCL_MMID_SCHED: 1
+  GGML_SYCL_MMID_ESIMD: 1
+  GGML_SYCL_XMX_GATHER_SHAPES: 255
+  GGML_SYCL_DYNAMIC_PRECISION: F16
+  GGML_SYCL_DYNAMIC_REQUIRED_PRECISION: F32
+  GGML_SYCL_ENABLE_VMM: 1
+  GGML_SYCL_ENABLE_FUSION: 1
+  GGML_SYCL_FUSE_CONV_WINDOW: 1
+  GGML_SYCL_UPLOAD_STAGING_SLOTS: 4
+  GGML_SYCL_ENABLE_ESIMD: 1
+  GGML_SYCL_MMVQ_WIDE: 1
+  GGML_SYCL_ENABLE_XMX_ESIMD: 1
+  GGML_SYCL_XMX_MAX_COLS: 80
+  GGML_SYCL_XMX_GLU_MAX_COLS: 16
+  GGML_SYCL_PRIORITIZE_DMMV: 0
+  GGML_SYCL_USE_ASYNC_MEM_OP: 1
+  GGML_SYCL_USE_LEVEL_ZERO_API: 1
+  GGML_SYCL_USM_SYSTEM: 0
+  GGML_SYCL_BMG_VRAM_CHECK: 1
+  GGML_SYCL_ENABLE_HOST_PINNED_MEM: 1
+  GGML_SYCL_HOST_PINNED_MEM_2G: 0
+  GGML_SYCL_SPARSE_FA: 0
+  GGML_SYCL_SPARSE_FA_DEBUG: 0
+  GGML_SYCL_SPARSE_FA_MARGIN: 256
+Found 1 SYCL devices:
+|  |                   |                                       |       |Max    |        |Max  |Global |                     |
+|  |                   |                                       |       |compute|Max work|sub  |mem    |                     |
+|ID|        Device Type|                                   Name|Version|units  |group   |group|size   |       Driver version|
+|--|-------------------|---------------------------------------|-------|-------|--------|-----|-------|---------------------|
+| 0| [level_zero:gpu:0]|             Intel Arc Pro B50 Graphics|   20.1|    128|    1024|   32| 17095M|        1.18.40196+15|
+SYCL Optimization Feature:
+|ID|        Device Type|Reorder|
+|--|-------------------|-------|
+| 0| [level_zero:gpu:0]|      Y|
+[trace] #1 graph_compute-enter B=2 sched=0x62ae6d7a6150
+[trace] #2 graph_compute-exit B=2 sched=0x62ae6d7a6150
+[trace] #3 synchronize-exit B=2 sched=0x62ae6d7a6150
+[trace] #4 graph_compute-enter B=2 sched=0x62ae6d7a6150
+[trace] #5 graph_compute-exit B=2 sched=0x62ae6d7a6150
+[trace] #6 synchronize-exit B=2 sched=0x62ae6d7a6150
+[trace] #7 graph_compute-enter B=1 sched=0x62ae6d7a6150
+[trace] #8 graph_compute-exit B=1 sched=0x62ae6d7a6150
+[trace] #9 synchronize-exit B=1 sched=0x62ae6d7a6150
+[trace] #10 graph_compute-enter B=1 sched=0x62ae6d7a6150
+[trace] #11 graph_compute-exit B=1 sched=0x62ae6d7a6150
+[trace] #12 synchronize-exit B=1 sched=0x62ae6d7a6150
+[trace] #13 graph_compute-enter B=3 sched=0x62ae6d7a6150
+[trace] #14 graph_compute-exit B=3 sched=0x62ae6d7a6150
+[trace] #15 synchronize-exit B=3 sched=0x62ae6d7a6150
+[trace] #16 graph_compute-enter B=3 sched=0x62ae6d7a6150
+[trace] #17 graph_compute-exit B=3 sched=0x62ae6d7a6150
+[trace] #18 synchronize-exit B=3 sched=0x62ae6d7a6150
+[trace] #19 graph_compute-enter B=1 sched=0x62ae6d7a6150
+[trace] #20 graph_compute-exit B=1 sched=0x62ae6d7a6150
+[trace] #21 synchronize-exit B=1 sched=0x62ae6d7a6150
+[trace] #22 graph_compute-enter B=1 sched=0x62ae6d7a6150
+[trace] #23 graph_compute-exit B=1 sched=0x62ae6d7a6150
+[trace] #24 synchronize-exit B=1 sched=0x62ae6d7a6150
+[trace] #25 graph_compute-enter B=1 sched=0x62ae6d7a6150
+# test_mtp_dv_fused — MTP fused draft-verify kernel op-level gates
+# gates: G1 fused-vs-B1-MMVQ NMSE<=1e-08 | G2 self-det bitwise | G3 cross-B bitwise | G4 sentinel zero | G5 vs-CPU NMSE<=5e-04
+level_zero backend failed with error: 20 (UR_RESULT_ERROR_DEVICE_LOST)
+Exception caught at file:~/llama.cpp_mainline/ggml/src/ggml-sycl/ggml-sycl.cpp, line:6648, func:operator()
+SYCL error: CHECK_TRY_ERROR((stream)->wait()): Exception caught in this line of code.
+  in function ggml_backend_sycl_synchronize at ~/llama.cpp_mainline/ggml/src/ggml-sycl/ggml-sycl.cpp:6648
+~/llama.cpp_mainline/ggml/src/ggml-sycl/../ggml-sycl/common.hpp:218: SYCL error
+⚠️ warning: The current terminal doesn't support styling.  Styled output might not appear as expected.
+[New LWP 272426]
+[New LWP 272425]
+⚠️ warning: File "/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so.9.0.0-gdb.py" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /opt/intel/oneapi/compiler/2026.1/lib/libsycl.so.9.0.0-gdb.py
+line to your configuration file "~/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "~/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+⚠️ warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x000073c0290a047c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+⚠️ warning: 49	./nptl/cancellation.c: No such file or directory
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x000073c02911cc0f in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+⚠️ warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+#4  0x000073c02970b7aa in ggml_print_backtrace () from ~/llama.cpp_mainline/build-sycl/bin/libggml-base.so.1
+#5  0x000073c02970a7e9 in ggml_abort () from ~/llama.cpp_mainline/build-sycl/bin/libggml-base.so.1
+#6  0x000073c023f20d64 in ggml_sycl_error(char const*, char const*, char const*, int, char const*) () from ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1
+#7  0x000073c023f392f6 in ggml_backend_sycl_synchronize(ggml_backend*) () from ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1
+#8  0x000073c029739ab0 in ggml_backend_sched_graph_compute () from ~/llama.cpp_mainline/build-sycl/bin/libggml-base.so.1
+#9  0x000062ae55daa614 in run_instance(ggml_backend_sched*, shape_spec const&, std::vector<unsigned char, std::allocator<unsigned char> > const&, std::vector<float, std::allocator<float> > const&, std::vector<int, std::allocator<int> > const&, int, run_out&) ()
+#10 0x000062ae55da6d27 in main ()
+[Inferior 1 (process 272413) detached]

@@ -1,0 +1,15 @@
+=== WI-2 correctness chain start 2026-12-09T23:25:46Z
+=== S1 harness gates start 2026-12-09T23:25:46Z
+./mtp_dv_wi2_correct.sh: line 32: 255868 Aborted                    (core dumped) "$W/test_mtp_dv_fused" > "$LOGD/harness.log" 2>&1
+S1 rc=134 at 2026-12-09T23:25:51Z
+S1-verbose rc=1 selection-proof-lines=402 at 2026-12-09T23:26:48Z
+=== S1b G6 dump-compare start 2026-12-09T23:26:48Z
+S1b rc=1 (runs=1/1) at 2026-12-09T23:28:44Z
+FAIL: missing on-arm counterpart off_fused_down_iq2xs_B2_inst00.bin
+=== S2 TBO filtered start 2026-12-09T23:28:44Z
+S2-ctrl rc=0 at 2026-12-09T23:37:11Z
+S2-post rc=0 at 2026-12-09T23:46:38Z
+S2 rc=0 (status-identical gate) at 2026-12-09T23:46:38Z
+=== S3 PPL start 2026-12-09T23:46:38Z
+S3 ppl rc=1 at 2026-12-09T23:46:39Z
+=== WI-2 correctness chain DONE 2026-12-09T23:46:39Z S1=134 S1b=1 S1v=1(sel=402) S2c=0 S2p=0 S2cmp=0 S3=1 combined=135
