@@ -869,3 +869,51 @@ in-repo.
 > W3 determinism fixed; W4/W5 batch-serving + indexer-GEMV coordination left
 > UNMEASURED/deferred). Decision-log entry: 2026-12-10 kernel-sparsefa.
 > Results: results/kernel-sparsefa-impl/README.md.
+>
+> **AMENDED 2026-12-10 (PR #59, master 26bc3a8):** the W2 "+15.7% VERDICT-
+> GRADE (quiet)" label above ran in a DEGRADED window (probes 8.68-9.63s vs
+> the quiet band 5.3-6.2s; the record's own W0 quiet control = 42.09 t/s vs
+> the arms' 15-18) — window-amplified ~3.4×. Honest product number =
+> **+4.66% tg128 VERDICT-GRADE quiet-window re-stamp** (SAME binary, exact
+> stage3 protocol, control anchor 43.76 t/s ≥34.9, arm probes 5.31-5.62s,
+> A1=40.76 B=43.34 A2=42.06; results/kernel-sparsefa-impl/raw/w2e2e-amend/
+> + record §9). "Larger effect than the router" WITHDRAWN (quiet-vs-quiet
+> +4.7% < +7.4%); tok/J near-neutral (2.056→2.091). Structural claims are
+> window-INDEPENDENT and STAND (census −220, bit-exact 74/74, PPL |Δ|0.0002,
+> W3 determinism 6/6, contract 91/91). This note supersedes the two +15.7%
+> labels above (historical text kept per the annotate-in-place precedent);
+> docs/KERNEL-FUSION.md + docs/SPARSE-FA.md carry the same correction.
+- **2026-12-10 (overnight, autonomous mode) — W2 amendment merged (PR #59):
+  honest product number = +4.66% tg128 QUIET verdict-grade; user-created
+  quiet window enabled the re-stamp; composite campaign dispatched into it**:
+  (1) AMENDMENT: the W2 TOP_K_MASK "+15.7% verdict-grade" label (item-4 entry
+  above — annotated in place; KERNEL-FUSION §10/§14 + SPARSE-FA §10 —
+  annotated by the amendment child) ran in a DEGRADED window (probes
+  8.68-9.63s; quiet band 5.3-6.2s). Quiet-window re-stamp (SAME binary
+  bench_sha 52d955d2/lib_sha 3d22ddd2, exact stage3 protocol knob 0/1/0
+  REPS=3 -p 0 -n 128 -ngl 99 -fa 1, W0-class control anchor 43.76 t/s ≥34.9,
+  arm probes 5.31-5.62s, A1=40.76 B=43.34 A2=42.06): **+4.66% tg128, drift
+  3.14%, VERDICT-GRADE = the honest product number**; degraded-window
+  amplification ~3.4× (fallback arm alone 2.55-2.60× faster degraded→quiet —
+  node-removal wins shrink as host dispatch overhead collapses; S2-router
+  +29-34%→+7.4% + graph +10-15%→−1.1% = the same window-sensitivity class);
+  "larger effect than the router" WITHDRAWN (quiet-vs-quiet +4.7% < +7.4%);
+  tok/J near-neutral (fused 2.091 vs A-mean 2.056, single-run class).
+  Structural claims window-INDEPENDENT and STAND (census 3424→3204, bit-exact
+  74/74 both modes, PPL |Δ|0.0002, W3 determinism 6/6, contract 91/91).
+  Parent verification: arithmetic recomputed from raw ab_index.csv (A-mean
+  41.41, +4.66%, drift 3.14% — matches ab_verdict.txt), all probes in quiet
+  band, 0 deleted files, re-run script committed (scripts/sparse_fa_w2_amend.sh,
+  probe-gated: 2 consecutive ≤6.2s probes → run there; deadline → best-stable
+  ≤12s fallback; else DEFERRED rc=3). (2) WINDOW EVENT: the user PAUSED the
+  noisy neighbor VM on the KVM host (~22:55 PST 12-09) → the first quiet
+  window of the night opened 06:53Z after 84 min of probe-gated polling (box
+  had oscillated 7.7-13.9s DEGRADED/MARGINAL); the amendment campaign ran
+  entirely inside it. All subsequent briefs treat the window as
+  user-created/finite. (3) The ALL-ON COMPOSITE campaign (stock-vs-all-levers
+  = the exit-anchor decision number; package merged via PR #58, dry-run-
+  validated 4/4) dispatched into the window — quiet-only gates, rc=2 DEFERRED
+  is a valid stamped outcome, decision bands pre-registered in the parser.
+  (4) Autonomous-mode mechanics proven in operation: parent verify→merge→
+  dispatch loop on child completions + change-gated cron watchdog
+  (arc-infer-overnight-watchdog) + repo/skill durable state.
