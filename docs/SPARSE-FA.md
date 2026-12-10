@@ -488,3 +488,42 @@ entry point (the kernel already exists); worth less as a bench-speed play
 than the other backlog items. The full design, citations, risk list and the
 numbered implementation brief are in this repo: `docs/SPARSE-FA.md` +
 `results/sparse-fa-design/`.
+---
+
+## 10. Implementation status (2026-12-10, backlog item 4 CLOSED)
+
+The validation campaign + the two engine patches landed. Record of record:
+`results/kernel-sparsefa-impl/README.md`; engine patches (format-patch series,
+applied + built on the host tree `~/llama.cpp_mainline` branch
+`feature/kernel-sparsefa`): `engine-patches-sparsefa/` (W3 = commit
+`1ca329986`, W2 = commit `848682f12`, stacked on item-3 `324f4e7c2`).
+
+- **W1 (ctx-ladder validation of the existing env-gated sparse kernel):
+  NEUTRAL — measured, not assumed.** A-B-A server decode t/s (same binary,
+  `GGML_SYCL_SPARSE_FA=0/1`, window-gated): 2k inert as designed (0 path lines,
+  MIN_RATIO gate); 8k +0.9% (verdict-grade, drift 2.3%); 140k +2.2% (within the
+  7.6% A-A drift band — directional only); 32k contaminated (drift 25%, both
+  runs — unusable). The design's "140k KV read −94.5%" is memory traffic, not
+  wall-clock: at 140k dense decode is ~87 ms/token of which the full-KV read is
+  ~3-5 ms, so cutting 94.5% of it moves single-stream decode ~0-2%. Decode here
+  is NOT KV-bandwidth-bound. The batch-serving win (concurrent KV reads) stays
+  UNMEASURED — that is W4/W5 territory. §6's estimates are replaced by these
+  measurements; the §6 table row "140k serving" now carries a measured caveat.
+- **W2 (SYCL `GGML_OP_TOP_K_MASK` kernel): +15.7% tg128, verdict-grade.**
+  Backend-only kernel (discrete output, raw-bit movement); op-test bit-exact
+  74/74 vs the CPU reference in BOTH modes; census knob-A/B confirms the fused
+  emission engages (production-decode nodes 3424→3204, −220/tok as predicted);
+  PPL preserved (1.1030 vs 1.1028 fallback, |Δ|=0.0002). A/B knob
+  `GGML_SYCL_TOP_K_MASK=0` forces the fallback chain for future re-verification.
+- **W3 (determinism hardening, pre-flip): DETERMINISTIC.** Index-order
+  (stable) 3-pass compaction replaces the atomic fetch_add (the gathered set is
+  unchanged; the order is now ascending-index every run) + loud overflow guard
+  (clamp + flags + truthful DEBUG report replacing the silent drop). Evidence:
+  6/6 identical token-sha across sessions (MTP-off, SPARSE_FA=1); contract
+  suite extended (T5 overflow semantics) 91/91 green.
+- **W4/W5: deferred, design-notes only** (batch serving; indexer bf16 GEMV
+  dispatch-gap coordination) — untouched, as briefed.
+
+Honesty ledger + reproduction commands: record README §7-§8. First-run FAIL
+evidence kept (op-test golden-layout bug, bench-flag archaeology, 503 health
+gate) — the failures are part of the record.
