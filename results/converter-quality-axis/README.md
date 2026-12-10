@@ -431,3 +431,88 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
   markers cleared pre-relaunch (evidence preserved in *.vramfail.* +
   s5.log.summary-fail + summary.txt.failed + load_test.first-run.log +
   load_probe.log).
+
+## Results (finalization stamp 2026-12-10 ~19:45Z; all numbers below are from collected evidence in gates/ s5/ evidence/)
+
+### S4 gates (final verdicts)
+- **gate#1 gguf_validate: VALID — 19 pass / 0 warn / 0 fail** on the emitted T2 pair
+  (gates/gate1_validate_t2.json; == tier-1 check profile). First Q4 run emitted 17/2/0
+  (C8 type-size-table staging miss — tooling artifact; re-run with --type-sizes; both
+  versions committed; driver patched for reproducibility).
+- **gate#2 vet_dispatch_coverage: PASS-CONDITIONAL — GAP 0, GAP-RISK 0, LATENCY-BOUND 4,
+  FAST 4, FAST-VERIFIED 3 groups / 120 tensors, UNMEASURED 41** (gates/gate2_vet_t2.json).
+  vs tier-1 (FAST-VERIFIED 0 — expert classes UNMEASURED): **the IQ2-family expert classes
+  (40 blocks × gate/up IQ2_XXS + down IQ2_XS = 120 tensors) are FAST-VERIFIED against the
+  UD optime rate rows** (agg_UD/VAL.csv 1309 rows — the rate corpus covers the IQ2 expert
+  ops, built from the UD artifact's own measurements). Shared classes unchanged (4+4+41 ==
+  tier-1). First Q4 run's all-UNMEASURED + TYPE_{id} output was a tooling artifact
+  (type-name table not staged next to the tool copy; preserved as
+  gate2_vet_t2.typeid-artifact.json).
+- Q1v header verify: PASS, 912 tensors (quant/q1v.log). Q0 S2 coverage: 0 uncovered lines.
+
+### S5 PPL (s5/summary.txt + s5/ppl_*.json + s5/compare_t2_vs_ud.json; protocol tier-1-identical: fixture sha bb6b5357…, 2×512 chunks, -ngl 0 -ot per_layer_token_embd=CPU -fa off, CPU-only; window_class=quiet, probe 5.07s; both arms PASS attempt 1; walls 36.8s/42.3s)
+| arm | PPL | ±unc | chunk1 | chunk2 | spread | wall_s |
+|---|---|---|---|---|---|---|
+| **T2 (IQ2-family + 10-chunk imatrix)** | **1.2448** | 0.04997 | 1.2048 | 1.2448 | 0.0400 | 36.8 |
+| **UD control (same window)** | **1.1039** | 0.02462 | 1.1028 | 1.1039 | 0.0011 | 42.3 |
+| recorded refs: tier-1 conv 1.2379±0.04587 (spread 0.087); UD 1.1028 CPU / 1.1030 SYCL / 1.1032 (12-09 window, spread 0.0006) | | | | | | |
+
+- **UD-control validity**: 1.1039 vs recorded 1.1028-1.1032 → within +0.06-0.1% — the
+  window/protocol reproduces the UD reference class; the same-window comparison is sound.
+- **Delta (the mandate number)**: (1.2448 − 1.1039)/1.1039 = **+12.76% same-window** vs the
+  +12.2% prior (tier-1 recorded cross-window). Compare verdict FAIL vs tol 0.02 — the tol
+  gates same-artifact parity reproducibility; the cross-artifact quality delta is interpreted
+  in-record per the tier-1 §8 precedent (a FAIL verdict here IS the quality finding).
+- **The delta did NOT close**: T2 mean is 0.56% WORSE than tier-1's no-imatrix Q2_K mean
+  (1.2448 vs 1.2379), +0.5pp vs the prior delta. **One genuine improvement signal**: the
+  cross-chunk SPREAD halved (0.087 → 0.040, −54%) — the imatrix improved chunk-uniformity
+  without improving the mean (vs UD's 0.0006-0.0011 spread, T2 remains ~36-66× wider).
+- Harness record quirk noted: ppl_parse numbers carry n_tokens=null (fixture token count not
+  extracted into the numbers dict; chunks dict confirms 2×512 protocol; same parser produced
+  tier-1's recorded numbers — no comparability impact).
+
+### PLE decomposition finding (artifact provenance)
+- T2 part-2 (PLE sibling) sha256 **e953faa4…d27f — BYTE-IDENTICAL to tier-1's part-2**
+  (11,520,258,240 B; tier-1 sha recorded pre-deletion in this record's ledger + host
+  t2_tier1_sha256.txt), while **UD part-2 = 419b9385… differs**. Mechanism (log-backed,
+  not deep-root-caused): both chains store PLE as Q8_0 in the Q8_0 intermediate, the
+  quantize step produces identical IQ4_NL bytes deterministically (Q1 log: per_layer_token_
+  embd q8_0 → iq4_nl), val_split_ple extracts verbatim. **Consequence: the PLE sibling
+  contributes ZERO to the PPL delta; the entire +12.76% is body-attributable** (expert/shared
+  quantization + imatrix coverage).
+
+### Verdict — delta honestly quantified, scoped (task's valid-outcome provision invoked)
+**The imatrix route at 12.3% corpus coverage did NOT close the +12.2% delta (same-window
++12.76%); it improved uniformity (spread −54%) without improving the mean.** Residual
+attribution (all stamped above): (1) **coverage validity floor** — 10 chunks proved BELOW
+the routing-coverage floor for the rarest expert set (blk.40 never routed → Q1 guard bail →
+Q2_K override deviation 3/123 expert tensors); UD's 93-chunk calibration cleared it; (2)
+**type-mix non-identity** — T2 lacks UD's IQ2_S expert class (UD part-1 histogram: IQ2_XXS 48
++ IQ2_XS 40 + IQ2_S 24; T2 = IQ2_XXS/IQ2_XS only + 3 Q2_K) — role-level mix differs from
+UD-exact; (3) **source-chain requant loss** — T2 experts are Q8_0→IQ2 requants; UD is
+direct BF16→IQ2 (the D3 alternative path, not exercised here); (4) window/protocol
+validated, so NOT a measurement artifact. Follow-ups (recorded, not executed): watched-
+continuation-walk to lift coverage toward 37-55%+ (--in-file resume + per-window watchdog;
+rejected this run on unit↔window mapping uncertainty); corpus staging expansion; UD-exact
+type-file variant; direct-conversion D3 alternative; upstream note candidates (spin defect
+class at 2 corpus positions; imatrix-completeness guard interaction with partial saves).
+
+### Final ledger (host end-state 19:4xZ: df 109G free; t2/ = 22G)
+- **Artifacts kept**: split pair Qwen4-35B-A3B-CONV-T2-IQ2_XXS-0000{1,2}-of-00002.gguf
+  (part-1 51ba7c77…/11,013,906,720 B/911 tensors; part-2 e953faa4…/11,520,258,240 B) +
+  imatrix_t2.gguf (4b11d51e…/389,436,512 B; KV self-declares chunk_count=10, chunk_size=2048).
+- **Deleted intermediates (shas recorded pre-delete)**: full-q8.gguf (59,979,714,944 B, Q2);
+  quant/full-quant.gguf (22,534,164,768 B, sha 2d1f4ba1…, post-S5); imatrix .at_5/.at_10
+  snapshots (rolling==.at_10 cmp-verified). Earlier: tier-1 Q2_K pair (D3-sanctioned, shas
+  in ledger above); campaign VAL split duplicates 14:47Z (+50G, restore recipe + parent-
+  ratification flag in the disk-ledger section).
+- **Resources**: RAM — imatrix RSS 5.2-6.4 GB file-backed, no active thrash (swap
+  residual-only); quantize peaks ~2.3 cores; S5 arms CPU-only 36-42s walls (cache-warm).
+  Wall — full chain 08:41Z→19:28:48Z ≈ 10h48m elapsed: conversion 1099s; imatrix 3 attempts
+  + skip-run ≈ 9h including two spin incidents + a 31-min load stall + VRAM-squeeze arm
+  failures (all environmental, all stamped); quantize 4185s (attempt-1, guard bail) + 4080s
+  (attempt-2, PASS); S5 net ≈ 4 min across 3 runs. GPU: zero contact (CPU-only by design;
+  the only GPU-adjacent events were the SYCL init failures — recorded).
+- **Stack**: llama.cpp pin b12992-1-g0570c9701 verified live (git describe + binary mtimes
+  Dec 9); harness stamp-pin label defect recorded (claimed 848682f12 — RUN: lines + tree
+  describe authoritative); conv-venv py3.14.4/torch-cpu stack unchanged.

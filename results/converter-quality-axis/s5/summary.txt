@@ -1,0 +1,5 @@
+== S5 summary 2026-12-10T19:28:48Z window_class=quiet ==
+ppl_t2: ppl=1.2448 raw='1.2448 0.04997 None'
+ppl_ud: ppl=1.1039 raw='1.1039 0.02462 None'
+compare: FAIL 1.2448 1.1039 0.12764
+reference deltas (tier-1 record): conv-Q2_K-no-imatrix 1.2379 vs UD 1.1032 = +12.2%; UD refs 1.1028 CPU / 1.1030 SYCL

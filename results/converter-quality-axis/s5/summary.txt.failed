@@ -1,0 +1,20 @@
+== S5 summary 2026-12-10T18:32:46Z window_class=contended ==
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('~/models/converter/t2/s5/ppl_t2.json'));c=[x for x in d['checks'] if x['name']=='ppl_parse'][0]['numbers'];print(c['final_ppl'],c['final_unc'],c['n_tokens'],sep=' ')
+                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+ppl_t2: ppl= raw=''
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('~/models/converter/t2/s5/ppl_ud.json'));c=[x for x in d['checks'] if x['name']=='ppl_parse'][0]['numbers'];print(c['final_ppl'],c['final_unc'],c['n_tokens'],sep=' ')
+                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+ppl_ud: ppl= raw=''
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('~/models/converter/t2/s5/compare_t2_vs_ud.json'));c=[x for x in d['checks'] if x['name']=='ppl_delta'][0];print(c['status'],c['numbers']['ppl_a'],c['numbers']['ppl_b'],c['numbers']['rel_delta'],sep=' ')
+                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+compare: 
+reference deltas (tier-1 record): conv-Q2_K-no-imatrix 1.2379 vs UD 1.1032 = +12.2%; UD refs 1.1028 CPU / 1.1030 SYCL

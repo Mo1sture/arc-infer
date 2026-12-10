@@ -1,0 +1,5 @@
+== uptime ==
+ 19:27:17 up 1 day, 11:39,  3 users,  load average: 0.18, 0.78, 1.48
+== long jobs (bracket patterns) ==
+== health probe: sha256 of a real 1GB file (quiet ~5-6s vs contended 9-30s) ==
+real=5.09

@@ -985,3 +985,44 @@ in-repo.
   docs/UPSTREAM-BF16-GEMV-GATE.md. Queue consequences: F-EP2-impl dispatch
   unchanged (holds until imatrix lane lands); imatrix lane completes with
   corpus-limited scope as planned; MTP-posture memo records ratification.
+
+- **2026-12-10 — quality-axis T2 (converter imatrix follow-up, D3/D6): EXECUTED —
+  delta honestly quantified, NOT closed at 12.3% imatrix coverage**: the tier-1 record's
+  +12.2% PPL delta (conv Q2_K-no-imatrix 1.2379 vs UD 1.1032) was attacked via the recorded
+  D3 path: full single Q8_0 re-conversion (59,979,714,944 B / 912 tensors / 1099 s — the
+  --no-ple body form is not loader-loadable, the D3 probe class), D6-corpus imatrix CPU-only
+  (-ngl 0 -t 3, zero GPU contention; **corpus fact correction: the staged bundle tokenizes to
+  83×2048 windows ≈170k tokens, not D6's ~57/~118k byte-estimate**), parity requant
+  (types_parity IQ2_XXS/IQ2_XS experts + --imatrix), val_split_ple split, S4 gates, S5 vs
+  same-window UD control. **Execution of record**: imatrix probe exposed structural window
+  variance (405 s vs ≥77 min — 56 GiB model vs ~13 GB cache thrash class, not co-tenant) →
+  pre-registered measure-then-commit rules (v2→v3.3); spin-class pathology reproduced at a
+  SECOND corpus position (~window 12; per-thread delta sampling = decisive discriminator:
+  main +3000 ticks/30s vs workers frozen) → rules v3.3 band (3) STOP-AND-USE-PARTIAL:
+  10-chunk imatrix preserved (chunk_count=10 KV self-declared; coverage 12.3%); Q1 attempt-1
+  bailed at the imatrix-completeness guard (blk.40 experts never routed in 10 chunks —
+  **the coverage floor is a VALIDITY constraint for very-low-bit roles, not just quality**) →
+  fixed via 3 blk.40 expert overrides to Q2_K (imatrix-exempt, bpw-neutral, 3/123 tensors,
+  deviation stamped) → attempt-2 PASS (4080 s). **Gates**: gate#1 VALID 19/0/0 (== tier-1
+  profile; two tooling-staging fixes recorded); gate#2 PASS-CONDITIONAL GAP 0 with
+  **FAST-VERIFIED 3 groups/120 tensors — the IQ2-family expert classes resolve vs tier-1's
+  UNMEASURED** (UD optime rate rows cover the IQ2 ops). **S5 (window=quiet, protocol
+  tier-1-identical)**: T2 **1.2448±0.04997** vs same-window UD control **1.1039±0.02462**
+  (control validates: recorded UD refs 1.1028-1.1032 within +0.1%) = **+12.76% same-window
+  — the delta did NOT close** (T2 mean 0.56% worse than tier-1); **spread halved
+  (0.087→0.040) — uniformity improved, mean did not**. PLE decomposition: T2 part-2
+  byte-identical to tier-1's (sha e953faa4…; ≠ UD 419b9385…) → delta entirely body-
+  attributable. Verdict scoping + confounders (coverage floor proven; type-mix non-identity
+  vs UD's IQ2_S-24 class; Q8_0-source requant loss) + follow-ups (watched-continuation-walk
+  to 37-55%+, corpus expansion, UD-exact type-file, direct-conversion D3 alternative,
+  upstream notes) all stamped in **results/converter-quality-axis/README.md** (branch
+  converter/quality-axis-imatrix; PR opened, not merged). Incidents of record (all
+  environmental, all evidence-preserved): spin ×2 positions; VRAM-squeeze arm failures
+  (SYCL pp-buffer 869 MiB alloc — gate+retry fix, zero protocol deviation); 31-min load
+  stall (SIGKILL by explicit PID, non-reproducing; probe re-proved contract 2m12s);
+  /dev/zero probe defect (fixed to tier-1 pattern); harness stamp-pin label defect
+  (claimed 848682f12 ≠ actual tree b12992-1-g0570c9701 — RUN: lines authoritative).
+  End-state: host df 109G free; artifacts kept (pair shas 51ba7c77…/e953faa4…; imatrix
+  4b11d51e…); intermediates deleted with shas; campaign VAL duplicates deleted 14:47Z
+  (+50G, restore recipe recorded).
+  Cross-lane consistency: the two decisions this entry flagged for parent ratification  were USER-RATIFIED on 2026-12-10 via the master decision log (PR #63 / 8c2dfb2:  'partial-coverage imatrix accepted, Q1 lever ratified'; morning-brief addendum 82e8bba  records the df 24G->74G lever exercise) — the record's ratification flags are resolved.

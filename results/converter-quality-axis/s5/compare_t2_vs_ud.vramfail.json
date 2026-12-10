@@ -1,0 +1,24 @@
+{
+  "record_type": "engine_slice_compare",
+  "schema_version": "1.0",
+  "status": "FAIL",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-10T18:32:45Z",
+    "kernel": "7.0.0-48-generic",
+    "llama_cpp_pin": "b12992-10-g848682f12",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "a": "~/models/converter/t2/s5/ppl_t2.json",
+      "b": "~/models/converter/t2/s5/ppl_ud.json"
+    }
+  },
+  "checks": [
+    {
+      "name": "inputs",
+      "status": "FAIL",
+      "detail": "records lack parsed PPL (a=None, b=None)"
+    }
+  ],
+  "detail": ""
+}

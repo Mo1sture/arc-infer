@@ -1,0 +1,7 @@
+[2026-12-10T19:27:16Z] tail start (FULL_CHUNKS=-1)
+[2026-12-10T19:27:16Z] PROBE_FAIL_OK=1 — proceeding past probe fail marker (probe hard-stopped 2026-12-10T10:25:04Z at pass-1 77min; recorded in README)
+[2026-12-10T19:27:16Z] probe done; rate line: 
+[2026-12-10T19:27:16Z] imatrix full: already done — skip
+[2026-12-10T19:27:16Z] imatrix full done: 389436512 B df=88G
+[2026-12-10T19:27:16Z] quantize chain: already done — skip
+[2026-12-10T19:28:48Z] TAIL COMPLETE df=88G

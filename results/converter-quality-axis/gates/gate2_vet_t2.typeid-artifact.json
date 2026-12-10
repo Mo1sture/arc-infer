@@ -1,0 +1,1556 @@
+{
+  "stamp": {
+    "generated": "2026-12-10T18:18:32Z",
+    "host": "ubuntuai",
+    "tool": "vet_dispatch_coverage.py v1.0 (2026-12-08)",
+    "inputs": [
+      {
+        "path": "~/models/converter/t2/split/Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf",
+        "size_B": 11013906720,
+        "version": 3,
+        "tensors": 911,
+        "kv": 69
+      },
+      {
+        "path": "~/models/converter/t2/split/Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf",
+        "size_B": 11520258240,
+        "version": 3,
+        "tensors": 1,
+        "kv": 3
+      }
+    ],
+    "rate_sources": [
+      {
+        "path": "~/models/converter/optime/agg_UD.csv",
+        "rows": 1309
+      },
+      {
+        "path": "~/models/converter/optime/agg_VAL.csv",
+        "rows": 1309
+      }
+    ],
+    "rate_provenance": {
+      "dataset": "GGML_SYCL_OPTIME per-op device timing, tg128 (-p 0 -n 128 -r 1 -ngl 99 -fa 1)",
+      "campaign": "results/2026-12-08-tier-envelope/pathology-investigation/optime/ (agg_matrix.txt, agg_{UD,VAL}.{txt,csv}, FINDINGS.md)",
+      "stack_stamp": "host gpu-host (Arc Pro B50, xe driver, oneAPI 2026.1, compute-runtime 26.40.40196.15, Level Zero 1.34.0, llama.cpp b12992-1-g0570c9701, kernel 7.0.0-44-generic)",
+      "models": {
+        "UD": "Qwen4-35B-A3B-UD-IQ2_XXS part-1 (prod 30-36 t/s, healthy control)",
+        "VAL": "Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3 (prod 1.8-3.0 t/s, pathology vehicle)"
+      },
+      "bias": "serialized-drain timing adds ~20-80 us/op common-mode floor; ratios robust, absolutes inflate ~1.2-2x; 2026-12-08 host-state anomaly (806 MHz vCPU cap + PLE mmap refaults) depressed absolutes 2-4x \u2014 same-window ratios are the valid comparisons (FINDINGS.md)."
+    }
+  },
+  "gate_status": "PASS-CONDITIONAL",
+  "verdict_counts": {
+    "GAP": 0,
+    "GAP-RISK": 0,
+    "LATENCY-BOUND": 0,
+    "FAST": 0,
+    "FAST-VERIFIED": 0,
+    "UNMEASURED": 52
+  },
+  "tensor_counts": {
+    "GAP": 0,
+    "GAP-RISK": 0,
+    "LATENCY-BOUND": 0,
+    "FAST": 0,
+    "FAST-VERIFIED": 0,
+    "UNMEASURED": 912
+  },
+  "groups": [
+    {
+      "pattern": "output.weight",
+      "type_id": 13,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "output.weight"
+      ],
+      "type": "TYPE_13",
+      "dims": [
+        2048,
+        248320
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_vocab",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "output_hc_down.weight",
+      "type_id": 8,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "output_hc_down.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        8192,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "output_hc_norm.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "output_hc_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "output_hc_up.weight",
+      "type_id": 8,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "output_hc_up.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        256,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_k",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "token_embd.weight",
+      "type_id": 20,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "token_embd.weight"
+      ],
+      "type": "TYPE_20",
+      "dims": [
+        2048,
+        248320
+      ],
+      "dims_mixed": false,
+      "shape": "gather",
+      "op_static": "gather",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "GET_ROWS gather role (embedding / PLE table), not a matmul dispatch. PLE tensor is TENSOR_READ_LAZY -> CPU_Mapped in ANY topology (host-lazy row gathers ~1152 B/token, kernel-lab 2026-12-07 \u2014 negligible traffic).",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_qkv_gate.weight",
+      "type_id": 12,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.attn_qkv_gate.weight",
+        "blk.1.attn_qkv_gate.weight"
+      ],
+      "type": "TYPE_12",
+      "dims": [
+        2048,
+        12288
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_down_exps.weight",
+      "type_id": 17,
+      "count": 40,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_down_exps.weight",
+        "blk.1.ffn_down_exps.weight"
+      ],
+      "type": "TYPE_17",
+      "dims": [
+        512,
+        2048,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "moe_expert",
+      "op_static": "mul_mat_id",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_down_shexp.weight",
+      "type_id": 8,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_down_shexp.weight",
+        "blk.1.ffn_down_shexp.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        512,
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_k",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_gate_exps.weight",
+      "type_id": 16,
+      "count": 40,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_gate_exps.weight",
+        "blk.1.ffn_gate_exps.weight"
+      ],
+      "type": "TYPE_16",
+      "dims": [
+        2048,
+        512,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "moe_expert",
+      "op_static": "mul_mat_id",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_gate_inp.weight",
+      "type_id": 0,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_gate_inp.weight",
+        "blk.1.ffn_gate_inp.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        2048,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_gate_inp_shexp.weight",
+      "type_id": 0,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_gate_inp_shexp.weight",
+        "blk.1.ffn_gate_inp_shexp.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_gate_shexp.weight",
+      "type_id": 8,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_gate_shexp.weight",
+        "blk.1.ffn_gate_shexp.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        2048,
+        512
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_up_exps.weight",
+      "type_id": 16,
+      "count": 40,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_up_exps.weight",
+        "blk.1.ffn_up_exps.weight"
+      ],
+      "type": "TYPE_16",
+      "dims": [
+        2048,
+        512,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "moe_expert",
+      "op_static": "mul_mat_id",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_up_shexp.weight",
+      "type_id": 8,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ffn_up_shexp.weight",
+        "blk.1.ffn_up_shexp.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        2048,
+        512
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.hc_attn_down_inject.weight",
+      "type_id": 8,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.hc_attn_down_inject.weight",
+        "blk.1.hc_attn_down_inject.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        8192,
+        260
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.hc_attn_norm.weight",
+      "type_id": 0,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.hc_attn_norm.weight",
+        "blk.1.hc_attn_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.hc_attn_up.weight",
+      "type_id": 12,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.hc_attn_up.weight",
+        "blk.1.hc_attn_up.weight"
+      ],
+      "type": "TYPE_12",
+      "dims": [
+        256,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_k",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.hc_ffn_down_inject.weight",
+      "type_id": 8,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.hc_ffn_down_inject.weight",
+        "blk.1.hc_ffn_down_inject.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        8192,
+        260
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.hc_ffn_norm.weight",
+      "type_id": 0,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.hc_ffn_norm.weight",
+        "blk.1.hc_ffn_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.hc_ffn_up.weight",
+      "type_id": 12,
+      "count": 41,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.hc_ffn_up.weight",
+        "blk.1.hc_ffn_up.weight"
+      ],
+      "type": "TYPE_12",
+      "dims": [
+        256,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_k",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ssm_a",
+      "type_id": 0,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ssm_a",
+        "blk.1.ssm_a"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        32
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ssm_beta_alpha.weight",
+      "type_id": 8,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ssm_beta_alpha.weight",
+        "blk.1.ssm_beta_alpha.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        2048,
+        64
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ssm_conv1d.weight",
+      "type_id": 0,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ssm_conv1d.weight",
+        "blk.1.ssm_conv1d.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        4,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_tiny_k",
+      "op_static": "conv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "GDN conv weight [4,8192] f32 \u2014 same shape class as the ple_conv1d GAP class, but production dispatches it inside the fused SSM_CONV op (optime node_35, f32, 53 us median \u2014 healthy), not as a GEMV. GEMV-class dispatch for this type/shape is unmeasured.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ssm_dt.bias",
+      "type_id": 0,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ssm_dt.bias",
+        "blk.1.ssm_dt.bias"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        32
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ssm_norm.weight",
+      "type_id": 0,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ssm_norm.weight",
+        "blk.1.ssm_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        128
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ssm_out.weight",
+      "type_id": 14,
+      "count": 30,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.0.ssm_out.weight",
+        "blk.1.ssm_out.weight"
+      ],
+      "type": "TYPE_14",
+      "dims": [
+        4096,
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ple_conv1d.weight",
+      "type_id": 1,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.1.ple_conv1d.weight"
+      ],
+      "type": "TYPE_1",
+      "dims": [
+        4,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_tiny_k",
+      "op_static": "conv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ple_key.weight",
+      "type_id": 30,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.1.ple_key.weight"
+      ],
+      "type": "TYPE_30",
+      "dims": [
+        2048,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ple_norm_conv.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.1.ple_norm_conv.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ple_norm_key.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.1.ple_norm_key.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ple_norm_query.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.1.ple_norm_query.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ple_value.weight",
+      "type_id": 30,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.1.ple_value.weight"
+      ],
+      "type": "TYPE_30",
+      "dims": [
+        2048,
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_k.weight",
+      "type_id": 14,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.attn_k.weight",
+        "blk.7.attn_k.weight"
+      ],
+      "type": "TYPE_14",
+      "dims": [
+        2048,
+        512
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_k_norm.weight",
+      "type_id": 0,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.attn_k_norm.weight",
+        "blk.7.attn_k_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_output.weight",
+      "type_id": 14,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.attn_output.weight",
+        "blk.7.attn_output.weight"
+      ],
+      "type": "TYPE_14",
+      "dims": [
+        4096,
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_q.weight",
+      "type_id": 14,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.attn_q.weight",
+        "blk.7.attn_q.weight"
+      ],
+      "type": "TYPE_14",
+      "dims": [
+        2048,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_q_norm.weight",
+      "type_id": 0,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.attn_q_norm.weight",
+        "blk.7.attn_q_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.attn_v.weight",
+      "type_id": 14,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.attn_v.weight",
+        "blk.7.attn_v.weight"
+      ],
+      "type": "TYPE_14",
+      "dims": [
+        2048,
+        512
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.indexer.k_norm.weight",
+      "type_id": 0,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.indexer.k_norm.weight",
+        "blk.7.indexer.k_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        128
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.indexer.k_proj.weight",
+      "type_id": 8,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.indexer.k_proj.weight",
+        "blk.7.indexer.k_proj.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        2048,
+        128
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.indexer.q_norm.weight",
+      "type_id": 0,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.indexer.q_norm.weight",
+        "blk.7.indexer.q_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        128
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.indexer.q_proj.weight",
+      "type_id": 8,
+      "count": 11,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.3.indexer.q_proj.weight",
+        "blk.7.indexer.q_proj.weight"
+      ],
+      "type": "TYPE_8",
+      "dims": [
+        2048,
+        512
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_down_exps.weight",
+      "type_id": 10,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.ffn_down_exps.weight"
+      ],
+      "type": "TYPE_10",
+      "dims": [
+        512,
+        2048,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "moe_expert",
+      "op_static": "mul_mat_id",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_gate_exps.weight",
+      "type_id": 10,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.ffn_gate_exps.weight"
+      ],
+      "type": "TYPE_10",
+      "dims": [
+        2048,
+        512,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "moe_expert",
+      "op_static": "mul_mat_id",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.ffn_up_exps.weight",
+      "type_id": 10,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.ffn_up_exps.weight"
+      ],
+      "type": "TYPE_10",
+      "dims": [
+        2048,
+        512,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "moe_expert",
+      "op_static": "mul_mat_id",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.nextn.eh_proj.weight",
+      "type_id": 12,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.nextn.eh_proj.weight"
+      ],
+      "type": "TYPE_12",
+      "dims": [
+        4096,
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_large",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "MTP head block \u2014 idle in the production census (stock MTP measured net-negative 12.7 vs 28.8 t/s; fused draft-verify is a Phase 2 engine kernel item, 4.3-4.7x/token amortization measured in kernel-lab).",
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.nextn.enorm.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.nextn.enorm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        2048
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "MTP head block \u2014 idle in the production census (stock MTP measured net-negative 12.7 vs 28.8 t/s; fused draft-verify is a Phase 2 engine kernel item, 4.3-4.7x/token amortization measured in kernel-lab).",
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.nextn.hc_head_down.weight",
+      "type_id": 12,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.nextn.hc_head_down.weight"
+      ],
+      "type": "TYPE_12",
+      "dims": [
+        8192,
+        256
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_n",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "MTP head block \u2014 idle in the production census (stock MTP measured net-negative 12.7 vs 28.8 t/s; fused draft-verify is a Phase 2 engine kernel item, 4.3-4.7x/token amortization measured in kernel-lab).",
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.nextn.hc_head_norm.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.nextn.hc_head_norm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "MTP head block \u2014 idle in the production census (stock MTP measured net-negative 12.7 vs 28.8 t/s; fused draft-verify is a Phase 2 engine kernel item, 4.3-4.7x/token amortization measured in kernel-lab).",
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.nextn.hc_head_up.weight",
+      "type_id": 12,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.nextn.hc_head_up.weight"
+      ],
+      "type": "TYPE_12",
+      "dims": [
+        256,
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "gemv_small_k",
+      "op_static": "gemv",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "MTP head block \u2014 idle in the production census (stock MTP measured net-negative 12.7 vs 28.8 t/s; fused draft-verify is a Phase 2 engine kernel item, 4.3-4.7x/token amortization measured in kernel-lab).",
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "blk.N.nextn.hnorm.weight",
+      "type_id": 0,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf"
+      ],
+      "sample_names": [
+        "blk.40.nextn.hnorm.weight"
+      ],
+      "type": "TYPE_0",
+      "dims": [
+        8192
+      ],
+      "dims_mixed": false,
+      "shape": "vector_1d",
+      "op_static": "vector",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "MTP head block \u2014 idle in the production census (stock MTP measured net-negative 12.7 vs 28.8 t/s; fused draft-verify is a Phase 2 engine kernel item, 4.3-4.7x/token amortization measured in kernel-lab).",
+        "blk.40 = 41st block = idle MTP head block in UD (block_count=41, nextn_predict_layers=1); absent from steady-state production timing.",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    },
+    {
+      "pattern": "per_layer_token_embd.weight",
+      "type_id": 20,
+      "count": 1,
+      "parts": [
+        "Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf"
+      ],
+      "sample_names": [
+        "per_layer_token_embd.weight"
+      ],
+      "type": "TYPE_20",
+      "dims": [
+        128,
+        160003584
+      ],
+      "dims_mixed": false,
+      "shape": "gather",
+      "op_static": "gather",
+      "verdict": "UNMEASURED",
+      "rule_id": null,
+      "evidence": "",
+      "source": "",
+      "measured": [],
+      "prod_ops": [],
+      "notes": [
+        "GET_ROWS gather role (embedding / PLE table), not a matmul dispatch. PLE tensor is TENSOR_READ_LAZY -> CPU_Mapped in ANY topology (host-lazy row gathers ~1152 B/token, kernel-lab 2026-12-07 \u2014 negligible traffic).",
+        "no production-kernel measurement and no rule for this role class \u2014 UNMEASURED is first-class; the tool does not invent rates"
+      ]
+    }
+  ]
+}

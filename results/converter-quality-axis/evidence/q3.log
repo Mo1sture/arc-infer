@@ -1,0 +1,11 @@
+src=~/models/converter/t2/quant/full-quant.gguf tensors=912 kv=66 kv_bytes=10948195
+info_end=11006726 data_start=11006752 file_size=22534164768
+PLE idx=4 off=354123776 size=11520258048 (10.729 GiB)
+wrote ~/models/converter/t2/split/full-quant-00001-of-00002.gguf (11013906720 B, 10.257 GiB)
+wrote ~/models/converter/t2/split/full-quant-00002-of-00002.gguf (11520258240 B, 10.729 GiB)
+SPLIT_DONE
+[2026-12-10T18:18:28Z] Q3 done: split pair emitted + renamed
+11013906720 Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf
+11520258240 Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf
+[2026-12-10T18:18:28Z] reference sizes: tier-1 pair 12,943,286,368 + 11,520,258,240 B; UD pair part-2 11,520,258,240 B-class (IQ4_NL PLE)
+[2026-12-10T18:18:28Z] df=88G
