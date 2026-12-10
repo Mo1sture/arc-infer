@@ -588,6 +588,17 @@ op-test's hand-written golden had a blocks-tensor layout bug, fixed, now
 (the win shrinks at production ctx where compute dominates), but it is the
 convention-comparable metric (the router anchor used it too).
 
+> **AMENDMENT 2026-12-10 (window-class correction; record §9, evidence
+> `results/kernel-sparsefa-impl/raw/w2e2e-amend/`):** the "quiet probes" label
+> on the +15.7% above is wrong — 8.68-9.63s is the DEGRADED band (quiet =
+> 5.3-6.2s). Quiet-window re-stamp (same binary/protocol, W0-class control
+> anchor 43.76 t/s, probes 5.31-5.62s): **+4.66% VERDICT-GRADE (drift 3.14%)
+> = the honest product number**; the degraded window amplified it ~3.4× — the
+> same window-sensitivity class as the router (+29-34%→+7.4%,
+> results/2026-12-09-quiet-campaign/ §4) and the graph claim (refuted to
+> −1.1%, §6.8). The "larger effect than the router" comparison mixed window
+> classes and is withdrawn (quiet-vs-quiet: +4.7% < +7.4%).
+
 **W3 — determinism hardening (index-order compaction + loud overflow guard):
 DETERMINISTIC.** The upstream atomic `fetch_add` mask compaction made the
 gather order run-to-run variable (fp32 online-softmax accumulation ⇒ ulp drift
@@ -613,3 +624,11 @@ reduction — the same lever as router-fusion) and a determinism/contract fix
 single-stream on this stack — the long-context serving win the design hoped for
 is a batch-regime question, left UNMEASURED (W4/W5). Decision-log entry:
 2026-12-10 kernel-sparsefa. Results: results/kernel-sparsefa-impl/README.md.
+
+> **AMENDMENT 2026-12-10:** the "+15.7% verdict-grade" net claim above carries
+> the corrected window class — its probes (8.68-9.63s) were the DEGRADED band,
+> and the quiet-window re-stamp (same binary/protocol + control anchor) gives
+> **+4.66% tg128 VERDICT-GRADE = the honest product number** (record §9; see
+> the W2 paragraph's amendment note). The kernel, census (−220 nodes),
+> bit-exact 74/74, PPL-neutral and W3 determinism claims are window-
+> independent and unaffected.

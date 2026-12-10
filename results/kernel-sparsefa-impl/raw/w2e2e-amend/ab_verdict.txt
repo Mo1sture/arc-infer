@@ -1,0 +1,4 @@
+window: 8 probes min=5.31 max=5.62 class=QUIET..QUIET | control_tg128=43.76 t/s (anchor: W0-quiet 42.09, healthy >= 34.9) probes 5.31/5.44s
+A1=40.76 B=43.34 A2=42.06 | on-vs-A delta=+4.66% drift=3.14% => VERDICT-GRADE
+tok/J pkg: -/-/-
+original_reference=w2e2e stage3: A1=15.67 B=18.60 A2=16.48 delta=+15.71% drift=5.04% (probes 8.68-9.63s = DEGRADED band, mislabeled 'quiet' in the record)

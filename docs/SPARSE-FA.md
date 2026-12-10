@@ -515,6 +515,17 @@ applied + built on the host tree `~/llama.cpp_mainline` branch
   emission engages (production-decode nodes 3424→3204, −220/tok as predicted);
   PPL preserved (1.1030 vs 1.1028 fallback, |Δ|=0.0002). A/B knob
   `GGML_SYCL_TOP_K_MASK=0` forces the fallback chain for future re-verification.
+  > **AMENDMENT 2026-12-10 (window-class correction; record §4/§9, evidence
+  > `results/kernel-sparsefa-impl/raw/w2e2e-amend/`):** the "+15.7% …
+  > verdict-grade" above carries a mislabeled window — its probes (8.68-9.63s)
+  > are the DEGRADED band (quiet = 5.3-6.2s per this campaign's own W0 window,
+  > 5.38-6.01s + 42.09 t/s control). Quiet-window re-stamp (same binary +
+  > exact protocol + W0-class control anchor 43.76 t/s, probes 5.31-5.62s):
+  > **+4.66% tg128 VERDICT-GRADE (drift 3.14%) = the honest product number**;
+  > the +15.7% was degraded-window-amplified ~3.4× (the S2-router
+  > +29-34%→+7.4% class; graph-claim refutation class). The structural claims
+  > (census −220 nodes, bit-exact 74/74, PPL neutral) are window-independent
+  > and stand.
 - **W3 (determinism hardening, pre-flip): DETERMINISTIC.** Index-order
   (stable) 3-pass compaction replaces the atomic fetch_add (the gathered set is
   unchanged; the order is now ascending-index every run) + loud overflow guard
