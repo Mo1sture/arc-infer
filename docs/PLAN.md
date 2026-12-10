@@ -200,6 +200,44 @@ B (ninfer fork + XPU backend), or C (from-scratch SYCL/LZ engine).
 > Decision-log entry: 2026-12-09 kernel-fep1. Results:
 > results/kernel-fep1/README.md.
 
+> **2026-12-10 status (MTP fused draft-verify increment):** item 3 (MTP
+> fused draft-verify) IMPLEMENTED + verdict measured — verdict-grade. The
+> fused batched expert-read landed inside `ggml_sycl_mul_mat_id`
+> (engine-patches-mtpdv 1-commit series, host branch feature/kernel-mtpdv
+> off the F-EP1 tip; F-EP1-synced int-accum v3 arithmetic — value-identical
+> to the landed dots incl. the ksigns-parity == iq_sign_bits fold verified
+> against ggml-common.h; device-side stable grouping; -1-id sentinel
+> zero-fill; zero host syncs; eligibility-gated + GGML_SYCL_MTP_DV env
+> toggle; no new GGML_OP). WI-0 census GO (86,381 nodes: expert path
+> split-free at B>1; grouped-device default branch). WI-1 lab gate
+> 1200/1200 bitwise. The production-layout discovery (probe3): gate/up
+> src1 [K,1,B] broadcast + down src1 [K,n_ids,B] PER-SLOT activations +
+> STRIDED ids view (topk transpose) — kernel v2 handles both layouts.
+> Correctness: G6 kernel-vs-kernel 400/400 (worst 3.4e-05 ≤ 5e-4, both ids
+> layouts) + TBO filtered pre/post STATUS-IDENTICAL + PPL 1.1022 vs ref
+> 1.1030 (rel 7.3e-4 ≤ 0.02) + fused-vs-CPU 6.2-6.6e-05/token (diag); the
+> strict G1 1e-8 op-level gate did not complete a full clean run (a
+> harness-flow device-lost — production interleave verified clean: probe4
+> 210 selections, server-alive). **E2E verdict-grade quiet window (probes
+> 5.34-5.48s): leg 1 fused-vs-stock +4.1% t/s VERDICT-GRADE** (37.10→38.60,
+> drift 5.3%, direction-agree, 4/4 separation; conservative read +1.7..
+> +4.1%) **and leg 2 fused-vs-nomtp -4.4%** (MTP speculation is
+> NET-NEGATIVE vs no-MTP on t/s for this workload even with the fused
+> kernel — recorded per the honesty clause); tok/J: MTP path 1.44→1.60
+> (+10.6%, ≈ nomtp's 1.62 — the kernel makes MTP energy-neutral); overlap
+> realized 1.43-1.45× (the [1×,B×] bracket resolves — the design's
+> value-model correction confirmed by measurement; the 4.73×/token ceiling
+> is the full-overlap end, not the expectation); V-D output-preservation
+> hypothesis verification: DIFFER at char 143 (batched-verify fp
+> association is not bitwise → greedy divergence — the same sensitivity
+> any batched spec-decoding implementation has; recorded either way).
+> Sub-expectation-class verdict recorded; F-EP2-class arithmetic remains
+> the recorded upside bound. **Item 3: CLOSED-integrated (kernel); the
+> serving-level MTP value question (leg 2) is the parent/serve-doc
+> decision.** No re-prioritization triggered; item 4 (sparse FA) unchanged.
+> Decision-log entry: 2026-12-10 kernel-mtpdv. Results:
+> results/kernel-mtpdv-impl/README.md.
+
 ## Phase 2 — Engine vertical slice
 
 - [ ] Weight artifact + converter (HF → engine format; **GGUF-compatible decided
@@ -768,3 +806,27 @@ in-repo.
   magnitude small — stamped); the libggml-sycl 1.1.1-orphan sha trap is
   footnoted in the record (§3.1.1) so the 1.2.0 provenance is unambiguous.
   No re-prioritization triggered. Decision-log entry: 2026-12-09 kernel-fep1.
+
+> **2026-12-10 kernel-mtpdv — MTP fused draft-verify (backlog item 3):
+> IMPLEMENTED + verdict measured (sub-expectation class, recorded).** The
+> fused batched expert-read landed inside ggml_sycl_mul_mat_id (1-commit
+> series, host feature/kernel-mtpdv off the F-EP1 tip; F-EP1-synced
+> int-accum v3 arithmetic; device-side stable grouping; -1-id sentinel
+> zero-fill; zero host syncs; eligibility-gated + env toggle; no new op).
+> WI-0 census GO; WI-1 lab 1200/1200; production-layout discovery (probe3:
+> per-slot down activations + strided ids — kernel v2); correctness G6
+> 400/400 @ 3.4e-05 + TBO status-identical + PPL 1.1022 PASS + diag
+> fused-vs-CPU 6.2-6.6e-05 (strict G1 full run blocked by a harness-flow
+> device-lost — production interleave verified clean, probe4). E2E
+> verdict-grade quiet window: **leg 1 +4.1% VERDICT-GRADE** (direction
+> robust; conservative read +1.7..+4.1%), **leg 2 -4.4%** (MTP
+> net-negative vs no-MTP on t/s for this workload — recorded per the
+> honesty clause), tok/J MTP path 1.44→1.60 (+10.6% ≈ nomtp 1.62), overlap
+> realized 1.43-1.45× (bracket resolved; value-model correction confirmed;
+> 4.73× = full-overlap end, not the expectation), V-D hypothesis
+> verification: DIFFER at char 143 (batched-verify fp association — the
+> same sensitivity any batched spec-decoding implementation has; recorded
+> either way). Item 3: CLOSED-integrated (kernel); serving-level MTP value
+> = parent/serve-doc decision. F-EP2-class arithmetic remains the recorded
+> upside bound. Decision-log entry: 2026-12-10 kernel-mtpdv. Results:
+> results/kernel-mtpdv-impl/README.md.
