@@ -1,0 +1,709 @@
+{
+ "campaign": "all-on composite (stock-pin vs all-levers-on)",
+ "out_dir": "~/arc-infer-allover/run-20261210T071434Z",
+ "verdict": "DEFERRED",
+ "reason": "no leg reached verdict-grade-in-quiet (window class MARGINAL) \u2014 DEFERRED, never a degraded stamp",
+ "campaign_window": "MARGINAL",
+ "gates": {
+  "abort_tps": 15.0,
+  "drift_max": 10.0,
+  "quiet_band_s": [
+   5.3,
+   6.2
+  ],
+  "anchor_tps": 34.9,
+  "consecutive_quiet_to_open": 2
+ },
+ "anchor": {
+  "arm": "S-1",
+  "tg128": 40.72,
+  "ok": true,
+  "threshold": 34.9
+ },
+ "all_on_mean_tg128": 44.4,
+ "decision_class": null,
+ "arms": {
+  "S-1": {
+   "label": "S-1",
+   "tg128": 40.72,
+   "pp512": 700.25,
+   "kind": "bench",
+   "energy_samples": 38,
+   "rc": "0",
+   "probe_pre": "5.75",
+   "probe_post": "5.43",
+   "wall_s": "39",
+   "env": "",
+   "tokj": {
+    "tps": 40.72,
+    "wall_s": 38.7,
+    "W_pkg": 20.07,
+    "W_card": 35.12,
+    "tok_per_J_pkg": 2.028
+   }
+  },
+  "E1-1": {
+   "label": "E1-1",
+   "tg128": 44.48,
+   "pp512": 717.26,
+   "kind": "bench",
+   "energy_samples": 42,
+   "rc": "0",
+   "probe_pre": "5.38",
+   "probe_post": "5.32",
+   "wall_s": "44",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1",
+   "tokj": {
+    "tps": 44.48,
+    "wall_s": 43.3,
+    "W_pkg": 20.26,
+    "W_card": 33.73,
+    "tok_per_J_pkg": 2.195
+   }
+  },
+  "S-2": {
+   "label": "S-2",
+   "tg128": 41.11,
+   "pp512": 726.45,
+   "kind": "bench",
+   "energy_samples": 39,
+   "rc": "0",
+   "probe_pre": "5.56",
+   "probe_post": "5.32",
+   "wall_s": "40",
+   "env": "",
+   "tokj": {
+    "tps": 41.11,
+    "wall_s": 39.9,
+    "W_pkg": 21.11,
+    "W_card": 34.07,
+    "tok_per_J_pkg": 1.948
+   }
+  },
+  "E0-1": {
+   "label": "E0-1",
+   "tg128": 40.73,
+   "pp512": 716.5,
+   "kind": "bench",
+   "energy_samples": 38,
+   "rc": "0",
+   "probe_pre": "5.46",
+   "probe_post": "5.37",
+   "wall_s": "39",
+   "env": "GGML_ROUTER_FUSED=0 GGML_SYCL_TOP_K_MASK=0",
+   "tokj": {
+    "tps": 40.73,
+    "wall_s": 39.2,
+    "W_pkg": 21.6,
+    "W_card": 34.0,
+    "tok_per_J_pkg": 1.886
+   }
+  },
+  "E1-2": {
+   "label": "E1-2",
+   "tg128": 44.09,
+   "pp512": 743.74,
+   "kind": "bench",
+   "energy_samples": 40,
+   "rc": "0",
+   "probe_pre": "5.59",
+   "probe_post": "5.45",
+   "wall_s": "42",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1",
+   "tokj": {
+    "tps": 44.09,
+    "wall_s": 41.1,
+    "W_pkg": 21.07,
+    "W_card": 33.05,
+    "tok_per_J_pkg": 2.093
+   }
+  },
+  "E0-2": {
+   "label": "E0-2",
+   "tg128": 40.47,
+   "pp512": 726.62,
+   "kind": "bench",
+   "energy_samples": 39,
+   "rc": "0",
+   "probe_pre": "5.55",
+   "probe_post": "5.64",
+   "wall_s": "41",
+   "env": "GGML_ROUTER_FUSED=0 GGML_SYCL_TOP_K_MASK=0",
+   "tokj": {
+    "tps": 40.47,
+    "wall_s": 40.1,
+    "W_pkg": 21.31,
+    "W_card": 33.14,
+    "tok_per_J_pkg": 1.899
+   }
+  },
+  "S-3": {
+   "label": "S-3",
+   "tg128": 39.29,
+   "pp512": 730.3,
+   "kind": "bench",
+   "energy_samples": 40,
+   "rc": "0",
+   "probe_pre": "5.58",
+   "probe_post": "5.55",
+   "wall_s": "41",
+   "env": "",
+   "tokj": {
+    "tps": 39.29,
+    "wall_s": 40.7,
+    "W_pkg": 22.19,
+    "W_card": 34.04,
+    "tok_per_J_pkg": 1.77
+   }
+  },
+  "E1-3": {
+   "label": "E1-3",
+   "tg128": 44.62,
+   "pp512": 738.67,
+   "kind": "bench",
+   "energy_samples": 38,
+   "rc": "0",
+   "probe_pre": "5.80",
+   "probe_post": "5.32",
+   "wall_s": "40",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1",
+   "tokj": {
+    "tps": 44.62,
+    "wall_s": 38.9,
+    "W_pkg": 21.12,
+    "W_card": 32.56,
+    "tok_per_J_pkg": 2.113
+   }
+  },
+  "mtpdv1-1": {
+   "label": "mtpdv1-1",
+   "tps": 37.48362438401785,
+   "kind": "server",
+   "reps": 3,
+   "content": "\n\nSpeculative decoding is a technique used to accelerate Large Language Model (LLM) inference by leveraging a smaller, faster \"draft\" model to propose multiple future tokens at once. The larger, more accurate \"target\" model then verifies these proposals in parallel. If the target model accepts the proposed tokens, the system generates multiple tokens per forward pass instead of just one, significantly reducing latency.\n\nHere is a detailed breakdown of how it works, including the components, the process, and a concrete example.\n\n### 1. Core Components\n\n*   **Draft Model (Small Model):** A smaller, faster model (e.g., a 1B parameter model) or a lightweight head attached to the target model. Its job is to guess the next few tokens quickly. It is less accurate than the target model but has much lower computational overhead.\n*   **Target Model (Large Model):** The full-sized, high-quality model (e.g., a 70B parameter model) that the user actually wants to use. It is slower per token but ensures high accuracy.\n*   **Verifier:** The mechanism within the target model that checks the draft model's proposals against its own probability distribution.\n\n### 2. The Step-by-Step Process\n\nThe speculative",
+   "acceptance": [
+    "0.58298",
+    "137",
+    "235"
+   ],
+   "energy_samples": 49,
+   "rc": "0",
+   "probe_pre": "5.55",
+   "probe_post": "5.36",
+   "wall_s": "50",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1",
+   "tokj": {
+    "tps": 37.484,
+    "wall_s": 50.9,
+    "W_pkg": 24.36,
+    "W_card": 39.31,
+    "tok_per_J_pkg": 1.538
+   }
+  },
+  "mtpdv0-1": {
+   "label": "mtpdv0-1",
+   "tps": 39.09559575052382,
+   "kind": "server",
+   "reps": 3,
+   "content": "\n\nSpeculative decoding is a technique used to accelerate Large Language Model (LLM) inference by leveraging a smaller, faster \"draft\" model to propose multiple future tokens at once. These proposed tokens are then verified in parallel by the larger, more accurate \"target\" model. If the target model accepts the draft tokens, the system generates multiple tokens per forward pass instead of one, significantly reducing latency.\n\nHere is a detailed breakdown of the mechanism, followed by a concrete example.\n\n### 1. Core Components\n\n*   **Draft Model ($M_d$)**: A smaller, less capable, but much faster model (e.g., a 7B model drafting for a 70B target). Its sole purpose is to predict the next few tokens quickly.\n*   **Target Model ($M_t$)**: The primary, high-quality LLM that produces the final output. It is computationally expensive but ensures accuracy.\n*   **Verification Mechanism**: The process where $M_t$ checks the validity of the tokens proposed by $M_d$.\n\n### 2. The Workflow: Draft, Verify, Accept\n\nThe speculative decoding loop operates as follows:\n\n#### Step A: Drafting\nThe draft model generates a sequence of $k$",
+   "acceptance": [
+    "0.56485",
+    "135",
+    "239"
+   ],
+   "energy_samples": 51,
+   "rc": "0",
+   "probe_pre": "5.60",
+   "probe_post": "5.48",
+   "wall_s": "51",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=0",
+   "tokj": {
+    "tps": 39.096,
+    "wall_s": 52.4,
+    "W_pkg": 24.91,
+    "W_card": 38.26,
+    "tok_per_J_pkg": 1.57
+   }
+  },
+  "nomtp-1": {
+   "label": "nomtp-1",
+   "tps": 42.52237263356631,
+   "kind": "server",
+   "reps": 3,
+   "content": "\n\nSpeculative decoding is a technique used to accelerate Large Language Model (LLM) inference by leveraging a smaller, faster \"draft\" model to generate multiple candidate tokens at once. These candidates are then verified in parallel by the larger, more accurate \"target\" model. If the target model accepts the draft tokens, the system effectively generates multiple tokens per forward pass of the target model, significantly reducing latency.\n\nHere is a detailed breakdown of the mechanism, including the roles of each component and a step-by-step example.\n\n### 1. Core Components\n\n*   **Draft Model ($M_{draft}$)**: A smaller, less computationally expensive model (e.g., a 7B parameter model or a specialized small architecture). Its sole purpose is to predict the next few tokens quickly. It does not need to be perfectly accurate, only reasonably close to the target model's distribution.\n*   **Target Model ($M_{target}$)**: The primary, high-capacity LLM (e.g., a 70B parameter model) that produces the final output. It is slower per token but ensures high quality.\n*   **Verification Mechanism**: The process where $M_{target}$ evaluates the sequence of tokens proposed by $M_{draft}$",
+   "acceptance": null,
+   "energy_samples": 47,
+   "rc": "0",
+   "probe_pre": "5.56",
+   "probe_post": "5.80",
+   "wall_s": "47",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1",
+   "tokj": {
+    "tps": 42.522,
+    "wall_s": 47.8,
+    "W_pkg": 25.05,
+    "W_card": 38.57,
+    "tok_per_J_pkg": 1.697
+   }
+  },
+  "mtpdv0-2": {
+   "label": "mtpdv0-2",
+   "tps": 39.360646069242364,
+   "kind": "server",
+   "reps": 3,
+   "content": "\n\nSpeculative decoding is a technique used to accelerate Large Language Model (LLM) inference by leveraging a smaller, faster \"draft\" model to propose multiple future tokens at once. These proposed tokens are then verified in parallel by the larger, more accurate \"target\" model. If the target model accepts the draft tokens, the system generates multiple tokens per forward pass instead of one, significantly reducing latency.\n\nHere is a detailed breakdown of the mechanism, followed by a concrete example.\n\n### 1. Core Components\n\n*   **Draft Model ($M_d$)**: A smaller, less capable, but much faster model (e.g., a 7B model drafting for a 70B target). Its sole purpose is to predict the next few tokens quickly.\n*   **Target Model ($M_t$)**: The primary, high-quality LLM that produces the final output. It is computationally expensive but ensures accuracy.\n*   **Verification Mechanism**: The process where $M_t$ checks the validity of the tokens proposed by $M_d$.\n\n### 2. The Workflow: Draft, Verify, Accept\n\nThe speculative decoding loop operates as follows:\n\n#### Step A: Drafting\nThe draft model generates a sequence of $k$",
+   "acceptance": [
+    "0.56485",
+    "135",
+    "239"
+   ],
+   "energy_samples": 47,
+   "rc": "0",
+   "probe_pre": "6.21",
+   "probe_post": "5.37",
+   "wall_s": "47",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=0",
+   "tokj": {
+    "tps": 39.361,
+    "wall_s": 48.8,
+    "W_pkg": 26.17,
+    "W_card": 39.14,
+    "tok_per_J_pkg": 1.504
+   }
+  },
+  "mtpdv1-2": {
+   "label": "mtpdv1-2",
+   "tps": 36.70359629195468,
+   "kind": "server",
+   "reps": 3,
+   "content": "\n\nSpeculative decoding is a technique used to accelerate Large Language Model (LLM) inference by leveraging a smaller, faster \"draft\" model to propose multiple future tokens at once. The larger, more accurate \"target\" model then verifies these proposals in parallel. If the target model accepts the proposed tokens, the system generates multiple tokens per forward pass instead of just one, significantly reducing latency.\n\nHere is a detailed breakdown of how it works, including the components, the process, and a concrete example.\n\n### 1. Core Components\n\n*   **Draft Model (Small Model):** A smaller, faster model (e.g., a 1B parameter model) or a lightweight head attached to the target model. Its job is to guess the next few tokens quickly. It is less accurate than the target model but has much lower computational overhead.\n*   **Target Model (Large Model):** The full-sized, high-quality model (e.g., a 70B parameter model) that the user actually wants to use. It is slower per token but ensures high accuracy.\n*   **Verifier:** The mechanism within the target model that checks the draft model's proposals against its own probability distribution.\n\n### 2. The Step-by-Step Process\n\nThe speculative",
+   "acceptance": [
+    "0.58298",
+    "137",
+    "235"
+   ],
+   "energy_samples": 52,
+   "rc": "0",
+   "probe_pre": "5.44",
+   "probe_post": "6.13",
+   "wall_s": "52",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1",
+   "tokj": {
+    "tps": 36.704,
+    "wall_s": 53.5,
+    "W_pkg": 24.86,
+    "W_card": 36.99,
+    "tok_per_J_pkg": 1.476
+   }
+  },
+  "nomtp-2": {
+   "label": "nomtp-2",
+   "tps": 42.41001450564262,
+   "kind": "server",
+   "reps": 3,
+   "content": "\n\nSpeculative decoding is a technique used to accelerate Large Language Model (LLM) inference by leveraging a smaller, faster \"draft\" model to generate multiple candidate tokens at once. These candidates are then verified in parallel by the larger, more accurate \"target\" model. If the target model accepts the draft tokens, the system effectively generates multiple tokens per forward pass of the target model, significantly reducing latency.\n\nHere is a detailed breakdown of the mechanism, including the roles of each component and a step-by-step example.\n\n### 1. Core Components\n\n*   **Draft Model ($M_{draft}$)**: A smaller, less computationally expensive model (e.g., a 7B parameter model or a specialized small architecture). Its sole purpose is to predict the next few tokens quickly. It does not need to be perfectly accurate, only reasonably close to the target model's distribution.\n*   **Target Model ($M_{target}$)**: The primary, high-capacity LLM (e.g., a 70B parameter model) that produces the final output. It is slower per token but ensures high quality.\n*   **Verification Mechanism**: The process where $M_{target}$ evaluates the sequence of tokens proposed by $M_{draft}$",
+   "acceptance": null,
+   "energy_samples": 53,
+   "rc": "0",
+   "probe_pre": "5.96",
+   "probe_post": "5.38",
+   "wall_s": "54",
+   "env": "GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1",
+   "tokj": {
+    "tps": 42.41,
+    "wall_s": 55.3,
+    "W_pkg": 23.24,
+    "W_card": 35.52,
+    "tok_per_J_pkg": 1.825
+   }
+  }
+ },
+ "legs": {
+  "legA1_composite": {
+   "name": "legA1 all-on vs stock (COMPOSITE HEADLINE)",
+   "ctrl": [
+    [
+     "S-1",
+     40.72
+    ],
+    [
+     "S-2",
+     41.11
+    ],
+    [
+     "S-3",
+     39.29
+    ]
+   ],
+   "treat": [
+    [
+     "E1-1",
+     44.48
+    ],
+    [
+     "E1-2",
+     44.09
+    ],
+    [
+     "E1-3",
+     44.62
+    ]
+   ],
+   "mean_ctrl": 40.37,
+   "mean_treat": 44.4,
+   "drift": 4.5,
+   "ratio": 10.0,
+   "min_ctrl": 39.29,
+   "gates": {
+    "floor": true,
+    "drift": true,
+    "window_quiet": false,
+    "anchor": true
+   },
+   "separation": {
+    "treat_outside_ctrl_bracket": true,
+    "ctrl_bracket": [
+     39.29,
+     41.11
+    ],
+    "treat_mean": 44.4,
+    "pass_ratios": [
+     9.2,
+     7.2
+    ],
+    "direction_agree": true,
+    "spread_pp": 2.0,
+    "spread_flag": false
+   },
+   "status": "OK",
+   "window": "MARGINAL",
+   "verdict": "DEFERRED",
+   "grade": false
+  },
+  "legA2_treedelta_fep1": {
+   "name": "legA2 engine(knobs-off) vs stock (tree-delta + F-EP1; two-build, confounded)",
+   "ctrl": [
+    [
+     "S-1",
+     40.72
+    ],
+    [
+     "S-2",
+     41.11
+    ],
+    [
+     "S-3",
+     39.29
+    ]
+   ],
+   "treat": [
+    [
+     "E0-1",
+     40.73
+    ],
+    [
+     "E0-2",
+     40.47
+    ]
+   ],
+   "mean_ctrl": 40.37,
+   "mean_treat": 40.6,
+   "drift": 4.5,
+   "ratio": 0.6,
+   "min_ctrl": 39.29,
+   "gates": {
+    "floor": true,
+    "drift": true,
+    "window_quiet": false,
+    "anchor": true
+   },
+   "separation": {
+    "treat_outside_ctrl_bracket": false,
+    "ctrl_bracket": [
+     39.29,
+     41.11
+    ],
+    "treat_mean": 40.6,
+    "pass_ratios": [
+     0.0,
+     -1.6
+    ],
+    "direction_agree": false,
+    "spread_pp": 1.6,
+    "spread_flag": false
+   },
+   "status": "OK",
+   "window": "MARGINAL",
+   "verdict": "DEFERRED",
+   "grade": false
+  },
+  "legA3_runtime_knobs": {
+   "name": "legA3 all-on vs engine(knobs-off) \u2014 SAME BINARY (zero-confound lever split)",
+   "ctrl": [
+    [
+     "E0-1",
+     40.73
+    ],
+    [
+     "E0-2",
+     40.47
+    ]
+   ],
+   "treat": [
+    [
+     "E1-1",
+     44.48
+    ],
+    [
+     "E1-2",
+     44.09
+    ],
+    [
+     "E1-3",
+     44.62
+    ]
+   ],
+   "mean_ctrl": 40.6,
+   "mean_treat": 44.4,
+   "drift": 0.6,
+   "ratio": 9.4,
+   "min_ctrl": 40.47,
+   "gates": {
+    "floor": true,
+    "drift": true,
+    "window_quiet": false,
+    "anchor": true
+   },
+   "separation": {
+    "treat_outside_ctrl_bracket": true,
+    "ctrl_bracket": [
+     40.47,
+     40.73
+    ],
+    "treat_mean": 44.4,
+    "pass_ratios": [
+     9.2,
+     8.9
+    ],
+    "direction_agree": true,
+    "spread_pp": 0.3,
+    "spread_flag": false
+   },
+   "status": "OK",
+   "window": "MARGINAL",
+   "verdict": "DEFERRED",
+   "grade": false
+  },
+  "legB1_mtpdv": {
+   "name": "legB1 MTP_DV=1 vs =0 (fusion prize, composite build)",
+   "ctrl": [
+    [
+     "mtpdv0-1",
+     39.09559575052382
+    ],
+    [
+     "mtpdv0-2",
+     39.360646069242364
+    ]
+   ],
+   "treat": [
+    [
+     "mtpdv1-1",
+     37.48362438401785
+    ],
+    [
+     "mtpdv1-2",
+     36.70359629195468
+    ]
+   ],
+   "mean_ctrl": 39.23,
+   "mean_treat": 37.09,
+   "drift": 0.7,
+   "ratio": -5.4,
+   "min_ctrl": 39.1,
+   "gates": {
+    "floor": true,
+    "drift": true,
+    "window_quiet": false
+   },
+   "separation": {
+    "treat_outside_ctrl_bracket": true,
+    "ctrl_bracket": [
+     39.1,
+     39.36
+    ],
+    "treat_mean": 37.09,
+    "pass_ratios": [
+     -4.1,
+     -6.8
+    ],
+    "direction_agree": true,
+    "spread_pp": 2.6,
+    "spread_flag": false
+   },
+   "status": "OK",
+   "window": "MARGINAL",
+   "verdict": "DEFERRED",
+   "grade": false
+  },
+  "legB2_mtp_value": {
+   "name": "legB2 MTP-on(DV=1) vs no-MTP (LEG2 value question; prior -4.4%)",
+   "ctrl": [
+    [
+     "nomtp-1",
+     42.52237263356631
+    ],
+    [
+     "nomtp-2",
+     42.41001450564262
+    ]
+   ],
+   "treat": [
+    [
+     "mtpdv1-1",
+     37.48362438401785
+    ],
+    [
+     "mtpdv1-2",
+     36.70359629195468
+    ]
+   ],
+   "mean_ctrl": 42.47,
+   "mean_treat": 37.09,
+   "drift": 0.3,
+   "ratio": -12.7,
+   "min_ctrl": 42.41,
+   "gates": {
+    "floor": true,
+    "drift": true,
+    "window_quiet": false
+   },
+   "separation": {
+    "treat_outside_ctrl_bracket": true,
+    "ctrl_bracket": [
+     42.41,
+     42.52
+    ],
+    "treat_mean": 37.09,
+    "pass_ratios": [
+     -11.8,
+     -13.5
+    ],
+    "direction_agree": true,
+    "spread_pp": 1.6,
+    "spread_flag": false
+   },
+   "status": "OK",
+   "window": "MARGINAL",
+   "verdict": "DEFERRED",
+   "grade": false
+  }
+ },
+ "tokJ": {
+  "S-1": {
+   "tps": 40.72,
+   "wall_s": 38.7,
+   "W_pkg": 20.07,
+   "W_card": 35.12,
+   "tok_per_J_pkg": 2.028
+  },
+  "E1-1": {
+   "tps": 44.48,
+   "wall_s": 43.3,
+   "W_pkg": 20.26,
+   "W_card": 33.73,
+   "tok_per_J_pkg": 2.195
+  },
+  "S-2": {
+   "tps": 41.11,
+   "wall_s": 39.9,
+   "W_pkg": 21.11,
+   "W_card": 34.07,
+   "tok_per_J_pkg": 1.948
+  },
+  "E0-1": {
+   "tps": 40.73,
+   "wall_s": 39.2,
+   "W_pkg": 21.6,
+   "W_card": 34.0,
+   "tok_per_J_pkg": 1.886
+  },
+  "E1-2": {
+   "tps": 44.09,
+   "wall_s": 41.1,
+   "W_pkg": 21.07,
+   "W_card": 33.05,
+   "tok_per_J_pkg": 2.093
+  },
+  "E0-2": {
+   "tps": 40.47,
+   "wall_s": 40.1,
+   "W_pkg": 21.31,
+   "W_card": 33.14,
+   "tok_per_J_pkg": 1.899
+  },
+  "S-3": {
+   "tps": 39.29,
+   "wall_s": 40.7,
+   "W_pkg": 22.19,
+   "W_card": 34.04,
+   "tok_per_J_pkg": 1.77
+  },
+  "E1-3": {
+   "tps": 44.62,
+   "wall_s": 38.9,
+   "W_pkg": 21.12,
+   "W_card": 32.56,
+   "tok_per_J_pkg": 2.113
+  },
+  "mtpdv1-1": {
+   "tps": 37.484,
+   "wall_s": 50.9,
+   "W_pkg": 24.36,
+   "W_card": 39.31,
+   "tok_per_J_pkg": 1.538
+  },
+  "mtpdv0-1": {
+   "tps": 39.096,
+   "wall_s": 52.4,
+   "W_pkg": 24.91,
+   "W_card": 38.26,
+   "tok_per_J_pkg": 1.57
+  },
+  "nomtp-1": {
+   "tps": 42.522,
+   "wall_s": 47.8,
+   "W_pkg": 25.05,
+   "W_card": 38.57,
+   "tok_per_J_pkg": 1.697
+  },
+  "mtpdv0-2": {
+   "tps": 39.361,
+   "wall_s": 48.8,
+   "W_pkg": 26.17,
+   "W_card": 39.14,
+   "tok_per_J_pkg": 1.504
+  },
+  "mtpdv1-2": {
+   "tps": 36.704,
+   "wall_s": 53.5,
+   "W_pkg": 24.86,
+   "W_card": 36.99,
+   "tok_per_J_pkg": 1.476
+  },
+  "nomtp-2": {
+   "tps": 42.41,
+   "wall_s": 55.3,
+   "W_pkg": 23.24,
+   "W_card": 35.52,
+   "tok_per_J_pkg": 1.825
+  }
+ },
+ "vd_output_preservation": {
+  "pass1": "DIFFER",
+  "pass1_first_divergence_char": 143,
+  "pass2": "DIFFER",
+  "pass2_first_divergence_char": 143
+ },
+ "graded_legs": []
+}
