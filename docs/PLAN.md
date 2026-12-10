@@ -917,3 +917,51 @@ in-repo.
   (4) Autonomous-mode mechanics proven in operation: parent verify→merge→
   dispatch loop on child completions + change-gated cron watchdog
   (arc-infer-overnight-watchdog) + repo/skill durable state.
+- **2026-12-10 (design lane) — F-EP2 designed: different-arithmetic expert-dot
+  design of record (results/fe-p2-design/README.md; branch
+  fe-p2/design-different-arithmetic, PR open, NOT merged)**: the largest
+  remaining kernel lever (lab ceiling +63.6-67.3% expert role; composite
+  standing 44.43 t/s = BELOW-50 "further kernel work needed") now has a
+  pointer-complete implementation spec. RE findings (read-only host, both
+  trees): (1) the IQ2_XS dot already carries the different-arithmetic
+  treatment (uint64 entry + XOR two's-complement sign pack + dot4,
+  vecdotq.hpp:1596-1648) that the IQ2_XXS dot lacks (post-F-EP1 it is still
+  a per-weight extract+mul+select chain, ~5-6 ALU ops/weight) — and
+  **dpct::dp4a is EMULATED on LZ** (dpct/helper.hpp:1859: vec reinterpret +
+  4 scalar int muls), so neither format rides a hardware dot today; (2) the
+  weight codebook is machine-checked to 3 magnitudes ({8,25,43} + independent
+  sign masks, verbatim ggml tables) → an int8 dot class is exact for these
+  formats and int32 accumulation is OVERFLOW-PROOF by construction (|w|≤43 ×
+  |x8|≤128, per-row ≤11.3M ≪ 2^31) → a **bitwise-exact** production contract
+  is available (int assoc order-free + unchanged fixed-order fp epilogue);
+  (3) XMX/DPAS is REJECTED as the decode-GEMV MAC engine by tile-utilization
+  arithmetic (M or N = 1 real dim → 1/8-1/16 utilization vs ≤2× DPAS uplift;
+  the 8-experts-share-x structure creates no valid M dim — different B per
+  expert); ESIMD (fused-gemm-esimd.cpp precedent, prefill f16-DPAS) demoted
+  to a stage-0 ISA probe + conditional stage-3; repack/dense-expansion/
+  sign-fold/base-3-decomposition rejected with op budgets (load pattern is
+  PROVEN not the limiter — v2kraw streams it at 97-100% roof). Design:
+  **F-EP2-A int8 codebook dot** — expanded-sign table (table-swap for ALU) +
+  XOR two's-complement pack (in-tree precedent) + dot4-class MAC + per-group
+  factored epilogue unchanged — landing IN PLACE in the existing MMVQ dispatch
+  (no new GGML_OP; bf16-gate lesson: census-verify reach + measure, never
+  "eligible = won"); **MTP-DV sync mandatory in the same patch** (mtp-dv.cpp:
+  24-38 duplicates the B=1 arithmetic class — B>1 verify must not diverge);
+  GGML_SYCL_FEP2 knob (launch-level) for same-binary A/B. Variant ladder
+  (V0 production-replica arms first — "measure what the production int dot
+  already achieves" — then V1a-d + ESIMD probe) with pre-registered decision
+  gates (ship ≥+10% over V0 same-window on all 3 shapes; else probe decides;
+  else recorded negative + close). Expected band (honest; F-EP1's ~50%
+  lab→production conversion factor applied): **composite +3-8% t/s (44.43 →
+  ~46-48), ceiling case +10-12% (~49-50)** — F-EP2 alone does NOT cross the
+  50 band; batch-serving stays on the forward path (campaign-allover §2.4's
+  own reading). Top risks: no packed int MAC on Xe2 SPMD (band already set by
+  the conservative case), lab→production conversion gap (F-EP1 base rate),
+  MTP-DV sync miss, epilogue re-association (160/160 sha gate catches),
+  ESIMD AOT-GRF wiring (stage-3 only, constraints cited), verdict-window
+  discipline (quiet-only, W2-amendment precedent), gate-vs-up asymmetry
+  confound (F-EP3 open — S2 piggybacks the decomposition re-measure).
+  Staged build order S0 (lab) → S1 (minimal patch + op gates) → S2 (E2E
+  verdict-grade) → S3/S4 (conditional, separate PRs) in the record §8;
+  implementation child dispatch-ready. Decision-log entry appended per the
+  append-only rule (keep-both-chronological on rebase).
