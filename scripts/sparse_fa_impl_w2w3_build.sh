@@ -24,6 +24,14 @@ set +u
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
 
+# /tmp is a 4.6G tmpfs running ~79% full with a SHARED workstream's files
+# (w295-absjt-*, ~3.8G — not mine to delete). The SYCL offload-bundler /
+# llvm-objcopy overflowed it mid-link on the first W2 build attempt
+# ("LLVM ERROR: IO failure ... Disk quota exceeded" = EDQUOT on the tmpfs).
+# Redirect the build's temp files to ~/build-tmp (on / with ~49G free).
+mkdir -p "$HOME/build-tmp"
+export TMPDIR="$HOME/build-tmp"
+
 cd "$TREE"
 
 # --- pre-state -----------------------------------------------------------------
@@ -36,7 +44,8 @@ log "W2: installing kernel files + applying ggml-sycl.cpp edits"
 cp "$W/w2-src/top-k-mask.cpp" "$W/w2-src/top-k-mask.hpp" ggml/src/ggml-sycl/ || { log "W2: file install FAILED"; exit 1; }
 python3 "$W/apply_w2_topkmask.py" "$TREE" >> "$OUT/progress.log" 2>&1
 rc=$?
-if [ "$rc" != 0 ]; then log "W2: apply FAILED rc=$rc"; exit 1; fi
+# rc=3 => already-applied (idempotent re-run) — tolerate; only rc not in {0,3} is fatal
+if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then log "W2: apply FAILED rc=$rc"; exit 1; fi
 
 log "W2: cmake re-configure (file(GLOB) — REQUIRED for the new sources)"
 cmake -S . -B build-sycl > "$OUT/w2_cmake.log" 2>&1

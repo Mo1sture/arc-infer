@@ -387,16 +387,23 @@ print(f"{ctx},{arm},{gate},1,{pre},{post},{row['prompt_n']},{row['pred_n']},{row
 EOF
         tg=$(tail -1 "$OUT/ladder_index.csv" | cut -d, -f9)
         log "stageC: ladder arm $LABEL done prompt_n=$(tail -1 "$OUT/ladder_index.csv" | cut -d, -f7) tps=${tg:-?} probes=${pre}/${post}s"
-        # abort gate: A-arm tps < 15 (or unparsable) => contended window
+        # abort gate: A-arm tps < ABORT_TPS (or unparsable) => contended window.
+        # ABORT_TPS is env-configurable (default 15): the 15 threshold is
+        # calibrated for SHORT ctx, where <15 t/s means contention. At 140k the
+        # DENSE decode baseline is inherently ~14 t/s, so a fixed 15 MISFIRES on
+        # a legitimate long-ctx arm (the 2026-12-10 first re-run aborted 140k
+        # after one arm at 13.967 t/s with QUIET probes 8.86/7.72). For long-ctx
+        # ladders set ABORT_TPS low (e.g. 5) and judge contention from the
+        # per-arm sha256 probes (recorded per row) instead.
         if [ "${ARM:0:3}" = "off" ]; then
             ok=$(python3 -c "
 try:
     v = float('$tg')
-    print('yes' if v >= 15 else 'no')
+    print('yes' if v >= ${ABORT_TPS:-15} else 'no')
 except Exception:
     print('no')")
             if [ "$ok" = no ]; then
-                log "GATE: control $LABEL < 15 t/s => WINDOW-CONTENDED — aborting campaign"
+                log "GATE: control $LABEL < ${ABORT_TPS:-15} t/s => WINDOW-CONTENDED — aborting campaign"
                 ABORT=1
                 break
             fi

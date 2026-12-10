@@ -39,7 +39,7 @@ OUT="$W/w1c2"
 PORT=8197
 mkdir -p "$OUT"
 log() { echo "[$(date -u +%FT%TZ)] $*" | tee -a "$OUT/progress.log"; }
-skip() { case ",${SKIP_ARMS}," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+skip() { case ",${SKIP_ARMS:-}," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 probe() { /usr/bin/time -f "%e" bash -c "head -c 1G /dev/urandom | sha256sum >/dev/null" 2>&1 | tail -1; }
 
 set +u
@@ -59,8 +59,8 @@ import sys
 t = open('$FIXTURE').read()
 sys.stdout.write((t + ' ') * 4)
 " > "$OUT/prompt_sharp.txt"
-sharp_n=$(python3 -c "print(len(open('$OUT/prompt_sharp.txt').read())//4)")
-log "sharp prompt built: ~${sharp_n} chars (~$((sharp_n/4)) tok est)"
+sharp_chars=$(python3 -c "print(len(open('$OUT/prompt_sharp.txt').read()))")
+log "sharp prompt built: ~${sharp_chars} chars (~$((sharp_chars/4)) tok est; need > 5120 gate)"
 
 start_server() { # <gate> <debug> <ctx> <logfile>
     local g="$1" dbg="$2" ctx="$3" lg="$4"
