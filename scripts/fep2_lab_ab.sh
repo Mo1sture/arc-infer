@@ -68,7 +68,10 @@ EOF
     echo "PREFLIGHT BUILD FAIL"; tail -5 /tmp/sycl_min_build.log; exit 1; }
 fi
 MIN_OUT="$(timeout 90 /tmp/sycl_min "${SEL}" 2>/dev/null || true)"
-if [[ "$MIN_OUT" != *ALL_OK* ]]; then
+# success markers: this driver's build prints ALL_OK; run_lab.sh's pre-existing
+# /tmp/sycl_min prints TRIVIAL_KERNEL_OK — accept both (smoke-fix B4: the
+# single-marker check false-failed a healthy device on 2026-12-10).
+if [[ "$MIN_OUT" != *ALL_OK* && "$MIN_OUT" != *TRIVIAL_KERNEL_OK* ]]; then
   echo "PREFLIGHT FAIL: trivial kernel did not run (wedged device?) out='$MIN_OUT'"
   exit 1
 fi
