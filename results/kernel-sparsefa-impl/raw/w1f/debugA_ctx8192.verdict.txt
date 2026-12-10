@@ -1,0 +1,2 @@
+ctx=8192 rc=0 fa_lines=90 finite_min=2048 finite_max=2051 overflow=0 env=['GGML_SYCL_SPARSE_FA: 1']
+VERDICT: PASS

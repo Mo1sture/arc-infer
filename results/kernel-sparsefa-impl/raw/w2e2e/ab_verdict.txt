@@ -1,0 +1,2 @@
+A1=15.67 B=18.60 A2=16.48 | on-vs-A delta=+15.71% drift=5.04% => VERDICT-GRADE
+tok/J pkg: -/-/-

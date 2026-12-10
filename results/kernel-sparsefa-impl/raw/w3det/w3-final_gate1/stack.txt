@@ -1,0 +1,5 @@
+=== w3_det stamp state=w3-final gate=1 date=2026-12-10T04:42:47Z
+tree_head=1ca329986ada39918ceeda0b1acf23418096e198 branch=feature/kernel-sparsefa
+lib_sha=3d22ddd2fe95bc92 server_sha=ee3cc12620d96091
+prompt_sha=438dc7bd86710ef4 sessions=3 completions_per_session=2
+protocol: MTP-off (no --spec-type), -fa on, greedy temp=0 seed=1234 n_predict=64 return_tokens:true cache_prompt=false

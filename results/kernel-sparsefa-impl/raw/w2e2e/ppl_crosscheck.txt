@@ -1,0 +1,2 @@
+knob1=1.103 knob0=1.1028 |delta|=0.0002
+VERDICT: PASS (same mask semantics => agree within the run-to-run class)

@@ -1,0 +1,10 @@
+ctl_off: tokens=64
+ctl_on: tokens=64
+sharp_off: tokens=128
+sharp_on: tokens=128
+---
+G-CONTROL (ctx2048 inert, on-vs-off): match 16/64 first_div=10 set_eq=False => FAIL (inert arms differ — harness/stack non-determinism!)
+G-SHARP (ctx8192 engaged, sharp prompt): match 79/128 = 61.7% first_div=78 set_eq=False
+  => LOW match: investigate before claiming W1 correctness (real path difference?)
+---
+VERDICT: control=FAIL sharp_match=61.7% overall=FAIL

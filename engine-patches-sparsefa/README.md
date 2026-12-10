@@ -23,11 +23,15 @@ Implementation record: `results/kernel-sparsefa-impl/README.md`.
 
 | patch | target | content |
 |---|---|---|
-| `0001-ggml-sycl-TOP_K_MASK-kernel.patch` | `ggml/src/ggml-sycl/` | W2: +13 ggml-sycl.cpp (include + dispatch case + supports_op case), +N top-k-mask.cpp (kernel), +N top-k-mask.hpp — backend-only; the op, CPU reference, graph emission (qwen4exp.cpp fused branch) and the resolve_fused_ops probe all pre-exist. Semantics = `ggml_compute_forward_top_k_mask` (ggml-cpu/ops.cpp) EXACTLY; discrete output => raw-bit data movement => bit-exact gate class. |
-| `0002-fatt-sparse-sycl-deterministic-compaction.patch` | `ggml/src/ggml-sycl/fattn-sparse.cpp` | W3: index-order (stable) 3-pass compaction replaces the atomic fetch_add (determinism contract, risk R5) + loud overflow guard (clamped count + overflow/total flags + truthful DEBUG report; R4). |
+| `0001-ggml-sycl-fattn-sparse-deterministic-index-order-com.patch` | `ggml/src/ggml-sycl/fattn-sparse.cpp` | **W3** (commit `1ca329986`): index-order (stable) 3-pass compaction replaces the atomic fetch_add (determinism contract, risk R5 — the gathered SET is identical, the ORDER is ascending-index deterministic every run) + loud overflow guard (clamped count ⇒ no OOB `indices[]` read, in-order drop, overflow/total flags + truthful DEBUG report; R4). |
+| `0002-ggml-sycl-GGML_OP_TOP_K_MASK-SYCL-kernel-backlog-ite.patch` | `ggml/src/ggml-sycl/{top-k-mask.cpp,top-k-mask.hpp,ggml-sycl.cpp}` | **W2** (commit `848682f12`): +13 ggml-sycl.cpp (include + `g_ggml_sycl_topk_mask` global + env read/log + dispatch case + supports_op case + the `GGML_SYCL_TOP_K_MASK=0` A/B knob), +top-k-mask.cpp (kernel), +top-k-mask.hpp — backend-only; the op, CPU reference, graph emission (qwen4exp.cpp fused branch) and the resolve_fused_ops probe all pre-exist. Semantics = `ggml_compute_forward_top_k_mask` (ggml-cpu/ops.cpp) EXACTLY; discrete output ⇒ raw-bit data movement ⇒ bit-exact gate class. |
 
-(FINAL: regenerate with `git format-patch` from the host tree after the
-commits land; update this table + the test notes below.)
+(FINAL — generated with `git format-patch 324f4e7c2..HEAD` from the host tree
+after the commits landed. NOTE the order: W3 is `0001` and W2 is `0002` because
+W3 was committed first; the two patches touch disjoint files (fattn-sparse.cpp
+vs ggml-sycl.cpp + top-k-mask.*) so `git am 0001-*.patch 0002-*.patch` applies
+cleanly in either order. The logical narrative order is W2 (kernel) → W3
+(hardening); the record §4-§5 presents them that way.)
 
 ## Apply (host)
 

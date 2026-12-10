@@ -1,0 +1,18 @@
+[2026-12-10T04:32:42Z] probe-pre-campaign: 9.13 s
+[2026-12-10T04:32:43Z] stage1: census knob=1 (SCHED_DEBUG=2 -v -p 0 -n 4)
+[2026-12-10T04:33:41Z] stage1: knob=1 rc=0 top_k_mask_node_lines=100 resolve=[resolve_fused_ops: fused top-k mask enabled ]
+[2026-12-10T04:33:41Z] stage1: census knob=0 (SCHED_DEBUG=2 -v -p 0 -n 4)
+[2026-12-10T04:34:32Z] stage1: knob=0 rc=0 top_k_mask_node_lines=40 resolve=[resolve_fused_ops: fused top-k mask not supported, set to disabled ]
+[2026-12-10T04:34:32Z] stage2: PPL knob=1 (fa=on, SPARSE_FA=0)
+[2026-12-10T04:35:31Z] stage2: ppl knob=1 => knob=1 rc=0 final_ppl=1.1030 VERDICT: PASS vs ref 1.1030 tol 0.02 
+[2026-12-10T04:35:31Z] stage2: PPL knob=0 (fa=on, SPARSE_FA=0)
+[2026-12-10T04:36:31Z] stage2: ppl knob=0 => knob=0 rc=0 final_ppl=1.1028 VERDICT: PASS vs ref 1.1030 tol 0.02 
+[2026-12-10T04:36:31Z] stage2: ppl cross-check: knob1=1.103 knob0=1.1028 |delta|=0.0002 VERDICT: PASS (same mask semantics => agree within the run-to-run class) 
+[2026-12-10T04:36:31Z] stage3: arm tkmoff_a1 (GGML_SYCL_TOP_K_MASK=0 -r 3)
+[2026-12-10T04:38:09Z] stage3: arm tkmoff_a1 rc=0 tg128=15.67 probes=8.82/9.10s
+[2026-12-10T04:38:09Z] stage3: arm tkmon_b (GGML_SYCL_TOP_K_MASK=1 -r 3)
+[2026-12-10T04:39:46Z] stage3: arm tkmon_b rc=0 tg128=18.60 probes=8.81/9.63s
+[2026-12-10T04:39:46Z] stage3: arm tkmoff_a2 (GGML_SYCL_TOP_K_MASK=0 -r 3)
+[2026-12-10T04:41:20Z] stage3: arm tkmoff_a2 rc=0 tg128=16.48 probes=8.89/8.68s
+[2026-12-10T04:41:29Z] probe-post-campaign: 8.74 s
+[2026-12-10T04:41:29Z] W2-E2E COMPLETE

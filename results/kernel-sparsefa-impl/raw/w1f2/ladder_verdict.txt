@@ -1,0 +1,4 @@
+=== sparse-FA ctx-ladder verdict (server-based A-B-A, decode t/s AT ctx) ===
+ctx | prompt_n | A1 | B | A2 | on-vs-A delta% | drift% | grade | tok/J pkg A1/B/A2 | W_pkg A1/B/A2 | tokens identical (off1=on=off2)?
+32768 | 32592 | 10.98 | 8.97 | 14.14 | -28.59% | 25.20% | DIRECTIONAL | 0.441/0.349/0.599 | 24.92/25.7/23.59 | yes
+143360 | 143227 | 11.56 | 11.37 | 10.71 | +2.16% | 7.60% | DIRECTIONAL | 0.259/0.261/0.248 | 44.64/43.53/43.1 | no

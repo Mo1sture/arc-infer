@@ -1,0 +1,16 @@
+parity_ctl_off probe-pre=8.35s
+parity_ctl_off probe-post=17.64s
+parity_ctl_on probe-pre=8.08s
+parity_ctl_on probe-post=16.97s
+parity_sharp_off probe-pre=8.08s
+parity_sharp_off probe-post=15.95s
+parity_sharp_on probe-pre=8.25s
+parity_sharp_on probe-post=16.73s
+parity_ctl_off probe-pre=9.10s
+parity_ctl_off probe-post=8.57s
+parity_ctl_on probe-pre=10.13s
+parity_ctl_on probe-post=8.59s
+parity_sharp_off probe-pre=9.17s
+parity_sharp_off probe-post=8.22s
+parity_sharp_on probe-pre=8.31s
+parity_sharp_on probe-post=11.50s

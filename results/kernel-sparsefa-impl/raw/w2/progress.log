@@ -1,0 +1,37 @@
+[2026-12-10T04:26:38Z] preflight: trivial GPU probe (llama-bench -n 1 default ctx)
+[2026-12-10T04:28:24Z] preflight rc=0 (nonzero => device suspect; the op test below will fault loudly)
+[2026-12-10T04:28:24Z] build test_top_k_mask
+[2026-12-10T04:28:28Z] test build rc=1
+/usr/bin/x86_64-linux-gnu-ld.bfd: ~/build-tmp/ccKqWPNm.o: in function `main':
+test_top_k_mask.cpp:(.text.startup+0x5a): undefined reference to `ggml_backend_init_by_type'
+/usr/bin/x86_64-linux-gnu-ld.bfd: test_top_k_mask.cpp:(.text.startup+0x3e4): undefined reference to `ggml_backend_init_by_type'
+/usr/bin/x86_64-linux-gnu-ld.bfd: test_top_k_mask.cpp:(.text.startup+0x3fe): undefined reference to `ggml_backend_init_by_name'
+/usr/bin/x86_64-linux-gnu-ld.bfd: test_top_k_mask.cpp:(.text.startup+0x6df): undefined reference to `ggml_backend_init_by_type'
+collect2: error: ld returned 1 exit status
+[2026-12-10T04:41:36Z] preflight: trivial GPU probe (llama-bench -n 1 default ctx)
+[2026-12-10T04:42:39Z] preflight rc=0 (nonzero => device suspect; the op test below will fault loudly)
+[2026-12-10T04:42:39Z] build test_top_k_mask
+[2026-12-10T04:42:42Z] test build rc=0
+[2026-12-10T04:42:42Z] run CPU-only mode (golden cross-check vs the in-tree CPU reference)
+[2026-12-10T04:42:43Z] cpu-only rc=1: cases=74 fails=38  (gate: BIT-EXACT vs golden — discrete-output class) == VERDICT: FAIL == 
+[2026-12-10T04:42:43Z] run SYCL mode (kernel vs golden — BIT-EXACT gate)
+[2026-12-10T04:42:44Z] sycl rc=1: cases=74 fails=38  (gate: BIT-EXACT vs golden — discrete-output class) == VERDICT: FAIL == 
+[2026-12-10T04:42:44Z] W2-TEST COMPLETE
+[2026-12-10T05:03:57Z] preflight: trivial GPU probe (llama-bench -n 1 default ctx)
+[2026-12-10T05:05:01Z] preflight rc=0 (nonzero => device suspect; the op test below will fault loudly)
+[2026-12-10T05:05:01Z] build test_top_k_mask
+[2026-12-10T05:05:05Z] test build rc=0
+[2026-12-10T05:05:05Z] run CPU-only mode (golden cross-check vs the in-tree CPU reference)
+[2026-12-10T05:05:06Z] cpu-only rc=0: cases=74 fails=0  (gate: BIT-EXACT vs golden — discrete-output class) == VERDICT: PASS == 
+[2026-12-10T05:05:06Z] run SYCL mode (kernel vs golden — BIT-EXACT gate)
+[2026-12-10T05:05:07Z] sycl rc=0: cases=74 fails=0  (gate: BIT-EXACT vs golden — discrete-output class) == VERDICT: PASS == 
+[2026-12-10T05:05:07Z] W2-TEST COMPLETE
+[2026-12-10T05:06:08Z] preflight: trivial GPU probe (llama-bench -n 1 default ctx)
+[2026-12-10T05:07:11Z] preflight rc=0 (nonzero => device suspect; the op test below will fault loudly)
+[2026-12-10T05:07:11Z] build test_top_k_mask
+[2026-12-10T05:07:15Z] test build rc=0
+[2026-12-10T05:07:15Z] run CPU-only mode (golden cross-check vs the in-tree CPU reference)
+[2026-12-10T05:07:16Z] cpu-only rc=0: cases=74 fails=0  (gate: BIT-EXACT vs golden — discrete-output class) == VERDICT: PASS == 
+[2026-12-10T05:07:16Z] run SYCL mode (kernel vs golden — BIT-EXACT gate)
+[2026-12-10T05:07:17Z] sycl rc=0: cases=74 fails=0  (gate: BIT-EXACT vs golden — discrete-output class) == VERDICT: PASS == 
+[2026-12-10T05:07:17Z] W2-TEST COMPLETE
