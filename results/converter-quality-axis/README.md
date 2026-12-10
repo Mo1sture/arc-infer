@@ -376,3 +376,36 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
     window_class=contended** (honest stamp; CPU arms window-robust, PPL
     deterministic compute). Fixture sha OK (bb6b5357…). Load test running
     (llama-cli -ngl 0 on the T2 pair part-1, 18:29:31Z+).
+- **S5 incident 1 (18:29-18:32Z): both PPL arms failed at context init —
+  ENVIRONMENTAL, not artifact**: `[SYCL-MEMTRACE] alloc FAILED: 869.039 MiB` →
+  `ggml_gallocr_reserve_n_impl: failed to allocate SYCL0 buffer` → context
+  creation failed on BOTH the T2 arm AND the UD control arm (identical error;
+  the summary validator honestly caught it: OK=0, no s5.done — the
+  marker-honesty patch earning its keep on first use). Diagnosis: the
+  build-sycl binaries initialize the SYCL backend even at `-ngl 0`; the pp
+  compute-buffer reserve (869 MiB for b=512×c=512) needs free VRAM; a
+  co-tenant burst had squeezed VRAM below it at 18:31Z. The load test
+  (llama-cli, tiny prompt → small buffer) had fit and passed 2 min earlier;
+  `--list-devices` at 18:40Z showed **15999 MiB free** — the squeeze was
+  transient. **Also recorded — stamp-label defect**: the harness stamp
+  claimed `llama_cpp_pin: b12992-10-g848682f12` while the ACTUAL binary tree
+  is `b12992-1-g0570c9701` (git describe verified; binaries mtime Dec 9 15:54
+  = tier-1 era; RUN: command lines show the stockpin path) — the harness
+  stamp source reads a different checkout; authoritative provenance = the
+  RUN: lines + tree describe. Measurement-label discipline note.
+- **Fix (zero protocol deviation)**: driver P-stage patched — VRAM window
+  gate (`--list-devices` free-MiB probe, need ≥2000 MiB, ≤15×60s bounded
+  wait) + bounded per-arm retry (3 attempts, gate re-checked between, FAIL
+  jsons preserved as `*.failN.json`, arm success = harness JSON status==PASS
+  per eval_harness.py:141-144 semantics, verified in source). Protocol flags
+  UNCHANGED (`-ngl 0 -ot per_layer_token_embd=CPU -fa off -c 512 -b 512
+  --chunks 2`) = tier-1-identical arms. Harness numbers schema verified in
+  source (final_ppl/final_unc/chunks/n_tokens — summary extractor matches);
+  ppl_sanity bounds 1.0-1000.0 (absolute, only broken paths fail). Failed-
+  run evidence preserved (ppl_*.vramfail.json/md, compare...vramfail.json,
+  s5.log.summary-fail, summary.txt.failed, load_test.first-run.log); stale
+  markers cleared. Rerun started 18:44:29Z: probe real=5.07s →
+  **window_class=quiet**; load test running slow-but-progressing (co-tenant
+  load returning + page cache evicted — the first run's 2-min load was
+  cache-warm from the orphaned 18:28 process; timeout 1800 bounds it;
+  monitoring). Script md5-verified both sides (2be0a04b37cf), bash -n clean.

@@ -59,19 +59,54 @@ if [ $L_RC -ne 0 ]; then echo fail > "$S5/load.fail"; exit 1; fi
 echo done > "$S5/load.done"
 
 # ---- P: PPL arms via eval_harness.py (t2 + ud same-window control) ---------------------
+# 18:31Z incident + fix: a transient co-tenant VRAM squeeze broke the SYCL pp-buffer
+# reserve (869 MiB alloc FAILED -> context init) on BOTH -ngl 0 arms — environmental,
+# not artifact (UD arm failed identically; llama-cli's small-prompt context had fit).
+# Protocol stays IDENTICAL to tier-1 (zero deviation); added = a VRAM window gate
+# (--list-devices free-MiB probe, need >=2000) + bounded per-arm retry (3 attempts,
+# gate re-checked between; FAIL jsons preserved as *.failN). Arm gate = harness
+# JSON status==PASS (any FAIL check -> FAIL, eval_harness.py:141-144).
 HARNESS=$OUT/tools/eval_harness.py
-for ARM in "t2:$T2_PART1:t2-iq2xxs-imatrix" "ud:$UD_PART1:ud-reference-control"; do
-    NAME=${ARM%%:*}; REST=${ARM#*:}; M=${REST%%:*}; LABEL=${REST#*:}
-    echo "[$(stamp)] P:$NAME harness ppl arm (label=$LABEL)" >> "$S5/s5.log"
-    timeout 4200 python3 "$HARNESS" ppl \
-        --bin "$BIN/llama-perplexity" --model "$M" --fixture "$FIXTURE" \
-        --label "$LABEL" --ngl 0 -ot per_layer_token_embd=CPU --fa off \
-        --ctx 512 --batch 512 --chunks 2 --timeout 3600 \
-        --out "$S5/ppl_$NAME.json" --md "$S5/ppl_$NAME.md" --log "$S5/ppl_$NAME.log" \
-        >> "$S5/s5.log" 2>&1
-    echo "[$(stamp)] P:$NAME rc=$?" >> "$S5/s5.log"
-    [ -f "$S5/ppl_$NAME.json" ] || { echo fail > "$S5/ppl.fail"; exit 1; }
-done
+vram_free() {
+    set +u; source /opt/intel/oneapi/setvars.sh --force >/dev/null 2>&1; set -u
+    timeout 30 "$BIN/llama-perplexity" --list-devices 2>/dev/null \
+        | grep -oE "[0-9]+ MiB free" | head -1 | grep -oE "^[0-9]+"
+}
+gate_wait() { # bounded wait for >=2000 MiB free; logs samples; rc 0 gated / 1 timeout
+    local F W=0
+    while [ $W -lt 15 ]; do
+        F=$(vram_free || echo 0)
+        echo "[$(stamp)] vram gate: free=${F:-0}MiB (need >=2000) wait=$W" >> "$S5/s5.log"
+        if [ "${F:-0}" -ge 2000 ] 2>/dev/null; then return 0; fi
+        sleep 60; W=$((W+1))
+    done
+    return 1
+}
+run_arm() { # $1=name $2=model $3=label — max 3 attempts, gate-checked, evidence-preserving
+    local NAME=$1 M=$2 LABEL=$3 A=1 RC
+    while [ $A -le 3 ]; do
+        gate_wait || echo "[$(stamp)] P:$NAME gate timeout — attempting anyway (bounded)" >> "$S5/s5.log"
+        echo "[$(stamp)] P:$NAME harness ppl arm attempt $A (label=$LABEL)" >> "$S5/s5.log"
+        timeout 4200 python3 "$HARNESS" ppl \
+            --bin "$BIN/llama-perplexity" --model "$M" --fixture "$FIXTURE" \
+            --label "$LABEL" --ngl 0 -ot per_layer_token_embd=CPU --fa off \
+            --ctx 512 --batch 512 --chunks 2 --timeout 3600 \
+            --out "$S5/ppl_$NAME.json" --md "$S5/ppl_$NAME.md" --log "$S5/ppl_$NAME.log" \
+            >> "$S5/s5.log" 2>&1
+        RC=$?
+        if [ $RC -eq 0 ] && [ -f "$S5/ppl_$NAME.json" ] && python3 -c "import json,sys; sys.exit(0 if json.load(open('$S5/ppl_$NAME.json')).get('status')=='PASS' else 1)" 2>/dev/null; then
+            echo "[$(stamp)] P:$NAME PASS (attempt $A)" >> "$S5/s5.log"
+            return 0
+        fi
+        echo "[$(stamp)] P:$NAME attempt $A FAIL rc=$RC — preserving + retrying" >> "$S5/s5.log"
+        mv "$S5/ppl_$NAME.json" "$S5/ppl_$NAME.fail$A.json" 2>/dev/null
+        mv "$S5/ppl_$NAME.md" "$S5/ppl_$NAME.fail$A.md" 2>/dev/null
+        A=$((A+1))
+    done
+    return 1
+}
+run_arm t2 "$T2_PART1" t2-iq2xxs-imatrix || { echo fail > "$S5/ppl.fail"; exit 1; }
+run_arm ud "$UD_PART1" ud-reference-control || { echo fail > "$S5/ppl.fail"; exit 1; }
 echo done > "$S5/ppl.done"
 
 # ---- C: compare verdict (tol 0.02 = parity tolerance; delta interpretation in record) ----
