@@ -1,0 +1,39 @@
+# campaign_allover LAUNCHER window-gate dry-run evidence (GATE_DRYRUN mode)
+# method: the REAL gate loop of scripts/campaign_allover_launch.sh run against
+# the committed fake probe logs (fake_probes_quiet.txt / fake_probes_degraded.txt);
+# no GPU, no arms. Reproduce:
+#   OUT=/tmp/gate-dryrun GATE_DRYRUN=1 PROBE_FILE=$PWD/results/campaign-allover/dryrun/fake_probes_quiet.txt WINDOW_PROBE_INTERVAL=0 bash scripts/campaign_allover_launch.sh
+#   (degraded: PROBE_FILE=...fake_probes_degraded.txt WINDOW_BUDGET=12)
+
+=== QUIET sequence (expect WINDOW OPEN, rc=0) ===
+[2026-12-10T06:31:54Z] GATE_DRYRUN gate loop vs ~/arc-infer-wt/allover-prep/results/campaign-allover/dryrun/fake_probes_quiet.txt (budget=30 consec=2 quiet_hi=6.2)
+[2026-12-10T06:31:54Z] window-gate probe #0: 6.8s streak=0/2 budget=29
+[2026-12-10T06:31:54Z] window-gate probe #1: 5.9s streak=1/2 budget=28
+[2026-12-10T06:31:54Z] window-gate probe #2: 5.4s streak=2/2 budget=27
+[2026-12-10T06:31:54Z] WINDOW OPEN after 2 consecutive quiet probes (last=5.4s <= 6.2s)
+[2026-12-10T06:31:54Z] GATE_DRYRUN decision: WINDOW OPEN
+markers: rc=0 decision=OPEN
+
+=== DEGRADED sequence (expect DEFERRED, rc=2) ===
+[2026-12-10T06:31:54Z] GATE_DRYRUN gate loop vs ~/arc-infer-wt/allover-prep/results/campaign-allover/dryrun/fake_probes_degraded.txt (budget=12 consec=2 quiet_hi=6.2)
+[2026-12-10T06:31:54Z] window-gate probe #0: 9.1s streak=0/2 budget=11
+[2026-12-10T06:31:54Z] window-gate probe #1: 8.8s streak=0/2 budget=10
+[2026-12-10T06:31:54Z] window-gate probe #2: 9.6s streak=0/2 budget=9
+[2026-12-10T06:31:54Z] window-gate probe #3: 11.0s streak=0/2 budget=8
+[2026-12-10T06:31:54Z] window-gate probe #4: 12.5s streak=0/2 budget=7
+[2026-12-10T06:31:54Z] window-gate probe #5: 9.9s streak=0/2 budget=6
+[2026-12-10T06:31:54Z] window-gate probe #6: 8.7s streak=0/2 budget=5
+[2026-12-10T06:31:54Z] window-gate probe #7: 10.2s streak=0/2 budget=4
+[2026-12-10T06:31:54Z] window-gate probe #8: 9.1s streak=0/2 budget=3
+[2026-12-10T06:31:54Z] window-gate probe #9: 8.9s streak=0/2 budget=2
+[2026-12-10T06:31:54Z] window-gate probe #10: 9.6s streak=0/2 budget=1
+[2026-12-10T06:31:54Z] window-gate probe #11: 11.9s streak=0/2 budget=0
+[2026-12-10T06:31:54Z] DEFERRED: no quiet window (<=6.2s x2) within budget 12
+[2026-12-10T06:31:54Z] GATE_DRYRUN decision: DEFERRED
+markers: rc=2 decision=DEFERRED
+
+NOTE: the quiet file starts with a 6.8s MARGINAL probe — the streak counter
+correctly resets on it (probe #0 streak=0) and opens only on 2 CONSECUTIVE
+quiet probes (S0 pattern). The degraded file uses the real W2-amendment
+degraded-band values (8.7-11.9s). An exhausted/empty probe file reads INVALID
+and is treated as not-quiet (a failed probe never opens a window).

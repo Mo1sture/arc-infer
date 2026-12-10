@@ -1,0 +1,62 @@
+# synthetic end-to-end parse validation (complements the real-log replays in SELFTEST.txt)
+# method: synthetic campaign dirs (bench pipe-format logs + gen JSONs + server logs +
+# energy CSVs + probes.csv) through `campaign_allover_parse.py --out` — proves the full
+# parse path: leg computation, anchor gate, window class, DEFERRED rule, decision bands,
+# tok/J, V-D, and the PRE_WINDOW exclusion (degraded GATE probes must not void a quiet campaign).
+# NOTE: in the degraded variant the gate probe is 11.2s (degraded) while arm probes are
+# 9.1/8.8 — the campaign window is DEGRADED from the ARM probes; the gate exclusion is
+# separately proven by the quiet variant's gate probe (5.5) vs a degraded-gate test below.
+
+===== SYNTH QUIET (expect COMPLETE, all legs VERDICT-GRADE) (rc=0) =====
+{
+ "verdict": "COMPLETE",
+ "reason": "",
+ "campaign_window": "QUIET",
+ "anchor": {
+  "arm": "S-1",
+  "tg128": 35.5,
+  "ok": true,
+  "threshold": 34.9
+ },
+ "all_on_mean_tg128": 52.5,
+ "decision_class": "F-EP2-CLASS-BAR (decision material: different-arithmetic work + batch-serving sparse FA)",
+ "graded_legs": [
+  "legA1_composite",
+  "legA2_treedelta_fep1",
+  "legA3_runtime_knobs",
+  "legB1_mtpdv",
+  "legB2_mtp_value"
+ ]
+}
+  legA1_composite: ratio=47.9% drift=1.7% window=QUIET verdict=VERDICT-GRADE
+  legA2_treedelta_fep1: ratio=13.2% drift=1.7% window=QUIET verdict=VERDICT-GRADE
+  legA3_runtime_knobs: ratio=30.6% drift=0.5% window=QUIET verdict=VERDICT-GRADE
+  legB1_mtpdv: ratio=3.7% drift=0.5% window=QUIET verdict=VERDICT-GRADE
+  legB2_mtp_value: ratio=4.0% drift=0.5% window=QUIET verdict=VERDICT-GRADE
+verdict JSON -> /tmp/synth_quiet/verdict.json
+
+
+===== SYNTH DEGRADED (expect DEFERRED, never a degraded stamp) (rc=0) =====
+{
+ "verdict": "DEFERRED",
+ "reason": "no leg reached verdict-grade-in-quiet (window class DEGRADED) \u2014 DEFERRED, never a degraded stamp",
+ "campaign_window": "DEGRADED",
+ "anchor": {
+  "arm": "S-1",
+  "tg128": 35.5,
+  "ok": true,
+  "threshold": 34.9
+ },
+ "all_on_mean_tg128": 52.5,
+ "decision_class": null,
+ "graded_legs": []
+}
+  legA1_composite: ratio=47.9% drift=1.7% window=DEGRADED verdict=DEFERRED
+  legA2_treedelta_fep1: ratio=13.2% drift=1.7% window=DEGRADED verdict=DEFERRED
+  legA3_runtime_knobs: ratio=30.6% drift=0.5% window=DEGRADED verdict=DEFERRED
+  legB1_mtpdv: ratio=3.7% drift=0.5% window=DEGRADED verdict=DEFERRED
+  legB2_mtp_value: ratio=4.0% drift=0.5% window=DEGRADED verdict=DEFERRED
+verdict JSON -> /tmp/synth_degraded/verdict.json
+
+===== PRE_WINDOW exclusion (degraded gate probes 11.2/13.0 + quiet arm probes) =====
+verdict=COMPLETE campaign_window=QUIET graded=5 legs (expect COMPLETE/QUIET/5)
