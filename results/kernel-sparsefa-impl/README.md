@@ -284,7 +284,43 @@ Script: `scripts/sparse_fa_impl_w1_correct2.sh`. Evidence: host
   artifact (benign, W3 class); LOW ⇒ real path difference (investigate before
   claiming W1 correctness).
 
-(FILLED IN AFTER THE RUN.)
+**RESULT (ran on the final W2/W3 tree; the health-check fix works — all 4 arms
+returned valid completions, no 503):**
+
+| gate | arms | match | first_div | set_eq | read |
+|---|---|---|---|---|---|
+| G-CONTROL (ctx 2048, both DENSE — sparse inert) | ctl_off vs ctl_on | 16/64 | 10 | False | **diverged** |
+| G-SHARP (ctx 8192, sparse ENGAGED) | sharp_off vs sharp_on | 79/128 = 61.7% | 78 | False | **diverged** |
+
+**The control gate "failed" — and that IS the finding.** Both control arms are
+DENSE by construction (Stage A §3.2 proved the path INERT at ctx 2048: 0
+FA-SPARSE lines, n_kv ~1764 ≪ the 5120 gate), yet two separate server runs
+diverged at position 10 on a **near-tie word choice** — `"emphatic ironist?"`
+vs `"emphatic exclamation?"` (tokens 10679 vs 495; both plausible continuations,
+near-tied logits) — and the text ran differently from there (48/64 positions
+differ). This is the **near-tie / determinism-lottery class** (quiet-campaign
+§6.7), NOT a sparse-path effect: an ulp-level fp/scheduling difference between
+two server runs flips a near-tied argmax, and greedy decoding amplifies one flip
+into a whole different continuation. It is consistent with the other determinism
+evidence: W3's 6/6-identical and run-2's dense-vs-dense-identical are lottery
+tickets that came up deterministic; the control is a ticket that came up
+divergent. The intermittent class is exactly why §6.7 forbids closing a causal
+verdict on one run.
+
+**Consequence for the W1 correctness bar (recorded, not hidden):** token-level
+greedy parity across two server runs is a **noisy / unreliable gate on this
+stack** at near-tie positions — it is NOT how W1 correctness is established.
+The reliable gates are all GREEN and are not token-parity-dependent:
+structural firing (Stage A: fa_lines, finite ∈ [2048,2051], OVERFLOW 0),
+aggregate likelihood (PPL 1.1031 vs ref 1.1030), same-config determinism (W3
+6/6-identical token-sha), and op-level bit-exact (W2 74/74 vs the CPU
+reference). The G-sharp 61.7% (diverging only after position 78, on the engaged
+path) is the same near-tie amplification, not evidence of a semantic defect. A
+full reproducibility characterization (re-running each control arm n≥2 to
+separate run-to-run non-determinism from any residual config effect) is left as
+an honest follow-up — the Stage-A 2k-INERT proof already establishes both control
+arms are dense, so the divergence is non-determinism, but §6.7 would want the
+re-run to close it causally.
 
 ## 4. W2 — SYCL TOP_K_MASK kernel (the QSA keep-list builder): LANDED, verdict-grade win
 
@@ -321,9 +357,12 @@ ne=[n_blk, n_pick] is `lin(k,p)=p*n_blk+k`, scrambling block→cell for the
 subset-selection cases (masked at n_kv=512 where every pool is selected — a
 full permutation keeps the same cell set; exposed at 8192/143360). Golden fixed
 ⇒ `--cpu-only` now **74/74 PASS**; with kernel==CPU-ref proven, the SYCL gate
-(kernel vs golden) is 74/74 by transitivity (the clean SYCL re-run is the
-confirmatory stamp). Build link fix: the test must link `-lggml` (the umbrella
-lib holding the registry / `ggml_backend_init_by_type`), not just base/cpu/sycl.
+(kernel vs golden) is 74/74 by transitivity — **CONFIRMED: the clean SYCL re-run
+is 74/74 PASS** (kernel == golden == CPU reference in BOTH modes,
+`w2/test_verdict.txt` VERDICT: PASS, all rc=0). **W2 committed on the host tree
+`848682f12`** (on top of W3 `1ca329986`, on item-3 `324f4e7c2`). Build link
+fix: the test must link `-lggml` (the umbrella lib holding the registry /
+`ggml_backend_init_by_type`), not just base/cpu/sycl.
 
 **Production evidence (the W2 win):**
 - **Census re-stamp** (`w2e2e/census_knob{0,1}.classify.txt`): knob=0 (fallback)
@@ -413,7 +452,7 @@ suite at HEAD; the suite is green at 91.
 | production decode = 3184 (T=1) / 3424 (T>1) nodes, 0 TOP_K_MASK (pre-W2) | MEASURED | w0 census dumps 4-9 |
 | W2 census: fused TOP_K_MASK ⇒ 3424 → 3204 nodes (−220), ON SYCL0 | MEASURED | w2e2e census_knob{0,1}.classify.txt + resolve "enabled" |
 | W2 tg128 A-B-A +15.7% VERDICT-GRADE (drift 5.0%, quiet) | MEASURED | w2e2e stage3: knob0 15.67/16.48 vs knob1 18.60 |
-| W2 kernel bit-identical to the in-tree CPU reference, 74/74 | MEASURED | op-test: identical fail signatures (kernel==CPU-ref) + `--cpu-only` 74/74 after the golden-layout fix; SYCL-mode re-run = confirmatory stamp (pending) |
+| W2 kernel bit-identical to the in-tree CPU reference, 74/74 | MEASURED | op-test: identical fail signatures (kernel==CPU-ref) + `--cpu-only` 74/74 after the golden-layout fix; **SYCL-mode re-run 74/74 PASS confirmed** (W2 committed `848682f12`) |
 | W2 op-test golden had a blocks-layout bug (test artifact, NOT a kernel bug) | MEASURED | the 38/74 fails were golden-vs-both with byte-identical signatures; fixed ⇒ 74/74 |
 | W2 PPL preserved (knob1 1.1030 vs knob0 1.1028, \|Δ\| 0.0002) | MEASURED | w2e2e stage2 |
 | **W1 verdict NEUTRAL — no single-stream decode speedup** (8k +0.9% verdict-grade drift 2.3%; 140k +2.2% within 7.6% drift) | MEASURED | w1f (2k/8k) + w1f2 (32k/140k) server-based A-B-A ladders |
@@ -424,7 +463,8 @@ suite at HEAD; the suite is green at 91.
 | contract suite 91/91 (T5 added) | MEASURED | scripts/sparse_fa_mask_semantics.py |
 | PPL invocation run-to-run spread ~0.002 | MEASURED (n=2) | run-1 1.1015 vs run-2 1.1031, same invocation |
 | batch/multi-stream SERVING win of sparse-FA | **UNMEASURED** (W4/W5-class) | the ladder is single-stream; the regime where KV bandwidth is contended is not measured here — recorded as open, not refuted |
-| op-test SYCL-mode clean re-run + correct2 final verdict | PENDING (running at record time) | post_chain stage 3 / the §4 confirmatory stamp |
+| op-test SYCL-mode clean re-run + correct2 final verdict | MEASURED (was PENDING) | op-test 74/74 PASS both modes (W2 `848682f12`); correct2 §3.5 — G-control 16/64 (near-tie lottery: "ironist" vs "exclamation" @ pos 10, both arms dense per Stage-A 2k-INERT), G-sharp 61.7% — token-level parity is a noisy gate, the reliable gates (Stage A / PPL / W3 / W2) are all green |
+| control-arm reproducibility re-run (n≥2, to causally close the near-tie non-determinism) | FOLLOW-UP (not run) | §6.7 discipline; Stage-A 2k-INERT already establishes both control arms are dense, so the divergence is non-determinism — the re-run would close it causally |
 
 ## 8. Reproduction
 

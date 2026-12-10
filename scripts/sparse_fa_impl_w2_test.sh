@@ -22,17 +22,17 @@ set -u
 log "preflight: trivial GPU probe (llama-bench -n 1 default ctx)"
 timeout 300 "$BIN/llama-bench" -m "$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf" \
     -r 1 -ngl 99 -fa 1 -n 1 > "$OUT/preflight.log" 2>&1
-rc=$?
-log "preflight rc=$rc (nonzero => device suspect; the op test below will fault loudly)"
+rc_preflight=$?
+log "preflight rc=$rc_preflight (nonzero => device suspect; the op test below will fault loudly)"
 
 log "build test_top_k_mask"
 g++ -O2 -std=c++17 -I "$TREE/ggml/include" \
     "$SRC" -o "$OUT/test_top_k_mask" \
     -L "$BIN" -lggml -lggml-base -lggml-cpu -lggml-sycl \
     -Wl,-rpath,"$BIN" > "$OUT/build_test.log" 2>&1
-rc=$?
-log "test build rc=$rc"
-if [ "$rc" != 0 ]; then
+rc_build=$?
+log "test build rc=$rc_build"
+if [ "$rc_build" != 0 ]; then
     tail -30 "$OUT/build_test.log" | tee -a "$OUT/progress.log"
     touch "$OUT/w2_test.done"
     exit 1
@@ -50,7 +50,7 @@ log "sycl rc=$rc_sycl: $(tail -2 "$OUT/test_sycl.log" | tr '\n' ' ')"
 
 {
     echo "=== W2 op-level test summary $(date -u +%FT%TZ)"
-    echo "preflight_rc=$rc_cpu_build_skip build_rc=$rc_cpu"
+    echo "preflight_rc=${rc_preflight:-?} build_rc=${rc_build:-?}"
     echo "cpu_only_rc=$rc_cpu (0 => the in-tree CPU reference matches the golden bit-exactly)"
     echo "sycl_rc=$rc_sycl (0 => the SYCL kernel matches the golden bit-exactly)"
     echo "VERDICT: $([ "$rc_cpu" = 0 ] && [ "$rc_sycl" = 0 ] && echo PASS || echo FAIL)"
