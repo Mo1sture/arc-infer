@@ -82,11 +82,40 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
 | stage | start | end | wall | result |
 |---|---|---|---|---|
 | recon + tier-1 deletion | 08:30 | 08:41 | ~11m | 82G free; sha256s recorded |
-| conversion (full Q8_0, detached) | 08:42 | | | running (912 tensors / 60.0G reported by converter) |
-| imatrix probe (2 chunks) | | | | |
-| imatrix full (~57 windows) | | | | |
+| conversion (full Q8_0, detached) | 08:42 | 09:00:27 | **1099 s (18.3m)** | **PASS**: full-q8.gguf **59,979,714,944 B** (tier-1 two-file total was 59,979,717,824 B — 2,880 B delta = KV/metadata, cosmetic), converter self-report n_tensors=912/60.0G, header check 912 PASS |
+| imatrix probe (2 chunks) | 09:00:44 | | | geometry CONFIRMED: `computing over 2 chunks, n_ctx=2048, batch_size=512, n_seq=1` (D6 window size ✓). Pass 0 (window 0) = **405.14 s** (imatrix.cpp:1552 per-pass line); pass 1 running >38 min at 09:46 (5.7× pass 0) — see execution notes |
+| imatrix full | | | | |
 | quantize Q0-Q4 | | | | |
 | S5 (load + PPL + compare) | | | | |
+
+### Execution notes (mid-run stamps)
+
+- **RAM trajectory (the "tight for imatrix" concern — resolved with headroom)**:
+  watcher 60s samples (`t2/logs/watch_probe.log`): imatrix RSS 5.2-6.4 GB
+  (file-backed mmap pages, reclaimable), host used ~1.2 GB, buff/cache 6-8 GB,
+  swap used ~1.5 GB RESIDUAL from the conversion era (interval si/so = 0 — no
+  active thrashing; SwapFree 36.3/37.7 GB steady). One kernel reclaim event
+  observed (RSS 5.43→3.84 GB at 09:35) followed by refault activity (sy% 33-41
+  in vmstat intervals) — the 56 GiB model vs ~13 GB effective cache is the
+  structural pressure point, not anon RAM.
+- **Co-tenant state**: load 1.19 pre-launch, 1.9-2.7 during pass 0 AND pass 1
+  (imatrix -t 3 accounts for ~2-3 runnable) — pass-1 slowdown is NOT co-tenant
+  arrival; it is structural (expert-set shift / cache thrash across windows).
+- **Pass-rate anomaly + measure-then-commit decision (09:46-09:49Z)**: pass 1
+  > 38 min vs pass 0's 405 s makes the probe's 2-pass average mathematically
+  > 900 s/chunk (≤900 would require pass 1 done by 09:30) → a blind 57-chunk
+  full run could be 14-30 h. Response: original orchestrator (unconditional
+  chain) STOPPED by explicit PID (probe survived, reparented); marker-aware
+  `run_t2_tail.sh` launched instead (waits probe marker ≤3h → full imatrix
+  `FULL_CHUNKS` default **-1 = D6-faithful 57 windows** → quantize → S5; skips
+  completed stages; `run_imatrix_t2.sh` gained a `FULL_CHUNKS` env override).
+  Pre-registered intervention at the full run's first progress evidence
+  (chunk-10 save point / log flush): measured rate ≤500 s/chunk → commit to
+  completion (≤8h); >900 s/chunk → kill + reduced-chunk re-run sized to ~8h
+  with the corpus-scale deviation recorded honestly (D6 partial-corpus caveat
+  then feeds the verdict interpretation); 500-900 s → decide with full data.
+  Probe completion still yields the official RATE line for the record.
+
 
 ## Results (fill at completion)
 

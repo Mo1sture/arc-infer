@@ -42,7 +42,7 @@ if [ "$MODE" = full ] && [ -f "$OUT/imatrix_t2.gguf" ]; then
     echo "[$(stamp)] moved probe partial aside -> imatrix_t2.probe-partial.gguf" > "$LOG"
 fi
 
-CHUNKS=$([ "$MODE" = probe ] && echo 2 || echo -1)
+CHUNKS=$([ "$MODE" = probe ] && echo 2 || echo "${FULL_CHUNKS:--1}")
 EXTRA=$([ "$MODE" = probe ] && echo "" || echo "--output-frequency 5")
 echo "[$(stamp)] imatrix $MODE start chunks=$CHUNKS model=full-q8.gguf c=2048 b=512 ub=256 t=3 ngl=0 corpus_sha=${CSHA:0:12} df=$(dfree)G" >> "$LOG"
 
