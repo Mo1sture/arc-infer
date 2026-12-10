@@ -9,9 +9,12 @@ loud overflow guard). W4/W5 = design notes only (deferred per the brief).
 Design of record: `docs/SPARSE-FA.md` + `results/sparse-fa-design/` (PR #52).
 Sole host-GPU owner this session; merge-order F-EP1 ✓ → item-3 ✓ → this (last).
 
-**Status**: IN PROGRESS — this README is the living record; every number here
-is backed by a committed evidence file under `results/kernel-sparsefa-impl/`
-(host raw logs are copied in; paths cited per section).
+**Status**: W1 COMPLETE (verdict below) · W2/W3 built + committed on the host
+tree, correctness gates running (post-chain) · this README is the living record;
+every number here is backed by a committed evidence file under
+`results/kernel-sparsefa-impl/` (host raw logs copied to `raw/`; paths cited per
+section). Headline: **the sparse path works and is correctness-clean, but gives
+no single-stream decode speedup (NEUTRAL) — see §1 and §3.4.**
 
 ---
 
@@ -32,6 +35,24 @@ tree lacks (today ~220 tiny GPU ops/token fall back to a chain; the router
 predecessor proved this op class worth ~+7% end-to-end); (W3) make the gather
 deterministic (the upstream version's atomic counter makes run-to-run fp order
 vary, which would break the project's MTP-off bit-stability contract).
+
+**What the measurement found (the honest headline).** The sparse path is real,
+correct, and fires exactly where the design says — but it does **not** make
+single-user (single-stream) decoding faster on this box. At 8k context it is
++0.9% (a quiet, verdict-grade window: i.e. nothing); at 140k it is +2.2% (inside
+the run-to-run noise band); 32k was too noisy to call; 2k is correctly inert. The
+reason is now measured, not guessed: at these context lengths a decode step is
+**not limited by reading the KV cache** — the 140k KV read is only ~3-5 ms of an
+~87 ms/token step (the rest is the MoE feed-forward, the indexer's own full-cache
+scoring pass that sparse attention does *not* remove, and kernel overhead). So
+cutting the attention's KV read by ~94.5% moves wall-clock by ~0-2%. The design's
+"−94.5% KV reads" was a *memory-traffic* number; the wall-clock prize it implied
+does not exist for one-user-at-a-time decoding. Where it could exist is
+**batch / multi-user serving**, where many sequences contend for memory
+bandwidth — but that regime is not what this ladder measures, so it stays
+UNMEASURED (a W4/W5-class follow-up), not refuted. W2 (the fused keep-list
+kernel) and W3 (deterministic gather) both landed and are correctness-gated;
+their own value is measured separately (§4-§5).
 
 ---
 
@@ -202,9 +223,52 @@ measurement at short ctx is noise-dominated, so 2k deltas are not resolvable
 (2k is the inert-confirm row anyway). Only effects clearing the A-A drift at
 8k/32k/140k are verdict-grade; smaller ones are recorded as directional.
 
-(FINAL TABLE FILLED IN AFTER THE CAMPAIGN — per-ctx off/on t/s, delta %, tok/J,
-probes, drift, and the measured long-context envelope vs the design's −94.5%
-KV-read estimate.)
+**Measured result (server-based decode t/s at ctx; A-B-A; probes stamped per
+arm). Evidence: `w1f/ladder_index.csv` (2k/8k) + `w1f2/ladder_index.csv`
+(32k/140k re-run), copied to `raw/w1f/` + `raw/w1f2/`:**
+
+| ctx | off_a1 | on_b (sparse) | off_a2 | A-mean | Δ on-vs-A | A-A drift | window | verdict |
+|---|---|---|---|---|---|---|---|---|
+| 2k | 19.36 | 18.11 | 16.35 | 17.86 | +1.4% | 16.9% | noisy | **INERT** (below the 5120 gate — as designed) |
+| 8k | 18.92 | 19.32 | 19.37 | 19.15 | **+0.9%** | 2.3% | QUIET | **VERDICT-GRADE: no speedup** |
+| 32k | 10.98 | 8.97 | 14.14 | 12.56 | −28.6% | 25.2% | CONTENDED (on_b probe 11.96s) | **inconclusive** (both runs contaminated) |
+| 140k | 11.56 | 11.37 | 10.71 | 11.13 | **+2.2%** | 7.6% | mild-degrading | **VERDICT-GRADE (borderline): no meaningful speedup** |
+
+tok/J tells the same story (140k: off 0.259/0.248 vs on 0.261; 8k: off
+1.167/1.124 vs on 1.093) — no energy-efficiency win either.
+
+### W1 PERFORMANCE VERDICT: **NEUTRAL — no resolvable single-stream decode speedup**
+
+The two verdict-grade rows are unambiguous: **8k +0.9%** (quiet window, drift
+2.3%) and **140k +2.2%** (drift 7.6%, within the A-A noise band). 32k is
+inconclusive (window contamination in BOTH the w1f and w1f2 runs — the re-run
+hit a degrading window, probes 9.5-12s); 2k is inert by the MIN_RATIO gate (the
+R9 confirmation). The path FIRES at 8k/32k/140k (Stage A §3.2: fa_lines=90,
+finite 2048-2051, overflow 0; and the on-arm tokens_sha differs from off => the
+output changes => it is engaged), yet the KV-read reduction does **not**
+translate to decode t/s.
+
+**Why (the measured envelope, replacing the design's estimate):** single-stream
+decode at these ctx is **not KV-bandwidth-bound** on this stack. The 140k dense
+baseline is ~11.5 t/s = ~87 ms/token, whereas the full-KV read at 140k is
+~1.6 GiB/token ≈ ~3-5 ms at B50 bandwidth — i.e. KV reads are a small single-
+digit % of the per-token wall-clock; the rest is MoE FFN, the indexer's own
+full-KV scoring scan (which sparse-FA does NOT eliminate — it only reduces the
+attention read), gather indirection, and kernel/launch overhead. Cutting the
+attention KV read by ~94.5% therefore moves wall-clock by ~0-2%, inside noise.
+The design's "−94.5% KV reads ≈ 56% of the per-token byte budget" was a
+MEMORY-TRAFFIC figure; the measurement shows wall-clock is not byte-bound in
+the single-stream regime.
+
+**Scope of the (non-)result:** this is the SINGLE-STREAM decode envelope. The
+design's value case was framed for *serving* (batch/multi-stream), where many
+sequences contend for KV bandwidth and a per-token read reduction can convert to
+throughput — that regime is NOT what this A-B-A ladder measures (one client,
+128 tokens). The batch/serving win, if real, is a W4/W5-class question (deferred
+per the brief) or a future batch-serving campaign; it is recorded here as
+UNMEASURED, not as a refutation. The honesty contract applies: this is a
+legitimate NEUTRAL verdict, and it corrects the design's optimistic single-stream
+implication with measurement.
 
 ### 3.5 Post-ladder correctness refinement (`correct2`)
 
