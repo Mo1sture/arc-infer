@@ -194,3 +194,28 @@ out-disciplined the monitor exactly as the contract intends.
 **Mechanics:** change-gated cron watchdog (nominal ticks, last substantive
 action 09:02Z = PR #62 verify+merge + worktree cleanup) + in-session heartbeat
 (~25-min sleeper) — both current. Post-brief: pipeline continues, no stop.
+
+## ADDENDUM (16:05Z — post-write developments, same living-snapshot spirit)
+
+- **Q1 emergency lever EXERCISED + PARENT-RATIFIED** (14:47Z): at df=24G the
+  child deleted regenerable VAL-split DUPLICATES (4 parts; originals intact,
+  logs preserved, restore recipe recorded) → df 74G free; Q1 pinch retired.
+  Pre-registered lever, reviewed against criteria and ratified under the
+  standing recommended-path authority; user-veto-able (rejection cost = rerun
+  the restore recipe). Commit 79c1f97.
+- **Rules lineage v3.3** (1bf8b4f): 16:00Z recheck decision tree + .at_30
+  checkpoint + 04:00Z outer bound pre-registered before the recheck fired.
+- **BAND(3) FIRED 15:42-15:48Z — supersedes the §(e) 97.6% projection**: the
+  spin-class pathology RECURRED at the second corpus position → child executed
+  STOP-AND-USE-PARTIAL with the verified .at_10-state imatrix at **12.3%
+  coverage** (= the reduce-formula clamp[12,45] floor — the system landed
+  exactly on its pre-registered boundary), verdict scoped corpus-limited.
+  The 81-window full run was abandoned by decision tree, not improvisation.
+- **Tail restarted into QUANTIZE**: IQ2_XXS requant on the partial imatrix,
+  12.2 GB output @15:58Z and growing (branch synced 8cf8b6b). Next anchors:
+  quantize completion → T2 record/PR → parent verify/merge → **F-EP2-impl
+  releases from hold**.
+- Quality-axis honesty note: the +12.2% PPL delta verdict will be the
+  PARTIAL-coverage kind (12.3%); weaker evidence than a full-corpus run,
+  recorded as the rules dictate rather than chased past the spin pathology's
+  unbounded cost.
