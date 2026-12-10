@@ -156,6 +156,28 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
   from-scratch if unverified under time pressure. Every branch + its numbers
   get recorded; the verdict interpretation is scoped to the corpus scale
   actually accumulated (D6 partial-corpus caveat when reduced).
+- **Rules v3.1 (11:50Z — operational anchor revised after live observation)**:
+  window 0 of the full run completed in **389.34 s** (the tool's own per-pass
+  line, logged ~10:34Z; ETA-8h58m = 83×389 internally consistent) — the fast
+  class is real. Window 1 (the probe's pathological corpus position) was
+  still running at 71 min elapsed (11:45Z diagnostics: state R, CPU 100%,
+  zero pgmajfault + zero process read_bytes over a 90 s sample = cached/compute
+  phase or bursty thrash; the probe's window 1 ground 77+ min at the same
+  position and was hard-stopped uncompleted — completion time unknown a priori).
+  The v2 "no T5 save by 12:57Z" auto-reduce trigger is SUSPENDED as miscalibrated
+  (save-frequency fires on expert-routing chunk-count modulo, imatrix.cpp:675-683,
+  not on window boundaries — save mtimes are not clean window anchors, and window
+  1 contaminates any early-window average). Operative anchors instead:
+  (a) the tool's flushed per-pass lines (each = one window's measured time +
+  running ETA — the best real-time rate signal), (b) save-file appearance/mtimes
+  (coarse progress evidence only), (c) stage markers. Decision flow: window 1
+  completes by ~12:15Z AND post-window-1 passes measure ≤520 s → COMMIT to 83
+  (projected ≈ elapsed + 81×R ≤ ~12h); 520-900 s → judgment (commit iff projected
+  ≤14h AND host stable); >900 s → REDUCE via resume lever (N_total = 5 +
+  clamp(floor(28800/R_next), 7, 78), deviation recorded). No window-1 completion
+  by 13:30Z (2.9h on one window) → bottomless-pit investigation (/proc/PID/stack
+  sample) before any restart decision. Hard outer bound: no pass beyond window 5
+  by 16:00Z → reduce on whatever rate evidence exists (protects the day).
 
 
 ## Results (fill at completion)
