@@ -89,5 +89,16 @@ echo "[$(stamp)] C rc=$?" >> "$S5/s5.log"
     echo "compare: $CMP"
     echo "reference deltas (tier-1 record): conv-Q2_K-no-imatrix 1.2379 vs UD 1.1032 = +12.2%; UD refs 1.1028 CPU / 1.1030 SYCL"
 } > "$S5/summary.txt" 2>&1
-echo done > "$S5/s5.done"
-echo "[$(stamp)] S5 DONE window=$WINDOW" >> "$S5/s5.log"
+# marker honesty: s5.done only when both arms parsed AND a compare verdict exists
+# (a FAIL compare verdict is a valid recorded outcome — a MISSING number is not)
+OK=1
+grep -q "^ppl_t2: ppl=[0-9]" "$S5/summary.txt" || OK=0
+grep -q "^ppl_ud: ppl=[0-9]" "$S5/summary.txt" || OK=0
+grep -qE "^compare: (PASS|FAIL)" "$S5/summary.txt" || OK=0
+if [ $OK -eq 1 ]; then
+    echo done > "$S5/s5.done"
+else
+    echo "[$(stamp)] S5 summary validation FAILED (OK=$OK) — see summary.txt" >> "$S5/s5.log"
+    echo fail > "$S5/s5.fail"; exit 1
+fi
+echo "[$(stamp)] S5 DONE window=$WINDOW validated=$OK" >> "$S5/s5.log"
