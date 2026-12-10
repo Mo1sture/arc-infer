@@ -306,3 +306,33 @@ file-ownership brief: everything under `results/converter-quality-axis/**`).
   noted for the record: an apostrophe inside a single-quoted ssh heredoc
   truncated the first SPIN_NOTE write (fixed via stdin-pipe heredoc; the note
   file documents its own rewrite).
+- **Q1 attempt-1 FAILED at the imatrix-completeness guard (16:57:50Z, rc=1,
+  wall 4185 s, 889/912 tensors)**: `llama_model_quantize` bailed — "Missing
+  importance matrix for tensor blk.40.ffn_down_exps.weight in a very low-bit
+  quantization. The result will be garbage" — the tensor_requires_imatrix
+  guard (documented in tier-1 §3 as the Q2_K-exemption mechanism) firing in
+  REVERSE: imatrix present but INCOMPLETE. Full missing-data census (8
+  tensors): blk.40.{attn_k,attn_q,attn_v,attn_output} (Q6_K targets —
+  warning-only, proceeded), token_embd/per_layer_token_embd/output.weight
+  (IQ4_NL targets — warning-only, proceeded), blk.40.ffn_down_exps
+  (IQ2_XS — HARD BAIL). Root cause quantified: the partial imatrix's stats
+  tensors carry x40 block coverage for ALL THREE expert roles (gate/up/down)
+  — **blk.40's experts were never routed in windows 2-11** (20,480 tokens is
+  below the routing-coverage floor for the rarest expert set; UD's 93-chunk
+  calibration evidently cleared it). **Finding: 12.3% corpus coverage is a
+  VALIDITY floor for very-low-bit roles, not merely a quality concern** — the
+  guard is load-bearing and correct.
+- **Fix (single-run deterministic)**: `types_parity_t2fix.txt` (34 lines =
+  3 specific-before-generic overrides + original 31; sha prefix a8f18ce9…):
+  blk.40.{ffn_gate,ffn_up,ffn_down}_exps → **Q2_K** (the imatrix-exempt
+  class; 2.5625 bpw ≈ IQ2_XS 2.5 — bpw-neutral). All three blk.40 expert
+  roles overridden though only down_exps was proven missing (gate/up were
+  never reached before the bail; x40 census implies all three lack data) —
+  determinism over speculation: one 70-min cycle, no second bail gamble.
+  Deviation stamped: 3/123 expert tensors (2.4%) at Q2_K instead of IQ2_XXS/
+  IQ2_XS; imatrix benefit absent for them (recorded for delta interpretation).
+  Driver patched (`${TYPES_FILE:-…}` override, md5-verified both sides
+  6b7c072d7f4f); aborted 22.2G output deleted, attempt-1 evidence renamed
+  (q1.attempt1.log / q1.fail.attempt1 / watch_q.attempt1.log); df recovered
+  to 74G. **Q1 attempt-2 relaunched 17:12Z** (pid 793001; verified running
+  with t2fix type-file in effect at 17:13Z; ETA ~18:23Z at attempt-1 pace).

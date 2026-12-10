@@ -62,7 +62,7 @@ fi
 echo "[$(stamp)] Q1 start: full-q8 -> IQ2_XXS base + parity types + imatrix, df=${FREE}G" > "$Q/q1.log"
 T0=$(date +%s)
 "$BIN/llama-quantize" \
-    --tensor-type-file "$CONV/types_parity.txt" \
+    --tensor-type-file "${TYPES_FILE:-$CONV/types_parity.txt}" \
     --allow-requantize \
     --imatrix "$OUT/imatrix_t2.gguf" \
     --override-kv general.name=str:Qwen4-35B-A3B \
