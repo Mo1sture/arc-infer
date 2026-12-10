@@ -28,7 +28,7 @@ log "preflight rc=$rc (nonzero => device suspect; the op test below will fault l
 log "build test_top_k_mask"
 g++ -O2 -std=c++17 -I "$TREE/ggml/include" \
     "$SRC" -o "$OUT/test_top_k_mask" \
-    -L "$BIN" -lggml-base -lggml-cpu -lggml-sycl \
+    -L "$BIN" -lggml -lggml-base -lggml-cpu -lggml-sycl \
     -Wl,-rpath,"$BIN" > "$OUT/build_test.log" 2>&1
 rc=$?
 log "test build rc=$rc"
