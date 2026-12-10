@@ -1,0 +1,85 @@
+[2026-12-10T07:34:02Z] preflight ok
+=== campaign_allover stamp host=ubuntuai date=2026-12-10T07:34:02Z
+engine_tree=~/llama.cpp_mainline branch=feature/kernel-sparsefa head=848682f12 pin=b12992-10-g848682f12 (must contain 848682f12 W2 / 1ca329986 W3 / 324f4e7c2 item-3 / 3f185857e F-EP1)
+stock_tree=~/llama.cpp_stockpin head=0570c9701 pin=b12992-1-g0570c9701 (expect 0570c9701 = the 12-08 quiet-baseline pin b12992-1)
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+kernel=7.0.0-48-generic compute-runtime=1.34.0-1~26.04~ppa1
+reps=3 bench_args=-ngl 99 -fa 1 -p 512 -n 128 (fa_on/W0-control convention; decision metric tg128, pp512 secondary)
+gates: abort_tps=15 quiet_hi=6.2 quiet_lo=5.3 consec_quiet=2 anchor_tps=34.9 window_budget=180
+arm_env: S=(stock, no lever env) E0='GGML_ROUTER_FUSED=0 GGML_SYCL_TOP_K_MASK=0' E1='GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1'
+serving request_body: prompt=<fixed 33-word instruction> n_predict=256 temperature=0 seed=1234 cache_prompt=false (the attribution lesson — stamped with every MTP measurement)
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+ee3cc12620d96091a6041603b1b385daa3285bb2892f677827f5d896160da497  ~/llama.cpp_mainline/build-sycl/bin/llama-server
+3d22ddd2fe95bc9288085d37dcd5eb4d10ec2e792b29889f06c30c0db50f7416  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1.2.0
+bed3a58b2e0ad6065e7ebd910e5f743d535c81097c4f81da9567b31e261f1610  ~/llama.cpp_stockpin/build-sycl/bin/llama-bench
+a34556ed649c17e64e4f7068ca5826027407b149b9c70ca244da0d00b1f862b1  ~/llama.cpp_stockpin/build-sycl/bin/llama-server
+3ca72c8b7e7c27ded672a0130f540c4588e245273e40d32c3449956ca4ab7141  ~/llama.cpp_stockpin/build-sycl/bin/libggml-sycl.so.1.2.0
+[2026-12-10T07:35:08Z] window-probe-pre-campaign: 5.36s
+[2026-12-10T07:35:13Z] window-gate probe #0: 5.35s streak=1/2 budget=179
+[2026-12-10T07:36:19Z] window-gate probe #1: 5.34s streak=2/2 budget=178
+[2026-12-10T07:36:19Z] WINDOW OPEN after 2 consecutive quiet probes (last=5.34s <= 6.2s)
+[2026-12-10T07:36:24Z] ARM S-1 (S) start probe-pre=5.32s bin=~/llama.cpp_stockpin/build-sycl/bin env=[]
+[2026-12-10T07:37:09Z] ARM S-1 done rc=0 wall_s=39 probe-post=5.43s tg128=39.40 pp512=723.06
+[2026-12-10T07:37:09Z] ANCHOR-OK: S-1 tg128=39.40 >= 34.9 — window healthy-class confirmed
+[2026-12-10T07:37:14Z] ARM E1-1 (E1) start probe-pre=5.32s bin=~/llama.cpp_mainline/build-sycl/bin env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1]
+[2026-12-10T07:38:00Z] ARM E1-1 done rc=0 wall_s=40 probe-post=5.52s tg128=44.16 pp512=688.42
+[2026-12-10T07:38:06Z] ARM S-2 (S) start probe-pre=5.65s bin=~/llama.cpp_stockpin/build-sycl/bin env=[]
+[2026-12-10T07:38:53Z] ARM S-2 done rc=0 wall_s=41 probe-post=5.68s tg128=36.30 pp512=711.20
+[2026-12-10T07:38:58Z] ARM E0-1 (E0) start probe-pre=5.50s bin=~/llama.cpp_mainline/build-sycl/bin env=[GGML_ROUTER_FUSED=0 GGML_SYCL_TOP_K_MASK=0]
+[2026-12-10T07:39:46Z] ARM E0-1 done rc=0 wall_s=41 probe-post=6.95s tg128=34.77 pp512=723.60
+[2026-12-10T07:39:52Z] ARM E1-2 (E1) start probe-pre=5.75s bin=~/llama.cpp_mainline/build-sycl/bin env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1]
+[2026-12-10T07:40:47Z] ARM E1-2 done rc=0 wall_s=50 probe-post=5.47s tg128=42.24 pp512=674.07
+[2026-12-10T07:40:53Z] ARM E0-2 (E0) start probe-pre=5.57s bin=~/llama.cpp_mainline/build-sycl/bin env=[GGML_ROUTER_FUSED=0 GGML_SYCL_TOP_K_MASK=0]
+[2026-12-10T07:41:40Z] ARM E0-2 done rc=0 wall_s=41 probe-post=5.50s tg128=40.78 pp512=732.75
+[2026-12-10T07:41:45Z] ARM S-3 (S) start probe-pre=5.52s bin=~/llama.cpp_stockpin/build-sycl/bin env=[]
+[2026-12-10T07:42:32Z] ARM S-3 done rc=0 wall_s=41 probe-post=5.54s tg128=40.43 pp512=723.70
+[2026-12-10T07:42:38Z] ARM E1-3 (E1) start probe-pre=5.55s bin=~/llama.cpp_mainline/build-sycl/bin env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1]
+[2026-12-10T07:43:28Z] ARM E1-3 done rc=0 wall_s=44 probe-post=5.55s tg128=44.37 pp512=732.94
+[2026-12-10T07:43:28Z] serving legs: ~/arc-infer-allover/campaign_allover_serving_legs.sh (OUT=~/arc-infer-allover/run-20261210T073357Z PORT=8099 REPS=3)
+=== campaign_allover serving-legs stamp date=2026-12-10T07:43:28Z
+tree=848682f12 branch=feature/kernel-sparsefa
+model_sha=514843cfeff9b3d6
+server_sha=ee3cc12620d96091 lib_sha=3d22ddd2fe95bc92
+allover_env=GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 (per-arm adds GGML_SYCL_MTP_DV=0/1)
+request_body: prompt=<fixed 33-word instruction> n_predict=256 temperature=0 seed=1234 cache_prompt=false
+server_config: --jinja -ngl 99 --ctx-size 4096 -fa on --cache-type-k f16 --cache-type-v f16 -np 1 (+ --spec-type draft-mtp --spec-draft-n-max 2 on MTP arms)
+prior_citation: results/kernel-mtpdv-impl/README.md — leg1 +4.1% / leg2 -4.4% VERDICT-GRADE (the comparison anchor for legB1/legB2)
+reps_per_arm=3 power=1 (/sys/class/drm/card1/device/hwmon/hwmon0)
+[2026-12-10T07:44:35Z] window-probe-pre-serving: 5.63s
+[2026-12-10T07:44:40Z] ARM mtpdv1-1 (mtpdv1) start probe-pre=5.55s env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1]
+[2026-12-10T07:45:38Z] ARM mtpdv1-1 done rc_last=0 wall_s=50 probe-post=5.32s
+[2026-12-10T07:45:43Z] ARM mtpdv0-1 (mtpdv0) start probe-pre=5.54s env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=0]
+[2026-12-10T07:46:44Z] ARM mtpdv0-1 done rc_last=0 wall_s=54 probe-post=5.33s
+[2026-12-10T07:46:50Z] ARM nomtp-1 (nomtp) start probe-pre=5.49s env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1]
+[2026-12-10T07:47:47Z] ARM nomtp-1 done rc_last=0 wall_s=49 probe-post=5.34s
+[2026-12-10T07:47:52Z] ARM mtpdv0-2 (mtpdv0) start probe-pre=5.62s env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=0]
+[2026-12-10T07:48:49Z] ARM mtpdv0-2 done rc_last=0 wall_s=50 probe-post=5.42s
+[2026-12-10T07:48:55Z] ARM mtpdv1-2 (mtpdv1) start probe-pre=5.52s env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1]
+[2026-12-10T07:50:00Z] ARM mtpdv1-2 done rc_last=0 wall_s=57 probe-post=5.78s
+[2026-12-10T07:50:10Z] ARM nomtp-2 (nomtp) start probe-pre=9.59s env=[GGML_ROUTER_FUSED=1 GGML_SYCL_TOP_K_MASK=1 GGML_SYCL_MTP_DV=1]
+[2026-12-10T07:51:22Z] ARM nomtp-2 done rc_last=0 wall_s=65 probe-post=5.34s
+[2026-12-10T07:51:28Z] window-probe-post-serving: 5.59s
+[2026-12-10T07:51:28Z] serving legs done rc=0 (acceptance + V-D captured by the parser from server-*.log / gen-*.json)
+[2026-12-10T07:51:34Z] window-probe-post-campaign: 5.53s
+{
+ "verdict": "DEFERRED",
+ "reason": "no leg reached verdict-grade-in-quiet (window class DEGRADED) \u2014 DEFERRED, never a degraded stamp",
+ "campaign_window": "DEGRADED",
+ "anchor": {
+  "arm": "S-1",
+  "tg128": 39.4,
+  "ok": true,
+  "threshold": 34.9
+ },
+ "all_on_mean_tg128": 43.59,
+ "decision_class": null,
+ "graded_legs": []
+}
+  legA1_composite: ratio=12.6% drift=10.7% window=DEGRADED verdict=DEFERRED
+  legA2_treedelta_fep1: ratio=-2.4% drift=10.7% window=DEGRADED verdict=DEFERRED
+  legA3_runtime_knobs: ratio=15.4% drift=15.9% window=DEGRADED verdict=DEFERRED
+  legB1_mtpdv: ratio=-4.4% drift=1.6% window=DEGRADED verdict=DEFERRED
+  legB2_mtp_value: ratio=-8.2% drift=9.2% window=DEGRADED verdict=DEFERRED
+verdict JSON -> ~/arc-infer-allover/run-20261210T073357Z/verdict.json
+[2026-12-10T07:51:34Z] campaign finish rc=2 (markers: ~/arc-infer-allover/run-20261210T073357Z/rc ~/arc-infer-allover/run-20261210T073357Z/done)
+[2026-12-10T07:51:34Z] campaign DEFERRED — no verdict-grade leg (never a degraded stamp); re-gate in the next quiet window

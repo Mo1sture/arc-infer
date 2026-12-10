@@ -1,0 +1,20 @@
+{
+ "verdict": "DEFERRED",
+ "reason": "no leg reached verdict-grade-in-quiet (window class DEGRADED) \u2014 DEFERRED, never a degraded stamp",
+ "campaign_window": "DEGRADED",
+ "anchor": {
+  "arm": "S-1",
+  "tg128": 39.4,
+  "ok": true,
+  "threshold": 34.9
+ },
+ "all_on_mean_tg128": 43.59,
+ "decision_class": null,
+ "graded_legs": []
+}
+  legA1_composite: ratio=12.6% drift=10.7% window=DEGRADED verdict=DEFERRED
+  legA2_treedelta_fep1: ratio=-2.4% drift=10.7% window=DEGRADED verdict=DEFERRED
+  legA3_runtime_knobs: ratio=15.4% drift=15.9% window=DEGRADED verdict=DEFERRED
+  legB1_mtpdv: ratio=-4.4% drift=1.6% window=DEGRADED verdict=DEFERRED
+  legB2_mtp_value: ratio=-8.2% drift=9.2% window=DEGRADED verdict=DEFERRED
+verdict JSON -> ~/arc-infer-allover/run-20261210T073357Z/verdict.json
