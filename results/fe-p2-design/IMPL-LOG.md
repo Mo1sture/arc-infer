@@ -219,3 +219,44 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   (v1e/table measured slower), so ksigns64 stays an in-tree alternative; recorded
   for any future table-swap revisit. Lab keeps its generated ksigns_exp literal
   (runtime-verified equivalent; quant_tables.inc has no ksigns64 block).
+
+## S1 — production patch (applied 2026-12-10 ~22:4xZ, build+chain running)
+
+- **Prephase COMPLETE** (`scripts/fep2_prephase.sh`, host `~/arc-infer-fep2/`):
+  ctrl snapshot (build-sycl/bin flat -> `control/`, SHA256SUMS, 342M), pre-dump A
+  (test_mmvq_iq2xxs `--sycl-only --dump pre_mmvq`: VERDICT PASS, 80 dumps),
+  pre-dump B (test_mtp_dv_fused, canonical item-3 recipe `--sycl-only --no-check
+  --dump`, env external: dv1+dv0 rc=0, 400+400 dumps), TBO pre-baseline
+  (`-o MUL_MAT_ID,MUL_MAT,ADD_ID`: **3668/3668 PASS, zero FAIL lines** = clean
+  parity baseline).
+- **Incident (recorded)**: the first pre-dump B attempt (non-canonical
+  `--stats-verbose` in-process invocation) hit UR_RESULT_ERROR_DEVICE_LOST
+  (error 20) — the item-3-documented intermittent class; device recovered
+  (TBO ran 3668 tests clean after; TRIVIAL_KERNEL_OK preflight re-verified).
+  The canonical `--no-check` path ran clean first-attempt on retry. No wedge,
+  no pci recovery needed.
+- **Patch applied**: host tree `~/llama.cpp_mainline` branch `fep2-codebook-dot`
+  (base 848682f12 -> **5b2666507**), via `scripts/fep2_apply_patch.py` (8
+  anchored edits, count-asserted, dry-run-verified first). Series committed to
+  repo: `engine-patches-fep2/0001-sycl-F-EP2-A-codebook-dot.patch` (format-patch,
+  20221 B) + README + commit-msg. Files: common.hpp (knob helper
+  `ggml_sycl_fep2_enabled`, GGML_SYCL_FEP2 default ON), vecdotq.hpp (fep2_spread4
+  + fep2_dot4_packed + the two *_fep2 dot twins; legacy dots untouched = knob-0
+  path; production fp epilogues VERBATIM), mmvq.cpp (_moe fep2 adapters +
+  launch-site knob branches IQ2_XXS/XS), mtp-dv.cpp (include + B>1 verify sync:
+  weight-side pack shared across pairs, per-pair shared dot — value-preserving,
+  §4.4.1 shared-helper form).
+- **Build**: `fep2_build.sh fep2` detached (llama-bench + llama-perplexity +
+  test-backend-ops; done-marker `build-fep2.done`); header patch => full
+  consumer recompile (~28 min F-EP1 precedent).
+- **Verify chain** (`scripts/fep2_verify_chain.sh`, detached, waits for the
+  build marker): S1/S2 post-dumps knob=1/knob=0 -> S3 bitwise 3-way (pre ==
+  fep2on == fep2off, sha256 per file, prefix-aware keys) -> S4 MTP-DV sync
+  gate (B>1, both DV modes, post vs pre bitwise) -> S5 TBO post-filtered +
+  FAIL-line diff vs pre -> S6 PPL (eval_harness + compare vs ppl_sycl.json).
+- **Remaining after the chain**: §5.3.5 census (GGML_SCHED_DEBUG=2 decode
+  shape — MUL_MAT_ID routed to SYCL = the dispatch-eligibility lesson gate) +
+  S2 E2E (`scripts/fep2_e2e_ab.sh`: probe-gated A-B-A + W0 anchor, gates
+  controls>=15 t/s + drift<=10% => VERDICT-GRADE, tok/J per the energy
+  convention, rc=2 DEFERRED valid; gate logic dry-run-verified against
+  synthetic real-format logs).
