@@ -44,6 +44,8 @@ GATE_TPS="${GATE_TPS:-15}"
 HWMON="$(dirname "$(ls /sys/class/drm/card*/device/hwmon/*/energy2_input 2>/dev/null | head -1)")"
 POWER_OK=1
 { [ -n "${HWMON:-}" ] && [ -r "$HWMON/energy2_input" ]; } || POWER_OK=0
+E1_OK=0
+[ "$POWER_OK" = 1 ] && [ -r "$HWMON/energy1_input" ] && E1_OK=1
 
 mkdir -p "$OUT"
 log() { echo "[$(date -u +%FT%TZ)] $*" | tee -a "$OUT/progress.log"; }
@@ -86,7 +88,10 @@ SAMPLER_PID=""
 sampler_start() { # <label>
   [ "$POWER_OK" = 1 ] || return 0
   ( while :; do
-      printf '%s %s %s\n' "$(date +%s.%N)" "$(cat "$HWMON/energy1_input")" "$(cat "$HWMON/energy2_input")"
+      e2="$(cat "$HWMON/energy2_input" 2>/dev/null || echo 0)"
+      e1="0"
+      [ "$E1_OK" = 1 ] && e1="$(cat "$HWMON/energy1_input" 2>/dev/null || echo 0)"
+      printf '%s %s %s\n' "$(date +%s.%N)" "$e1" "$e2"
       sleep 1
     done > "$OUT/$1.energy.csv" ) &
   SAMPLER_PID=$!
