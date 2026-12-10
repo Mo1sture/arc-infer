@@ -408,13 +408,51 @@ suite at HEAD; the suite is green at 91.
 
 | claim | status | basis |
 |---|---|---|
-| sparse path never engages pre-fix (all ctx ≥ 5120) | MEASURED | w1 run-1/run-2 DEBUG arms, rc=0, env confirmed, 0 lines at 8k/32k/140k |
-| probe-disable mechanism live on this tree | MEASURED | w0 census resolve lines 14139-14140 + TOP_K_MASK on CPU in probe dumps |
-| production decode = 3184 (T=1) / 3424 (T>1) nodes, 0 TOP_K_MASK | MEASURED | w0 census dumps 4-9 |
-| window quiet W0/W1-correct | MEASURED | probes 5.3-6.2 s + control 42.09 t/s |
+| ~~sparse path never engages (all ctx ≥ 5120)~~ — SUPERSEDED: that was a BENCH-METHODOLOGY artifact (`llama-bench` builds separate tests per `-p`/`-n`; the `tg` test decodes from an EMPTY prompt ⇒ n_kv ≤ n_gen < the 5120 gate). The path FIRES correctly under `-pg`/server. | MEASURED (corrected) | diag v2 `-pg 8064,8`: `applicable=1 n_kv=8192 hint=2051 finite=2049`; w1f stage A DEBUG `-pg` arms fire at 8k/32k/140k |
+| probe-disable mechanism live on this tree (pre-W2) | MEASURED | w0 census resolve lines + TOP_K_MASK on CPU in probe dumps; w2e2e knob=0 resolve "not supported, disabled" |
+| production decode = 3184 (T=1) / 3424 (T>1) nodes, 0 TOP_K_MASK (pre-W2) | MEASURED | w0 census dumps 4-9 |
+| W2 census: fused TOP_K_MASK ⇒ 3424 → 3204 nodes (−220), ON SYCL0 | MEASURED | w2e2e census_knob{0,1}.classify.txt + resolve "enabled" |
+| W2 tg128 A-B-A +15.7% VERDICT-GRADE (drift 5.0%, quiet) | MEASURED | w2e2e stage3: knob0 15.67/16.48 vs knob1 18.60 |
+| W2 kernel bit-identical to the in-tree CPU reference, 74/74 | MEASURED | op-test: identical fail signatures (kernel==CPU-ref) + `--cpu-only` 74/74 after the golden-layout fix; SYCL-mode re-run = confirmatory stamp (pending) |
+| W2 op-test golden had a blocks-layout bug (test artifact, NOT a kernel bug) | MEASURED | the 38/74 fails were golden-vs-both with byte-identical signatures; fixed ⇒ 74/74 |
+| W2 PPL preserved (knob1 1.1030 vs knob0 1.1028, \|Δ\| 0.0002) | MEASURED | w2e2e stage2 |
+| **W1 verdict NEUTRAL — no single-stream decode speedup** (8k +0.9% verdict-grade drift 2.3%; 140k +2.2% within 7.6% drift) | MEASURED | w1f (2k/8k) + w1f2 (32k/140k) server-based A-B-A ladders |
+| W1 32k INCONCLUSIVE (window contamination in BOTH runs) | MEASURED (honest negative) | w1f off_a2 9.16 (probe 11.04) + w1f2 A-A drift 25% / on_b probe 11.96 |
+| W1 decode is NOT KV-bandwidth-bound (140k KV read ≈ 3-5 ms of ~87 ms/token) | ANALYSIS (arithmetic on measured t/s + model geometry) | §3.4 — explains the NEUTRAL verdict |
+| W1 parity DIVERGES on the repetitive prompt (near-tie class), dense-vs-dense bit-identical | MEASURED | w1f stage B (63/64 differ, sets differ) vs w1 run-2 (dense-dense identical); correct2 §3.5 refines |
+| W3 DETERMINISTIC 6/6 (MTP-off, SPARSE_FA=1, path engaged) | MEASURED | w3det w3-final_gate1: 6/6 token-sha 7614247b |
+| contract suite 91/91 (T5 added) | MEASURED | scripts/sparse_fa_mask_semantics.py |
 | PPL invocation run-to-run spread ~0.002 | MEASURED (n=2) | run-1 1.1015 vs run-2 1.1031, same invocation |
-| (post-fix sections as they land) | | |
+| batch/multi-stream SERVING win of sparse-FA | **UNMEASURED** (W4/W5-class) | the ladder is single-stream; the regime where KV bandwidth is contended is not measured here — recorded as open, not refuted |
+| op-test SYCL-mode clean re-run + correct2 final verdict | PENDING (running at record time) | post_chain stage 3 / the §4 confirmatory stamp |
 
 ## 8. Reproduction
 
-(host scripts + repo scripts; fill in at the end.)
+**Repo scripts** (`scripts/`, this branch): `sparse_fa_impl_w0.sh` (W0 census +
+control), `sparse_fa_impl_w1_final.sh` (W1 stages A/B/C — DEBUG `-pg` arms,
+parity, server-based ctx-ladder; env `OUT`/`CTXS`/`SKIP_ARMS`/`ABORT_TPS`),
+`sparse_fa_impl_w1_correct2.sh` (parity control+sharp), `sparse_fa_impl_w2_test.sh`
+(W2 op-level bit-exact), `sparse_fa_impl_w2_e2e.sh` (W2 census+PPL+tg128),
+`sparse_fa_impl_w2w3_build.sh` (apply W2+W3, build, op-test, commit),
+`sparse_fa_impl_w3_det.sh <state> <gate> <sess> <comp>` (determinism),
+`sparse_fa_impl_apply_w2.py` (anchored ggml-sycl.cpp edits),
+`sparse_fa_impl_census_classify.py`, `sparse_fa_mask_semantics.py` (contract
+suite, 91/91), orchestrators `sparse_fa_impl_post_ladder.sh` /
+`_post_chain.sh`.
+
+**Host** (`ubuntuai@gpu-host`): engine tree `~/llama.cpp_mainline` (branch
+`feature/kernel-sparsefa` off `324f4e7c2`; W3 commit `1ca329986`, W2 uncommitted
+pending the op-test stamp), build `~/llama.cpp_mainline/build-sycl` (icpx,
+GGML_SYCL=ON, source `/opt/intel/oneapi/setvars.sh` under `set +u/-u`, build with
+`TMPDIR=~/build-tmp` — `/tmp` is a 4.6G tmpfs the offload-bundler overflows).
+Work dir `~/arc-infer-sparsefa/` (scripts + evidence `w0/ w1/ w1f/ w1f2/ w2/
+w2e2e/ w3det/ w1c2/`; key files copied to `raw/` here). Model
+`~/models/Qwen4-35B-A3B-UD-IQ2_XXS-0000{1,2}-of-00002.gguf` (bench with part 1,
+`-ngl 99`).
+
+**Key gates to re-run:** W1 ladder `OUT=~/arc-infer-sparsefa/w1f CTXS="..."
+ABORT_TPS=5 ./sparse_fa_impl_w1_final.sh` (ABORT_TPS low for long-ctx — the
+fixed <15 misfires on the inherently-slow 140k dense baseline); W2 op-test
+`./sparse_fa_impl_w2_test.sh`; W3 det `./sparse_fa_impl_w3_det.sh w3-final 1 3 2`;
+W2 e2e `./sparse_fa_impl_w2_e2e.sh`. Determinism probes are lottery tickets —
+the W3 6/6 is one clean session-set on the final build state (§6.7 discipline).
