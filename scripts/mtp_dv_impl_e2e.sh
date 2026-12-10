@@ -47,7 +47,13 @@ PROMPT="Explain in detail how speculative decoding works in LLM inference server
 ARM_TIMEOUT="${ARM_TIMEOUT:-900}"
 GEN_TIMEOUT="${GEN_TIMEOUT:-300}"
 mkdir -p "$OUT"
-: > "$OUT/arm_index.csv"
+# arm_index.csv: truncate for a full campaign run; KEEP (append) for an
+# ARMS-filtered re-run so the original campaign's rows survive
+if [ -n "${ARMS:-}" ] && [ -f "$OUT/arm_index.csv" ]; then
+  echo "# arm re-run appended $(date -u +%FT%TZ) ARMS=$ARMS" >> "$OUT/arm_index.csv"
+else
+  : > "$OUT/arm_index.csv"
+fi
 
 probe() { /usr/bin/time -f "%e" bash -c "head -c 1G /dev/urandom | sha256sum >/dev/null" 2>&1 | tail -1; }
 log() { echo "[$(date -u +%FT%TZ)] $*"; }
@@ -128,8 +134,11 @@ run_arm() { # <label> <config: stock|fused|nomtp> <verbose: 0|1> <n_predict> [re
   sampler_start "$label"
   local t0 t1
   t0=$(date +%s)
+  # verbose env via explicit export (the command-substitution-prefix form
+  # does NOT re-parse assignments after expansion — "VAR=1 command not found",
+  # the fused-ovl arm's first-run failure); unset keeps arms independent
+  if [ "$verbose" = 1 ]; then export GGML_SYCL_MTP_DV_STATS_VERBOSE=1; else unset GGML_SYCL_MTP_DV_STATS_VERBOSE; fi
   ( cd "$TREE" && GGML_SYCL_MTP_DV="$dv_env" \
-      $( [ "$verbose" = 1 ] && echo "GGML_SYCL_MTP_DV_STATS_VERBOSE=1" ) \
       setsid nohup "$BIN/llama-server" -m "$MODEL" --jinja -ngl 99 \
         --ctx-size 4096 --host 127.0.0.1 --port "$PORT" -fa on \
         --cache-type-k f16 --cache-type-v f16 -np 1 \
@@ -276,14 +285,21 @@ PYEOF
 }
 
 # --- campaign arms (mirrored passes) -----------------------------------------
-run_arm stock-1 stock 0 || true
-run_arm fused-1 fused 0 || true
-run_arm nomtp-1 nomtp 0 || true
-run_arm fused-2 fused 0 || true
-run_arm stock-2 stock 0 || true
-run_arm nomtp-2 nomtp 0 || true
+# ARMS env filter: comma list of arm labels to run (default: all) — used for
+# re-running a single arm after a script fix without re-running the campaign.
+run_if() { # <label> <args...>
+  local want="${ARMS:-}"
+  [ -n "$want" ] || { run_arm "$@"; return; }
+  case ",$want," in *",$1,"*) run_arm "$1" "${@:2}";; esac
+}
+run_if stock-1 stock 0 || true
+run_if fused-1 fused 0 || true
+run_if nomtp-1 nomtp 0 || true
+run_if fused-2 fused 0 || true
+run_if stock-2 stock 0 || true
+run_if nomtp-2 nomtp 0 || true
 # bounded overlap probe (NOT a timing arm: verbose D2H per node)
-run_arm fused-ovl fused 1 32 1 || true
+run_if fused-ovl fused 1 32 1 || true
 
 log "window-probe-post-campaign: $(probe) s"
 echo "=== verdict ===" | tee -a "$OUT/verdict.txt"
