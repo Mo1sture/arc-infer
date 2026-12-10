@@ -1,0 +1,26 @@
+{
+ "verdict": "COMPLETE",
+ "reason": "",
+ "campaign_window": "QUIET",
+ "anchor": {
+  "arm": "S-1",
+  "tg128": 40.19,
+  "ok": true,
+  "threshold": 34.9
+ },
+ "all_on_mean_tg128": 44.43,
+ "decision_class": "BELOW-50-60-CLASS (further kernel work needed)",
+ "graded_legs": [
+  "legA1_composite",
+  "legA2_treedelta_fep1",
+  "legA3_runtime_knobs",
+  "legB1_mtpdv",
+  "legB2_mtp_value"
+ ]
+}
+  legA1_composite: ratio=8.7% drift=3.0% window=QUIET verdict=VERDICT-GRADE
+  legA2_treedelta_fep1: ratio=-2.3% drift=3.0% window=QUIET verdict=VERDICT-GRADE
+  legA3_runtime_knobs: ratio=11.3% drift=3.3% window=QUIET verdict=VERDICT-GRADE
+  legB1_mtpdv: ratio=-4.7% drift=0.1% window=QUIET verdict=VERDICT-GRADE
+  legB2_mtp_value: ratio=-11.5% drift=1.8% window=QUIET verdict=VERDICT-GRADE
+verdict JSON -> ~/arc-infer-allover/run-20261210T075500Z/verdict.json
