@@ -1026,3 +1026,19 @@ in-repo.
   4b11d51e…); intermediates deleted with shas; campaign VAL duplicates deleted 14:47Z
   (+50G, restore recipe recorded).
   Cross-lane consistency: the two decisions this entry flagged for parent ratification  were USER-RATIFIED on 2026-12-10 via the master decision log (PR #63 / 8c2dfb2:  'partial-coverage imatrix accepted, Q1 lever ratified'; morning-brief addendum 82e8bba  records the df 24G->74G lever exercise) — the record's ratification flags are resolved.
+- **2026-12-10 (21:2xZ, session resume) — SUBAGENT CAP = 1 (user directive) +
+  F-EP2-impl dispatched as sole lane**: user resumed arc-infer from the 20:3xZ
+  handoff block with a new standing operating constraint: **at most ONE
+  concurrent subagent** — lanes are strictly serial; this bounds dispatch,
+  the watchdog's dispatch authority, and queue handling for every future
+  resume. First lane: F-EP2-impl (spec = results/fe-p2-design/README.md §7-8,
+  design of record merged as PR #62; sole host-GPU owner; worktree
+  ~/arc-infer-wt/fep2-impl, branch fe-p2/impl-fep2a). Post-landing
+  queue (established order, now strictly serial): MTP-posture memo
+  (confirmatory — posture user-ratified 16:1xZ) -> W4/W5 batch-serving sparse
+  FA (design results/sparse-fa-design/) -> quality-axis checkpoint-retry
+  (optional; user decision #3 of the 16:1xZ interview). Loop protections
+  re-armed with the resume: watchdog cron 68ed17318977 resumed, in-session
+  heartbeat re-armed. Host verified idle at resume (21:16Z: load 0.07, no
+  llama/bench processes, df 109G free, no open PRs, 0 stranded branches —
+  all local branches 0-unique vs master).
