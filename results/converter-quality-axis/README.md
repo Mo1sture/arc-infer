@@ -236,3 +236,15 @@ a failed stage stops the chain at its marker — resume = inspect that stage's l
 re-run that stage script (drivers are idempotent per stage), then re-launch the
 orchestrator tail. Repo side: this record + `scripts/` (drivers committed here per the
 file-ownership brief: everything under `results/converter-quality-axis/**`).
+- **Save-cadence rate confirmation (14:33Z)**: `.at_5` 13:48:27 → `.at_10`
+  14:25:11 = 36m44s / 5 chunk-units ≈ 440 s/unit; and start(13:17:20) +
+  10×420 s = 14:27 ≈ observed 14:25 (within 2 min) — windows complete at
+  ~420 s each, ON the committed projection (81×420 ≈ 9.45h → ~22:40Z).
+  Observability note: pass lines flush only at 4KB stdout-buffer boundaries
+  (first flush 11:26-class events; subsequent ones rare) → save `.at_N`
+  mtimes are the operative progress anchor; thread-class sampling (main R/D
+  + worker bursts = healthy; main pinned R ~95% + workers futex-frozen =
+  v3.2 spin class) is the operative health signal. Save files are 389,436,512 B
+  each (rolling + snapshots; fixed structure, stats in place — small disk
+  footprint; df steady 25G; the 26→25G drift 13:35-13:43Z was a co-tenant
+  write, not this job).
