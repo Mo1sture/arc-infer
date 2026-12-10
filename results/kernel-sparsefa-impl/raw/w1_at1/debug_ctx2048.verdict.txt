@@ -1,0 +1,2 @@
+ctx=2048 rc=1 fa_sparse_lines=0 finite_min=- finite_max=- overflow=0 env=['GGML_SYCL_SPARSE_FA: 1']
+VERDICT: INERT-AS-DESIGNED (gate: 2k inert=0 lines; >=8k lines finite<=2051 no OVERFLOW)

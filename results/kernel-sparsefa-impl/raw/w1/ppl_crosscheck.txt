@@ -1,0 +1,2 @@
+faon_off=1.1019 faon_on=1.1024 |delta|=0.0005
+VERDICT: PASS (ctx 512 => sparse gated OFF => arms must agree within 0.02)

@@ -1,0 +1,2 @@
+arm=faon_on rc=0 fa=on sparse_fa=1 final_ppl=1.1034 +/-0.02435 chunks=[('1', '1.1036'), ('2', '1.1034')]
+VERDICT: PASS vs reference 1.1030 tol 0.02 (delta +0.0004)

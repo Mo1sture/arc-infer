@@ -1,0 +1,2 @@
+arm=ref_repro rc=0 fa=off sparse_fa=0 final_ppl=1.1031 +/-0.02430 chunks=[('1', '1.1027'), ('2', '1.1031')]
+VERDICT: PASS vs reference 1.1030 tol 0.02 (delta +0.0001)

@@ -1,0 +1,8 @@
+=== sparse_fa_impl_w0 stamp host=ubuntuai date=2026-12-10T01:10:05Z
+tree_head=324f4e7c248250de1e1601db903f8789dbe2e039 branch=feature/kernel-sparsefa
+describe=b12992-8-g324f4e7c2
+kernel=7.0.0-48-generic compute-runtime=1.34.0-1~26.04~ppa1
+oneapi=Intel(R) oneAPI DPC++/C++ Compiler 2026.1.1 (2026.1.1.20260724)
+model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+bench_sha=52d955d26c0418cd lib_sha=36f6ab67b038f554
+power=1 (/sys/class/drm/card1/device/hwmon/hwmon0) reps=3

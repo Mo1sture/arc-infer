@@ -1,0 +1,17 @@
+[  0%] Built target cpp-httplib
+[  0%] Built target llama-common-base
+[  4%] Built target ggml-base
+[ 12%] Built target ggml-cpu
+[ 12%] Building CXX object ggml/src/ggml-sycl/CMakeFiles/ggml-sycl.dir/fattn-sparse.cpp.o
+[ 12%] Linking CXX shared library ../../../bin/libggml-sycl.so
+[ 54%] Built target ggml-sycl
+[ 54%] Linking CXX shared library ../../bin/libggml.so
+[ 54%] Built target ggml
+[ 56%] Linking CXX shared library ../bin/libllama.so
+[ 72%] Built target llama
+[ 72%] Linking CXX shared library ../bin/libllama-common.so
+[ 97%] Built target llama-common
+[ 97%] Linking CXX shared library ../../bin/libllama-bench-impl.so
+[ 97%] Built target llama-bench-impl
+[ 97%] Linking CXX executable ../../bin/llama-bench
+[100%] Built target llama-bench
