@@ -1,11 +1,15 @@
 # Upstream bug report draft — bf16 GEMV dispatch gap (ggml-sycl)
 
-Status: **APPROVED for filing 2026-12-08 (user interview) — filing BLOCKED on
-github creds:** the stored PAT (~/.git-credentials, user x-access-token,
-ghp_ 40-char) returns 401 Bad credentials from api.github.com (expired or
-revoked); gh CLI not installed on this host. Options: fresh PAT → file via
-REST in one command, or manual paste-filing from this draft. Record the
-filed link in docs/QUANT-CO-DESIGN.md provenance (recommendation #2).
+Status: **FILED 2026-12-10 — ggml-org/llama.cpp issue #34322**
+(https://github.com/ggml-org/llama.cpp/issues/34322; readback-verified via
+API). Filed with a fresh classic PAT at ~/.config/github_token (600 perms,
+persistent path — value never in chat/logs), authenticated as Mo1sture.
+Duplicate scan pre-filing: no prior SYCL bf16-GEMV report (nearest open hits
+were BF16X-type proposal #29896, Vulkan topics #29165/#34069/#18808/#33704 —
+reviewed and clear). History: approved for filing 2026-12-08 (user
+interview); the prior stored PAT returned 401 Bad credentials and was
+superseded 2026-12-10. Provenance recorded in docs/QUANT-CO-DESIGN.md
+(recommendation #2).
 Numbers and code refs are stamped from the 2026-12-08 investigation (all raw
 evidence in results/2026-12-08-tier-envelope/pathology-investigation/).
 
