@@ -1,0 +1,106 @@
+# Converter quality-axis T2 — imatrix follow-up (D3/D6): close or quantify the +12.2% PPL delta
+
+Status: **IN PROGRESS** (record fills as stages complete; branch `converter/quality-axis-imatrix`,
+worktree `~/arc-infer-wt/quality-axis-imatrix`, host jobs under
+`~/models/converter/t2/` on gpu-host).
+
+## Mandate
+
+converter handoff rows D3/D6 (`results/converter-tier1/README.md` §9): the tier-1
+converter artifact (Q2_K experts, NO imatrix, F32→Q8_0→Q2_K requant chain) measured
+**PPL 1.2379 ± 0.04587 vs UD reference 1.1032 ± 0.02430 = +0.1347 absolute / +12.2%
+relative** (§8). This workstream executes the recorded follow-up: generate an importance
+matrix on the staged corpus, requantize experts to the IQ2 family with it, re-gate, and
+re-measure PPL against the UD reference in the same protocol — closing the delta, or
+recording an honest INCONCLUSIVE if the corpus cannot close it (the prior was flagged
+corpus-limited; D6's 479 KB prose bundle is ~= 1/2 of UD's 93-chunk unsloth calibration
+scale in chunk count, same order).
+
+## Method (decisions of record)
+
+- **Route = D3 follow-up path (full Q8_0 intermediate)**: the tier-1 `--no-ple` body
+  intermediate is not inference-loader-loadable (missing `per_layer_token_embd.weight`
+  → the 2026-12-09T18:24Z imatrix probe FAIL). One FULL single-file Q8_0 conversion
+  (no `--no-ple`/`--ple-only`; converter reports n_tensors=912, total 60.0G) via the
+  SAME pinned tree (0570c9701) + existing conv-venv (torch 2.15.0+cpu / transformers
+  5.27.0 — reused as-is, no reinstalls). The two-file merge and Q2_K-requant
+  alternatives recorded in D3 are NOT taken (merge needs a 60G copy that does not fit;
+  Q2_K→IQ2_XXS would stack a third lossy step and confound the attribution).
+- **imatrix**: `llama-imatrix` (stockpin build-sycl, built Dec 9 15:54 — no rebuild
+  needed), **CPU-only `-ngl 0 -t 3`** (zero GPU contention with the co-tenant chunker
+  lane — the resource mandate), corpus = D6 staged bundle
+  `~/models/converter/imatrix_corpus.txt` (479,105 B, sha256
+  `56f1b8cc088c771ccb4f099b75c344feb1012084c0583a8ae83624786edf2ff9`, verified at
+  runtime by the driver), `-c 2048` → importance chunk_size 2048 rows = the D6
+  "57×2048-chunk" geometry (`n_chunk = tokens/n_ctx`, imatrix.cpp:1465), `--chunks -1`
+  (all), `--no-ppl`, `--save-frequency 10` (crash-insurance partials), `--output-frequency 5`.
+  - Latent-bug note: `--chunks 0` means ZERO chunks (`common.h`: `n_chunks < 0 ?
+    unlimited : min(n_chunks, max)`); the tier-1 driver's `MODE=full` default
+    (`FULL_CHUNKS:-0`) was latently broken but never exercised (its probe died at model
+    load first — D3). Fixed here (`-1`), recorded so nobody re-inherits it.
+- **Requant**: `llama-quantize --tensor-type-file types_parity.txt --allow-requantize
+  --imatrix imatrix_t2.gguf` base ftype IQ2_XXS — the S2 **parity** selection (UD
+  dominant types: experts gate/up IQ2_XXS, down IQ2_XS, shared Q8_0/Q6_K/Q4_K, output
+  Q5_K, token_embd+PLE IQ4_NL; type-file sha256
+  `20b53d999ed4bf5b4825327cf038a4136b68e99a1dde9895649c278491b782c0`), NOT the tier-1
+  fallback Q2_K. D5's uniform-per-role-vs-UD-per-block-mix delta REMAINS by construction
+  (recorded residual, not re-litigated here). `--override-kv general.name=str:Qwen4-35B-A3B`
+  (D7 mitigation carried over).
+- **Split**: `val_split_ple.py` (Phase-1 proven, type-agnostic offset-remap splitter;
+  UD-mirror 3-key split KV) on the quantized full file → tier-2 pair
+  `Qwen4-35B-A3B-CONV-T2-IQ2_XXS-0000{1,2}-of-00002.gguf`.
+- **Gates**: gate#1 `gguf_validate.py` (must exit 0) + gate#2
+  `vet_dispatch_coverage.py --rates optime/agg_UD.csv agg_VAL.csv` (must not report
+  GAP/GAP-RISK) on the emitted pair — fresh tool copies staged under host `t2/tools/`
+  (version-aligned to this branch).
+- **S5 PPL**: `scripts/eval_harness.py` ppl mode per arm + compare mode (tol 0.02 =
+  the same-artifact parity tolerance; the cross-artifact delta is interpreted in this
+  record per the tier-1 §8 precedent), fixture `ppl_sample.txt` sha256
+  `bb6b5357…` (runtime-verified), 2×512 chunks, `-c 512 -b 512 -fa off`,
+  `-ot per_layer_token_embd=CPU`, `-ngl 0` CPU-reference arm (primary protocol), UD
+  reference arm = same-window control. **Zero GPU legs**: the PPL delta question needs
+  no GPU; the sha256 window probe is still stamped for the record (window class is
+  informational — CPU PPL is deterministic compute).
+
+## Disk ledger (live df checked at start; trajectory watched every 60s during writes)
+
+| event | free after | note |
+|---|---|---|
+| start (2026-12-10T08:3xZ) | 59G | 88% used; parent had reclaimed the 11G HF-tree `.cache` this hour (documented deletable, 33 shards verified intact — recorded here per the brief) |
+| tier-1 artifact deleted (Q-ledger) | 82G | `tier1/Qwen4-35B-A3B-CONV-Q2_K-0000{1,2}-of-00002.gguf` (12,943,286,368 + 11,520,258,240 B), sha256 `8ad6cc8bef61dd7d1874d47cc0213e84cfe1d2705496f7069ba963a30b5c4bf5` / `e953faa416f83bf116557c580ed165144d08ea0e5e4f29ba8468dbef99dbd27f` (saved `t2/t2_tier1_sha256.txt`). D3-sanctioned: "re-convert full Q8_0 after clearing quant/ + tier1 duplicates" — quant/ was already deleted post-tier-1; tier-1 PPL numbers (1.2379) live in the tier-1 record, artifact recreatable via run_convert.sh + run_quantize.sh MODE=fallback (~1.5h). |
+| full-q8.gguf conversion | ~26G (transient) | 59,979,717,824 B-class; deleted at Q2 after quantize verify |
+| imatrix_t2.gguf | TBD | size recorded at probe |
+| quant/full-quant.gguf | **pinch ~4G** | Q1 guard aborts < 24G; dfwatch trajectory in `t2/logs/watch_q.log`; deleted never (kept until S5 passes, tier-1 pattern) |
+| split pair (PERSISTENT tier-2 artifact) | end-state | ~22G; quant intermediate deleted after S5 → projected end free ≈ 60G |
+
+Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet20261209{,r}/out/val`
+= 2×25G VAL-APEX duplicates from the closed 12-09 campaign (original intact at
+`~/models/`; logs+CSVs committed) — 50G reclaimable with parent nod.
+
+## Timeline (UTC, 2026-12-10)
+
+| stage | start | end | wall | result |
+|---|---|---|---|---|
+| recon + tier-1 deletion | 08:30 | 08:41 | ~11m | 82G free; sha256s recorded |
+| conversion (full Q8_0, detached) | 08:42 | | | running (912 tensors / 60.0G reported by converter) |
+| imatrix probe (2 chunks) | | | | |
+| imatrix full (~57 windows) | | | | |
+| quantize Q0-Q4 | | | | |
+| S5 (load + PPL + compare) | | | | |
+
+## Results (fill at completion)
+
+- gate#1 / gate#2 verdicts: TBD
+- PPL table (t2 vs UD same-window; vs recorded tier-1 1.2379 / UD 1.1032): TBD
+- delta verdict (closed / partially closed / inconclusive-corpus-limited): TBD
+
+## Resume protocol (if a session dies mid-chain)
+
+Host is the source of truth: `~/models/converter/t2/` markers (`conv_full.done|fail`,
+`imatrix_{probe,full}.done|fail`, `quant/q{0,1,1v,2,3,4}.done|fail`, `s5/*.done|fail`,
+`pipeline.done`) + logs (`pipeline.log`, stage logs, `logs/watch_*.log` resource
+trajectories). The orchestrator `run_t2_pipeline.sh` chains everything after conversion;
+a failed stage stops the chain at its marker — resume = inspect that stage's log, fix,
+re-run that stage script (drivers are idempotent per stage), then re-launch the
+orchestrator tail. Repo side: this record + `scripts/` (drivers committed here per the
+file-ownership brief: everything under `results/converter-quality-axis/**`).
