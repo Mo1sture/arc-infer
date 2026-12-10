@@ -142,6 +142,20 @@ Emergency lever (NOT exercised unless needed): `~/arc-infer-campaign/quiet202612
   if merge semantics are not trustworthy under time pressure. Optimism-bias
   caveat: early windows may be faster than late ones (document-style locality);
   the chunk-10 save re-checks the chunk-5 estimate before committing.
+- **Decision rules v2 (revised 10:40Z, pre-registered — variance-aware)**:
+  the probe showed 1-of-2 windows pathological (pass-1 ≥ 77 min vs pass-0
+  405 s), so a single early-window sample is not representative. Operative
+  rules at measurement points (T5/T10/T20 = save-file mtimes at chunks
+  5/10/20; start = 10:27:20Z compute-begin): R5 = (T5−start)/5, R10 =
+  (T10−T5)/5, R20avg = (T20−T5)/15. **COMMIT to all 83 iff R5 ≤ 520 AND
+  R10 ≤ 600** (projected ≤ ~12-14h with a late-degradation guard: re-decide
+  at T20 if R20avg > 900). **Else REDUCE**: chunks = clamp(floor(28800 /
+  max(R5,R10)), 12, 45); no T5 save by 12:57Z → R assumed 1800 → chunks 16.
+  Reduced re-run prefers the resume lever (--in-file partial --chunk N,
+  semantics verified in source at decision time) and falls back to
+  from-scratch if unverified under time pressure. Every branch + its numbers
+  get recorded; the verdict interpretation is scoped to the corpus scale
+  actually accumulated (D6 partial-corpus caveat when reduced).
 
 
 ## Results (fill at completion)
