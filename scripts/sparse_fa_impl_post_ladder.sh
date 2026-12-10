@@ -13,6 +13,16 @@ set -uo pipefail
 cd "$HOME/arc-infer-sparsefa" || exit 1
 log() { echo "[$(date -u +%FT%TZ)] CHAIN: $*" | tee -a chain.log; }
 
+log "stage 0/4: ladder RE-RUN 32k+140k (the aborted value rows) -> w1f2"
+log "  (the first campaign's abort gate fired at 32k off_a2 = 9.16 t/s < 15 — a"
+log "  transient contention spike, probe 11.04s — breaking the loop before 140k."
+log "  Stage A already proved 140k CORRECTNESS (PASS); this re-measures 32k+140k"
+log "  PERF in the recovered window. 2k/8k stay from w1f (clean); merge for record.)"
+OUT="$HOME/arc-infer-sparsefa/w1f2" CTXS="143360 32768" \
+  SKIP_ARMS="debugA_2048,debugA_8192,debugA_32768,debugA_143360,parityB_0,parityB_1" \
+  bash sparse_fa_impl_w1_final.sh > ladder_rerun.log 2>&1
+log "stage 0 done: w1f2/ladder_index.csv rows=$( wc -l < w1f2/ladder_index.csv 2>/dev/null || echo 0 ) done=$([ -f w1f2/w1_final.done ] && echo YES || echo NO)"
+
 log "stage 1/4: w1_correct2 (pre-W2/W3 tree)"
 bash sparse_fa_impl_w1_correct2.sh > w1c2_chain.log 2>&1
 log "stage 1 done: verdict=$( [ -f w1c2/correct2_verdict.txt ] && tail -1 w1c2/correct2_verdict.txt || echo NO-VERDICT )"
