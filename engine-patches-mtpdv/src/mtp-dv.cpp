@@ -135,18 +135,19 @@ static bool mtp_dv_eligible(const ggml_tensor * dst) {
     const char * bail = nullptr;
     if (!mtp_dv_enabled())                                                          bail = "env-off";
     else if (ne12 <= 1 || ne12 > 8)                                                 bail = "B-out-of-(1,8]";   // ne12==1 is the B=1 MMVQ path's; prefill (B large) stays stock
-    else if (ne11 != 1)                                                             bail = "ne11!=1";          // shared-activation broadcast (llama-graph emits reshape_3d(n_embd, 1, n_tokens))
+    else if (ne11 != 1 && ne11 != ids->ne[0])                                      bail = "ne11-not-{1,n_ids}"; // PRODUCTION LAYOUTS (probe3, 2026-12-09): gate/up src1 [K,1,B] broadcast (llama-graph reshape_3d(n_embd,1,n_tokens)); down src1 [K,n_expert_used,B] PER-SLOT activations (the weight_before_ffn path) — ne11==n_ids selects the per-slot layout
     else if (src0->type != GGML_TYPE_IQ2_XXS && src0->type != GGML_TYPE_IQ2_XS)    bail = "type";
     else if (src1->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32)            bail = "f32";
     else if (ne10 != src0->ne[0] || ne10 % QK_K != 0)                               bail = "K-mismatch";
     else if (!ggml_is_contiguous(src1))                                             bail = "src1-not-contig";
-    else if ((size_t) src1->nb[2] != (size_t) ne10 * sizeof(float))                bail = "src1-rows-not-contig"; // contiguous token rows for the q8_1 quantizer
+    else if ((size_t) src1->nb[2] != (size_t) ne11 * ne10 * sizeof(float))          bail = "src1-token-stride"; // token stride = ne11*K*4 (broadcast: K*4; per-slot: n_ids*K*4 — the flat buffer is ne11*B contiguous K-rows either way)
     else if (!ggml_is_contiguous(src0))                                             bail = "src0-not-contig";
     else if (src0->extra && ((const ggml_tensor_extra_gpu *) src0->extra)->optimized_feature.reorder)
                                                                                    bail = "reordered";        // v1 reads the standard layout
     else if (ids->type != GGML_TYPE_I32 || ids->nb[0] != sizeof(int32_t))          bail = "ids-type";
     else if (ids->ne[1] != ne12)                                                    bail = "ids-B-mismatch";
-    else if ((size_t) ids->nb[1] != (size_t) n_ids * sizeof(int32_t))              bail = "ids-not-contig";   // flat pair indexing p = t*n_ids + s
+    else if (ids->nb[1] % sizeof(int32_t) != 0 || ids->nb[1] < (size_t) n_ids * sizeof(int32_t))
+                                                                                   bail = "ids-stride";       // PRODUCTION: ids [n_ids,B] is a STRIDED view (nb[1] != n_ids*4 — the topk-output transpose); pair (s,t) read at s*4 + t*nb[1] (2D indexing, the stride passed to the kernels)
     else if (n_ids <= 0 || n_ids > 64)                                              bail = "n_ids-range";
     else if (n_as <= 0 || n_as > 256)                                               bail = "n_as-range";      // grouping-kernel local-array bound
     else if (dst->ne[0] != src0->ne[1])                                             bail = "dst-rows-mismatch";
@@ -162,27 +163,38 @@ static bool mtp_dv_eligible(const ggml_tensor * dst) {
 // within each expert (token-major, slot-minor — the production
 // mmid_counting_sort_rows iteration order). id == -1 routes to the sentinel
 // expert n_as (its work items zero the dst rows — production skip semantics).
+// PRODUCTION ids is a STRIDED view (nb[1] != n_ids*4 — the topk-output
+// transpose, probe3): pair (s,t) is read at ids_dev[t*ids_stride + s]; the
+// stored pair index remains p = t*n_ids + s (the main kernel decodes
+// tidx/sidx from it).
 static void mtp_dv_group_kernel(sycl::handler & cgh, const int32_t * ids_dev,
-                                int n_pairs, int n_as, int32_t * off_dev, int32_t * pairs_dev,
+                                int n_pairs, int n_ids, int ids_stride,
+                                int n_as, int32_t * off_dev, int32_t * pairs_dev,
                                 int32_t * stats_dev) {
     cgh.parallel_for(sycl::nd_range<1>(sycl::range<1>(1), sycl::range<1>(1)),
         [=](sycl::nd_item<1>) {
             int32_t l_cnt[258];
             for (int e = 0; e <= n_as + 1; ++e) l_cnt[e] = 0;
-            for (int p = 0; p < n_pairs; ++p) {
-                int e = ids_dev[p];
-                if (e == -1) e = n_as;
-                if (e >= 0 && e <= n_as) l_cnt[e + 1]++;
+            for (int t = 0; t * n_ids < n_pairs; ++t) {
+                for (int s = 0; s < n_ids; ++s) {
+                    const int p = t * n_ids + s;
+                    int e = ids_dev[(size_t) t * ids_stride + s];
+                    if (e == -1) e = n_as;
+                    if (e >= 0 && e <= n_as) l_cnt[e + 1]++;
+                }
             }
             for (int e = 0; e <= n_as; ++e) l_cnt[e + 1] += l_cnt[e];
             int32_t cursor[258];   // MUST match l_cnt size: e reaches n_as+1 (257 at n_as=256)
             for (int e = 0; e <= n_as + 1; ++e) cursor[e] = l_cnt[e];
             int32_t distinct = 0;
             for (int e = 0; e < n_as; ++e) if (l_cnt[e + 1] > l_cnt[e]) distinct++;
-            for (int p = 0; p < n_pairs; ++p) {
-                int e = ids_dev[p];
-                if (e == -1) e = n_as;
-                if (e >= 0 && e <= n_as) pairs_dev[cursor[e]++] = (int32_t) p;
+            for (int t = 0; t * n_ids < n_pairs; ++t) {
+                for (int s = 0; s < n_ids; ++s) {
+                    const int p = t * n_ids + s;
+                    int e = ids_dev[(size_t) t * ids_stride + s];
+                    if (e == -1) e = n_as;
+                    if (e >= 0 && e <= n_as) pairs_dev[cursor[e]++] = (int32_t) p;
+                }
             }
             for (int e = 0; e <= n_as + 1; ++e) off_dev[e] = l_cnt[e];
             // WI-4 v1: cumulative overlap counters (single-WI writer, stream-ordered)
@@ -204,7 +216,8 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
         const void * q8buf, const size_t q8_row_stride,
         const int32_t * off_dev, const int32_t * pairs_dev,
         void * y, const size_t dst_slot_stride, const size_t dst_tok_stride,
-        const int K, const int N, const int n_as, const int n_ids) {
+        const int K, const int N, const int n_as, const int n_ids,
+        const int q8_pair_mode) {   // 0=broadcast (ne11==1: q8 row = token); 1=per-slot (ne11==n_ids: q8 row = pair p = t*n_ids+s)
     const int total = (n_as + 1) * N;
     const int nblk = K / QK_K;
     const size_t rb = (size_t) nblk * (IS_XXS ? 66 : 74);
@@ -223,11 +236,13 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
                 float accs[MTP_DV_BMAX];
                 int tidx[MTP_DV_BMAX];
                 int sidx[MTP_DV_BMAX];
+                size_t qrow[MTP_DV_BMAX];
                 for (int j = 0; j < MTP_DV_BMAX; ++j) {
                     accs[j] = 0.f;
                     const int p = (j < m) ? pairs_dev[base + j] : 0;
                     tidx[j] = p / n_ids;
                     sidx[j] = p % n_ids;
+                    qrow[j] = q8_pair_mode ? ((size_t) tidx[j] * n_ids + sidx[j]) : (size_t) tidx[j];
                 }
                 if (e == n_as) {
                     // sentinel expert: zero the dst rows of skipped slots (-1 ids)
@@ -258,7 +273,7 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
                             const uint32_t scale_nib = aux32 >> 28;
                             for (int j = 0; j < m; ++j) {
                                 const block_q8_1 * q8b = (const block_q8_1 *)
-                                    ((const char *) q8buf + (size_t) tidx[j] * q8_row_stride
+                                    ((const char *) q8buf + qrow[j] * q8_row_stride
                                      + (size_t) (b * 8 + ib32) * sizeof(block_q8_1));
                                 const int8_t * q8 = q8b->qs;
                                 int sumi = 0;
@@ -293,7 +308,7 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
                             }
                             for (int j = 0; j < m; ++j) {
                                 const block_q8_1 * q8b = (const block_q8_1 *)
-                                    ((const char *) q8buf + (size_t) tidx[j] * q8_row_stride
+                                    ((const char *) q8buf + qrow[j] * q8_row_stride
                                      + (size_t) (b * 8 + ib32) * sizeof(block_q8_1));
                                 const int8_t * q8 = q8b->qs;
                                 int sumi1 = 0, sumi2 = 0;   // production scale split (l<2 -> ls1, l>=2 -> ls2)
@@ -333,6 +348,12 @@ bool ggml_sycl_mtp_dv_fused(ggml_backend_sycl_context & ctx,
     const int64_t n_as = src0->ne[2];
     const queue_ptr stream = ctx.stream();
     const int padded_cols = GGML_PAD((int) ne10, MATRIX_ROW_PADDING);
+    // PRODUCTION LAYOUTS (probe3): gate/up src1 [K,1,B] broadcast (q8 row =
+    // token); down src1 [K,n_ids,B] PER-SLOT activations (the flat buffer is
+    // n_ids*B contiguous K-rows in pair order p = t*n_ids+s — q8 row = pair).
+    const bool per_slot = (src1->ne[1] != 1);
+    const int64_t q8_rows = per_slot ? ne12 * n_ids : ne12;
+    const int ids_stride = (int) (ids->nb[1] / sizeof(int32_t));  // production ids: strided view
 
     // WI-4 v1: allocate the permanent 8-byte overlap counter on first use
     // (single-threaded graph compute; recorded scope decision)
@@ -345,7 +366,7 @@ bool ggml_sycl_mtp_dv_fused(ggml_backend_sycl_context & ctx,
 
     // pool scratch (R4: compute-pool only — no new resident tensors)
     ggml_sycl_pool_alloc<char> q8_alloc(ctx.pool(),
-        (size_t) ne12 * padded_cols * sizeof(block_q8_1) / QK8_1);
+        (size_t) q8_rows * padded_cols * sizeof(block_q8_1) / QK8_1);
     char * q8buf = q8_alloc.get();
     ggml_sycl_pool_alloc<char> grp_alloc(ctx.pool(),
         (size_t) (n_as + 2) * sizeof(int32_t) + (size_t) ne12 * n_ids * sizeof(int32_t));
@@ -353,25 +374,28 @@ bool ggml_sycl_mtp_dv_fused(ggml_backend_sycl_context & ctx,
     int32_t * pairs_dev = off_dev + (n_as + 2);
 
     // 1. pre-quantize activations to q8_1 (the B=1 MMVQ path's own quantizer —
-    //    one arithmetic for the whole tree; B contiguous token rows)
+    //    one arithmetic for the whole tree; B rows broadcast, or n_ids*B
+    //    per-slot rows in pair order — the flat src1 buffer either way)
     quantize_row_q8_1_sycl<quantize_q8_1>((const float *) src1->data, q8buf,
-                                          (int) ne10, (int) ne12, padded_cols, stream);
+                                          (int) ne10, (int) q8_rows, padded_cols, stream);
     // 2. device-side stable grouping (zero host syncs — ids consumed on device)
     stream->submit([&](sycl::handler & cgh) {
         mtp_dv_group_kernel(cgh, (const int32_t *) ids->data,
-                            (int) (ne12 * n_ids), (int) n_as, off_dev, pairs_dev, stats_dev);
+                            (int) (ne12 * n_ids), (int) n_ids, ids_stride,
+                            (int) n_as, off_dev, pairs_dev, stats_dev);
     });
     // 3. fused main kernel (read-once per distinct expert; sentinel zero-fills)
     const size_t q8_row_stride = (size_t) padded_cols * sizeof(block_q8_1) / QK8_1;
+    const int q8_pair_mode = per_slot ? 1 : 0;
     stream->submit([&](sycl::handler & cgh) {
         if (src0->type == GGML_TYPE_IQ2_XXS) {
             mtp_dv_fused_main_kernel<true>(cgh, src0->data, src0->nb[2], q8buf, q8_row_stride,
                 off_dev, pairs_dev, dst->data, dst->nb[1], dst->nb[2],
-                (int) ne10, (int) N, (int) n_as, (int) n_ids);
+                (int) ne10, (int) N, (int) n_as, (int) n_ids, q8_pair_mode);
         } else {
             mtp_dv_fused_main_kernel<false>(cgh, src0->data, src0->nb[2], q8buf, q8_row_stride,
                 off_dev, pairs_dev, dst->data, dst->nb[1], dst->nb[2],
-                (int) ne10, (int) N, (int) n_as, (int) n_ids);
+                (int) ne10, (int) N, (int) n_as, (int) n_ids, q8_pair_mode);
         }
     });
     // 4. WI-4 v1 verbose readout (env-gated; synchronous 8-byte D2H at dispatch
