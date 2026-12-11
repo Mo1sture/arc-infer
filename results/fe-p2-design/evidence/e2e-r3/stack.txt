@@ -1,0 +1,2 @@
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/control/llama-bench
