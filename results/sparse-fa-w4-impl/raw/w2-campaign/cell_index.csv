@@ -1,0 +1,14 @@
+cell,arm,gate,tgate,np,ctx_slot_arg,n_ctx_slot,prompt_n,per_slot_tps,agg_tps,concurrency_ratio,probe_pre,probe_post,pre_class,post_class,sibling,wall_s,tokens_sha,rc
+C3,off_a1,0,0,2,65536,32768,32592,17.19/2.61,19.802,1.989,5.27,5.37,QUIET,QUIET,no/no,127,e1fa852d239a86bf,load=0;client=0
+C3,on_b,1,1,2,65536,32768,32592,19.77/2.65,22.422,1.99,5.33,5.35,QUIET,QUIET,no/no,130,e1fa852d239a86bf,load=0;client=0
+C3,off_a2,0,0,2,65536,32768,32592,17.14/2.59,19.728,1.99,5.29,5.33,QUIET,QUIET,no/no,128,e1fa852d239a86bf,load=0;client=0
+C3,on_b2,1,1,2,65536,32768,32592,20.01/2.66,22.671,1.99,5.37,5.34,QUIET,QUIET,no/no,129,e1fa852d239a86bf,load=0;client=0
+C4,off_a1,0,0,4,131072,32768,32592,2.46/0.85/1.26/12.45,17.008,3.969,5.33,5.35,QUIET,QUIET,no/no,233,e1fa852d239a86bf,load=0;client=0
+C4,on_b,1,1,4,131072,32768,32592,15.61/2.57/0.86/1.29,20.329,3.972,5.61,5.35,QUIET,QUIET,no/no,231,e1fa852d239a86bf,load=0;client=0
+C4,off_a2,0,0,4,131072,32768,32592,0.85/2.46/1.26/12.66,17.231,3.97,5.34,5.34,QUIET,QUIET,no/no,235,e1fa852d239a86bf,load=0;client=0
+C1,off_a1,0,0,2,16384,8192,7958,12.47/21.11,33.584,1.974,5.33,5.37,QUIET,QUIET,no/no,55,e1fa852d239a86bf,load=0;client=0
+C1,on_b,1,1,2,16384,8192,7958,20.29/12.18,32.465,1.974,5.72,5.30,QUIET,QUIET,no/no,56,e1fa852d239a86bf,load=0;client=0
+C1,off_a2,0,0,2,16384,8192,7958,12.42/20.98,33.404,1.975,5.41,5.27,QUIET,QUIET,no/no,52,e1fa852d239a86bf,load=0;client=0
+C2,off_a1,0,0,4,32768,8192,7958,15.87/3.74/5.54/10.82,35.973,3.947,5.35,5.35,QUIET,QUIET,no/no,77,e1fa852d239a86bf,load=0;client=0
+C2,on_b,1,1,4,32768,8192,7958,10.79/15.71/5.54/3.73,35.777,3.945,5.74,5.42,QUIET,QUIET,no/no,78,e1fa852d239a86bf,load=0;client=0
+C2,off_a2,0,0,4,32768,8192,7958,15.95/3.74/10.86/5.56,36.115,3.948,5.61,5.30,QUIET,QUIET,no/no,77,e1fa852d239a86bf,load=0;client=0

@@ -1,0 +1,9 @@
+=== W4 WI-2(c) verdict — 13 arm rows, cells ['C1', 'C2', 'C3', 'C4']
+control: control,anchor,5.35,5.40,44.63,36,0
+control tg128=44.63 => HEALTHY-class
+[C1] {'cell': 'C1', 'arms': ['off_a1', 'off_a2', 'on_b'], 'a1': 33.584, 'b': 32.465, 'a2': 33.404, 'delta': -3.07, 'drift': 0.54, 'violators': [], 'sha_on_off': 'MATCH', 'verdict': 'VERDICT-GRADE-NEUTRAL (-3.07%)'}
+[C2] {'cell': 'C2', 'arms': ['off_a1', 'off_a2', 'on_b'], 'a1': 35.973, 'b': 35.777, 'a2': 36.115, 'delta': -0.74, 'drift': 0.39, 'violators': [], 'sha_on_off': 'MATCH', 'verdict': 'VERDICT-GRADE-NEUTRAL (-0.74%)'}
+[C3] {'cell': 'C3', 'arms': ['off_a1', 'off_a2', 'on_b', 'on_b2'], 'a1': 19.802, 'b': 22.422, 'a2': 19.728, 'delta': 13.44, 'drift': 0.37, 'violators': [], 'sha_on_vs_on': 'IDENTICAL', 'sha_on_off': 'MATCH', 'verdict': 'VERDICT-GRADE-POSITIVE (+13.44%)'}
+[C4] {'cell': 'C4', 'arms': ['off_a1', 'off_a2', 'on_b'], 'a1': 17.008, 'b': 20.329, 'a2': 17.231, 'delta': 18.75, 'drift': 1.3, 'violators': [], 'sha_on_off': 'MATCH', 'verdict': 'VERDICT-GRADE-POSITIVE (+18.75%)'}
+=== ROLLUP
+rollup: VERDICT-GRADE POSITIVE at 2 cell(s) => WI-2(c) positive — proceed to WI-3/WI-4 (adoption hold: default stays OFF; flip only on a sustained positive)

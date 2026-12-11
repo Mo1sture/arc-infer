@@ -1,0 +1,6 @@
+cell,arm,np,ctx_slot,n_predict,rc_load,rc_client,probe_pre,probe_post,pre_class,post_class,sibling,optime_lines
+np2_8k,w4,2,8192,20,0,0,5.37,5.67,QUIET,QUIET,no,143302
+np2_8k,dense_xcheck,2,8192,20,0,0,5.46,5.32,QUIET,QUIET,no,143302
+np4_8k,w4,4,8192,20,0,0,5.29,5.30,QUIET,QUIET,no,249123
+np4_8k,dense_xcheck,4,8192,20,0,0,5.35,5.38,QUIET,QUIET,no,249123
+np2_32k,w4,2,32768,20,0,0,5.37,5.28,QUIET,QUIET,no,397149

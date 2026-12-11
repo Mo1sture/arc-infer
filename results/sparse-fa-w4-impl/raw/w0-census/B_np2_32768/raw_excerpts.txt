@@ -1,0 +1,20 @@
+# excerpts from ~/arc-infer-w4/w0-census3/B_np2_32768/server.log (WI-0(c) shape evidence; full log on host)
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-3 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=88434
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-7 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=57
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-11 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=54
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-15 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=50
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-19 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=54
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-23 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=51
+...
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-27 (view) (permuted) t=f32 s0ne=256,1,16,1 dnne=256,16,1,1 us=638
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-31 (view) (permuted) t=f32 s0ne=256,1,16,1 dnne=256,16,1,1 us=635
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-35 (view) (permuted) t=f32 s0ne=256,1,16,1 dnne=256,16,1,1 us=637
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-39 (view) (permuted) t=f32 s0ne=256,1,16,1 dnne=256,16,1,1 us=637
+----
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_518 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=3032
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_1051 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=37
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_1584 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=35
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_2117 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=36
+...
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_4467 t=f16 s0ne=32768,1,1,1 dnne=32768,1,1,1 us=28
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_4964 t=f16 s0ne=32768,1,1,1 dnne=32768,1,1,1 us=34

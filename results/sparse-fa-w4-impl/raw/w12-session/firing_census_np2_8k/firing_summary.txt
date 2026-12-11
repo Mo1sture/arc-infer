@@ -1,0 +1,57 @@
+=== WI-2(a) firing census summary
+fa_sparse_total_lines=190 (incl. ns=1 solo-tail)
+fa_sparse_ns_lines=150 (multi-stream W4 firings)
+overflow_events=0
+expect: ns= lines ~= 10 QSA layers x every concurrent decode step (the H1-BULK-INERT inverse);
+        finite per stream in [~2048,2051]; no OVERFLOW; ns=1 solo-tail format unchanged.
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2048,2050]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2049,2049]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2050,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 ns=2 finite=[2051,2048]
+...
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050

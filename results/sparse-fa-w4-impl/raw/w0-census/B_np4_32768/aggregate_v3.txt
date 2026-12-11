@@ -1,0 +1,29 @@
+# w4_op_aggregate(v2) arm=B_np4_32768 n_slots=4 optime_lines=797786
+# anchors(output.weight)=77
+# intervals: total=76 decode_conc(T=4)=0 decode_solo(T=1)=16 prefill_other=60 noFA=0
+# QSA layer set: [3, 7, 11, 15, 19, 23, 27, 31, 35, 39]
+# [decode_solo] steady-state median of 16 intervals (T=4): total=67.454 ms/step => 16.863 ms/tok (serialized scale)
+#   OTHER   :   47.540 ms/step (70.48%)   11.885 ms/tok  calls~1819
+#   MOE     :   11.261 ms/step (16.70%)    2.815 ms/tok  calls~240
+#   FA_KV   :    6.397 ms/step ( 9.48%)    1.599 ms/tok  calls~10
+#   INDEXER :    2.255 ms/step ( 3.34%)    0.564 ms/tok  calls~70
+#   FA_KV share=9.48% (all-layer; the QSA subset is the exploitable class)
+# TOP_K_MASK lines: 3360  (WI-0a: selection op dispatch census)
+#   distinct dnne shapes: [(256, 2, 1, 1), (512, 512, 1, 1), (1024, 512, 1, 1), (1536, 512, 1, 1), (1792, 512, 1, 1), (2048, 512, 1, 1), (2304, 511, 1, 1), (2304, 512, 1, 1)]...
+#   dnne shapes with ne[1]=T>1 (selection at T>1): [(256, 2, 1, 1), (512, 512, 1, 1), (1024, 512, 1, 1), (1536, 512, 1, 1), (1792, 512, 1, 1), (2048, 512, 1, 1), (2304, 511, 1, 1), (2304, 512, 1, 1)]
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=9460
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=49
+# FLASH_ATTN_EXT lines: 3360  (WI-0c: Q-shape census)
+#   Q s0ne=(256, 1, 16, 1) x160
+#   Q s0ne=(256, 1, 16, 2) x350
+#   Q s0ne=(256, 1, 16, 3) x200
+#   Q s0ne=(256, 2, 16, 1) x20
+#   Q s0ne=(256, 3, 16, 1) x10
+#   Q s0ne=(256, 3, 16, 2) x20
+#   Q s0ne=(256, 4, 16, 2) x10
+#   Q s0ne=(256, 71, 16, 2) x10
+#   Q s0ne=(256, 123, 16, 2) x10
+#   Q s0ne=(256, 167, 16, 2) x10
+# concurrent-decode Q shapes (total tokens==T=4): []
+#   (1,ns) stream-split class (design §2.1 — W4 fires): []
+#   (T,1) single-stream class (T-gate stays DENSE — scope note): []

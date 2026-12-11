@@ -1,0 +1,8 @@
+[2026-12-11T10:00:43Z] WI-3 determinism session start (W4 build sha=ee3cc12620d96091)
+[2026-12-11T10:01:44Z] session on_s1 (SPARSE_FA=1 T=1 DEBUG=1 -np 2 -n 64)
+[2026-12-11T10:02:48Z] session on_s1 done sha=deeed9481c86d0ea probes=5.71/5.32
+[2026-12-11T10:02:48Z] session on_s2 (SPARSE_FA=1 T=1 DEBUG=1 -np 2 -n 64)
+[2026-12-11T10:03:54Z] session on_s2 done sha=deeed9481c86d0ea probes=5.30/5.33
+[2026-12-11T10:03:54Z] session off_s1 (SPARSE_FA=0 T=0 DEBUG=1 -np 2 -n 64)
+[2026-12-11T10:04:59Z] session off_s1 done sha=deeed9481c86d0ea probes=5.43/5.37
+[2026-12-11T10:04:59Z] WI-3 session arms complete — identity/match-rate computed off-tree from det_index.csv

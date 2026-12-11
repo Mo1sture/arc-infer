@@ -1,0 +1,33 @@
+{
+ "label": "A_np2_8k",
+ "n": 2,
+ "n_predict": 16,
+ "wall_s": 22.27,
+ "sum_walls_s": 43.82,
+ "concurrency_ratio": 1.968,
+ "agg_tps": 15.486,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796978888.53,
+   "t1": 1796978910.799,
+   "wall_s": 22.27,
+   "prompt_n": 8067,
+   "predicted_n": 16,
+   "predicted_per_second": 12.773599864429526,
+   "tokens_sha": "4f1439e9a8220728"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1796978888.53,
+   "t1": 1796978910.086,
+   "wall_s": 21.56,
+   "prompt_n": 8067,
+   "predicted_n": 16,
+   "predicted_per_second": 2.7128870272455243,
+   "tokens_sha": "4f1439e9a8220728"
+  }
+ ]
+}
