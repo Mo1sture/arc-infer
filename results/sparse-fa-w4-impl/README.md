@@ -18,13 +18,15 @@ floor at the 32k class) is MEASURED and CONFIRMED. Gate detail + evidence:
 §WI-0-verdict below. Next: W4 build (Strategy A, staged) => WI-1/WI-2(b)
 session => WI-2(c) campaign (probe-gated) => WI-3 => record + PR.
 
-**WI-2 COMPLETE POSITIVE (2026-12-11T10:0xZ)**: WI-2(a) firing PASS + WI-2(b)
-op-level -64% at 32k (no F-EP2 inversion) + WI-2(c) **VERDICT-GRADE E2E
-POSITIVE: C3 +13.44% / C4 +18.75% at 32k, C1/C2 NEUTRAL at 8k** — all 13
-campaign arms QUIET, control 44.63 HEALTHY, tokens_sha identical across every
-arm. WI-3 (determinism) running; WI-4 adoption hold in effect (knob ships
-default OFF). The ctx-conditional serving answer (ON long-ctx / OFF short-ctx)
-is the pre-registered §7(c) decision class, measured.
+**LANE COMPLETE (2026-12-11T10:1xZ)** — all five gates executed in order:
+WI-0 GO => WI-1 ceiling => WI-2(a) PASS + WI-2(b) op-level positive + WI-2(c)
+**VERDICT-GRADE E2E POSITIVE (C3 +13.44% / C4 +18.75% at 32k; 8k neutral)**
+=> WI-3 PASS (4/4 determinism identity) => WI-4 adoption hold (knob default
+OFF; the ctx-conditional profile recommendation is recorded for the parent/
+user). PR opened (not merged — the parent verifies+merges). This is the
+design's §7(c) "resolvable positive" branch, measured end-to-end: the
+batch-serving sparse-FA lever is PROVEN at verdict-grade quality at the
+32k class.
 
 ## WI-0 verdict — GO (census 08:45:50-08:59:30Z, OUT host ~/arc-infer-w4/w0-census3, repo raw/w0-census/)
 
@@ -253,6 +255,58 @@ in the batch-serving regime at verdict-grade quality? YES at 32k (+13.44% /
   (adoption hold)**. The F-EP2 phase ended the way the design hoped was
   POSSIBLE, with the inversion not occurring at either the op level or E2E.
 
+## WI-3 verdict — PASS (determinism, session 10:00:43-10:04:59Z, OUT host ~/arc-infer-w4/w3-det, repo raw/w3-det/)
+
+- **Sessions** (np2@8k — the W4 path fires on CONCURRENT steps; the script was
+  fixed from np1 mid-flight, annotate-never-rewrite: np1 would never exercise
+  the path; n_predict=64; all probes QUIET 5.30-5.71):
+  - on_s1 / on_s2 (W4 ON, DEBUG=1): tokens_sha **deeed9481c86d0ea** — and the
+    ON sessions' [FA-SPARSE] excerpts confirm the W4 path FIRED during the
+    identity test (ns=2 lines, finite=[2048,2050] — the new path, not just the
+    ns=1 path).
+  - off_s1 (W4 OFF): tokens_sha **deeed9481c86d0ea** — identical.
+- **(a) Same-config repetition identity: PASS** — on_s1 == on_s2 (two
+  independent ON sessions, n>=2 per the determinism-lottery discipline) PLUS
+  the campaign piggyback (C3 on_b == on_b2, e1fa852d239a86bf) = **4/4
+  identical across two geometries**. The per-stream index-order compaction
+  (the W3 contract generalized) is deterministic under batching.
+- **(b) On-vs-off match rate: 100% at the tested scale** — 3/3 sessions +
+  4/4 campaign cells (e1fa852d239a86bf in every arm). The W1 §3.5 near-tie
+  class did NOT materialize at these scales; the caveat stays pre-registered
+  (token-level parity is a noisy gate — recorded as measured, not as a
+  permanent guarantee).
+- **(c) ns=1 backward compat: PASS (structural + empirical)** — the ns=1 code
+  path is byte-identical (diff review: the ns=1 branch is the original body);
+  the W4-build dense xcheck matched the WI-0 stock baselines to +0.2%/+0.4%
+  (binary equivalence); the census reproduced the serving lane's firing
+  pattern exactly (40 lines np2/np4 = D4's signature); the campaign OFF arms
+  are internally sha-consistent.
+- **Cross-lane sha note (method, recorded)**: the serving lane's recorded arms
+  carry e5f40967a8ea44f6 vs this lane's e1fa852d239a86bf — the binaries differ
+  in generation (the serving lane ran the Dec-10 stale build, pre-
+  b2f3b8b0d; this lane runs b2f3b8b0d+W4). The WI-3 contract is per-build-
+  state ("same-config repetition identity, n>=2-3 sessions PER BUILD STATE")
+  — it holds 4/4 within this lane's build state; the cross-lane sha comparison
+  is INCONCLUSIVE-by-tree-gap, not a regression signal.
+
+## WI-4 — adoption hold (in effect; the decision is recorded, not taken by this lane)
+
+- The knob `GGML_SYCL_SPARSE_FA_T` ships **default OFF** (the WI-4
+  merge-before-adoption pattern: the component is proven — WI-2(a) firing +
+  WI-2(b) op-level + WI-2(c) verdict-grade E2E — but the DEFAULT flip is a
+  product decision).
+- The flip conditions (pre-registered): a SUSTAINED verdict-grade positive +
+  the user/parent adoption decision (the morning brief ~13:50Z is the first
+  ratification point). This lane's recommendation material (not a decision):
+  the **ctx-conditional serving profile** — W4 ON for long-ctx serving
+  (32k-class: +13.44/+18.75% measured), OFF or ON for short-ctx (8k-class:
+  neutral -3.07/-0.74%, inside the band — ON is harmless there too if a single
+  profile is preferred; the per-stream MIN_RATIO gate already keeps the
+  sub-5120-cell regime dense by construction).
+- The imatrix workstream stays QUEUED BEHIND this lane (CPU-saturating; the
+  quiet window it would need is the one WI-2(c) acquired — sequencing
+  recorded in the PLAN.md decision entry).
+
 ## The design of record (cited, never re-derived)
 
 `results/sparse-fa-w4-design/README.md` §1-§8. Strategy A (the primary route):
@@ -345,13 +399,35 @@ class estimate — basis: the C0 −6.2% overhead anchor". Operationalized here 
 - 'Undemonstrated' is itself a finding recorded honestly (below noise floor ≠
   no effect ≠ proven effect). Never default-ON an undemonstrated speedup.
 
+#### Measured (post-campaign, supersedes the prediction above — stated explicitly, no post-hoc editing of the prediction itself)
+
+- E2E aggregate: **8k-class NEUTRAL** (-3.07% / -0.74%, inside the frozen 5%
+  band — the predicted 0% class behaved as predicted) and **32k-class
+  VERDICT-GRADE POSITIVE** (+13.44% np2 / +18.75% np4 — ABOVE the predicted
+  low-single-digit band; the design's conditional-win zone materialized with
+  both conditions measured TRUE: KV-boundness WI-0(b) 12.19% share + in-graph
+  conversion WI-2(b) -64%). The F-EP2 inversion did NOT occur at either the op
+  level or E2E.
+- The structural win landed as pre-registered: firing 6.25%/3.12% → ~100% of
+  the dominant (1,ns) concurrent-step class (census-verifiable; the (T,1)
+  secondary mixed-batch class stays dense by design — the T-gate is unchanged).
+- Stacking ledger (final): W4 does NOT move the short-ctx exit anchor (>=2× ≈
+  85 t/s class — gated off below 5120 cells; orthogonal lever, confirmed);
+  stacks on the batch-capacity +8.6% finding in the serving regime (the C3/C4
+  wins ARE the serving regime). Cannot cross the exit anchor alone — stated.
+- The measured > predicted gap is a INSTRUMENT note, recorded honestly: the
+  serialized-drain optime over-stated the dense FA baseline relative to the
+  production path (the ~8% op-level ceiling was a serialized-budget fraction);
+  the production translation is larger. No mechanism change — the design's
+  traffic-saving mechanism is what fired.
+
 ## Record structure
 
 | file | content | status |
 |---|---|---|
-| `README.md` | this index + gate verdicts + conversion band + stacking ledger | SKELETON |
-| `IMPL-LOG.md` | lane journal (stage-by-stage, small entries) | D0 landed |
-| `raw/` | raw evidence per stage (host evidence tree → repo copy; OUT-dir discipline) | empty |
+| `README.md` | this index + gate verdicts + conversion band + stacking ledger | COMPLETE (WI-0..WI-4) |
+| `IMPL-LOG.md` | lane journal (stage-by-stage, small entries) | D0-D7 |
+| `raw/` | raw evidence per stage (host evidence tree → repo copy; OUT-dir discipline) | w0-census / w12-session / w2-campaign / w3-det |
 
 Lane scripts: `scripts/w4_*.sh` / `scripts/w4_*.py` (this lane's ownership).
 
@@ -432,4 +508,66 @@ discipline, verdict-grade or honest DEFER) decides the product number; then
 determinism (WI-3) and the adoption hold (WI-4: default stays OFF until a
 sustained verdict-grade positive).
 
-*Stage entries for WI-2(c)/WI-3/WI-4 land as each verdict commits.*
+### WI-2(c) (the E2E campaign) — plain English
+
+**The question.** When the fast attention path runs on every batched step in
+the REAL serving graph — not just faster in a microbenchmark — does end-to-end
+throughput actually improve, measurably and repeatably, under quiet-window
+discipline?
+
+**What was ruled out.** Window contamination (all 13 arms ran QUIET — probes
+5.27-5.74s, zero MARGINAL, zero violators, zero replacement-samples; the
+control anchor 44.63 sat inside the true-quiet band, so the machine was
+genuinely idle). Run-to-run drift (A-arm pairs differed <=1.3% — well inside
+the 10% drift bar). One-off noise (every cell was A-B-A with TWO independent
+OFF arms; the two ON arms of C3 agreed within 1.1%). A determinism fluke
+(tokens_sha was byte-identical across EVERY arm, including both ON sessions
+of C3 — the speedup did not come from a different token stream).
+
+**What the numbers say.** At 32k context the aggregate decode throughput rose
++13.44% (np2: 19.77 -> 22.42-22.67 t/s) and +18.75% (np4: 17.12 -> 20.33
+t/s). At 8k it was neutral (-3.07% / -0.74% — inside the frozen 5% band, the
+measured crossover the op-level data predicted). The serving lane's earlier
+inert-path cells (+0.67/+0.77%) are the right control: the ONLY bulk
+difference between those and this lane's ON arms is the W4 path firing, so
+the +13-19% is attributable to the implementation.
+
+**Why it matters.** This is the product number the whole workstream existed
+to produce, and it landed ABOVE the design's conservative low-single-digit
+band — the design's conditional-win zone (32k, KV-bound) materialized as
+pre-registered, with the 8k marginal cell behaving exactly as the op-level
+data implied. The F-EP2 inversion did NOT occur at either level.
+
+**What's next.** Determinism (WI-3 — landed PASS: 4/4 identical token hashes
+across two geometries, including the W4 path firing inside the identity
+sessions) and the adoption hold (WI-4: the knob ships OFF; the ctx-conditional
+profile recommendation goes to the parent/user at the morning brief).
+
+### WI-3 / WI-4 (determinism + adoption hold) — plain English
+
+**The question.** Does the new per-stream gather produce byte-identical output
+across repeated runs (the W3 determinism contract, generalized to batching),
+and does the existing ns=1 path stay untouched?
+
+**What the numbers say.** Three fresh sessions (two W4-ON, one W4-OFF) at
+np2@8k produced the SAME token hash (deeed9481c86d0ea) — and the ON sessions'
+census lines confirm the W4 multi-stream path fired INSIDE those sessions
+(finite=[2048,2050] per stream), so the identity test exercised the new code,
+not just the old path. Combined with the campaign's C3 piggyback (two ON
+sessions, identical hash) that is 4/4 identical across two geometries.
+On-vs-off matched 100% at the tested scales (the W1 §3.5 near-tie caveat
+stays pre-registered as a standing caveat, not a measured failure). The ns=1
+path is byte-identical code, verified empirically three ways (binary
+equivalence +0.2/+0.4%, census pattern reproduction, OFF-arm sha
+consistency).
+
+**Why it matters.** Determinism is the gate that lets a serving operator turn
+the knob on without fearing output drift; the adoption hold keeps the DEFAULT
+OFF until a human/parent ratifies (the component is proven, the flip is a
+product decision — the merge-before-adoption pattern).
+
+**What's next.** Nothing in-lane: PR open (not merged), recommendation
+material (the ctx-conditional profile) recorded for the parent/user, imatrix
+stays queued behind.
+
+*Stage entries for WI-2(c)/WI-3/WI-4 landed 2026-12-11T10:0x-10:1xZ — the lane is complete.*

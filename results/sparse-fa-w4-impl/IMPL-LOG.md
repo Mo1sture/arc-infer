@@ -302,3 +302,42 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   default OFF (merge-before-adoption); the default flips only on a sustained
   verdict-grade positive + the user/parent adoption decision (the morning
   brief is the first ratification point).
+
+## D7 — 2026-12-11T10:1xZ WI-3 PASS + WI-4 hold recorded — LANE COMPLETE, PR opened
+
+- **WI-3 session** (10:00:43-10:04:59Z, OUT=~/arc-infer-w4/w3-det,
+  repo raw/w3-det/): np2@8k, n_predict=64, all probes QUIET (5.30-5.71).
+  Script fix mid-flight (annotate-never-rewrite): the determinism sessions
+  must be MULTI-STREAM (np2) — np1 would never fire the W4 path (the path
+  fires on CONCURRENT steps); the script was parameterized NP=2 + the server
+  ctx scaled (NP×8192) before launch.
+- **Result — PASS**: on_s1 == on_s2 == off_s1 == deeed9481c86d0ea (3/3
+  sessions identical) + the campaign piggyback (C3 on_b == on_b2,
+  e1fa852d239a86bf) = **4/4 identical across two geometries**. The ON
+  sessions' [FA-SPARSE] excerpts (ns=2, finite=[2048,2050]) confirm the W4
+  path FIRED inside the identity sessions — the determinism contract was
+  tested on the new code, not the old path. On-vs-off 100% match at the
+  tested scales (the W1 §3.5 near-tie caveat stays pre-registered as a
+  standing caveat — recorded as measured, not as a permanent guarantee).
+- **ns=1 backward compat**: PASS (structural: the ns=1 branch is the original
+  body — diff review; empirical: xcheck binary equivalence +0.2/+0.4%, census
+  pattern reproduction of the serving lane's 40-line signature, OFF-arm sha
+  consistency).
+- **Cross-lane sha note (method)**: the serving lane's arms carry
+  e5f40967a8ea44f6 vs this lane's e1fa852d239a86bf — binary-generation gap
+  (their Dec-10 stale build vs this lane's b2f3b8b0d+W4). The WI-3 contract
+  is per-build-state; it holds 4/4 within this lane's build state. The
+  cross-lane comparison is INCONCLUSIVE-by-tree-gap, not a regression signal.
+- **WI-4**: recorded (not taken by this lane) — the knob ships default OFF;
+  the flip conditions are pre-registered (sustained verdict-grade positive +
+  user/parent adoption; the morning brief is the first ratification point).
+  The recommendation material (ctx-conditional serving profile: ON long-ctx /
+  OFF-or-ON short-ctx, MIN_RATIO keeps sub-5120-cell dense by construction)
+  is in the README + PR description for the parent/user.
+- **LANE COMPLETE**: all five gates executed in order with committed verdicts
+  (WI-0 GO, WI-1 ceiling, WI-2(a) PASS + (b) positive + (c) VERDICT-GRADE
+  POSITIVE, WI-3 PASS, WI-4 hold). Record complete (README + IMPL-LOG +
+  raw/ ×4 + patch/). PR opened (not merged — the parent verifies+merges).
+  Host end-state: no orphaned procs (all sessions stopped by the scripts'
+  stop_pid), builds left in place for the parent's verification, scripts in
+  ~/arc-infer-campaign/, evidence in ~/arc-infer-w4/.

@@ -1,0 +1,4 @@
+=== w4_w3_det stamp host=ubuntuai date=2026-12-11T10:00:43Z
+tree_head=b2f3b8b0da1f8fc454f5bc6e8776c447f14053f0
+server_sha=ee3cc12620d96091 model_sha=514843cfeff9b3d6
+sessions_on=2 n_predict=64 config=np1@8k temp=0
