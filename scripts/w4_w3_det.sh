@@ -17,7 +17,9 @@
 set -uo pipefail
 OUT="${OUT:-$HOME/arc-infer-w4/w3-det}"
 TREE="$HOME/llama.cpp_mainline"
-BIN="${BIN:-$TREE/build-sycl/bin}"          # W4 build
+# setvars trap: capture/reassign (oneAPI setvars exports BIN_DIR=bin64; BIN safety-captured too)
+W4_BIN_OVERRIDE="${BIN:-}"
+BIN_DEFAULT="$TREE/build-sycl/bin"          # W4 build
 MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 PORT="${PORT:-8204}"
 N_PREDICT="${N_PREDICT:-64}"
@@ -84,6 +86,7 @@ set +u
 # shellcheck disable=SC1091
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
+BIN="${W4_BIN_OVERRIDE:-$BIN_DEFAULT}"   # reassign AFTER setvars
 
 log "WI-3 determinism session start (W4 build sha=$(sha256sum "$BIN/llama-server" 2>/dev/null | cut -c1-16))"
 {

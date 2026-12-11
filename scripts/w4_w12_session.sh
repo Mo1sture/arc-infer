@@ -24,8 +24,11 @@
 set -uo pipefail
 OUT="${OUT:-$HOME/arc-infer-w4/w12-session}"
 TREE="$HOME/llama.cpp_mainline"
-BIN_W4="${BIN_W4:-$TREE/build-sycl/bin}"        # W4 build (knob, no optime)
-BIN_OPT="${BIN_OPT:-$TREE/build-optime/bin}"    # W4+optime build (OPTIME=1 arms)
+# setvars trap: capture/reassign (oneAPI setvars exports BIN_DIR=bin64)
+W4_BINW4_OVERRIDE="${BIN_W4:-}"
+W4_BINOPT_OVERRIDE="${BIN_OPT:-}"
+BIN_W4_DEFAULT="$TREE/build-sycl/bin"        # W4 build (knob, no optime)
+BIN_OPT_DEFAULT="$TREE/build-optime/bin"    # W4+optime build (OPTIME=1 arms)
 MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 PORT="${PORT:-8203}"
 N_PREDICT_CENSUS="${N_PREDICT_CENSUS:-16}"
@@ -106,6 +109,8 @@ set +u
 # shellcheck disable=SC1091
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
+BIN_W4="${W4_BINW4_OVERRIDE:-$BIN_W4_DEFAULT}"   # reassign AFTER setvars
+BIN_OPT="${W4_BINOPT_OVERRIDE:-$BIN_OPT_DEFAULT}"
 
 log "W4 WI-1/WI-2 session start. BIN_W4=$BIN_W4 BIN_OPT=$BIN_OPT cells=$CELLS"
 {

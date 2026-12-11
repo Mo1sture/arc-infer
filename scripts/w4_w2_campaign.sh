@@ -40,7 +40,9 @@
 set -uo pipefail
 OUT="${OUT:-$HOME/arc-infer-w4/w2-campaign}"
 TREE="$HOME/llama.cpp_mainline"
-BIN_DIR="${BIN_DIR:-$TREE/build-sycl/bin}"     # W4 build (default); override for census binaries
+# setvars trap: oneAPI setvars.sh exports BIN_DIR=bin64 — capture/reassign (see w4_w0_census.sh)
+W4_BIN_OVERRIDE="${BIN_DIR:-}"
+BIN_DIR_DEFAULT="$TREE/build-sycl/bin"     # W4 build (default); override for census binaries
 MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 PORT="${PORT:-8202}"
 WAIT_MINUTES="${WAIT_MINUTES:-120}"
@@ -132,6 +134,7 @@ set +u
 # shellcheck disable=SC1091
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
+BIN_DIR="${W4_BIN_OVERRIDE:-$BIN_DIR_DEFAULT}"   # reassign AFTER setvars (clobbers BIN_DIR)
 
 log "W4 WI-2(c) campaign start: hunt ${WAIT_MINUTES}min quiet<=${QUIET_PROBE}s x2 @${POLL_S}s, stable<=${STABLE_PROBE}s report-only else DEFER rc=3; cells=$CELLS n_predict=$N_PREDICT"
 {

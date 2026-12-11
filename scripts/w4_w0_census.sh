@@ -23,8 +23,12 @@
 set -uo pipefail
 W="$HOME/arc-infer-w4"
 OUT="${OUT:-$W/w0-census}"
+# setvars trap (discovered live 2026-12-11): oneAPI setvars.sh EXPORTS
+# BIN_DIR=bin64 — it clobbers the var AFTER the top-of-script read. Capture
+# any override BEFORE setvars, reassign BIN_DIR after (see below).
+W4_BIN_OVERRIDE="${BIN_DIR:-}"
 TREE="$HOME/llama.cpp_mainline"
-BIN_DIR="${BIN_DIR:-$TREE/build-optime/bin}"
+BIN_DIR_DEFAULT="$TREE/build-optime/bin"
 MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 PORT="${PORT:-8201}"
 N_PREDICT_A="${N_PREDICT_A:-16}"
@@ -108,6 +112,8 @@ set +u
 # shellcheck disable=SC1091
 source /opt/intel/oneapi/setvars.sh >/dev/null 2>&1 || true
 set -u
+# reassign AFTER setvars (which clobbers BIN_DIR=bin64)
+BIN_DIR="${W4_BIN_OVERRIDE:-$BIN_DIR_DEFAULT}"
 
 log "WI-0 census start. BIN_DIR=$BIN_DIR model=$(basename "$MODEL") port=$PORT"
 {
