@@ -1,0 +1,33 @@
+{
+ "label": "census_np2",
+ "n": 2,
+ "n_predict": 32,
+ "wall_s": 23.11,
+ "sum_walls_s": 45.51,
+ "concurrency_ratio": 1.97,
+ "agg_tps": 21.468,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796967562.425,
+   "t1": 1796967585.53,
+   "wall_s": 23.11,
+   "prompt_n": 8067,
+   "predicted_n": 32,
+   "predicted_per_second": 16.519765099598196,
+   "tokens_sha": "ba6b789917c8555e"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1796967562.425,
+   "t1": 1796967584.831,
+   "wall_s": 22.41,
+   "prompt_n": 8067,
+   "predicted_n": 32,
+   "predicted_per_second": 4.948557351864137,
+   "tokens_sha": "ba6b789917c8555e"
+  }
+ ]
+}
