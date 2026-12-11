@@ -198,3 +198,29 @@ recorded, not silent. D-numbers are cited by every downstream stamp.
   batch_size=512, n_seq=1`; skip line `removing initial 2 chunks (4096
   tokens)`; save warning `has partial data (96.09%)`. Dry-run evidence
   committed before launch.
+
+---
+
+# Pre-registration addendum 2026-12-11 ~19:15Z (D13) — fallback-toolchain control validation
+# (pre-committed BEFORE any fallback outcome data exists; incident-driven)
+
+D13 (fallback toolchain = stockpin-tree CPU-only build, Fallback-B'''): if the
+remaining chain runs on build-cpu (same tree/commit 0570c9701, GGML_SYCL=OFF,
+launched because the device wedge blocks every build-sycl binary — SYCL init
+throws without a healthy L0 device state, verified 19:05-19:09Z):
+  (a) BOTH S5 arms (T2R + UD control) re-measure on the SAME toolchain
+      (internally consistent same-window delta — D9's control requirement is
+      unchanged and now also serves as the toolchain-deviation validator);
+  (b) control-class validation: if |UD_new − 1.1032| ≤ 2σ (0.0486) → the CPU
+      build is numerically neutral for PPL → verdict stands with the deviation
+      stamp (build config only); if OUTSIDE 2σ → verdict still reported, but
+      CLOSED-YES additionally requires the control to validate (stricter), and
+      the control-shift magnitude is stamped next to the delta;
+  (c) the banked 50.0% partial (stockpin build-sycl produced) merges into the
+      CPU-build continuation via the GGUF imatrix format — the load-compat
+      probe (imatrix --in-file at_42 reaching "computing over") must pass
+      BEFORE the continuation starts; a merge-format failure → Fallback-C.
+  (d) resume timing: the decision point is NOT a fixed clock — it fires as
+      soon as build-cpu is probed-good AND the device is still blocked
+      (each idle hour costs coverage; an early resume still fits the D5c
+      outer bound at 30% spin rate; the outer bound itself is NOT amended).
