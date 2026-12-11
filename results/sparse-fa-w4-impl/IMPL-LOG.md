@@ -337,7 +337,7 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
 - **LANE COMPLETE**: all five gates executed in order with committed verdicts
   (WI-0 GO, WI-1 ceiling, WI-2(a) PASS + (b) positive + (c) VERDICT-GRADE
   POSITIVE, WI-3 PASS, WI-4 hold). Record complete (README + IMPL-LOG +
-  raw/ ×4 + patch/). PR opened (not merged — the parent verifies+merges).
+  raw/ ×4 + patch/). PR #82 opened (not merged — the parent verifies+merges): http://gitea-host:3000/admin/arc-infer/pulls/82
   Host end-state: no orphaned procs (all sessions stopped by the scripts'
   stop_pid), builds left in place for the parent's verification, scripts in
   ~/arc-infer-campaign/, evidence in ~/arc-infer-w4/.

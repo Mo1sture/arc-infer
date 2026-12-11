@@ -23,7 +23,7 @@ WI-0 GO => WI-1 ceiling => WI-2(a) PASS + WI-2(b) op-level positive + WI-2(c)
 **VERDICT-GRADE E2E POSITIVE (C3 +13.44% / C4 +18.75% at 32k; 8k neutral)**
 => WI-3 PASS (4/4 determinism identity) => WI-4 adoption hold (knob default
 OFF; the ctx-conditional profile recommendation is recorded for the parent/
-user). PR opened (not merged — the parent verifies+merges). This is the
+user). PR #82 opened (not merged — the parent verifies+merges): http://gitea-host:3000/admin/arc-infer/pulls/82. This is the
 design's §7(c) "resolvable positive" branch, measured end-to-end: the
 batch-serving sparse-FA lever is PROVEN at verdict-grade quality at the
 32k class.
