@@ -1203,3 +1203,40 @@ in-repo.
   = contention suspect for the r2 window judgment). Queue: baseline lane
   (running, three-way attribution chartered) → F1 retry → adoption decision;
   W4/W5 sparse-FA stays serialized behind it; subagent cap = 2 stands.
+- **2026-12-11 (03:5xZ) — new-era baseline MERGED (PR #72): quietness
+  characterized; two-tier RE-BASELINE adopted; F1-retry chartered (dip-hunting,
+  bar KEPT)**: the independent baseline lane (cap slot 2; dispatched 01:47Z)
+  completed era characterization of the rebooted/affinity-reconfigured host.
+  VERDICT: new-era variance is BOUNDED — idle-band probes 5.53-7.46s (n=40,
+  100% ≤8.7, ZERO plateaus) vs old-era 5.31-13.85s + hours-long DEGRADED
+  plateaus; the 4 readings ≥8.5s are exactly the sibling-overlap-stamped ones
+  (a visible co-tenant alone reproduces old-era contention); lane-absent +
+  overlap-free ceiling 7.46s sits +0.8-1.2s above the old QUIET bar (6.2s) =
+  residual KVM-host sharing tax, bounded and predictable. FLOOR ATTRIBUTION
+  (three-way charter delivered): NOT archgate (tonight's run.<pid> dirs
+  00:17-01:21:59Z — the 00:44:40Z run confirmed r2-arm co-tenancy via dir
+  mtime; zero post-reboot until the lane's watcher saw run.1005720 RE-EMERGE
+  post-02:50Z — the archgate workstream is ACTIVE AGAIN, flagged to user),
+  NOT chunker (zero native-toolchain hits after the user's directive), NOT
+  boot-settling (floor flat 85 min) → host-neighbor/KVM class. ANCHORS
+  (STABLE-window honest MARGINAL stamps 7.01-7.46s, sibling-absent,
+  work=no/no; stack b12992-11-g5b2666507, ICD pinned): SYCL tg128
+  27.79±1.42 / tg512 25.54±1.65 / pp512 710.53±17.05 (+3% ABOVE old quiet —
+  no prefill depression), Vulkan tg128 34.64±3.79; tok/J 1.378/0.889/1.464
+  (convention validated by EXACT old-era reproduction 1.651/1.632 from raw
+  CSVs); dip-conditional class SURVIVES (sibling QUIET-dip arms 39.46-43.70 @
+  5.62-5.70s = old W0 42-44 class reachable in dips). RE-BASELINE (two-tier,
+  parent-verified): old QUIET bands = dip-conditional upside (not invalidated);
+  new floor bands = operational baseline; same-window ratios remain the only
+  cross-era-valid claim. F1-RETRY CHARTER (the adoption-hold release test,
+  RESULTS.md §7): bar KEPT at 6.2s (cross-era comparability), DIP-HUNTING
+  acquisition (3 dips in 23 wait-probes + the F1 campaign's own 4 QUIET arms
+  prove dips sustain multi-arm runs), bounded deadline + pre-registered rules;
+  the earlier MARGINAL arms were measured against the old bar on a host whose
+  honest new idle floor is 6.5-7.5s — the clean pair +3.3% (n=1) finally gets
+  its verdict-grade test. Parent verification of #72: provenance/scope clean
+  (owned dirs + scripts only; PLAN.md untouched by the child), arithmetic
+  independently recomputed (clean-set stats 5.95/7.04/7.46 exact; tok/J
+  convention exact; all 4 arm anchors verbatim from raw suite logs), labels
+  honest (era-separated, sibling-stamped, STABLE-fallback not QUIET-laundered,
+  archgate re-emergence disclosed).
