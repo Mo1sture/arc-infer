@@ -486,3 +486,40 @@ sibling state: imatrix only (orchestrator 117933 + segment 394529).
   (then deletable — the libs are reproducible from b2f3b8b0d + the recorded
   flags). The wrapper (3024) must be gone or expired before any host cleanup;
   explicit-PID discipline applies (never pattern-kills on the host).
+
+### D17 addendum 7 — wrapper bound revision 720->960 min (pre-data parameter fix) + HANDOFF state (21:24:46Z)
+
+- **Restart record**: old wrapper 3024 (launched 20:13:33Z, 720-min bound =>
+  expiry ~08:13Z) killed 21:24Z by EXPLICIT PID after identity verification
+  (host-ops discipline; KILLED-OK confirmed); new wrapper **48625** launched
+  21:24:46Z with `R5_WRAPPER_BOUND_MIN=960` (16h — parity with the
+  quality-axis tail watcher's own bound; the dispatch's "generous hunt cap —
+  the window is the bottleneck" endorsement). Expiry ~13:24Z Dec-12. Monitor
+  log PRESERVED (appended — the wait timeline above stays honest history).
+  First lines verified: "bound 960min" + "waiting: sibling=active(5060)
+  gpu_node=ok".
+- **WHY**: the slow-case imatrix ETA (~09:30Z at the observed 6.7-20m/window
+  cadence) exceeded the 12h bound's 08:13Z expiry — verdict collection would
+  have depended on a watchdog re-dispatch hop in that case. The 16h bound
+  keeps the entire slow case inside ONE wrapper life (fires ~3 min after the
+  orchestrator exits, whenever that is, up to 13:24Z). Pre-data parameter
+  revision ONLY — gates, flip rule, arm set, provenance, and rc semantics
+  unchanged (addendum 6's options (a)/(b) stand as presented; rec = (a)
+  unless the parent/user wants tonight's number).
+- **HANDOFF state (this commit)**: lane state = WAITING, session ends by
+  design (the task's wait semantics + the watchdog backstop). Continuation
+  context for any hop = this IMPL-LOG (D17 + addenda 1-7: instrument,
+  provenance, incident cross-check, recovery, wait timeline, options,
+  relaunch + cleanup recipes) + PR #85 (open, head = this branch) + the host
+  state (wrapper 48625 armed; r5-build/r5-src/control artifacts verified;
+  no orphans from this lane — the build exited rc=0 with its done-marker,
+  the manual smoke test terminated, the old wrapper was killed explicitly).
+  On wrapper fire: the driver runs preflight (device gate — post-wedge
+  discipline) => QUIET-only hunt => 11 arms => gate+flip arithmetic =>
+  e2e.done; the verdict commits amend PR #85 before the parent's merge
+  (lane does not merge). If the wrapper ever expires or the driver DEFERs
+  (rc=2/3/4): honest stamps on disk (deferred.txt / e2e.done / wrapper
+  deferred file) + the relaunch recipe above — no data lost, nothing to
+  launder. Final host-state verification 21:25:39Z: wrapper 48625 alive,
+  orchestrator 5060 alive (1:08), e2e-r5 OUT empty (0 files — not fired,
+  correct), r5-build bench sha 52d955d2 intact, r5-build.done=0.
