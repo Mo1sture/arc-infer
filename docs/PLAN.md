@@ -1390,3 +1390,42 @@ in-repo.
   amendments, W5-ASSESSMENT.md, raw/ evidence pitcheck+census+p-c0+p-campaign-r2).
   Host end-state: 0 orphaned lane procs (campaign exited clean), df + evidence
   paths + cleanup recipe in the lane report.
+- **2026-12-11 (06:5xZ) — F-EP2 E2E r4 LANDED: VERDICT-GRADE +4.0% tg128
+  (POSITIVE) — the first verdict-grade E2E product number of the F-EP2
+  campaign**: the r4 re-measure (slot-3 dispatch, this entry's predecessor)
+  ran inside the secured quiet window under the tightened all-arms-QUIET
+  discipline and **PASSED every gate on the first pass**: acquisition 06:36:00Z
+  CLEAN OPPORTUNITY (2-consecutive ≤6.2s, dips=2/2, sibling clear at both
+  points + final re-check — fired at the FIRST clean pair), 7 arms all rc=0
+  with EVERY probe (pre+post) ≤6.2s (5.33-5.97 — zero MARGINAL, re-run budget
+  unused), gates: controls [40.01, 42.86, 43.37] drift 7.98% ≤10% + min ≥15 +
+  all-arms-QUIET band OK, treat_mean 43.75 vs ctrl_mean 42.08 => **ratio
+  +3.96% → +4.0% => VERDICT-GRADE (positive)**; W0 anchor 44.12 = TOP of the
+  healthy QUIET class 42-44 (window quality anchor-confirmed, not just
+  sha-probe); tok/J treat 2.13 vs ctrl 2.07 (+3.1% energy efficiency,
+  consistent at comparable power); rc=0, e2e.done=0. **Three-lane mesh worked
+  as designed**: the W4/W5 sibling held the window first (acquired 06:05:43Z);
+  a neutral-named self-scheduling wrapper waited it out (26 wait cycles
+  06:08-06:33Z) and exec'd the PRE-REGISTERED driver unchanged when the sibling
+  campaign completed (06:33:22Z) — zero overlap in r4 (sibling/archgate no/no
+  on all 7 arms; the mesh stamps never had to fire). Gate logic dry-run-verified
+  against r3's REAL logs pre-launch (reproduced the recorded r3 verdict
+  exactly). Sign-history closure: r2 −5.9% (report-only) / r3 +6.5%
+  (directional) opposite signs = noise-domination (D12); r4 supersedes both as
+  the first verdict-grade measurement — and +4.0% lands INSIDE the design's
+  honest conversion band (+3-8%). **Sibling evidence (cite)**: F1-retry-r2
+  (same-binary knob A/B) landed VERDICT-GRADE rc=0 05:52:03Z, direction
+  knob0-faster (clean pairs ≈−1%; pair-3 outlier) — their record owns the
+  details; the cross-binary E2E (+4.0%) vs knob (~−1%) sign tension is D11's
+  attribution caveat live (r4 = product number, F1 = attribution instrument).
+  **Adoption implication (§7 hold — REPORT, don't decide)**: the E2E half of
+  the hold condition is now a verdict-grade POSITIVE in a sustained quiet
+  window; the F1 half is verdict-grade NEGATIVE — mixed evidence; the default-
+  flip decision is the parent/user's with both records in hand. Records:
+  results/fe-p2-e2e-r4/ (IMPL-LOG D15 pre-registration + D16 result +
+  RESULTS.md + evidence/ 22-file host-tree copy + wrapper logs; gate
+  arithmetic independently recomputed from committed raw logs — exact match).
+  PR fe-p2/e2e-r4 → master (parent verifies + merges; lane does not merge).
+  Host end-state: no orphaned lane procs (clean exits verified), df 108G free
+  (unchanged), cleanup recipe recorded (host tree + wrapper logs deletable
+  after sha-recording — the committed copy IS the record).

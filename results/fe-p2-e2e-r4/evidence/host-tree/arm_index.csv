@@ -1,0 +1,8 @@
+label,which,rc,ts,probe_pre,probe_post,wall_s,sibling,archgate
+w0-ctrl,w0,0,2026-12-11T06:36:48Z,5.39,5.37,38,sibling=no/no,archgate=no/no
+ctrl-1,ctrl,0,2026-12-11T06:37:38Z,5.45,5.47,38,sibling=no/no,archgate=no/no
+treat-1,treat,0,2026-12-11T06:38:26Z,5.59,5.39,37,sibling=no/no,archgate=no/no
+ctrl-2,ctrl,0,2026-12-11T06:39:13Z,5.59,5.33,35,sibling=no/no,archgate=no/no
+treat-2,treat,0,2026-12-11T06:40:00Z,5.56,5.34,36,sibling=no/no,archgate=no/no
+ctrl-3,ctrl,0,2026-12-11T06:40:47Z,5.97,5.51,35,sibling=no/no,archgate=no/no
+treat-3,treat,0,2026-12-11T06:41:34Z,5.78,5.56,35,sibling=no/no,archgate=no/no
