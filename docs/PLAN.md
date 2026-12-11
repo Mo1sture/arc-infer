@@ -1098,3 +1098,45 @@ in-repo.
   quality-axis precedent). PR #71 opened (parent verifies + merges; lane does
   not merge). Post-landing queue unchanged: MTP-posture memo -> W4/W5 sparse FA
   -> quality-axis checkpoint-retry.
+- **2026-12-11 (02:1xZ) — F-EP2-impl REMEASURE (user-ordered after the r2
+  close) CLOSED: F1 UNRESOLVED + r3 NOT-VERDICT-GRADE — the E2E effect is
+  below the noise floor of the available windows (honest rc=3/DEFER close;
+  D12)**: the user judged the r2 window NOT TRULY QUIET (three per-arm
+  MARGINAL stamps 6.2-6.9s made the −5.9% verdict-grade suspect despite
+  passing the pre-registered gates) and ordered a remeasure with TIGHTENED
+  discipline, PRE-REGISTERED before any data (D12): F1 FIRST = verdict-grade
+  SAME-BINARY knob A/B (isolates the dot's runtime effect from the
+  cross-binary rebuild confound — D11), THEN E2E r3 with the tightened
+  all-arms-QUIET verdict rule (EVERY arm probe-post ≤6.2s, zero MARGINAL;
+  violator re-run with pre-registered replacement; violations standing =>
+  rc=3 DEFER semantics); bounded deadlines; NO window-shopping beyond the
+  one pre-registered campaign. **Era boundary stamped**: the host REBOOTED
+  ~01:25:14Z with the user's KVM affinity restructure (3/4 host cores
+  exclusively this VM, 1 shared) — bands/rules UNCHANGED, absolutes NOT
+  comparable across the boundary, same-window ratios remain the claim, only
+  this lane's stamps authoritative (the D11 knob-ab.log is the old-era
+  instrument record). **Results**: F1 **UNRESOLVED rc=3** — the window
+  oscillated around the 6.2s boundary (arms alternating QUIET/MARGINAL
+  5.62-6.94s; pre-registered re-run fired for k1-p1 -> k1-p1-b2 QUIET 39.46,
+  budget max-1 exhausted, k0-p1/k1-p2 violations stand); directional pair
+  deltas +12.5/−19.0/+3.3% inconsistent; new-era absolutes 32.55-43.70 t/s
+  (k0-p3 42.32 = the old healthy class — the restructure is visibly
+  effective). r3 **NOT-VERDICT-GRADE rc=3 — DOUBLE gate failure**: drift
+  15.7% > 10% AND all 7 final arms MARGINAL (6.4-7.5s; re-runs w0/ctrl-1
+  both MARGINAL, budget max-2 exhausted); W0 36.56; arms 26.43-31.36 t/s;
+  directional treat_mean +6.5% vs ctrl_mean — OPPOSITE sign to r2's −5.9%
+  (noise-dominated both). **Net: the E2E effect is BELOW THE NOISE FLOOR of
+  the available windows — verdict AND attribution both window-blocked**,
+  recorded per the pre-registered rc=3/DEFER semantics; r2 downgraded
+  REPORT-ONLY (amend-in-place, history preserved). **Piggyback CANCELLED**
+  (user ruling mid-flight: the new-era baseline runs independently as its own
+  sibling lane — the prepared `baseline/new-era-20261211` branch is left in
+  place as a head start, NOT deleted (shared state); coordination courtesy
+  ps-checks done). Records: RESULTS.md §5 (STATE + stamps + net) + IMPL-LOG
+  D10-D12 + evidence/{e2e-r3,f1-knob-ab-r3}/; PR #71 updated (parent verifies
+  + merges). **Follow-ups open**: F1 retry (quiet-window same-binary knob
+  A/B) + a future verdict-grade E2E on a sustained QUIET window; adoption
+  posture = the patch is bitwise-exact with a green gate matrix + instant-
+  rollback knob, the E2E speedup undemonstrated — parent/user decides with
+  the record. Host end-state: no orphaned lane procs, evidence kept, df
+  recorded in the lane report.

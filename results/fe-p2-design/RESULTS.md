@@ -15,11 +15,15 @@ Status legend (kernel-expert-path convention): MEASURED = tool-backed number
 with a committed evidence file · DERIVED = arithmetic from MEASURED inputs ·
 UNMEASURED/DEFERRED = marked as such, never papered over.
 
-> **STATE: COMPLETE (2026-12-11) — S0 R1 SHIP verdict + S1 bitwise-exact
-> patch + full gate matrix green; S2 E2E NEGATIVE-CLOSE (honest): r1 void
-> (drift gate fired as designed), r2 verdict-grade −5.9% (no composite
-> speedup demonstrated on this machine state; attribution window-blocked —
-> follow-up F1). §5 carries the final stamp; §6 the recorded follow-ups.**
+> **STATE: COMPLETE (2026-12-11, remeasure closed) — S0 R1 SHIP verdict + S1
+> bitwise-exact patch + full gate matrix green; S2 E2E: r1 void (drift gate),
+> r2 −5.9% DOWNGRADED TO REPORT-ONLY (user judgment: window not-truly-quiet),
+> F1 knob A/B UNRESOLVED (rc=3 — window oscillated around the band), r3
+> NOT-VERDICT-GRADE (rc=3 — drift 15.7% + all-arms MARGINAL) => the E2E effect
+> is BELOW THE NOISE FLOOR of the available windows; verdict + attribution
+> both window-blocked, honestly recorded (the pre-registered rc=3/DEFER
+> semantics exist for exactly this). §5 carries the stamps; §6 the follow-ups
+> (F1 retry stays open).**
 
 ---
 
@@ -237,6 +241,32 @@ two pre-registered campaigns).
 ~50% of lab projection; here the verdict-grade measurement is negative and
 the attribution instrument is window-blocked). `GGML_SYCL_FEP2=0` is the
 instant rollback; adoption is the parent/user's informed by this record.
+
+**REMEASURE OUTCOME (D12 — user-ordered 2026-12-11 ~01:3xZ, executed same
+night; NEW-era machine, post ~01:25:14Z reboot + affinity restructure)**:
+r2 **downgraded to REPORT-ONLY** (user judgment: window not-truly-quiet —
+three per-arm MARGINAL stamps 6.2-6.9s; gate arithmetic stands as written).
+**F1** same-binary knob A/B ran **UNRESOLVED (rc=3)**: the window oscillated
+around the 6.2s boundary (arms alternating QUIET/MARGINAL 5.62-6.94s; the
+pre-registered re-run fired for k1-p1 -> k1-p1-b2 QUIET 39.46, budget max-1
+exhausted with k0-p1/k1-p2 violations standing); directional pair deltas
++12.5/−19.0/+3.3% — inconsistent; new-era absolutes 32.55-43.70 t/s (k0-p3
+42.32 = the old healthy class — the restructure is visibly effective).
+**r3** re-run **NOT-VERDICT-GRADE (rc=3 DEFER semantics) — double gate
+failure**: drift 15.7% > 10% AND every one of the 7 final arms MARGINAL
+(6.4-7.5s; re-runs w0/ctrl-1 both MARGINAL, budget max-2 exhausted); W0
+36.56; arms 26.43-31.36 t/s; directional treat_mean +6.5% vs ctrl_mean —
+**OPPOSITE sign to r2's −5.9%**.
+
+**Net remeasure: the E2E effect is BELOW THE NOISE FLOOR of the available
+windows — verdict AND attribution both window-blocked** (the opposite-sign
+directionals confirm noise-domination, not a zero effect). The pre-registered
+rc=3/DEFER semantics carried the close honestly; the D12 no-window-shopping
+cap held (one F1 + one r3). **F1 retry** (quiet-window same-binary knob A/B)
+and a future verdict-grade E2E on a sustained QUIET window stay open (§6 F1).
+**Adoption posture**: the patch is bitwise-exact with a green gate matrix and
+an instant-rollback knob; the E2E speedup is undemonstrated — the parent/user
+decides with this record.
 
 ## 6. Follow-ups (recorded, not chased — deferrals by policy)
 

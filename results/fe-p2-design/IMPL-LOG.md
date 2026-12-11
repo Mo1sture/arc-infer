@@ -442,6 +442,27 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   ≤6.2s (zero MARGINAL); violator re-run max-2 with pre-registered
   replacement; violations standing => NOT-VERDICT-GRADE-ARM-BAND rc=3.
   Sibling-baseline-lane courtesy ps-check done pre-launch (no bench procs).
+- **r3 RESULT (2026-12-11 02:0x-02:1xZ): NOT-VERDICT-GRADE rc=3 (DEFER
+  semantics) — DOUBLE gate failure.** The window never held QUIET during the
+  campaign (wait-acquired ~02:01Z; probes 6.4-7.5s MARGINAL throughout;
+  W0 36.56; arms 26.43-31.36 t/s). Gates: controls 28.56/26.43/30.92 drift
+  **15.7% > 10%** (the conventional gate ALSO fails) + **arm-band: ALL 7
+  final arms MARGINAL** — pre-registered re-runs fired for w0-ctrl (-> 6.96
+  MARGINAL) and ctrl-1 (-> 6.92 MARGINAL, replacement applied), budget max-2
+  exhausted, 5 violations stand => NOT-VERDICT-GRADE-ARM-BAND rc=3.
+  Directional (NOT verdict): treat_mean 30.50 vs ctrl_mean 28.64 = **+6.5% —
+  OPPOSITE sign to r2's −5.9%** (noise-dominated both). tok/J 1.49-1.73
+  (W_pkg 17.4-22.0 W; new-era absolutes). Evidence: `evidence/e2e-r3/`.
+  Machine state: the sibling baseline lane may have been active (courtesy
+  ps-check clear at launch; probes never quiet — stamped as measured, no
+  attribution claimed).
+- **Remeasure net (D12 close)**: F1 UNRESOLVED rc=3 + r3 NOT-VERDICT-GRADE
+  rc=3 + r2 downgraded REPORT-ONLY => **the E2E effect is below the noise
+  floor of the available new-era windows; verdict AND attribution are both
+  window-blocked**, honestly recorded per the pre-registered rc=3/DEFER
+  semantics (they exist for exactly this). F1 retry + a future verdict-grade
+  E2E on a sustained QUIET window stay open (§6 F1). No window-shopping
+  beyond the pre-registered campaigns (the D12 cap held: one F1 + one r3).
 - **ERA BOUNDARY note (user infra update, boundary pinned 2026-12-11
   ~01:25:14Z)**: the host REBOOTED at ~01:25:14Z with the user's KVM-host
   affinity restructure applied (3 of 4 host cores now pinned EXCLUSIVELY to
