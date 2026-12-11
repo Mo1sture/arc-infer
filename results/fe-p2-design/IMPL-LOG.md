@@ -421,6 +421,27 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   DEFER); a quick ps check for sibling bench procs before launching an arm is
   courtesy, not a gate. Mission unchanged: F1 + r3 verdict, tightened
   all-arms-QUIET discipline, r2 downgrade annotation.
+- **F1 RESULT (2026-12-11 01:50-01:55Z): rc=3 UNRESOLVED (ARM-BAND)** — the
+  window oscillated around the 6.2s boundary throughout (wait-acquired QUIET
+  ~01:52Z; per-arm probe-post 5.62-6.94s, arms alternating QUIET/MARGINAL).
+  Pre-registered re-run fired for the first violator (k1-p1 6.94s MARGINAL ->
+  k1-p1-b2 5.64s QUIET 39.46, replacement applied); budget max-1 exhausted ->
+  k0-p1 (6.51 MARGINAL, 35.07) and k1-p2 (6.59 MARGINAL, 32.55) violations
+  STAND => VERDICT-GRADE-F1 requires all-arms-QUIET => **UNRESOLVED rc=3**
+  (honest, per pre-registration — no post-hoc stamping). DIRECTIONAL data
+  (NOT verdict): pair deltas k1-k0 = +4.39 (+12.5%) / −7.62 (−19.0%) / +1.38
+  (+3.3%) — direction INCONSISTENT across pairs; the window never held.
+  NEW-ERA absolute rates 32.55-43.70 t/s (k0-p3 42.32 = the old healthy class
+  42-44 — the affinity restructure is visibly effective; absolutes are
+  new-era, not comparable to old-era per the D12 era-boundary rule). Evidence:
+  `evidence/f1-knob-ab-r3/` (probes/arms/arm_index/progress; host
+  `~/arc-infer-fep2/knob-ab-r3/`).
+- **r3 dispatched** (post-F1, same window regime): pre-registered env
+  WAIT_MINUTES=45, ARM_TIMEOUT=300, MIRRORS=2, REPS=3, R3_TIGHT=1, OUT
+  `~/arc-infer-fep2/e2e-r3` — verdict-grade requires EVERY arm probe-post
+  ≤6.2s (zero MARGINAL); violator re-run max-2 with pre-registered
+  replacement; violations standing => NOT-VERDICT-GRADE-ARM-BAND rc=3.
+  Sibling-baseline-lane courtesy ps-check done pre-launch (no bench procs).
 - **ERA BOUNDARY note (user infra update, boundary pinned 2026-12-11
   ~01:25:14Z)**: the host REBOOTED at ~01:25:14Z with the user's KVM-host
   affinity restructure applied (3 of 4 host cores now pinned EXCLUSIVELY to

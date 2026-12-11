@@ -1,0 +1,7 @@
+[k1-p1] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         33.82 ± 2.00 |
+[k0-p1] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         35.07 ± 2.79 |
+[k1-p2] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         32.55 ± 4.01 |
+[k0-p2] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         40.17 ± 4.92 |
+[k1-p3] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         43.70 ± 0.25 |
+[k0-p3] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         42.32 ± 1.70 |
+[k1-p1-b2] | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         39.46 ± 6.24 |
