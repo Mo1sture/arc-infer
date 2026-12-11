@@ -1,5 +1,5 @@
---- ggml-sycl.cpp.orig	2026-12-11 00:07:27.311462651 -0800
-+++ ggml-sycl.cpp.new	2026-12-11 00:08:53.270972084 -0800
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
 @@ -162,6 +162,7 @@
  int g_ggml_sycl_get_mem_api = MEMORY_API_TYPE_LEVEL_ZERO;
  int g_ggml_sycl_enable_sparse_fa = 0;
