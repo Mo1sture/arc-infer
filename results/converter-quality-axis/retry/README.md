@@ -340,3 +340,33 @@ decides; both branches are pre-registered.
 - `evidence/` — census outputs, walk-event logs, final coverage ledger (added as produced)
 - `scripts/` — retry drivers (committed with the rules; host copies md5-verified at deploy)
 - upstream record: `results/converter-quality-axis/README.md` (merged; append-only at lane end)
+
+### Resume on the fallback toolchain (2026-12-11 19:44-19:48Z) — incident recovery executed
+
+- 19:40:08Z build-cpu complete (stockpin tree 0570c9701, GGML_SYCL=OFF — same
+  commit as the merged-run toolchain, build-config-only deviation; 4 targets).
+- D13(c) gates ALL PASS (19:44Z): merge-compat probe (banked at_42 loads in the
+  CPU build + `--chunk 53` semantics verified: "removing initial 53 chunks
+  (108544 tokens)" + model loads — qwen4 tokenizer present by tree identity);
+  quantize dry-run 880 ms with the real bank + t2fix type-file; perplexity
+  binary self-reports `build 12993, commit 0570c9701`.
+- 19:47:57Z state surgery (resume_surgery.py): s_leg 72→53 — windows 53-71 were
+  skipped by the 32s-cycle arg-parse crash loop (environment failure, never
+  processed; NOT legitimate skips); bank reloaded at at_42 (C1=84,992 = 50.0%);
+  stall guard armed. First surgery attempt aborted safely on an over-strict
+  assert (c_leg is not a state key — bank truth is c_leg_start + file); fixed
+  and re-run clean.
+- Housekeeping found during resume: the chain-launched tail instance (123205/7,
+  spawned ~12:44 by chain_t2r.sh itself) had SURVIVED the 18:57 pause kill (it
+  was not in the kill list built from a truncated ps view) — killed explicitly;
+  the T2R_BIN-env'd tail (427061/3) retained. Single tail confirmed.
+- 19:48:02Z LEG 31 launched: `--chunk 53 --in-file at_42`, child 427771 on
+  build-cpu/llama-imatrix, df=49G; model-load RSS ramp verified at +30 s.
+- Toolchain deviation stamp (D13): remainder of the chain (imatrix continuation,
+  quantize, split, gates, S5 both arms) runs on build-cpu; the banked 50.0%
+  partial is build-sycl output merged via the GGUF imatrix format (probe-
+  verified); S5 UD-control re-measurement on the same toolchain doubles as the
+  control-class validator (D13(b)).
+- Projection: 30 windows (w53..w82) × ~6.5 min + ~30% spin-skip rate ≈ 4.5-5 h
+  → completion ~00:30-01:30Z, inside the unamended D5c outer bound (02:44Z).
+  Bound-stop at 02:44Z would still land ~85%+ coverage (honest scoped verdict).
