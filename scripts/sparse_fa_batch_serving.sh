@@ -60,18 +60,24 @@ classify() {
     }'
 }
 
-# --- archgate co-tenant stamp (PLAN §5; stamped, NOT auto-voiding) ------------
+# --- co-tenant stamp (PLAN §5; stamped, NOT auto-voiding) ---------------------
+# archgate = chunker arch_gate harness family; sibling = the F1-retry lane
+# (fep2_knob_ab.sh) dispatched into this window per parent steering 2026-12-11
+# ~05:4xZ — ps-check before every arm, sibling_active stamped per arm, overlap
+# recorded not auto-voiding (the 6.2 bar + class stamps decide).
 archgate_stamp() { # $1=label -> appends to $2/stamps.log ; prints yes/no
-    local label="$1" outdir="$2" newest procs
+    local label="$1" outdir="$2" newest procs sib
     newest="$(ls -dt "$HOME"/.archgate/run.*/ 2>/dev/null | head -1)"
     procs="$(pgrep -af '[a]rch_gate|[r]emote_runner' 2>/dev/null | head -3)"
+    sib="$(pgrep -af '[k]nob_ab|[f]ep2' 2>/dev/null | head -3)"
     local active=no
     if [ -n "$newest" ]; then
         # a run dir modified within the last 10 minutes = genuine activity
         if [ -n "$(find "$newest" -maxdepth 0 -mmin -10 2>/dev/null)" ]; then active=yes; fi
     fi
     [ -n "$procs" ] && active=yes
-    echo "[$(date -u +%FT%TZ)] $label archgate_active=$active newest_run=${newest:-none} procs=${procs:-none}" \
+    local sibv=no; [ -n "$sib" ] && sibv=yes
+    echo "[$(date -u +%FT%TZ)] $label archgate_active=$active sibling_active=$sibv newest_run=${newest:-none} procs=${procs:-none} sib_procs=${sib:-none}" \
         >> "$outdir/stamps.log"
     echo "$active"
 }

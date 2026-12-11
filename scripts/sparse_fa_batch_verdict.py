@@ -128,24 +128,41 @@ def census_class(census_dir):
         fa = fnum(p.get("fa_lines")) or 0
         ratio = fnum(p.get("concurrency_ratio"))
         n = int(np)
+        # FIRING FRACTION (the dimension the coarse class missed): expected
+        # sparse invocations if EVERY decode step were T=1 and fired =
+        # n_slots * n_predict * n_qsa_layers (10). census runs n_predict=32.
+        # observed/expected = firing fraction. Bulk-inert => fraction << 1.
+        expected = n * 32 * 10
+        frac = (fa / expected) if expected else 0
         if not pos:
             v = "CONTROL-FAIL"
+        elif frac < 0.5 and ratio is not None and ratio > 0.7 * n:
+            # fires on a minority of steps WHILE walls overlap => the bulk of
+            # concurrent decode is T>1 batched (inert); only solo tail/jitter
+            # T=1 steps fire. This is H1-BULK-INERT, the structural finding.
+            v = "H1-BULK-INERT"
         elif fa == 0 and ratio is not None and ratio > 0.7 * n:
             v = "H1-INERT"
         elif fa > 0 and ratio is not None and ratio < 1.3:
             v = "H2-SERIALIZED"
-        elif fa > 0:
+        elif fa > 0 and frac >= 0.5:
             v = "H2-CONCURRENT"
+        elif fa > 0:
+            # fires but a minority of expected steps, walls overlap => same
+            # bulk-inert structural finding as H1-BULK-INERT (tail-firing form)
+            v = "H1-BULK-INERT"
         else:
             v = "INCONCLUSIVE"
-        results[f"np{np}"] = (v, fa, ratio)
+        results[f"np{np}"] = (v, fa, ratio, round(frac, 4))
     if not results:
         return "NO-N-SLOT-ARMS", {}
     # lane class = the most-concurrent firing outcome if any (conservative for W4:
     # H1 anywhere at production concurrency is the structural finding)
-    vals = [v for v, _, _ in results.values()]
+    vals = [v[0] for v in results.values()]
     if "CONTROL-FAIL" in vals:
         cls = "CONTROL-FAIL"
+    elif "H1-BULK-INERT" in vals:
+        cls = "H1-BULK-INERT"
     elif "H1-INERT" in vals:
         cls = "H1-INERT"
     elif "H2-CONCURRENT" in vals:
@@ -154,18 +171,27 @@ def census_class(census_dir):
         cls = "H2-SERIALIZED"
     else:
         cls = "INCONCLUSIVE"
-    return cls, {"control_fa_lines": fa_ctl, "per_np": results}
+    return cls, {"control_fa_lines": fa_ctl, "per_np": results,
+                 "note": "firing fraction = observed [FA-SPARSE] lines / (n_slots*n_predict*10); "
+                         "bulk-inert (frac<<1 while walls overlap) => concurrent decode is T>1 "
+                         "batched and the T==1-gated path is structurally inert for the bulk; "
+                         "tail-firing = solo T=1 steps after a slot releases"}
 
 
 def w4_gate(census_cls, perf_outcomes):
-    """PLAN §6 frozen table. perf_outcomes: list of (cell, verdict, detail)."""
+    """PLAN §6 frozen table (D4 amendment: H1-BULK-INERT = the measured tail-
+    firing form of H1 — same gate outcome, richer evidence: the path DOES fire
+    on solo T=1 tail steps but the bulk of concurrent decode is T>1 batched and
+    structurally inert, so the batch prize is still unreachable by the current
+    T==1-gated op contract)."""
     vg = [(c, d) for c, v, d in perf_outcomes if v in ("RESOLVABLE-WIN", "RESOLVABLE-LOSS", "NEUTRAL")]
-    if census_cls == "H1-INERT":
+    if census_cls in ("H1-INERT", "H1-BULK-INERT"):
         return ("RE-OPEN (revised scope): batch regime structurally unreachable "
                 "by the current T==1-gated op contract regardless of mask residual — "
-                "W4-class T>1-capable index-direct selection + gather is the only "
-                "route into the regime where the win was predicted (census = evidence; "
-                f"perf half: {len(vg)} verdict-grade cells)")
+                "concurrent decode is T>1 batched (inert for the bulk; only solo "
+                f"tail T=1 steps fire when census=H1-BULK-INERT); W4-class T>1-capable "
+                "index-direct selection + gather is the only route into the regime "
+                f"where the win was predicted (census = evidence; perf half: {len(vg)} verdict-grade cells)")
     if census_cls == "H2-SERIALIZED":
         if any(v == "RESOLVABLE-WIN" for _, v, _ in perf_outcomes):
             return "RE-OPEN: serialized regime still shows a resolvable win"
@@ -247,14 +273,16 @@ def make_fixture(fix_dir):
     rows.append(row("C1", "off_a2", 0, 2, [12.05, 12.15], 1.9, 5.5, 5.6))
     with open(os.path.join(fix_dir, "cell_index.csv"), "w") as f:
         f.write("\n".join(rows) + "\n")
-    # census fixture: H1-INERT shape (control fires; np2/np4 silent while concurrent)
+    # census fixture: H1-BULK-INERT shape = the REAL measured census (D4):
+    # control fires (310≈320); np2/np4 fire only on solo tail T=1 steps
+    # (40 lines = 4 steps × 10 layers) while walls overlap (ratio ≈ N)
     cdir = os.path.join(fix_dir, "census_fixture")
     os.makedirs(cdir, exist_ok=True)
     with open(os.path.join(cdir, "census_index.csv"), "w") as f:
         f.write("label,rc_load,rc_client,fa_lines,overflow,n_ctx_slot,concurrency_ratio,archgate,probes\n")
-        f.write("census_np1,0,0,320,0,8192,1.0,no/no,5.5/5.6\n")
-        f.write("census_np2,0,0,0,0,8192,1.95,no/no,5.6/5.7\n")
-        f.write("census_np4,0,0,0,0,8192,3.9,no/no,5.7/5.8\n")
+        f.write("census_np1,0,0,310,0,8192,1.0,no/no,5.5/5.6\n")
+        f.write("census_np2,0,0,40,0,8192,1.97,no/no,5.6/5.7\n")
+        f.write("census_np4,0,0,40,0,8192,3.91,no/no,5.7/5.8\n")
     with open(os.path.join(fix_dir, "window_class.txt"), "w") as f:
         f.write("window_class_trigger=QUIET\n")
     return cdir
@@ -285,9 +313,9 @@ def main():
         for line in txt.splitlines():
             if "census mechanism class" in line:
                 ccls = line.split(":")[1].strip().split()[0]
-        match = ccls == "H1-INERT"
+        match = ccls == "H1-BULK-INERT"
         ok = ok and match
-        print(f"  census: expected=H1-INERT got={ccls} {'OK' if match else 'MISMATCH'}")
+        print(f"  census: expected=H1-BULK-INERT got={ccls} {'OK' if match else 'MISMATCH'}")
         gate_ok = "RE-OPEN (revised scope)" in txt
         ok = ok and gate_ok
         print(f"  W4-gate: expected='RE-OPEN (revised scope)' got={'RE-OPEN (revised scope)' in txt} {'OK' if gate_ok else 'MISMATCH'}")
