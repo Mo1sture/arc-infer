@@ -287,5 +287,79 @@ Lane scripts: `scripts/w4_*.sh` / `scripts/w4_*.py` (this lane's ownership).
 
 ## Plain-English breakdown (default for every verdict — appended per stage)
 
-*Stage entries land below as each verdict commits (symptom/question, what was
-ruled out, what the numbers say, why it matters, what's next).*
+### WI-0 (census kill-switch) — plain English
+
+**The question.** Before building anything, the pre-registered gates demand
+three checks: does the "which cells to keep" selection actually run on
+batched steps (the design assumed yes, unverified at T>1); how big is the
+attention-KV-reading share of a batched step's cost (the prize W4 targets —
+if it's tiny, no kernel work can matter); and do the production graph's
+tensor shapes match the design's source-reading (if not, build against
+reality, not the doc).
+
+**What was ruled out.** Nothing — all three checks passed, and the kill-switch
+did NOT fire.
+
+**What the numbers say.** (1) The selection op fired 640-3360 times per census
+arm including on 2-token and 512-token shapes — it is live on batched steps.
+(2) The KV-reading share of a concurrent decode step grows exactly as the
+design predicted: 4.00% (2 streams x 8k) -> 6.50% (4 streams x 8k) -> 12.19%
+(2 streams x 32k) — the share crosses the pre-registered 6.25% "worth
+building" bar at the 4-stream-8k and 32k cells. The step budget's bulk is the
+SSM/hybrid state machinery (~56-62%) and the MoE experts (~27-32%) — the
+attention class is a minority lever even when it wins. (3) The production
+graph's concurrent-decode attention shape IS the design's predicted shape
+(queries split across streams, one token per stream) for the dominant class —
+with a new finding: a secondary "mixed batch" composition (2 tokens in one
+stream view) also occurs and stays dense (the design's T-gate keeps it out of
+scope — recorded, firing contract revised to "~100% of the dominant class").
+
+**Why it matters.** This is the gate that could have honestly ended the
+workstream ("the prize is too small"). It didn't: the measured ceiling prize
+(~5-10% at the 32k class, before overheads) is above the noise floor, and the
+implementation route (stream-gate relaxation) targets the production shape
+exactly. The census also re-stamped the serving lane's structural finding
+(6.25%/3.12% firing fractions) on the new binary — the record chain is intact.
+
+**What's next.** Build the W4 gather (already staged), then prove it fires and
+helps IN THE REAL GRAPH (the F-EP2 lesson: lab wins have inverted before —
+the in-graph check is mandatory, not optional).
+
+### WI-1 / WI-2(a) / WI-2(b) (implementation + firing + in-graph optime) — plain English
+
+**The question.** Does the new per-stream gather actually turn on in the
+batched regime (the structural win), and does the gathered path actually run
+FASTER inside the production graph — or is this another F-EP2 (the kernel
+that won +42-49% in the lab and LOST 6.3% in the graph)?
+
+**What was ruled out.** A wrong-shape build (the gate accepted the production
+shape; per-stream selection counts landed in the design's predicted band
+2048-2051 per stream; zero overflow; the ns=1 solo path stayed
+bit-identical). A binary-regression (the W4 build's dense path matches stock
+to +0.2%/+0.4%). An op-level F-EP2 inversion at 32k (the gathered path is
+64% FASTER than dense in-graph at 32k, machinery included).
+
+**What the numbers say.** The firing census: 150 multi-stream firings vs the
+old 40-line solo-tail-only pattern — the shortcut now runs on essentially
+every batched step (the structural win, census-verifiable regardless of
+throughput). The in-graph timing: at 32k the attention op drops 12.6 -> 4.5
+ms/step (-64% — the traffic saving beats the gather tax by 14x at that
+context); at 8k the gather tax EXCEEDS the saving (+22.6% at 2 streams — the
+marginal-cell loss the design predicted; ~neutral at 4 streams). These are
+op-level ceilings, not product numbers: attention is ~4-12% of the step
+budget, so an 8 ms/step saving at 32k is an ~8% ceiling — what survives to
+end-to-end throughput (host-side effects, sampling, the other 88-96%) is
+exactly the campaign's verdict-grade question.
+
+**Why it matters.** The F-EP2 fear was "the lab inverts in the graph" — at
+the op level, 32k does NOT invert (a first for this op class in this repo's
+history). The 8k loss is not a failure: it's the measured crossover, and it
+implies the ctx-conditional product answer the design pre-registered (ON for
+long context, OFF for short — a serving-profile knob flip, not a code fork).
+
+**What's next.** The E2E batch A/B campaign (probe-gated quiet-window
+discipline, verdict-grade or honest DEFER) decides the product number; then
+determinism (WI-3) and the adoption hold (WI-4: default stays OFF until a
+sustained verdict-grade positive).
+
+*Stage entries for WI-2(c)/WI-3/WI-4 land as each verdict commits.*
