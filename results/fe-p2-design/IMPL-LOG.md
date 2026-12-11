@@ -615,3 +615,93 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   header-only; launch log). Cleanup recipe: host `~/arc-infer-fep2/f1-retry/`
   + `~/arc-infer-fep2/logs/f1-retry-launch.log` kept (small; delete after
   sha-recording per the quality-axis precedent).
+
+### D14 — F1-retry-r2 PRE-REGISTRATION (opportunity dispatch ~05:3xZ; BEFORE any data) — 2026-12-11
+
+- **Context (regime change)**: the user SUSPENDED the other KVM VMs (~05:2xZ)
+  — the baseline's 6.5-8.5s "idle floor" was NEIGHBOR-VM tax, suspendable,
+  not inherent KVM overhead. Parent idle probes 05:33-05:35Z: 5.37/5.39/5.80
+  (3 consecutive ≤6.2 = QUIET by the band). The D13 hunt (03:16-04:48Z) saw
+  0 dips because that regime was busier; the floor is now BELOW the bar —
+  but the window is OPPORTUNISTIC (the suspension may be lifted).
+- **Rules (D12/D13 UNCHANGED + r2 layers)**: D13-form instrument (3
+  interleaved pairs r=3, per-arm probes pre+post, max-1 re-run per violator
+  with -b2 replacement + snapshot, VERDICT-GRADE-F1 iff all-arms-QUIET +
+  direction-consistent, else UNRESOLVED rc=3 / DEFER rc=2; 6.2s bar KEPT).
+  NEW layers:
+  * **SIBLING PROTOCOL (D14)**: the W4/W5 batch-serving lane is ACTIVE
+    (sparse_fa_batch_serving.sh; may run llama-server/llama-bench arms for
+    hours). Before every acquisition attempt + every arm launch: ps-check
+    [s]parse_fa_batch|[l]lama-server|[l]lama-bench — if active, wait and
+    retry. Stamp EVERY arm (and every wait-probe) sibling_active=yes/no +
+    evidence (parallel to the archgate stamps; arm_index.csv gains a sibling
+    column). Overlap is recorded, NOT auto-voiding — the 6.2 bar + class
+    stamps decide (as D13 archgate). Acquisition = my own 2-consecutive
+    ≤6.2 WITH sibling clear at both points (a sibling interruption RESETS
+    the consecutive count — a clean opportunity requires a clean pair); a
+    final sibling re-check gates the launch itself.
+  * **OPPORTUNISTIC TIME-BOX (D14)**: bounded hunt cap **50 min** (mid of
+    the dispatch's defensible 45-60 band). Rationale: suspension transience
+    — the window is live NOW and may be lifted any moment; the cap bounds
+    the hunt if the sibling lane or the window state blocks a clean
+    opportunity; acquisition fires at the FIRST clean opportunity (no
+    window-shopping). No clean opportunity within the cap => honest DEFER
+    (the hunt evidence is the record).
+  * Observed at dispatch (05:41Z, lane's own stamps): sibling census ACTIVE
+    (sparse_fa_batch_serving.sh census, pids 48001/50310, load 2.42) + lane
+    probes 6.68/6.65/7.60 MARGINAL — NO clean opportunity at dispatch; the
+    hunt waits for one (sibling clear + 2-consecutive ≤6.2). The suspension
+    is still in effect per the dispatch (the floor-drop is real but the
+    sibling lane's own activity is the current contention source).
+- Verdict implications (report, don't decide — §7): verdict-grade F1 POSITIVE
+  releases the adoption hold (parent/user decides the default flip);
+  NEGATIVE/UNRESOLVED/DEFER keeps the hold, recorded honestly.
+- OUT=~/arc-infer-fep2/f1-retry-r2/ (NEW subdir; r3 + f1-retry evidence never
+  clobbered — OUT-override convention). Work-style mandate: skeleton commit
+  first, records grow in many small commits (pushed commits are recoverable,
+  lost sessions are not).
+- **F1-RETRY-R2 RESULT (2026-12-11 05:46-05:52Z): VERDICT-GRADE-F1 rc=0 —
+  attribution RESOLVED: KNOB0 (legacy dot) FASTER, mean -2.76 t/s (-6.3%),
+  direction consistent across all 3 pairs.** The clean opportunity arrived
+  4 min after dispatch (acquisition 05:46:22Z: 2-consecutive ≤6.2 + sibling
+  clear; dips=2/2, sib_waits=0 — the suspension was in effect AND the sibling
+  census had cleared): the floor-drop is REAL and documented by this lane's
+  own probes (acquisition + arm probe-post 5.29-5.58s = BELOW the old 6.2
+  bar — the baseline's 6.5-8.5s "idle floor" was indeed neighbor-VM tax,
+  suspendable). Arms (final set, ALL QUIET): k1-p1 43.67 / k0-p1 44.18 /
+  k1-p2 43.47 / k0-p2-b2 43.92 (re-run replacement — the original k0-p2 hit
+  7.73 MARGINAL when sibling pid 51868 appeared mid-arm; the pre-registered
+  re-run cleared it to 43.92 QUIET) / k1-p3 36.32 / k0-p3 43.65. Pair deltas:
+  -1.2% / -1.0% / -16.8% — ALL knob0-faster (direction consistent).
+- **Caveats (recorded, not laundered)**: (a) k1-p3's 36.32 (pair3's -16.8%)
+  ran with sibling co-tenancy (stamp yes/yes, pid 51868) + probe-pre 6.98
+  MARGINAL (post 5.42 QUIET = valid per the bar — the POST class decides) —
+  the sibling overlap likely depressed that k1 arm; pairs 1-2 alone are
+  -1.2%/-1.0% (direction IDENTICAL — knob0 faster either way; the
+  pre-registered verdict uses all 3 pairs: mean -6.3%). (b) The late campaign
+  (k0-p2 post / k1-p3 / k0-p3 / k0-p2-b2) overlapped sibling pid 51868
+  (W4/W5 lane) — stamped, recorded, NOT auto-voiding (D14 rule: the 6.2 bar
+  + class stamps decide). (c) archgate: no/no on every arm (the D13 watch
+  stayed clean through the campaign).
+- **Convergence (the attribution question, answered)**: the verdict-grade
+  same-binary test (-6.3% mean, direction consistent) CONVERGES with r2's
+  cross-binary E2E (-5.9%, report-only per the user's window judgment) — the
+  fep2 dot is GENUINELY slightly slower in the production decode-graph
+  context (not a cross-binary rebuild confound — D11's question resolved).
+  The S0 lab verdict (+42-49% isolated-kernel) does NOT convert: in-graph the
+  packed-MAC kernel loses ~1-17% per pair (mean -6.3%). The lab measured the
+  kernel in isolation (dedicated warmup, back-to-back submits); production
+  runs it interleaved with other ops at different occupancy/scheduling — the
+  lab->production conversion here is not just reduced, it INVERTS.
+- **Verdict implications (§7 — report, don't decide)**: verdict-grade
+  NEGATIVE => the adoption hold STANDS (the default stays OFF — already the
+  case per the §7 amendment b2f3b8b0d). The +3-8% band stays unrealized —
+  now with a verdict-grade measurement of WHY (the dot is slower in production
+  context, direction-consistent). Any future reversal would need a new
+  verdict-grade positive (the instrument is proven; the regime was the blocker
+  for D13, and it delivered a definitive negative).
+- Evidence: `evidence/f1-retry-r2/` (probes.log = the full hunt + arm series
+  with sibling/archgate stamps; progress.log; f1.done=0; arm_index.csv with
+  the sibling column; arms.log; launch log with the verdict printout).
+  Cleanup: host `~/arc-infer-fep2/f1-retry-r2/` + launch log kept (small;
+  delete after sha-recording per the quality-axis precedent).

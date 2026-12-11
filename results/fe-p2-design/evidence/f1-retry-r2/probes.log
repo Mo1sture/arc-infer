@@ -1,0 +1,9 @@
+[2026-12-11T05:45:16Z] wait-probe 5.35s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-11T05:46:22Z] wait-probe 5.42s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-11T05:46:27Z] ARM k1-p1 (knob=1) probe-pre=5.34s class=QUIET sibling=no archgate=no
+[2026-12-11T05:47:10Z] ARM k0-p1 (knob=0) probe-pre=5.35s class=QUIET sibling=no archgate=no
+[2026-12-11T05:47:55Z] ARM k1-p2 (knob=1) probe-pre=5.58s class=QUIET sibling=no archgate=no
+[2026-12-11T05:48:41Z] ARM k0-p2 (knob=0) probe-pre=5.71s class=QUIET sibling=no archgate=no
+[2026-12-11T05:49:41Z] ARM k1-p3 (knob=1) probe-pre=6.98s class=MARGINAL sibling=yes(51868_bash_-c_cd) archgate=no
+[2026-12-11T05:50:37Z] ARM k0-p3 (knob=0) probe-pre=5.52s class=QUIET sibling=yes(51868_bash_-c_cd) archgate=no
+[2026-12-11T05:51:23Z] ARM k0-p2-b2 (knob=0) probe-pre=5.69s class=QUIET sibling=yes(51868_bash_-c_cd) archgate=no

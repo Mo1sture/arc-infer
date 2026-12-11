@@ -1,0 +1,14 @@
+F1-retry-r2 knob-ab start 2026-12-11T05:45:11Z binary=~/llama.cpp_mainline/build-sycl/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf rules=D12+D13+D14 (pre-registered): sibling-gated DIP-HUNT acquisition 2x<=6.2s + sibling-clear-at-both-points, cap 50min (suspension transience), 3 interleaved pairs r=3, re-run max-1 PER VIOLATOR, verdict = all-arms-QUIET + direction-consistent, sibling+archgate stamped per arm and per wait-probe
+[2026-12-11T05:46:22Z] CLEAN OPPORTUNITY acquired (2-consecutive <=6.2s + sibling clear; dips=2/2) — launching F1-retry-r2
+dip-hunt: probes=2 dips=2 sib_waits=0 acquired 2026-12-11T05:46:22Z
+[2026-12-11T05:47:05Z] ARM k1-p1 done probe-post=5.30s class=QUIET tg=43.67 sibling=no/no archgate=no/no
+[2026-12-11T05:47:49Z] ARM k0-p1 done probe-post=5.44s class=QUIET tg=44.18 sibling=no/no archgate=no/no
+[2026-12-11T05:48:35Z] ARM k1-p2 done probe-post=5.43s class=QUIET tg=43.47 sibling=no/no archgate=no/no
+[2026-12-11T05:49:34Z] ARM k0-p2 done probe-post=7.73s class=MARGINAL tg=29.83 sibling=no/yes(51868_bash_-c_cd) archgate=no/no
+[2026-12-11T05:50:31Z] ARM k1-p3 done probe-post=5.42s class=QUIET tg=36.32 sibling=yes(51868_bash_-c_cd)/yes(51868_bash_-c_cd) archgate=no/no
+[2026-12-11T05:51:17Z] ARM k0-p3 done probe-post=5.29s class=QUIET tg=43.65 sibling=yes(51868_bash_-c_cd)/yes(51868_bash_-c_cd) archgate=no/no
+[2026-12-11T05:51:17Z] ARM-BAND violation: k0-p2 — re-running ONCE (knob=0, label k0-p2-b2; pre-registered replacement, D13 per-violator budget)
+[2026-12-11T05:52:03Z] ARM k0-p2-b2 done probe-post=5.49s class=QUIET tg=43.92 sibling=yes(51868_bash_-c_cd)/yes(51868_bash_-c_cd) archgate=no/no
+F1-retry-r2 verdict rc=0 at 2026-12-11T05:52:03Z

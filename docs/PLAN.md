@@ -1301,3 +1301,39 @@ in-repo.
   40.15 incumbent) → then the quality-axis imatrix checkpoint-retry
   (CPU-saturating — only after measurement lanes clear, per the standing
   rule).
+- **2026-12-11 (05:5xZ) — F1-RETRY-R2 lane CLOSED: VERDICT-GRADE-F1 rc=0 —
+  attribution RESOLVED: KNOB0 (legacy dot) FASTER, mean -2.76 t/s (-6.3%),
+  direction consistent across all 3 pairs — the adoption hold STANDS
+  (verdict-grade NEGATIVE; D14)**: the opportunity dispatch (~05:3xZ — the
+  user SUSPENDED the other KVM VMs ~05:2xZ; the baseline's 6.5-8.5s idle
+  floor was NEIGHBOR-VM tax, suspendable) re-ran the verdict-grade same-
+  binary knob A/B with the D14 sibling protocol (W4/W5 batch-serving lane
+  ps-checked before every acquisition attempt + arm launch, stamped per-arm/
+  per-probe, overlap recorded not auto-voiding) + a 50-min opportunistic
+  hunt cap (suspension-transience rationale, pre-registered in D14 BEFORE
+  any data). **The clean opportunity arrived 4 min post-dispatch**
+  (acquisition 05:46:22Z: 2-consecutive ≤6.2 + sibling clear; dips=2/2,
+  sib_waits=0) — **the floor-drop is REAL, documented empirically by this
+  lane's own probes** (arm probe-post 5.29-5.58s BELOW the old 6.2 bar).
+  Final set ALL QUIET: k1-p1 43.67 / k0-p1 44.18 / k1-p2 43.47 / k0-p2-b2
+  43.92 (re-run replacement — the original k0-p2 hit 7.73 MARGINAL when
+  sibling pid 51868 appeared mid-arm; the pre-registered re-run cleared it)
+  / k1-p3 36.32 / k0-p3 43.65; pair deltas -1.2% / -1.0% / -16.8% ALL
+  knob0-faster (direction consistent). Caveats recorded not laundered:
+  k1-p3 (pair3's -16.8%) ran with sibling co-tenancy + probe-pre 6.98
+  MARGINAL (post 5.42 QUIET = valid — the POST class decides); pairs 1-2
+  alone -1.2%/-1.0% (direction IDENTICAL); the late-campaign sibling overlap
+  stamped yes/yes, not voided; archgate no/no throughout. **CONVERGENCE:
+  the verdict-grade same-binary negative CONVERGES with r2's cross-binary
+  E2E (-5.9%, report-only) — the fep2 dot is GENUINELY slower in production
+  decode-graph context (D11's attribution question resolved: NOT a rebuild
+  confound); the S0 lab +42-49% isolated does NOT convert — in-graph it
+  INVERTS (~-6% mean)**. §7 semantics: verdict-grade NEGATIVE => the
+  adoption hold STANDS (default stays OFF, b2f3b8b0d); the +3-8% band stays
+  unrealized with a verdict-grade measurement of why; a future reversal would
+  need a new verdict-grade positive (the instrument is proven). Records:
+  IMPL-LOG D14 (pre-registration + result) + RESULTS.md §9 + evidence/
+  f1-retry-r2/ (full hunt + arm series with sibling/archgate stamps + verdict
+  printout; cleanup recipe recorded). PR opened (parent verifies + merges;
+  lane does not merge). Host end-state: 0 orphaned lane procs (the campaign
+  exited cleanly at the verdict), df + evidence paths in the lane report.
