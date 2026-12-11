@@ -309,6 +309,26 @@ decides; both branches are pre-registered.
   auto-void, no yield — this lane holds the CPU per its brief); crash-recurrence
   contingency documented (env-isolation via orchestrator restart, or outer-bound
   arbitration) — NOT exercised.
+- **HOST INCIDENT — GPU wedge → D-state recovery hangs → LANE PAUSED at the
+  50.0% bank (18:45-19:07Z)**: FULL record `evidence/incident-gpu-wedge-20261211.md`.
+  Summary: the r5 sibling lane's GPU activity + this lane's leg-9 crash chain-wedged
+  the xe device (~18:49 dmesg: job timeout → "declared wedged") → all platform
+  enumerations fail → the -ngl arg handler kills every new child at parse time →
+  a 32s/cycle CRASH LOOP (legs 11-29) that skipped 19 windows (w53-71, loop
+  artifacts) before the 18:57:57 explicit-PID pause (0 procs confirmed). The
+  recorded unbind/bind recovery: unbind applied (device detached) but its
+  teardown HUNG in D-state behind the r5 server's own D-state dma_fence_wait
+  (one deadlock chain; the bind attempt hung too — 4 D-state procs). GPU-free
+  execution probes ALL fail (SYCL init throws without a healthy/absent-clean L0
+  state — the -ngl-0 lane was never actually GPU-free on this binary family).
+  llama-quantize WORKS (pure-CPU path) → the fallback finalize path is viable.
+  Bank: 84,992 tokens (50.0%, 42 windows) quantize-ready; full-q8 intact;
+  state.json s_leg=72 (loop artifacts — reset to 53 on resume). Decision
+  framework pre-committed in the evidence file: recovery watch (~10-min polls) →
+  on recovery: resume with s_leg reset + a stall-based crash-loop guard patch;
+  decision point ~01:00Z → Fallback-B' (quantize-at-50% + alt-tree CPU S5, all
+  deviations stamped) or Fallback-C (honest blocked record, verdict stays OPEN).
+  Escalation: host power cycle is the user-level unlock if still wedged at lane end.
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
