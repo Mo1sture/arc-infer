@@ -1429,3 +1429,46 @@ in-repo.
   Host end-state: no orphaned lane procs (clean exits verified), df 108G free
   (unchanged), cleanup recipe recorded (host tree + wrapper logs deletable
   after sha-recording — the committed copy IS the record).
+- **2026-12-11 (07:0xZ) — §7 ADOPTION DECISION: HOLD STANDS — F-EP2
+  CLOSED as ~NEUTRAL in E2E context (both verdict-grade instruments are
+  each single-arm-carried; discounting each carrier converges to ~neutral)**:
+  two verdict-grade measurements now on record pointing OPPOSITE ways —
+  E2E r4 (product contrast: pre-patch lib vs patched+knob-ON, cross-binary
+  A-B-A; PR #78/49b0ffc) = **+4.0% tg128 POSITIVE** (ctrl_mean 42.08,
+  treat_mean 43.75, drift 7.98%≤10, all-arms-QUIET 5.33-5.97, w0 anchor
+  44.12 top-healthy-class, tok/J 2.13 vs 2.07) vs F1-r2 (attribution
+  contrast: knob-ON vs knob-OFF in the SAME patched tree, same-binary; PR
+  #76/f4aa83f) = **−6.3% (−2.76 t/s) NEGATIVE**, direction 3/3 (−1.2/−1.0/
+  −16.8), all-arms-QUIET. **Sensitivity (the crux)**: each verdict is
+  carried by ONE arm, and discounting each carrier converges BOTH to
+  ~neutral — r4's +4.0% drops to **+1.5%** without ctrl-1 (40.01, a valid
+  but low control arm, clean stamps, within gate); F1's −6.3% drops to
+  **~−1.1%** without pair-3 (k1-p3 36.32, sibling co-tenancy yes/yes +
+  6.98 pre-probe, post 5.42 valid). Neither arm is surgery-able (both
+  valid under the pre-registered rules — the r1 lesson forbids post-hoc
+  arm-dropping), so both verdicts STAND; but the honest reading is
+  **F-EP2 is ~neutral (−1%…+1.5%) in E2E context**, with ±4-6% swings
+  riding on which single arm carries each instrument. Cross-binary sign
+  history (r2 −5.9 report-only / r3 +6.5 not-verdict / r4 +4.0) is
+  noise-floor class. **Literal-vs-substantive §7 tension**: §7's release
+  trigger is "a verdict-grade F1/E2E positive" and r4 IS literally one —
+  but §7's INTENT was "don't flip on fragile/mixed evidence", and that is
+  precisely what exists (a positive product instrument contradicted by a
+  negative attribution instrument, both single-arm-carried). **Recommendation
+  (recorded as the recommended path; user ratifies/overrides)**: default
+  stays **OFF** (hold stands); the F-EP2 workstream CLOSES as ~neutral —
+  the S0 lab +42-49% genuinely did not convert (to ~0, not a robust
+  negative: the dot's arithmetic is ~neutral in-graph, so any real r4 gain
+  rides patch-integration effects — MTP-DV sync + adapters — not the
+  kernel's runtime, and those are not robustly measured either). The opt-in
+  knob (GGML_SYCL_FEP2) stays for experimentation. The exit anchor
+  (≥2× incumbent ≈85 t/s) is unaffected — F-EP2's design band was +3-8%
+  and now measures ~neutral, so it never reached the bar. **What would
+  change the call**: (a) a verdict-grade r4 re-run with MORE control
+  replicates showing a robust ≥+3% positive (resolves the ctrl-1
+  sensitivity), or (b) a same-binary E2E-protocol knob A/B (F1 in the
+  product harness, not the bench harness) confirming the dot is
+  neutral-to-positive there. Neither is queued — the workstream is closed
+  unless the user re-opens. **Ratification**: recorded per the autonomous
+  continuation directive (recommended path + rationale in repo); override
+  = flip the default ON (1-line amend at b2f3b8b0d + rebuild).
