@@ -254,6 +254,16 @@ decides; both branches are pre-registered.
   amendment v2 compresses kill latency to ~10-15 min/spin: decisive in-poll
   30 s×2 signature + no-progress ≥8 min replaces the 2-poll wait — see the
   evidence file §Design findings, incl. the inert-D5e-cap documentation).
+- **SPIN-SKIP #3 — corpus window 24 (15:16:55Z), leg 3 → leg 4**: FIRST kill
+  under amendment v2 (decisive in-poll signature → kill within poll). Evidence:
+  `evidence/spin-skip-window24.md`. Signature observed 15:06 (ineligible:
+  no-progress 4.5 < 8 min) + 15:15 (eligible: 14.9 min) → kill 15:16:34 →
+  D5e: `crash-relaunch 1/2 from at_20 (C1=39936, k=5) → LEG 4 --chunk 25`
+  (verified: 51200-tokens-removed / 58-chunk geometry). Window 24 = full skip.
+  Coverage projection 158,720 = **93.37%**. This-run skip tally 3/10 = 30% —
+  ETA at that rate ~01:30Z (inside the 02:44Z outer bound BECAUSE of v2's
+  ~15-min/skip latency vs v1's ~30-40). Signature specificity 3/3 spins vs
+  0 healthy-poll occurrences (workers ≥14% active in every healthy sample).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
