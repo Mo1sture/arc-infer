@@ -1042,3 +1042,19 @@ in-repo.
   heartbeat re-armed. Host verified idle at resume (21:16Z: load 0.07, no
   llama/bench processes, df 109G free, no open PRs, 0 stranded branches —
   all local branches 0-unique vs master).
+- **2026-12-11 (00:3xZ) — SUBAGENT CAP raised 1 -> 2 (user directive);
+  MTP-posture memo dispatched as lane 2**: user raised the concurrency cap
+  from one to two children. Lane 2 = MTP serving-posture data memo
+  (confirmatory — posture user-ratified in the 16:1xZ interview): host-free
+  doc lane (RPi-local only; all source data are merged records:
+  campaign-allover legB1/B2, kernel-mtpdv −4.4% prior, SERVING.md §6.1),
+  branch docs/mtp-posture-memo, worktree ~/arc-infer-wt/mtp-memo,
+  owns ONLY results/mtp-posture-memo/** and does NOT append PLAN.md (parent
+  appends the decision entry at merge — avoids EOF collision with the F-EP2
+  lane's S2 entry). F-EP2-impl keeps sole host-GPU ownership (at dispatch of
+  this entry: S2 E2E r2 probe-gated wait after r1 VOIDED-honestly by its own
+  R5 drift gate — window degraded mid-campaign, drift 24.8% > 10%). Remaining
+  queue GPU lanes (W4/W5 sparse-FA impl) stay serialized behind F-EP2-impl
+  landing. Heartbeat sleepers stopped per user directive (~23:35Z) —
+  completion-message-driven only; watchdog cron remains armed as the
+  session-death backstop.
