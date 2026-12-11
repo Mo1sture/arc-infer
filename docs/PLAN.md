@@ -1586,3 +1586,37 @@ in-repo.
   prize may not survive the graph either") is a successful outcome — the
   pre-registered gates close it honestly at any stage. Record:
   results/sparse-fa-w4-design/ (README design of record §1-§8 + IMPL-LOG D0+).
+- **2026-12-11 (08:0xZ) — W4-IMPL lane DISPATCHED: T>1-capable (multi-stream)
+  sparse-FA selection+gather IMPLEMENTATION — pre-registered backstop fired
+  autonomously (watchdog ~07:57Z)** — dispatched by the external watchdog under the
+  PRE-REGISTERED recommended-path backstop: the imatrix-vs-W4-impl sequencing
+  decision was presented to the user ~07:1xZ as 'yours — not auto-fired' with a
+  recorded lean = W4-impl ('speed forward path'; 'hold quiet for W4-impl'); the
+  parent session went quiet (no commits/skill edits since 07:19Z), all prior lane
+  children completed and aged out, the board was idle. AUTONOMOUS CONTINUATION MODE
+  directs proceeding with the RECOMMENDED path at decision points, recording decision
+  + rationale in the repo, with user ratification or override at the morning brief
+  (~13:50Z job; brief doc results/morning-brief-<date>.md). **DECISION: the W4-impl
+  lane PROCEEDS on the recommended path** — worktree
+  ~/arc-infer-wt/sparse-fa-w4-impl, branch `sparse-fa/w4-impl`, base
+  a45c14d (= master, the #81 merge). **imatrix stays QUEUED BEHIND this lane** —
+  it is CPU-saturating and would consume the secured quiet window that this lane's
+  WI-2(c) E2E phase must probe-poll (the window may or may not still hold — last
+  genuine acquisition 06:43Z, probes 5.27-5.97s; probe-gate everything, never
+  assume). Route of record: results/sparse-fa-w4-design/ (PR #81) — Strategy A =
+  reuse the W2 TOP_K_MASK selection AS-IS (already per-token/per-stream-capable,
+  bit-exact 74/74 incl T=4) + extend fattn-sparse.cpp's gather PER-STREAM (the
+  stream gate :218-220 is the co-blocker in the kv_unified=false concurrent regime;
+  the T-gate :214 stays — prefill/MTP-verify stay dense) + re-dispatch the
+  UNCHANGED VEC single-query kernel on the gathered shape (no new op, no graph
+  change, no new FA kernel). Pre-registered gates WI-0..WI-4 execute IN ORDER, each
+  stage's verdict committed before the next: WI-0 census kill-switch FIRST (T>1
+  op-budget split; closes bounded-small below bar) / WI-1 lab microbench (ceiling
+  only — the F-EP2 inversion caution) / WI-2 MANDATORY graph-context validation
+  (firing census + in-graph optime + E2E batch A/B verdict-grade — a verdict-grade
+  negative CLOSES the workstream honestly) / WI-3 determinism (tokens_sha on-vs-on
+  identity; on-vs-off match-rate gate w/ the W1 §3.5 near-tie caveat) / WI-4 adoption
+  hold (default OFF; merge-before-adoption). Conversion band of record: 0% (8k-class)
+  to low-single-digit % (32k-class, conditional); W4 is ORTHOGONAL to the short-ctx
+  exit anchor and stacks on the batch-capacity +8.6% finding. Record:
+  results/sparse-fa-w4-impl/ (README stamped record + IMPL-LOG lane journal).
