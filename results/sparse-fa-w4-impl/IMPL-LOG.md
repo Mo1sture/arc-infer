@@ -106,3 +106,35 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   no-op — stamped). Next on build completion: WI-0 census (phases A+B) =>
   WI-0 verdict commit => w4_deploy (W4 build) => WI-1/WI-2 session =>
   WI-2c campaign (probe-gated) => WI-3 => record + PR.
+
+## D2 — 2026-12-11T08:4xZ build done + setvars trap caught live + WI-0 census launched
+
+- **build-optime COMPLETE rc=0** (08:03:46Z → 08:39:10Z, 35 min; build 13003
+  commit b2f3b8b0d + optime patch; server sha f7eff6453b2556c2). Census runs
+  on THESE binaries (build-sycl's are stale vs b2f3b8b0d — D1 finding).
+- **Window status probe (08:43Z)**: 5.31s = QUIET — the secured quiet window
+  STILL HOLDS (neighbor-VM suspension intact). The 08:14Z readings (11.1/11.6s
+  DEGRADED) were inflated by the lane's OWN 3-job icpx build — the
+  attribute-sustained-host-load discipline paid off (the degraded reading was
+  expected under my own CPU-heavy job; patience + evidence-logging, not
+  steering). The window may close at any time — the WI-2c campaign is
+  probe-gated and will acquire whatever genuine window exists, or DEFER rc=3.
+- **setvars trap (discovered live, fixed, all four host scripts)**: launching
+  the WI-0 census produced `BIN_DIR=bin64` in the start log — oneAPI
+  `setvars.sh` EXPORTS `BIN_DIR=bin64` and CLOBBERS the variable AFTER the
+  top-of-script `${BIN_DIR:-default}` read (the server path would have
+  failed at runtime: `bin64/llama-server` relative). Two contaminated
+  launches happened (first instance logged the clobbered value; a second
+  briefly collided on the same OUT dir — killed by explicit PID, OUT
+  discipline honored). Fix: capture-before (`W4_BIN_OVERRIDE="${BIN_DIR:-}"`
+  pre-setvars) + reassign-after (`BIN_DIR="${W4_BIN_OVERRIDE:-default}"`
+  post-setvars) in w4_w0_census.sh / w4_w2_campaign.sh / w4_w3_det.sh /
+  w4_w12_session.sh; the BIN/BIN_W4/BIN_OPT names are safety-captured too
+  (setvars clobber set not fully enumerated — treat oneAPI setvars as
+  polluting conventional var names). Same class as the set -u trap: an
+  environment hazard that silently falls through to wrong values.
+- **WI-0 census LAUNCHED clean** (08:45:50Z, OUT=~/arc-infer-w4/w0-census3,
+  start log shows the resolved BIN_DIR ✓): phase A (SCHED_DEBUG=2 graph census
+  np1/2/4 @8k) + phase B (optime op-budget split np2/4 × 8k/32k), serialized
+  ~25-35 min expected. The contaminated OUT dirs (w0-census, w0-census2) are
+  left as host-side debris (not evidence; the record cites w0-census3 only).
