@@ -181,3 +181,45 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   campaign hunter (probe-gated; the window was QUIET through the census and
   read 6.26s MARGINAL at 08:58 — degrading or stochastic dip; the hunter
   acquires whatever genuine window exists or DEFERs rc=3) => WI-3 => PR.
+
+## D4 — 2026-12-11T09:1xZ W4 deploy done + smoke incident (bench-call artifact, gate CORRECT) + session launched
+
+- **w4_deploy COMPLETE** (09:02-09:06Z): baseline sha guard passed (tree
+  fattn-sparse.cpp = b01c6a0fba8424ab = the .orig baseline), knob patch
+  applied (first attempt caught a diff-header issue — the orig/new filenames
+  made git apply target a nonexistent path; regenerated with a/ b/ labels,
+  zero waste), fattn-sparse.cpp replaced (sha 4b01cea1a31ec646), dual rebuild
+  rc=0. Tree now carries BOTH patches (optime env-guarded no-op + W4) — the
+  W4 build (build-sycl) and the W4+optime build (build-optime) share the tree;
+  stamped in every stack.
+- **Smoke incident (annotate-never-rewrite)**: the deploy's ns=1 smoke
+  (`llama-bench -p 0 -n 8` then `-p 8064 -n 4`) recorded SMOKE-FAIL (0
+  [FA-SPARSE] lines) — DIAGNOSIS: an invocation artifact, NOT a regression.
+  Evidence: (1) the STOCK build-optime binary (the same code the census ran,
+  which fired 150 lines server-side at 08:46Z) ALSO reads 0 lines on the
+  bench invocation — W4 is behaviorally neutral there; (2) the bench's
+  context sizing lands below the 5120-cell engagement floor => the gate
+  CORRECTLY rejects (n_kv_max=n_sel hint => n_kv_g=2560 => 2×2560=5120 floor;
+  a 2048-class KV dimension fails it by design); (3) `-c` is not a llama-bench
+  flag on this tree (rc=1 usage dump) — the bench context auto-sizes;
+  (4) the W4 build reads the new knob (GGML_SYCL_SPARSE_FA_T: 0 logged) and
+  both libs carry the W4 strings (verified: GGML_SYCL_SPARSE_FA_T + FA-SPARSE
+  present in both libggml-sycl.so builds). The PROPER ns=1 firing check is
+  server-based (the census pattern) = the session's phase-1 arm (WI-2a firing
+  census), which is the first-decode verification protocol's instrument.
+  The bench-vs-server firing difference is recorded as a method note (the
+  serving lane's SPARSE_FA cells were always server-based — consistent).
+- **WI-1/WI-2 session LAUNCHED** (09:10:37Z, OUT=~/arc-infer-w4/w12-session,
+  CELLS="np2_8k np4_8k np2_32k" — np4_32k skipped: the serialized instrument
+  degraded at 4×32k in WI-0; the E2E campaign covers it at production scale):
+  phase 1 = WI-2(a) firing census (np2@8k server, SPARSE_FA=1 T=1 DEBUG=1 —
+  expect [FA-SPARSE] ns=2 lines on concurrent steps + ns=1 solo-tail lines +
+  per-stream finite [~2048,2051] no-overflow); phase 2 = W4 optime arms per
+  cell (WI-1 ceiling + WI-2b in-graph inversion check vs the WI-0 dense
+  baselines 3.545/6.631/12.558 ms/step) + dense xcheck arms on the 8k cells
+  (the W4 build's SPARSE_FA=0 path vs the WI-0 stock baseline — binary
+  equivalence spot-check).
+- **Window trend (stamped for the campaign decision)**: probes 5.31 (08:43)
+  -> 6.26 (08:58) -> 7.06/7.42 (09:07) — DEGRADING (MARGINAL band). The
+  hunter will acquire QUIET only if the window recovers; else STABLE
+  report-only at deadline or DEFER rc=3 (all pre-registered, all valid).
