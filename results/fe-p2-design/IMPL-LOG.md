@@ -575,3 +575,35 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   NEGATIVE/UNRESOLVED/DEFER keeps the hold (recorded honestly either way).
 - Evidence conventions: D12 (host tree kept; committed evidence copy;
   cleanup recipe recorded).
+- **F1-RETRY RESULT (2026-12-11 03:16-04:48Z): DEFERRED rc=2 — honest
+  pre-registered close; the adoption hold STANDS (§7)**. The 90-min
+  dip-hunting horizon was consumed in full: **81 wait-probes, 0 dips** (no
+  reading ≤6.2s — floor 7.06-8.53s, the bounded new-era idle band the
+  baseline lane characterized; the host was in a no-dip state throughout the
+  hunt). DEFER stamped 04:48:27Z per D13: "no sustaining dip within the
+  90min horizon; probes=81 dips=0". NO arms ran (acquisition never fired —
+  arm_index.csv is header-only, by design). Contrast: the baseline lane saw
+  3 dips in 23 wait-probes (its window) — dips are stochastic; this hunt
+  landed in a no-dip regime. Deadline met exactly as pre-registered (no
+  window-shopping: one campaign, bounded horizon, honest DEFER).
+- **archgate genuine re-emergence (the correction's "would be real" case
+  FIRED)**: the D13 watcher stamped **2 genuine post-reboot run dirs** —
+  run.3801355 (contents dated tonight 03:45-03:46Z: bash/curl/git.prot +
+  dump.rdb; detected fresh 03:51-03:52Z; the gate job finished before the
+  03:52Z forensics check) and run.3823372 (fresh 04:10-04:11Z) — the FIRST
+  genuine archgate activity post-reboot (the 03:19Z correction's misflag was
+  about run.1005720 = Dec 8; these are current-boot pid-class dirs,
+  tonight-dated). Stamp transitions visible in probes.log (no ->
+  yes(fresh_run_dirs) -> no -> yes -> no); per the D13 rule the stamps are
+  VISIBLE insurance — the per-arm QUIET bar decides (no arms ran, so no arm
+  was affected). The gate jobs did not move the sha-probe floor materially
+  (probes stayed 7.0-8.5s throughout).
+- **Verdict implications (report, don't decide — §7)**: DEFER keeps the
+  adoption hold (default stays OFF, host tree b2f3b8b0d). The hold releases
+  only on a verdict-grade F1/E2E positive in a sustained quiet window —
+  retry remains open (the instrument is ready; the window regime is the
+  blocker). Evidence: `evidence/f1-retry/` (probes.log = the full 81-probe
+  series + archgate stamps; progress.log; f1.done=2; arm_index.csv
+  header-only; launch log). Cleanup recipe: host `~/arc-infer-fep2/f1-retry/`
+  + `~/arc-infer-fep2/logs/f1-retry-launch.log` kept (small; delete after
+  sha-recording per the quality-axis precedent).
