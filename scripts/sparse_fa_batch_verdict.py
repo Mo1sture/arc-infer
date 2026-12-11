@@ -66,10 +66,12 @@ def cell_verdict(rows):
     classes = [a1.get("pre_class"), a1.get("post_class"), b.get("pre_class"),
                b.get("post_class"), a2.get("pre_class"), a2.get("post_class")]
     all_quiet = all(c == "QUIET" for c in classes)
-    slots = []
-    for r in (a1, b, a2):
-        slots += [fnum(x) for x in str(r.get("per_slot_tps", "")).split("/") if x]
-    slots_ok = bool(slots) and min(s for s in slots if s is not None) >= SLOT_FLOOR if slots else False
+    # D7 AMENDMENT: grade validity = aggregate present and >0. The D1
+    # min-per-slot >=5 floor MISFIRED on batch cells (4-slot concurrent
+    # legitimately has per-slot <5 from variance — census np4 showed 1.08,
+    # C2 off_a1 showed 3.76 with healthy agg 36.36). Device pathology is the
+    # abort rule's job (AGGREGATE <5 = device stall), not a per-slot grade gate.
+    slots_ok = all((fnum(r.get("agg_tps")) or 0) > 0 for r in (a1, b, a2))
     grade = "VERDICT-GRADE" if (all_quiet and drift <= DRIFT_MAX and slots_ok) else "DIRECTIONAL"
     if grade != "VERDICT-GRADE":
         return "DIRECTIONAL", {"delta": delta, "drift": drift,

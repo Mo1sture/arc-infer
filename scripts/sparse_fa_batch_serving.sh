@@ -424,13 +424,21 @@ EOF
 )"
             echo "$row" >> "$OUT/cell_index.csv"
             log "cell $CELL arm $LABEL done row=[$row]"
-            # device-pathology abort floor (D1: per-slot < 5 t/s at ANY cell)
+            # device-pathology abort (D7 AMENDMENT: the D1 per-slot <5 floor
+            # MISFIRED on C2 off_a1 — agg 36.36 t/s, ratio 3.946, all slots
+            # rc=0/pred_n=128 complete, but slot3 3.76 < 5 tripped it; 4-slot
+            # concurrent legitimately has low per-slot variance, the census
+            # already showed np4 per-slot 1.08). The pathology signal is the
+            # AGGREGATE (device stall => agg <5), NOT per-slot. Misfiring gate
+            # burned run-1's window (post-probe 5.62 QUIET) — the W1/W2 lesson.
             low="$(python3 -c "
-import sys
-f=[x for x in '$(echo "$row" | cut -d, -f8)'.split('/') if x]
-print('yes' if f and min(float(x) for x in f) < 5 else 'no')" 2>/dev/null || echo no)"
+try:
+    v = float('$(echo "$row" | cut -d, -f9)')
+    print('yes' if v < 5 else 'no')
+except Exception:
+    print('yes')" 2>/dev/null || echo yes)"
             if [ "$low" = yes ]; then
-                log "GATE: device-pathology floor (<5 t/s per slot) violated on $LABEL — ABORT campaign (evidence kept)"
+                log "GATE: device-pathology floor (AGGREGATE < 5 t/s = device stall; D7 amendment) violated on $LABEL — ABORT campaign (evidence kept)"
                 ABORT=1; break
             fi
             # window-abort rule (D1: 2 consecutive arm-boundary probes > 8.7)

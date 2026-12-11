@@ -1,0 +1,6 @@
+[2026-12-11T05:54:36Z] off_a1_C0-pre archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T05:55:22Z] off_a1_C0-post archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T05:55:27Z] on_b_C0-pre archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T05:56:13Z] on_b_C0-post archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T05:56:19Z] off_a2_C0-pre archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T05:57:07Z] off_a2_C0-post archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none

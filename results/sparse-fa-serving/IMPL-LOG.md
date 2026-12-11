@@ -189,3 +189,99 @@ Parent-verified window-regime change, carried per the dispatch obligation
   pre-registered 120-min horizon is kept (frozen D1) but is only a CAP —
   acquisition fires on the first quiet pair, and the campaign launches
   immediately while the window is open rather than waiting out any horizon.
+
+## D6 — 2026-12-11T05:57Z campaign ACQUIRED quiet window; C0 landed (verdict-grade)
+
+Hunt acquired a QUIET window at **05:54:30Z** (2 consecutive ≤6.2 after the
+sibling F1-retry lane finished; probes 5.33/5.32/5.28 — the new regime from
+D5). window_class_trigger=QUIET. Cell order C0→C2→C3→C4→C1 (D1 priority).
+
+**C0 (1×8k, W1-continuity anchor) — VERDICT-GRADE, evidence raw/p-c0/:**
+
+| arm | SPARSE_FA | agg t/s | probes (class) | tokens_sha |
+|---|---|---|---|---|
+| off_a1 | 0 | 33.97 | 5.33/5.34 QUIET | e5f40967a8ea44f6 |
+| on_b | 1 | 31.56 | 5.32/5.30 QUIET | e5f40967a8ea44f6 |
+| off_a2 | 0 | 33.31 | 5.28/5.43 QUIET | e5f40967a8ea44f6 |
+
+A-mean 33.64, **delta −6.2%, drift 1.96%** ⇒ all-QUIET + drift≤10 + slots≥5
+⇒ **VERDICT-GRADE; RESOLVABLE-LOSS** (sparse ON ~6% SLOWER at 8k
+single-stream). tokens_sha IDENTICAL across all 3 arms ⇒ W3 determinism
+holds with the path on (same tokens, timing-only difference).
+
+- **Contrast with W1 (the refinement, not a contradiction)**: W1's 8k row was
+  +0.9% (verdict-grade neutral) but in a CONTENDED window (~19 t/s era). C0
+  is −6.2% in a QUIET window (~33 t/s, new regime). Reading: the sparse
+  gather's per-token overhead (index compaction + gather indirection) is
+  NOT recovered at 8k single-stream — KV reads are a small fraction of the
+  token budget there (W1's core finding) — so when the host is not
+  dispatch-starved (quiet window), the overhead is EXPOSED as a small loss;
+  in a contended window the host-dispatch noise swamps it to ~neutral. This
+  is exactly the W2-amendment lesson ("overhead-class effects are what bad
+  windows inflate") applied to sparse-FA: its single-stream cost is
+  window-dependent, and the honest quiet-window number is a slight LOSS,
+  not W1's contended-window neutral.
+- **Scope**: C0 is the single-stream continuity anchor, NOT the batch
+  deliverable. It frames the batch cells (C2-C4): if sparse is already a
+  slight loss single-stream and fires on only ~3-6% of concurrent decode
+  steps (census D4), the batch-regime A/B delta is expected ≈0-to-slightly-
+  negative — the structural finding (H1-BULK-INERT) predicts no batch win.
+  The campaign measures it honestly at whatever window grade is earned.
+- archgate=no/no, sibling_active not yet stamped on C0 arms (sibling had
+  finished before C0; the co-tenant stamp ran archgate-only pre-fix-deploy —
+  the fixed script with sibling stamps deploys at the next phase boundary;
+  C2+ arms carry it once redeployed). NOTE: the campaign is running on the
+  script deployed at launch (05:48) — the grep-c fix + sibling stamp are in
+  the repo now but NOT hot-swapped into the running campaign (no mid-run
+  overwrite); they apply to any re-run. C0/C2 data integrity is unaffected
+  (the row-generator reads summary JSON, not grep -c).
+- **D6 correction (same session)**: the sibling-stamp note above was WRONG —
+  the co-tenant stamp DID carry `sibling_active` in the running campaign
+  (deployed at the 05:48 launch, before this note). Verified: campaign-start
+  stamped `sibling_active=yes` (sib_procs=fep2_knob_ab_r2.sh running at
+  05:50), and the C0 arms correctly stamped `sibling_active=no` (sib_procs=
+  none — the sibling had finished by 05:54). No data impact; the stamps are
+  correct, only this note misdescribed them.
+
+## D7 — 2026-12-11T06:0xZ run-1 ABORT on a MISFIRED gate + fix + re-launch
+
+**Run-1 aborted at C2's first arm (off_a1) on the D1 device-pathology floor
+— a MISFIRE on a healthy reading.** The C2 off_a1 arm (4×8k concurrent,
+sparse OFF) was HEALTHY: **agg 36.36 t/s, ratio 3.946 (true 4-way
+concurrency), all 4 slots rc=0 / pred_n=128 complete, probes 5.33/5.34 QUIET,
+tokens_sha identical to C0 (determinism)** — but slot 3's 3.76 t/s tripped the
+"per-slot <5" floor. 4-slot concurrent serving LEGITIMATELY has low per-slot
+variance (the device is shared across 4 sequences; the census np4 arm already
+showed per-slot 1.08 t/s). The D1 floor was single-stream intuition (W1's
+verdict-grade rows ~8-19 t/s single-stream) misapplied to the batch cells —
+the pre-registered **"misfiring gate burns a scarce quiet window"** pitfall,
+and it burned run-1's window (post-abort probe 5.62 s = still QUIET).
+
+**Positive finding inside the misfire (batch-serving capacity data):** C2
+off_a1 = 4 concurrent 8k-ctx streams delivering **agg 36.36 t/s > C0's
+single-stream 33.6** — concurrent batching DOES raise AGGREGATE throughput
+(the per-token weight read amortizes across sequences), even though per-slot
+rates vary (16.05/5.59/10.96/3.76). This is the serving-capacity signal the
+lane exists to measure; run-1 captured it on the sparse-OFF arm before the
+abort.
+
+**Fix (D7 amendment, pre-re-launch — legitimate, data-revealed):**
+1. Abort rule: device-pathology floor is now **AGGREGATE < 5 t/s = device
+   stall**, NOT per-slot <5 (script campaign phase).
+2. Parser grade validity: `slots_ok` = aggregate present and >0, NOT
+   min-per-slot ≥5 (batch cells grade on QUIET + drift + valid agg; device
+   pathology is the abort rule's job). Fixture dry-run re-PASS (C2/C3/C1/census/
+   gate all unchanged).
+3. The census (D4) and W4 gate (RE-OPEN revised scope) are UNAFFECTED — the
+   gate is locked by the census (H1-BULK-INERT), which needs no perf cells.
+
+**Re-launch (window-consistent, no clobber):** run-1 evidence preserved
+(`campaign/ → campaign-r1-misfire/`, `p-C2/ → p-C2-r1-misfire/`; `p-C0/`
+kept — C0 is landed verdict-grade). Re-launch `CELLS="C2 C3 C4 C1"` (C0 not
+re-measured — it is landed; saves scarce window) into a fresh campaign/ +
+p-C2/.. so the batch A-B-A is single-window-consistent (no window-mixing
+with run-1's C2 off_a1). The re-launch re-hunts (probe-gated, D1 rules):
+acquires if the window is still quiet (sibling done, VMs suspended — likely),
+else honest DEFER rc=3. Deliverable (a) needs the batch A/B (sparse on-vs-off
+in the concurrent regime) — C0 + census alone give the structural answer but
+not the empirical batch delta; the re-launch lands it if the window holds.
