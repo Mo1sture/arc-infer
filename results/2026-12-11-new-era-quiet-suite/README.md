@@ -65,6 +65,24 @@ per-arm stamping follows the F1-r2 lane's verdict-grade instrument (PR #76).
 - This lane was queued by the parent as slot 3 behind the two verdict-grade lanes
   (PLAN.md 05:4xZ entry) — see D1.4 launch-timing.
 
+**D1.2-ADDENDUM — sibling-pattern refinement (found + fixed pre-launch, 06:2xZ)**
+Live host verification of the mesh-detection functions surfaced a false-positive: the
+mission's bare `[f]ep2` pattern matched the **idle r4 launcher** (pid 59260,
+`bash -c cd ~/arc-infer-fep2 && setsid nohup bash ./r4_launch_when_clear.sh …`, state
+**S / 0.0% CPU / ppid=1 / resident 11+ min**) via its *directory path* `arc-infer-fep2`,
+not via any GPU work. The actual r4 wrapper (pid 59262, `bash ./r4_launch_when_clear.sh`)
+is correctly neutral (its script name carries no sibling substring) — but the resident
+launcher would have made the mesh-wait **never clear**, forcing a guaranteed DEFER.
+**Refinement**: `[f]ep2` → `[f]ep2_e2e|[f]ep2_knob` (keep `[k]nob_ab`), so the pattern
+matches the fep2/e2e lane **driver script names** (`fep2_e2e_r4.sh` / `fep2_e2e_ab.sh` /
+`fep2_knob_ab.sh`) rather than any argv containing the substring "fep2". Verified live:
+the refined pattern returns **no match** for the idle r4 launcher+wrapper, while
+`[s]parse_fa_batch|[l]lama-server|[l]lama-bench` still detects the active W4/W5 lane, and
+the r4 driver (fired via `exec bash …/fep2_e2e_r4.sh` once W4/W5 clears) is caught by
+`[f]ep2_e2e` — plus the GPU-workload patterns catch any bench/server arm regardless of
+driver name. Intent preserved (detect the lanes when ACTIVE), false-positive removed.
+Recorded here (pre-launch) so the refinement is part of the pre-registered rules.
+
 **D1.3 Archgate co-tenant watch (D13 form, standard)**
 - Gate procs (`make/bash/curl .prot` bracket patterns + `archgate`) AND
   `~/.archgate/run.*` dir mtimes fresh <10 min; stamp EVERY probe + EVERY arm
