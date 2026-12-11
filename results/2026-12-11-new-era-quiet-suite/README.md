@@ -225,7 +225,37 @@ on every arm per the mission's convention statement.
 
 ## 3. Acquisition + hunt log
 
-<!-- probe series, sibling/archgate stamps, acquisition outcome -->
+### 3.0 Launch + effective-config verification (2026-12-11 06:21:55Z)
+
+- **Launched** detached (host-ops recipe: `timeout 25` ssh + `setsid nohup … >launch.log
+  2>&1 </dev/null &`; the ssh client hit its 25s timeout = the documented "hangs after
+  detach" pattern, `LAUNCHED pid=66302` echoed = launch sequence ran). Verified in a
+  SEPARATE ssh call: script pid **66303** (`bash ./newera_quiet_suite.sh`, ppid 66302 →
+  ppid 1 = detached session leader, state Ss). Host scratch
+  `~/arc-infer-baseline/new-era-quiet-20261211/` (NEW tree — the original lane's
+  `new-era-20261211/` evidence untouched). bash 5.3, df 108G free.
+- **Provenance preflight PASSED** (D1.6, no rebuild): sycl llama-bench `52d955d2…` ✓,
+  sycl libggml-sycl.so.1.2.0 `78dd0353…` ✓, vulkan llama-bench `361a6579…` ✓ — all match
+  the recorded prefixes; the campaign proceeded (no rc=3 abort).
+- **Effective config verified post-launch** from `progress.log` stamps (D1.10 — the
+  env-knob-scoping trap guard: verified from the stamp, not intent):
+  `GGML_SYCL_FEP2=0` (stock-class, exported inside launcher) · BIN_SYCL=build-sycl/bin ·
+  BIN_VK=build-vulkan/bin · caps Phase M ≤90min + Phase H ≤90min · arm list
+  `w0_fa_on/ctx2k/energy_tg/vk_fa_on` REPS=3 ARM_TIMEOUT=600s · refined mesh pattern.
+- **Mesh state at start**: sibling=**yes** (W4/W5 batch-serving ACTIVE — pids 56732/
+  56733/63872 driver + 63874 llama-server + 64066 client, cells C2/C3 done, C4/C1
+  running), archgate=**no** (quiet since Dec-8; ARCHGATE_FRESH_COUNT=0). r4 lane idle-
+  waiting (neutral wrapper 59262 + launcher 59260 — both correctly ignored by the
+  refined sibling pattern; the r4 driver will be caught by `[f]ep2_e2e` once W4/W5
+  clears and the wrapper execs it).
+- **Phase M (mesh-wait) started 06:21:56Z** (bound 90min → 07:51:56Z, 60s ps-polls, NO
+  sha256 probe — the hunt phase owns probing). It waits for the mesh to clear (W4/W5 +
+  r4 both finished, no fresh archgate) before Phase H hunts; if the bound expires with
+  the mesh occupied it proceeds to Phase H anyway (honest log, D1.4).
+- Monitoring: the suite is self-managing + bounded; this lane polls `progress.log` +
+  `quiet_suite.done` and collects on completion (acquisition+arms → rc=0, or DEFER →
+  rc=2 with the hunt evidence as the record). No orphaned procs at exit (cleanup recipe
+  §7).
 
 ## 4. Stamped arm table (the QUIET-band deliverable)
 
