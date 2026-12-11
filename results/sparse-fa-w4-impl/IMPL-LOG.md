@@ -30,3 +30,79 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   this FIRST commit, BEFORE any lane data exists.
 - Work-style mandate: skeleton commit first (this); record grows in many small
   commits; push every commit; checkpoint-and-exit on degeneration.
+
+## D1 — 2026-12-11T08:1xZ implementation staged + tooling complete (WI-0 census pending build)
+
+- **Strategy A implementation staged** (results/sparse-fa-w4-impl/patch/):
+  fattn-sparse.cpp.new (the full new source; diff w4_fattn_sparse.diff 440
+  lines) + the ggml-sycl.cpp knob patch (3 hunks: GGML_SYCL_SPARSE_FA_T
+  default OFF = the WI-4 adoption hold). Design of the extension:
+  - **Gate**: the T-gate (:214 Q->ne[1]!=1) STAYS; the stream gate SPLITS —
+    ns=1 takes the ORIGINAL gate (byte-identical ns=1 path = the WI-3
+    regression gate), ns>1 takes the W4 ms gate (knob-gated; Q/V/K/mask
+    stream-dim consistency + mask nb[0] contiguity defensive check).
+  - **Per-stream compaction** (sparse_fa_compact_mask_ms): the W3 3-pass
+    index-order scan generalized PER STREAM (item space = ns×chunks; each
+    stream scans its own mask column mask[c,0,0,s] at stride nb[3];
+    per-stream clamped count + overflow flag + total; no atomics; per-stream
+    ascending-index determinism — the W3 contract generalized, no cross-stream
+    coupling).
+  - **Per-stream gather** (sparse_fa_gather_rows_ms / _mask_ms): K/V gathered
+    into a stacked head-major stream-contiguous scratch
+    ((h*ns+s)*n_kv_g + j) — re-dispatch strides nb[2]=ns*n_kv_g*row,
+    nb[3]=n_kv_g*row (head-major variant of the design §3.3 sketch's
+    stream-major formula — equivalent under consistent strides, matches the
+    existing gather's head-major convention; recorded deviation). Mask gathered
+    per-stream columns (finite for gathered slots, -inf padding).
+  - **Re-dispatch**: shallow-copy retarget at the stacked scratch +
+    op_params[4]=0 re-entry guard + ggml_sycl_flash_attn_ext re-entry — the
+    UNCHANGED dense kernel on the gathered shape Q=[d,1,n_head,ns],
+    K_g=[d,n_kv_g,n_head_kv,ns], M_g=[n_kv_g,1,1,ns] (the VEC single-query
+    branch keys on per-stream Q->ne[1]==1 and loops ne[3] internally — the
+    dense concurrent path runs it with ns streams today).
+  - **Debug/census line** (ns>1): [FA-SPARSE] ... ns=N finite=[c0,c1,...] +
+    per-stream ovf reports (the WI-2a firing-census instrument); the ns=1 line
+    format UNCHANGED (W1 parsers keep working).
+- **Source verification this session** (read-only ssh, tree b2f3b8b0d):
+  - **n_kv_max hint semantics** (qwen4exp.cpp:1007): build_attn_mha receives
+    **n_sel (~2051)** as the hint — NOT the context length. => n_kv_g =
+    pad(n_sel+256, 256) = 2560; the MIN_RATIO floor 2×2560 = 5120 <= K->ne[1]
+    fires at 8k/32k and is inert at 2k — matches the design's engagement floor
+    ("5120-cell floor", "8k/32k fire, 2k inert by design"). The per-stream
+    generalization is sound: the hint bounds EVERY stream's column finite
+    count (each token selects ~n_sel cells from its own stream's space).
+  - **Mask layout** (build_attn_qsa:1003 ggml_reshape_4d): the [n_kv, T/ns,
+    1, ns] mask is a C-CONTIGUOUS reshape view of the [n_kv, n_tokens] sel —
+    per-stream columns are contiguous f16 blocks at nb[3] stride (nb[0]=2).
+    The ms gather's contiguous per-column scan is layout-correct; the gate
+    carries a defensive nb[0] check (non-contiguous layout => dense fallback).
+  - **build-sycl binaries are STALE** vs b2f3b8b0d (llama-server mtime Dec 10
+    04:30, llama-bench Dec 10 23:14 — both PREDATE the 02:51Z commit): the
+    WI-0 census therefore runs on build-optime (stock + env-guarded optime
+    patch = documented no-op; sha-stamped), NOT the stale binaries. Recorded
+    because it revises the serving-lane stack-stamp assumption.
+- **Tooling complete** (all bash -n clean; verdict parser SELFTEST-PASS):
+  w4_build_optime.sh (running — census instrument build), w4_w0_census.sh
+  (phase A SCHED_DEBUG graph census np1/2/4@8k + phase B optime op-budget
+  split np2/4 × 8k/32k), w4_op_aggregate.py (class split: FA_KV / INDEXER /
+  MOE / OTHER; decode-interval discrimination by FA s0ne[1]==1; WI-0(b) bar
+  hint vs the frozen 6.25%/4% classes), w4_w2_campaign.sh (WI-2c: probe-gated
+  A-B-A, C3 C4 C1 C2 order, all-arms-QUIET rule, aggregate abort floor, C3
+  on_b2 determinism piggyback), w4_w2_verdict.py (frozen rules + selftest),
+  w4_w12_session.sh (WI-2a firing census + WI-1/WI-2b in-graph optime A/B +
+  dense cross-check; dense baseline reuse of WI-0 phase-B arms recorded w/
+  the SPARSE_FA=0 bit-identical equivalence argument), w4_w3_det.sh (WI-3
+  on-vs-on identity + off baseline), w4_deploy.sh (baseline-sha guard + apply
+  + dual rebuild + ns=1 smoke firing check as the device preflight).
+- **Consolidation decision (recorded)**: WI-1 and WI-2(b) share ONE instrument
+  session (the in-graph optime A/B) — WI-1 frames the numbers as the CEILING,
+  WI-2(b) as the in-graph inversion check; WI-0 phase-B dense arms double as
+  the WI-2b dense baseline (SPARSE_FA=0 code path bit-identical stock + one
+  dense cross-check arm per 8k cell on the W4 build). Rationale: same binary
+  instrument, serialized-drain scale, ~40 min saved; both gate verdicts are
+  still committed separately in order.
+- **Build status**: build-optime compiling (started 08:03:46Z, configure RC=0;
+  full SYCL build ~30-60 min class). Tree carries the optime patch (env-guarded
+  no-op — stamped). Next on build completion: WI-0 census (phases A+B) =>
+  WI-0 verdict commit => w4_deploy (W4 build) => WI-1/WI-2 session =>
+  WI-2c campaign (probe-gated) => WI-3 => record + PR.
