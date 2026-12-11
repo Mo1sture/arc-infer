@@ -1276,3 +1276,28 @@ in-repo.
   DEFER stamp; cleanup recipe recorded). PR opened (parent verifies + merges;
   lane does not merge). Host end-state: 0 orphaned lane procs (the hunt
   script exited cleanly at DEFER), df + evidence paths in the lane report.
+- **2026-12-11 (05:4xZ) — SUBAGENT CAP raised 2 -> 3 (user directive) +
+  8-10h QUIET WINDOW secured**: user suspended the neighbor KVM VMs (~05:2xZ);
+  parent idle probes 05:33-05:35Z read 5.37/5.39/5.80 = three consecutive
+  ≤6.2 = GENUINE QUIET — the baseline's 6.5-8.5s "idle floor" is AMENDED:
+  neighbor-VM tax (suspendable), not inherent KVM overhead (the amendment
+  addendum rides in the W4/W5 lane's record, per its steer). User commits to
+  keeping the host quiet ~8-10h. Cap raised to 3: **E2E r4 dispatched on
+  slot 3** — the F-EP2 product number at verdict-grade under the tightened
+  all-arms-QUIET discipline (history: r1 VOID, r2 −5.9% report-only per user
+  window judgment, r3 rc=3 NOT-VERDICT-GRADE); opportunistic acquisition-first
+  with a pre-registered hunt cap; three-lane sibling mesh (ps-check
+  [s]parse_fa_batch|[l]lama-server + [k]nob_ab|[f]ep2 before acquisition and
+  every arm; per-arm sibling_active stamps; overlap recorded, not
+  auto-voiding); OWN record dir results/fe-p2-e2e-r4/ (zero file collision
+  with the in-flight F1-r2 lane on results/fe-p2-design/); existing host
+  ctrl/treat binaries reused with explicit env (no rebuild — the b2f3b8b0d
+  amend changed the source default only, binaries are the gated forms).
+  Slots 1-2 in flight: W4/W5 batch-serving (window-regime steered) +
+  F1-retry-r2 (acquisition-first, 45-60min hunt cap). QUEUED for the next
+  free slot: the new-era QUIET-band baseline suite (the baseline lane's
+  recommended completion — upgradeable from dip-acquisition to true-QUIET
+  acquisition; validates/refreshes the old quiet classes 34.87-36.98 tg128 +
+  40.15 incumbent) → then the quality-axis imatrix checkpoint-retry
+  (CPU-saturating — only after measurement lanes clear, per the standing
+  rule).
