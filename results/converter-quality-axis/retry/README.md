@@ -213,6 +213,22 @@ decides; both branches are pre-registered.
   against the real attempt-2 log lines) completed BEFORE launch; census u64-dims
   fix committed (first dry-run desynced on u32 — the two proven parsers in this
   tree read dims as u64; fixed + guards added).
+- Convert PASS 12:44:26Z: **59,979,714,944 B == byte-identical size to the
+  original** (D4 determinism → the checkpoint's stats provenance is valid
+  against this file), 912 tensors, metadata IDENTICAL to the merged-run header.
+- Leg 1 launch verified 12:44:29Z (all D2 lines: "loading imatrix from
+  '<checkpoint>'" / "removing initial 12 chunks (24576 tokens)" / "computing
+  over 71 chunks, n_ctx=2048"; orchestrator load-census C_leg_start=19,456
+  agrees with the independent C0 measurement).
+- **Window 12 — the known pathology position — PASSED** (12:50:31Z): `.at_11`
+  save fired; pass line **384.20 s** (fast class; ETA 7h34m → ~20:25Z projected);
+  live-save census arithmetic EXACT (C = 21,504 = 19,456 + 2,048; chunk_count
+  KV = 11; blk.40 still absent). The window-12 spin in attempt-2 was therefore
+  STOCHASTIC at that position, not deterministic — the walk machinery stays
+  armed (D3) but the corpus positions are not uniformly hostile.
+- Tail watcher live 12:48:00Z (chain_t2r_tail.sh pid 123207: waits
+  imatrix_resume.done → quantize → S5 — the post-imatrix chain is
+  session-loss-proof).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
