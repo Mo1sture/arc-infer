@@ -1179,3 +1179,27 @@ in-repo.
   rollback knob, the E2E speedup undemonstrated — parent/user decides with
   the record. Host end-state: no orphaned lane procs, evidence kept, df
   recorded in the lane report.
+- **2026-12-11 (03:0xZ) — F-EP2-impl merged (PR #71): kernel lands OPT-IN
+  (user decision (b), default-OFF amendment)**: the lane closed the full
+  design-of-record chain — S0 lab verdict R1 SHIP v1b (+42-49% verdict-grade,
+  v1e negative recorded); S1 production patch bitwise-exact (3-way 80/80,
+  TBO 3670=3670, PPL rel 0.0003, census PASS path-TAKEN, MTP-DV synced);
+  S2 E2E honest UNRESOLVED — r1 VOID by its own drift gate (D10), r2 −5.9%
+  DOWNGRADED to report-only per the user's window judgment (D12), F1
+  same-binary knob A/B rc=3 UNRESOLVED (one clean pair +3.3% n=1; window
+  oscillated 5.6-6.9s across the 6.2 boundary), r3 rc=3 NOT-VERDICT-GRADE
+  (drift 15.7% > 10% + all 7 arms MARGINAL under the tightened all-arms-QUIET
+  rule). Parent verification: scope clean (lane-owned paths only), gate
+  arithmetic recomputed exact from committed raw evidence, labels honest
+  (acquisition-QUIET vs per-arm MARGINAL both stamped; window died
+  mid-campaign — recorded not laundered). ADOPTION (user decision b):
+  GGML_SYCL_FEP2 default flipped 1→0 in the artifact patch + host tree
+  (amended 5b2666507→b2f3b8b0, 1-line diff) — kernel opt-in; RESULTS.md §7
+  hold semantics: default ON only on a verdict-grade F1/E2E positive in a
+  sustained quiet window. Context stamped: user directed the chunker
+  workstream off 5.45 (~02:2xZ); parent host audit identified the archgate
+  workstream footprints (run.<pid> dirs @ 00:44/00:57/01:21Z — protected-ELF
+  gate jobs; nothing post-reboot; the 00:44Z run overlaps r2's MARGINAL arms
+  = contention suspect for the r2 window judgment). Queue: baseline lane
+  (running, three-way attribution chartered) → F1 retry → adoption decision;
+  W4/W5 sparse-FA stays serialized behind it; subagent cap = 2 stands.
