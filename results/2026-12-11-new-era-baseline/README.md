@@ -320,8 +320,9 @@ structure, not an invalidation**:
 
 df: 501G total, **108G free (78% used)** — unchanged by this lane (~200 KB
 of logs). Load 0.18. No orphaned arc-infer processes (launcher exited rc=0
-after final probe; watcher bounded 90 cycles, self-terminates 03:20:29Z).
-No sibling processes. Scratch: `~/arc-infer-baseline/new-era-20261211/`
+after final probe; the bounded 90-cycle watcher was explicitly killed at
+~03:03Z after its log was pulled for the record — final ps count 0).
+Scratch: `~/arc-infer-baseline/new-era-20261211/`
 (this record's raw tree) + `~/arc-infer-baseline/other_watcher.sh`.
 
 ## 8. Raw evidence
@@ -331,7 +332,8 @@ No sibling processes. Scratch: `~/arc-infer-baseline/new-era-20261211/`
   probes.log, window_class.txt (STABLE), baseline.done (0), baseline_index.csv,
   smoke.log, suite-*.log, newera_{sycl,vulkan}_{fa_on,energy_tg_only}.log +
   .energy.csv + _stack.txt, newera_vulkan_devices.txt, other-lane-watcher.log
-  (pulled 02:58Z mid-run; cycles 1-19+ shown, watcher bounded to 03:20:29Z).
+  (pulled 02:58Z mid-run — cycles 1-19+ shown; watcher bounded to 03:20:29Z,
+  explicitly killed ~03:03Z after the pull for a clean host end-state).
 - `raw/sibling-cited/` — sibling lane probe/arm logs (read-only copies from
   `~/arc-infer-fep2/{knob-ab-r3,e2e-r3,e2e-r1-void,e2e}/`, both eras).
 - `raw/sibling-logs-and-forensics.txt` — verbatim f1-launch.log +
