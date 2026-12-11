@@ -23,6 +23,7 @@ BIN_DEFAULT="$TREE/build-sycl/bin"          # W4 build
 MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 PORT="${PORT:-8204}"
 N_PREDICT="${N_PREDICT:-64}"
+NP="${NP:-2}"                          # concurrent slots (the W4 path fires on CONCURRENT steps — np1 would never exercise it)
 SESSIONS_ON="${SESSIONS_ON:-2}"              # >= 2 for the identity contract
 BASE="$(dirname "$(readlink -f "$0")")"
 CLIENT="$BASE/sparse_fa_batch_client.py"
@@ -97,17 +98,17 @@ log "WI-3 determinism session start (W4 build sha=$(sha256sum "$BIN/llama-server
 } | tee "$OUT/stack.txt"
 
 PF="$OUT/prompt_8k.txt"; build_prompt "$((8192 - 32))" "$PF"
-echo "session,gate,tgate,debug,rc_load,rc_client,probe_pre,probe_post,pre_class,post_class,tokens_sha" > "$OUT/det_index.csv"
+echo "session,gate,tgate,debug,rc_load,rc_client,probe_pre,probe_post,pre_class,post_class,tokens_sha,tokens_sha_all_slots" > "$OUT/det_index.csv"
 
 run_session() { # $1=label $2=sparse $3=t $4=debug
     local label="$1" sp="$2" tg="$3" dbg="$4"
     local SD="$OUT/$label"; mkdir -p "$SD"
-    log "session $label (SPARSE_FA=$sp T=$tg DEBUG=$dbg -n $N_PREDICT)"
+    log "session $label (SPARSE_FA=$sp T=$tg DEBUG=$dbg -np $NP -n $N_PREDICT)"
     pre="$(probe)"
-    start_det_server 1 8192 "$SD/server.log" "$SD" "$sp" "$tg" "$dbg"
+    start_det_server "$NP" "$((NP * 8192))" "$SD/server.log" "$SD" "$sp" "$tg" "$dbg"
     lrc=$?
     python3 "$CLIENT" --url "http://127.0.0.1:$PORT/completion" --prompt-file "$PF" \
-        --n 1 --n-predict "$N_PREDICT" --out-dir "$SD" --label "$label" --timeout 1800 \
+        --n "$NP" --n-predict "$N_PREDICT" --out-dir "$SD" --label "$label" --timeout 1800 \
         > "$SD/client_stdout.json" 2>"$SD/client_stderr.txt"
     crc=$?
     stop_pid "$SD/last.pid"
@@ -120,7 +121,14 @@ try:
     print(shas[0] if shas else '')
 except Exception:
     print('')")"
-    echo "$label,$sp,$tg,$dbg,$lrc,$crc,$pre,$post,$(classify "$pre"),$(classify "$post"),$sha" >> "$OUT/det_index.csv"
+    sha_all="$(python3 -c "
+import json
+try:
+    s = json.load(open('$SD/${label}_summary.json'))
+    print(','.join(sorted(set(r.get('tokens_sha','') for r in s.get('per_slot',[]) if r.get('tokens_sha')))))
+except Exception:
+    print('')")"
+    echo "$label,$sp,$tg,$dbg,$lrc,$crc,$pre,$post,$(classify "$pre"),$(classify "$post"),$sha,$sha_all" >> "$OUT/det_index.csv"
     # DEBUG=1 ON sessions also capture the [FA-SPARSE] firing lines (structural evidence)
     if [ "$dbg" = 1 ]; then
         grep "FA-SPARSE" "$SD/server.log" 2>/dev/null | head -20 > "$SD/fa_sparse_excerpt.txt" || true

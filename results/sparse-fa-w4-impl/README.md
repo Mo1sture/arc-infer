@@ -18,6 +18,14 @@ floor at the 32k class) is MEASURED and CONFIRMED. Gate detail + evidence:
 §WI-0-verdict below. Next: W4 build (Strategy A, staged) => WI-1/WI-2(b)
 session => WI-2(c) campaign (probe-gated) => WI-3 => record + PR.
 
+**WI-2 COMPLETE POSITIVE (2026-12-11T10:0xZ)**: WI-2(a) firing PASS + WI-2(b)
+op-level -64% at 32k (no F-EP2 inversion) + WI-2(c) **VERDICT-GRADE E2E
+POSITIVE: C3 +13.44% / C4 +18.75% at 32k, C1/C2 NEUTRAL at 8k** — all 13
+campaign arms QUIET, control 44.63 HEALTHY, tokens_sha identical across every
+arm. WI-3 (determinism) running; WI-4 adoption hold in effect (knob ships
+default OFF). The ctx-conditional serving answer (ON long-ctx / OFF short-ctx)
+is the pre-registered §7(c) decision class, measured.
+
 ## WI-0 verdict — GO (census 08:45:50-08:59:30Z, OUT host ~/arc-infer-w4/w0-census3, repo raw/w0-census/)
 
 Instrument: build-optime binaries (stock b2f3b8b0d + env-guarded optime patch =
@@ -182,6 +190,68 @@ on the W4 arms, the no-graph-change contract verified in production):
 **Gate status: WI-2(a) PASS + WI-2(b) op-level positive at 32k-class.** The
 product verdict (verdict-grade E2E) is WI-2(c) — the campaign launches next
 (probe-gated; the window read QUIET 5.28-5.37s through the session).
+
+## WI-2(c) verdict — VERDICT-GRADE POSITIVE at the 32k class (campaign 09:25:07-09:58:51Z, OUT host ~/arc-infer-w4/w2-campaign, repo raw/w2-campaign/)
+
+**The product question answered: does the W4 multi-stream path win END-TO-END
+in the batch-serving regime at verdict-grade quality? YES at 32k (+13.44% /
++18.75%), NEUTRAL at 8k (-3.07% / -0.74%, inside the frozen 5% band).**
+
+- **Window**: QUIET acquisition (2 consecutive <=6.2s at 09:28:18Z; probes
+  5.27-5.74s across ALL 13 arms — zero MARGINAL, zero violators, the stricter
+  all-arms-QUIET rule satisfied with no replacement-sample needed); control
+  anchor tg128=**44.63 HEALTHY** (the true-quiet operational band 44.02-44.97
+  of results/2026-12-11-new-era-quiet-suite/ — the anchor class matches the
+  campaign metric class as required); window_class_trigger=QUIET; abort=0; rc=0.
+- **Cells (A-B-A, aggregate convention = the serving lane's frozen verdict
+  basis; drift all <=1.3%; tokens_sha IDENTICAL across every arm)**:
+
+| cell | geometry | off_a1 | on_b | off_a2 | delta vs A-mean | drift | verdict |
+|---|---|---|---|---|---|---|---|
+| C3 | np2@32k | 19.802 | 22.422 | 19.728 | **+13.44%** | 0.37% | VERDICT-GRADE-POSITIVE |
+| C4 | np4@32k | 17.008 | 20.329 | 17.231 | **+18.75%** | 1.30% | VERDICT-GRADE-POSITIVE |
+| C1 | np2@8k | 33.584 | 32.465 | 33.404 | -3.07% | 0.54% | VERDICT-GRADE-NEUTRAL |
+| C2 | np4@8k | 35.973 | 35.777 | 36.115 | -0.74% | 0.39% | VERDICT-GRADE-NEUTRAL |
+
+- **Reproducibility**: C3 carried the on_b2 piggyback (second ON session):
+  22.671 vs 22.422 t/s, **tokens_sha IDENTICAL** (e1fa852d239a86bf) — the
+  same-config repetition identity holds at the campaign cell, and the
+  on-vs-off sha MATCHED in all four cells (no near-tie flips at n_predict=128
+  — the W1 §3.5 caveat class did not materialize here; recorded as measured,
+  the formal match-rate gate is WI-3's).
+- **Cross-lane attribution**: the serving lane's C3/C4 (SPARSE_FA=1 vs 0, the
+  path bulk-inert) measured +0.67/+0.77% NEUTRAL; this lane's C3/C4 (W4 path
+  firing on every (1,ns) concurrent step) measures +13.44/+18.75% — the delta
+  is attributable to the W4 firing (the only bulk difference between the two
+  ON configurations; the ns=1 solo-tail path is bit-identical code).
+- **Per-slot note (stamped, not a verdict input)**: the win concentrates in
+  the compute-dominant slot; the serving lane's C4 starvation pattern
+  (per-slot 2.46/0.85/1.26/12.45 in the OFF arms) is RESOLVED in the ON arm
+  (fast slot 2.46 -> 15.61 t/s). The aggregate convention is the frozen
+  verdict basis (the serving lane's D8/D9 precedent); per-slot spread is
+  scheduling noise recorded as observed.
+- **Conversion-band update (the honest ledger)**: the design predicted
+  low-single-digit % at the 32k class CONDITIONAL on KV-boundness + in-graph
+  conversion — both conditions measured TRUE (WI-0(b): FA_KV share 12.19% at
+  np2@32k growing with ns×C; WI-2(b): -64% in-graph at the op level). The
+  measured E2E (+13.4-18.75%) EXCEEDS the conservative band — the serialized-
+  scale op instrument over-stated the dense FA baseline relative to the
+  production path (the ceiling estimate ~8% was the serialized-budget
+  fraction; the production translation is larger). Recorded as measured >
+  predicted, mechanism-as-designed — no post-hoc band editing (the design's
+  band stands as the pre-data statement; the measured number supersedes it
+  upward, stated here explicitly).
+- **The ctx-conditional answer (the design §7(c) decision class)**: 32k-class
+  positive / 8k-class neutral (C1 -3.07% is inside the neutral band, NOT a
+  resolvable loss) => the serving-profile answer is **W4 ON for long-ctx
+  serving, OFF harmless at short-ctx** — a knob-flip profile answer, not a
+  code fork. WI-4's adoption hold governs the default (OFF until a sustained
+  verdict-grade positive + the user/parent adoption decision).
+- **WI-2 gate rollup**: (a) firing PASS + (b) op-level positive + (c) E2E
+  verdict-grade POSITIVE at 32k => **WI-2 COMPLETE POSITIVE — the workstream
+  does NOT close negative; proceed to WI-3 (determinism, running) + WI-4
+  (adoption hold)**. The F-EP2 phase ended the way the design hoped was
+  POSSIBLE, with the inversion not occurring at either the op level or E2E.
 
 ## The design of record (cited, never re-derived)
 

@@ -260,3 +260,45 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   The window read QUIET through the session — acquisition is plausible; if
   the neighbor-VM suspension lifts mid-campaign, the per-arm stamps catch it
   and the verdict demotes/DEFERs per the frozen rules.
+
+## D6 — 2026-12-11T10:0xZ WI-2(c) VERDICT-GRADE POSITIVE — C3 +13.44% / C4 +18.75% at 32k, neutral at 8k; WI-3 launched
+
+- Campaign complete 09:25:07-09:58:51Z: QUIET acquisition at 09:28:18Z
+  (window_class_trigger=QUIET), ALL 13 arms QUIET (5.27-5.74s — zero
+  violators, zero replacement-samples needed), control anchor tg128=44.63
+  HEALTHY (inside the true-quiet band 44.02-44.97), drift <=1.3%, abort=0,
+  rc=0. Verdict parser (frozen rules + SELFTEST-PASS) computed the cell
+  verdicts + the rollup; evidence raw/w2-campaign/ (host full logs by path).
+- **VERDICT: C3 (np2@32k) +13.44% and C4 (np4@32k) +18.75% VERDICT-GRADE
+  POSITIVE; C1 (np2@8k) -3.07% and C2 (np4@8k) -0.74% VERDICT-GRADE NEUTRAL
+  (inside the frozen 5% band).** The design's conditional-win zone materialized
+  exactly as pre-registered; the ctx-conditional serving answer (§7(c)
+  decision class) is measured: W4 ON for long-ctx, OFF harmless at short-ctx.
+- **Determinism in-campaign**: tokens_sha IDENTICAL across every arm
+  (e1fa852d239a86bf) — including the C3 on_b2 piggyback (second ON session:
+  22.671 vs 22.422 t/s, sha identical) — the same-config repetition identity
+  holds at the campaign cell; on-vs-off sha MATCHED in all four cells (the
+  W1 §3.5 near-tie class did not materialize at n_predict=128 — recorded as
+  measured; the formal match-rate gate is WI-3's dedicated session).
+- **Cross-lane attribution**: serving-lane C3/C4 (path bulk-inert) +0.67/+0.77%
+  vs this lane's C3/C4 (W4 firing on every (1,ns) step) +13.44/+18.75% — the
+  delta is attributable to the W4 firing (ns=1 path bit-identical code).
+- **Per-slot note**: the win concentrates in the compute-dominant slot; the
+  serving lane's C4 starvation pattern (OFF arms 2.46/0.85/1.26/12.45) is
+  RESOLVED in the ON arm (fast slot 2.46 -> 15.61 t/s). Aggregate convention
+  = the frozen verdict basis; per-slot spread stamped as scheduling noise.
+- **Conversion-band ledger (honest)**: the measured E2E EXCEEDS the design's
+  conservative low-single-digit 32k band — the serialized-scale op instrument
+  over-stated the dense baseline relative to production (the ~8% op-level
+  ceiling was a serialized-budget fraction). Recorded as measured > predicted,
+  mechanism-as-designed; the design's band stands as the pre-data statement
+  (no post-hoc band editing — the supersession is stated explicitly).
+- **WI-3 session LAUNCHED** (10:00:43Z, OUT=~/arc-infer-w4/w3-det): np2@8k
+  (the W4 path fires on CONCURRENT steps — the script was fixed from np1
+  mid-flight: np1 would never exercise the W4 path; annotate-never-rewrite),
+  2 ON sessions (repetition identity) + 1 OFF session (baseline + match-rate),
+  n_predict=64, DEBUG=1 ON sessions (firing evidence per session).
+- **WI-4**: the adoption hold is in effect — GGML_SYCL_SPARSE_FA_T ships
+  default OFF (merge-before-adoption); the default flips only on a sustained
+  verdict-grade positive + the user/parent adoption decision (the morning
+  brief is the first ratification point).
