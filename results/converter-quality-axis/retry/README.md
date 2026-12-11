@@ -370,3 +370,34 @@ decides; both branches are pre-registered.
 - Projection: 30 windows (w53..w82) × ~6.5 min + ~30% spin-skip rate ≈ 4.5-5 h
   → completion ~00:30-01:30Z, inside the unamended D5c outer bound (02:44Z).
   Bound-stop at 02:44Z would still land ~85%+ coverage (honest scoped verdict).
+
+### Host restart recovery + guard false-stop + Path-B resume (2026-12-11 20:11-20:18Z)
+
+- **20:11Z host restart** (abrupt — the prev-boot journal ends at 20:10:32 with
+  no shutdown sequence: hypervisor-level reset or panic-without-flush; cause
+  UNVERIFIED from inside the guest). Side effects, all in the lane's favour:
+  the D-state hangs (r5 server + my unbind/bind writers) cleared, and the
+  wedged device RECOVERED — renderD128 back, enumeration probe passes
+  (B50 16303 MiB, 15999 free at 20:14Z). The restart is the definitive wedge
+  reset (better than the hung unbind/bind path).
+- Bank at_42 + surgery state survived on disk; lane procs died with the host.
+- 20:14Z restart attempt #1 (direct orchestrator from a bare ssh shell): legs
+  32-34 crashed **rc=127 ×3** — the build-sycl llama-imatrix links the oneAPI
+  runtime and launch_t2r_imatrix.sh sources setvars; my direct restart
+  bypassed the launcher (OPERATOR ERROR, not environment). The stall guard
+  did its job: 3 consecutive fast no-progress relaunches → partial-stop at
+  at_42 (50.0%) + .done marker 20:15:57 (vs the incident's 19-window loop —
+  the guard earned its place).
+- 20:16Z decision (Path B): the guard trip was a fixable operator-error false
+  stop, the board is clear post-restart (sibling-check: none), the device is
+  healthy, and restart math fits the unamended bound even at a 50% skip rate
+  (30 windows ≈ 3.3-5.5 h vs 6.4 h remaining). Executed: tail killed BEFORE
+  it could fire quantize off the premature marker (race-safe ordering),
+  marker removed, surgery #2 (s_leg 55→53 — w53/w54 were env-crash skips,
+  never processed), orchestrator restarted **via the proven launcher**
+  (setvars) + fresh tail (drivers self-source setvars — audit confirmed).
+- 20:17:19Z LEG 35 `--chunk 53` from at_42; child 5533 on **build-sycl**
+  (exact merged-protocol toolchain — D13 fallback withdrawn post-restart);
+  Dl state = model load; rc=127 count in the new log: 0; df=48G.
+- Projection unchanged: completion ~00:30-01:30Z inside the 02:44Z bound;
+  bound-stop remains the honest backstop at whatever coverage is reached.
