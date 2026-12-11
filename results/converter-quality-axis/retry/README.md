@@ -297,6 +297,18 @@ decides; both branches are pre-registered.
   LEG 9 --chunk 52` (verified 31-chunk geometry). Bank **50.0%** (halfway);
   projection 148,480 = **87.35%**; tally 8/27 = 30%; spacing tightened to ~2
   windows — ETA ~00:20-01:10Z band, outer bound arbitrates honestly if worse.
+- **CRASH #1 — leg 9 SYCL abort (~18:45:30Z), environmental**: evidence
+  `evidence/crash-1-leg9-sycl-abort.md`. The F-EP2 **r5 sibling lane arrived**
+  (llama-server -ngl 99 UD model :8205 + icpx builds ~95%×2) AFTER this lane's
+  dispatch; its GPU activity broke the build-sycl binary's SYCL context-health
+  query at `-ngl 0` (merged-record incident class) → ggml_abort rc=-6 at window
+  52. Orchestrator D5e recovered automatically: `crash-relaunch 1/2 from at_42
+  (k=0) → LEG 10 --chunk 53` (w52 = crash-SKIP, formula-consistent). Bank
+  unchanged 84,992 (50.0%); projection 146,432 = **86.14%**; loss tally 9/29.
+  Mesh discipline: sibling_active=yes stamped from here (overlap recorded, no
+  auto-void, no yield — this lane holds the CPU per its brief); crash-recurrence
+  contingency documented (env-isolation via orchestrator restart, or outer-bound
+  arbitration) — NOT exercised.
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
