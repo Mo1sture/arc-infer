@@ -33,10 +33,13 @@ classify() {
         else                  print "CONTENDED";
     }'
 }
-# sibling ps-check (bracket patterns; excludes this script's own process tree)
+# sibling ps-check (bracket patterns; excludes this script's own process tree
+# AND any server PIDs this script recorded — belt-and-suspenders against a
+# lingering own-server in teardown showing as a false sibling)
 sibling_check() {
+    local mine; mine="$(cat "$OUT"/*/last.pid 2>/dev/null | tr '\n' ',' | sed 's/,$//')"
     ps aux | grep -E "[i]matrix|[c]onvert_hf|[l]lama-|[s]parse_fa|[f]ep2_|[k]nob_ab|[w]4_" | grep -v grep \
-      | awk -v me="$MYPID" '$2 != me {print $2}' | tr '\n' ',' | sed 's/,$//'
+      | awk -v me="$MYPID" -v mine="$mine" 'BEGIN{if(mine!=""){split(mine,a,",");for(i in a)ex[a[i]]=1}} $2!=me && !($2 in ex) {print $2}' | tr '\n' ',' | sed 's/,$//'
 }
 LAST_PIDFILE=""
 stop_pid() {
