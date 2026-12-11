@@ -12,7 +12,7 @@ set -uo pipefail
 OUT=$HOME/models/converter/t2r
 S5=$OUT/s5
 CONV=$HOME/models/converter
-BIN=$HOME/llama.cpp_stockpin/build-sycl/bin
+BIN=${T2R_BIN:-$HOME/llama.cpp_stockpin/build-sycl/bin}   # T2R_BIN override: incident-fallback CPU-build toolchain (same tree/commit 0570c9701, GGML_SYCL=OFF — deviation stamped)
 T2R_PART1=$OUT/split/Qwen4-35B-A3B-CONV-T2R-IQ2_XXS-00001-of-00002.gguf
 UD_PART1=$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
 FIXTURE=$CONV/ppl_sample.txt
@@ -75,7 +75,10 @@ gate_wait() { # bounded wait for >=2000 MiB free; logs samples; rc 0 gated / 1 t
 run_arm() { # $1=name $2=model $3=label — max 3 attempts, gate-checked, evidence-preserving
     local NAME=$1 M=$2 LABEL=$3 A=1 RC
     while [ $A -le 3 ]; do
-        gate_wait || echo "[$(stamp)] P:$NAME gate timeout — attempting anyway (bounded)" >> "$S5/s5.log"
+        case "$BIN" in
+            *build-sycl*) gate_wait || echo "[$(stamp)] P:$NAME gate timeout — attempting anyway (bounded)" >> "$S5/s5.log" ;;
+            *) echo "[$(stamp)] P:$NAME vram gate SKIPPED (non-SYCL binary — no VRAM reserve to protect)" >> "$S5/s5.log" ;;
+        esac
         echo "[$(stamp)] P:$NAME harness ppl arm attempt $A (label=$LABEL)" >> "$S5/s5.log"
         timeout 4200 python3 "$HARNESS" ppl \
             --bin "$BIN/llama-perplexity" --model "$M" --fixture "$FIXTURE" \

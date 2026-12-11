@@ -11,7 +11,7 @@
 set -uo pipefail
 OUT=$HOME/models/converter/t2r
 CONV=$HOME/models/converter
-BIN=$HOME/llama.cpp_stockpin/build-sycl/bin
+BIN=${T2R_BIN:-$HOME/llama.cpp_stockpin/build-sycl/bin}   # T2R_BIN override: incident-fallback CPU-build toolchain (same tree/commit 0570c9701, GGML_SYCL=OFF — deviation stamped)
 Q=$OUT/quant
 SPLIT=$OUT/split
 GATES=$OUT/gates

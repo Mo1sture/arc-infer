@@ -30,7 +30,7 @@ HOME = os.path.expanduser("~")
 OUT = f"{HOME}/models/converter/t2r"
 CONV = f"{HOME}/models/converter"
 T2 = f"{HOME}/models/converter/t2"
-BIN = f"{HOME}/llama.cpp_stockpin/build-sycl/bin"
+BIN = os.environ.get("T2R_BIN", f"{HOME}/llama.cpp_stockpin/build-sycl/bin")  # T2R_BIN override: incident-fallback CPU-build toolchain (0570c9701 same tree/commit, GGML_SYCL=OFF config — deviation stamped)
 CORPUS = f"{CONV}/imatrix_corpus.txt"
 MODEL = f"{OUT}/full-q8.gguf"
 CKPT = f"{T2}/imatrix_t2.gguf"

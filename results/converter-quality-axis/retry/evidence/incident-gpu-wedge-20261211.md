@@ -85,3 +85,32 @@ from host state (dmesg/ps/sysfs/probes), not inferred.
    client-exists sequence deadlocked the recovery — the recorded recipe should
    gain a precondition: "check for D-state GPU clients (ps stat D + wchan
    dma_fence) BEFORE unbind; a stuck client makes the teardown hang."
+
+## Addendum 19:09-19:11Z — fallback matrix validated + CPU-build insurance launched
+
+- **Alt-tree probes (both dead for this model family)**: mainline build/bin
+  (b2f3b8b0d) fails the UD artifact TOO (`unknown pre-tokenizer type: 'qwen4'`
+  — the r5 lane's server may have been broken-from-birth on this tree; wedge
+  attribution stays ambiguous between the lanes); stockllama build/bin (b10643)
+  fails earlier (`unknown model architecture: 'qwen4exp'`). The qwen4/qwen4exp
+  family loads ONLY on the stockpin tree (0570c9701) among host trees.
+- **Mainline CPU-build llama-quantize WORKS** under the broken device (dry-run
+  completed 858 ms with the real banked imatrix at_42 + t2fix type-file —
+  quantize is tokenizer-agnostic and SYCL-init-free in that tree's config).
+- **Winning fallback = Fallback-B''': CPU-only build of the STOCKPIN tree
+  itself** (0570c9701, GGML_SYCL=OFF — same commit, device-independent, the
+  same ggml-cpu arithmetic the -ngl 0 runs used; qwen4 tokenizer/arch present
+  by construction). build_cpu_t2r.sh launched detached 19:10Z (-j2 under the
+  r5 build's contention; targets: llama-imatrix/llama-quantize/llama-perplexity/
+  llama-cli). It is BOTH the fallback enabler AND insurance: a second wedge
+  while the r5 lane is GPU-active would otherwise kill the lane again.
+- **Toolchain-swap mechanics pre-positioned (committed)**: T2R_BIN env override
+  in the orchestrator + quantize + S5 drivers (default unchanged = build-sycl);
+  the S5 VRAM gate now applies only to *build-sycl* binaries (non-SYCL builds
+  have no VRAM reserve to protect — the gate would burn 15 min/arm pointlessly).
+- **Resume decision rule (pre-committed)**: device recovered (enumeration probe
+  passes 2× minutes apart) → resume on build-sycl (exact merged-protocol match);
+  device still blocked at the ~00:30-01:00Z decision point → resume on
+  build-cpu via T2R_BIN (full deviation stamp: build config only, same
+  tree/commit; UD-control arm re-measurement validates the control class);
+  both unavailable → Fallback-C (honest blocked record, verdict stays OPEN).
