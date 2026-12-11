@@ -378,3 +378,38 @@ QUIET). Final cell_index.csv + verdict.txt + per-arm dirs → raw/p-campaign-r2/
   pre-registration = DONE (PLAN.md D1, frozen, survived two honest
   amendments D4a/D7). The "unmeasured long-context prize" is measured: it
   does not exist with the current T==1-gated op contract.
+
+
+## D10 — 2026-12-11T06:4xZ LANDING: PR #77, host end-state, co-tenant stamps
+
+- **PR #77 OPENED** (http://gitea-host:3000/admin/arc-infer/pulls/77; head
+  sparse-fa/batch-serving ← base master; parent verifies + merges, lane does
+  not merge). PLAN.md decision entry appended + verified LAST; record complete.
+- **Host end-state (2026-12-11T06:38Z)**: ZERO orphaned lane procs (campaign
+  exited clean at campaign.done; the only live llama-bench at check time is the
+  SIBLING F1-retry lane's, path ~/arc-infer-fep2/ — not this lane's, untouched).
+  df / = 108G free (78% used, unchanged — no disk pressure). Evidence tree
+  ~/arc-infer-sparse-serving/ = 18M (pitcheck + census + p-C0 + campaign-r1-misfire
+  + campaign[p-C1..C4] + r2 logs); repo copy in raw/ is the record.
+- **Co-tenant stamps (the discipline payoff)**: archgate_active=NO on every
+  stamp (the chunker suspension HELD — newest run dir run.3865448 @ 04:56Z is
+  pre-campaign; no new archgate activity during the lane). sibling_active=YES
+  on 21/33 stamps (the F1-retry lane ran concurrent 05:44-06:38 — recorded, NOT
+  auto-voiding, per the co-scheduling protocol). **Robustness**: every verdict
+  cell achieved QUIET/QUIET probe classes (cell_index.csv: C1-C4 all QUIET,
+  probes 5.27-5.83) + drift <0.6% + same-window A-B-A ⇒ the sibling co-tenancy
+  did not differentially touch the on/off arms; the class stamps arbitrate
+  clean (the 6.2 bar + per-arm class discipline worked as designed).
+- **Cleanup recipe** (optional, minor — evidence is the repo copy): host
+  ~/arc-infer-sparse-serving/*.tar.gz (p-C1..C4 evidence-copy artifacts, the
+  extracted dirs + repo raw/ are authoritative) + /tmp/sfsv_fix_host +
+  /tmp/sfsv_fixture* (parser dry-run fixtures) are removable. The host
+  ~/arc-infer-sparse-serving/ tree itself is EVIDENCE (primary); keep or remove
+  after the PR merges (repo raw/ preserves the record). No process cleanup
+  needed (lane exited clean).
+- **Deliverables final status**: (a) batch-serving measurement DONE
+  (census H1-BULK-INERT + 4-cell verdict-grade A/B all NEUTRAL + C0 single-
+  stream loss); (b) W4 re-open gate DONE (RE-OPEN revised scope, quadruple
+  evidence-backed); (c) W5 assessment DONE (W5-ASSESSMENT.md); (d) plan +
+  pre-registration DONE (D1 frozen, survived D4a/D7 honest amendments). The
+  lane is COMPLETE; PR #77 awaits parent verify+merge.
