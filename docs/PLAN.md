@@ -1513,3 +1513,35 @@ in-repo.
   `results/2026-12-11-new-era-quiet-suite/` (IMPL-LOG-style + evidence/ + §0
   pre-registration); branch `baseline/new-era-quiet-suite`; PR at completion (lane
   does not merge). Host end-state + cleanup recipe in record §7.
+- **2026-12-11 (06:5xZ) — NEW-ERA QUIET-BAND baseline suite CLOSED: rc=0, TRUE-QUIET
+  acquisition FIRED (06:43:15Z), 4/4 arms QUIET-class — the two-tier re-baseline is
+  COMPLETE (the original new-era baseline lane's §5.4 recommended completion)**: the
+  stock-stack QUIET-band table is stamped under full three-lane sibling discipline.
+  **Acquisition**: Phase M mesh-waited out the W4/W5 campaign (finished 06:33:22Z), then
+  the r4 lane fired (06:34:21Z) and was caught LIVE by the D1.2-ADDENDUM refined pattern
+  `[f]ep2_e2e` — the sibling interruption RESET the consecutive count (1→0) per D1.1, and
+  after r4 finished (06:41:34Z) the post-r4 clean pair (5.34+5.48s) ACQUIRED a TRUE-QUIET
+  window at 06:43:15Z (dips=3/3, sibling-clear both points). The mesh courtesy held: zero
+  probes spent while a sibling was active (no mutual inflation). **Band table (§4, all
+  POST=QUIET, all sibling/archgate=no/no, tight ±0.05-0.56 = genuine-quiet signature)**:
+  SYCL tg128 **44.97±0.17** (W0 anchor, healthy class 42-44), tg512@2k 44.48, tg512 44.02,
+  pp512 731.53, pp2048 739.38; Vulkan incumbent tg128 **40.37±0.05**. **Validation (§5)**:
+  the old quiet operational band (tg128 34.87-36.98) is CONFIRMED as a CONSERVATIVE FLOOR
+  — it was quiet-with-residual-interference; true quiet lifts decode +21-33% to the W0
+  healthy class (upgrading the new-era baseline's "dip-conditional" finding: sustained
+  true quiet delivers the W0 class as an OPERATIONAL band); the Vulkan incumbent 40.15
+  is REPRODUCED (40.37, +0.5%, same Dec-7 binary); the decode≫prefill contention
+  fingerprint is confirmed in REVERSE (decode +21-33%, prefill +6-7% compute-bound); the
+  pp2048 -7.1% (vs old 795.59) is flagged as a tree-provenance signal (0570c9701→
+  b2f3b8b0d), not a window effect. **tok/J (§6, validated convention)**: SYCL fa_on tg128
+  **1.997** — INSIDE the old campaign class 1.89-2.10, which **REVISES the new-era
+  baseline §5.3 "unreachable" claim** (the MARGINAL floor made it unreachable, not the
+  era); the Vulkan incumbent tok/J 1.529 vs old 1.632 (-6.3%, same rate higher power)
+  reproduces the D-1 era-inversion signal at the incumbent level. **Feeds** future
+  verdicts (W0 anchor classes, exit-bar math, the F-EP2 reversal question, the MTP D-1
+  gate) — it decides nothing itself. Provenance verified, no rebuild (SYCL build-sycl
+  b2f3b8b0d + explicit FEP2=0; Vulkan Dec-7 incumbent binary). Host end-state CLEAN
+  (§7): suite exited rc=0, 0 orphaned procs, sibling lanes all finished, df 108G
+  unchanged. Record `results/2026-12-11-new-era-quiet-suite/` (28-file evidence tree);
+  PR `baseline/new-era-quiet-suite`→master opened (parent verifies + merges; lane does
+  not merge).
