@@ -243,6 +243,17 @@ decides; both branches are pre-registered.
   **95.78% of corpus** if leg 2 completes clean. Pathology tally: 3 of ~17
   positions ≈ 18% stochastic recurrence (window 12 passed clean at 384.20 s
   this run — positions are not deterministically hostile).
+- **SPIN-SKIP #2 — corpus window 18 (14:28:14Z), leg 2 → leg 3**: full evidence
+  `evidence/spin-skip-window18.md`. 3 consecutive confirming polls (main
+  78-80.5% R/wchan=0 + workers 0/0 frozen), window at 4.7× class at eligibility
+  → manual explicit-PID kill (TERM worked this time, rc=-15) → D5e crash path:
+  `crash-relaunch 1/2 from at_15 (C1=29696, k=1) → LEG 3 --chunk 19` (verified:
+  38912-tokens-removed / 64-chunk geometry; child 168883 healthy). Window 18 =
+  full skip (0%). Coverage projection 160,768 = **94.58%**. This-run skip rate
+  2/7 positions ≈ 29% (above the historical ~12% — outer-bound risk real;
+  amendment v2 compresses kill latency to ~10-15 min/spin: decisive in-poll
+  30 s×2 signature + no-progress ≥8 min replaces the 2-poll wait — see the
+  evidence file §Design findings, incl. the inert-D5e-cap documentation).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
