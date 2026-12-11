@@ -289,3 +289,27 @@ decides with this record.
 4. **Post-landing serial queue** (PLAN.md): MTP-posture memo (confirmatory) →
    W4/W5 batch-serving sparse FA → quality-axis checkpoint-retry (user
    decision) — NOT this lane.
+
+## 7. Adoption amendment (parent-side, 2026-12-11 02:51-03:0xZ — USER decision (b))
+
+PR #71 merged with the kernel **OPT-IN**: the `GGML_SYCL_FEP2` env-reader
+default is flipped 1→0 in the artifact patch and the host tree (host branch
+`fep2-codebook-dot` amended **5b2666507 → b2f3b8b0da1f8fc454f5bc6e8776c447f14053f0**;
+diff = the one-line default constant; format-patch regenerated and re-landed
+as engine-patches-fep2/0001-*.patch). The gated/built/evidence form remains
+5b2666507 as cited throughout this record — the amendment post-dates all
+gate evidence and changes no measured claim. **Correctness-safe by
+construction**: S1's bitwise 3-way verified BOTH knob states (pre == knob1
+== knob0, 80/80), so the default direction carries zero quality risk;
+runtime env semantics unchanged (=1 opts in, =0 is now the default). Host
+rebuild is optional for knob-semantics work (env dominates the default);
+required only to test default behavior itself. **Rationale (user)**: the
+component is proven (S0 lab +42-49% verdict-grade, bitwise-exact production
+form) while the E2E speedup is undemonstrated (r2 −5.9% report-only per the
+user's window judgment; r3 rc=3 NOT-VERDICT-GRADE double-gate failure; F1
+clean pair +3.3% n=1 UNRESOLVED) — the product ships nothing unproven and
+the work banks now. **ADOPTION HOLD**: the default flips ON only on a
+verdict-grade F1/E2E positive in a sustained quiet window — queued behind
+the baseline lane's era characterization (F1 retry ~10 min when the window
+regime allows). Hold cost stated: the +3-8% band stays unrealized until
+then; either direction is a one-env-var flip.

@@ -1,4 +1,4 @@
-From 5b266650762afd42220c1a5058b37dc80983afc4 Mon Sep 17 00:00:00 2001
+From b2f3b8b0da1f8fc454f5bc6e8776c447f14053f0 Mon Sep 17 00:00:00 2001
 From: x <t@x>
 Date: Thu, 10 Dec 2026 22:37:21 +0000
 Subject: [PATCH] sycl: F-EP2-A int8 codebook dot for the MMVQ MoE expert GEMV
@@ -12,7 +12,7 @@ Subject: [PATCH] sycl: F-EP2-A int8 codebook dot for the MMVQ MoE expert GEMV
  4 files changed, 218 insertions(+), 31 deletions(-)
 
 diff --git a/ggml/src/ggml-sycl/common.hpp b/ggml/src/ggml-sycl/common.hpp
-index f9b7a2821..b30281f59 100644
+index f9b7a2821..45df1f60a 100644
 --- a/ggml/src/ggml-sycl/common.hpp
 +++ b/ggml/src/ggml-sycl/common.hpp
 @@ -830,6 +830,20 @@ inline bool ggml_sycl_dnnl_has_optimized_gemm(int device) {
@@ -29,7 +29,7 @@ index f9b7a2821..b30281f59 100644
 +// accumulation exact + order-free, design §5.2), so B>1 verify never diverges
 +// from B=1 decode under either knob state.
 +static inline bool ggml_sycl_fep2_enabled() {
-+    static const int v = ggml_sycl_get_env("GGML_SYCL_FEP2", 1);
++    static const int v = ggml_sycl_get_env("GGML_SYCL_FEP2", 0);
 +    return v != 0;
 +}
 +

@@ -483,3 +483,24 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   all-arms-QUIET discipline MORE attainable (the user's intent) — do NOT
   loosen it; stamp what is measured, honestly. No gate/band/rule retuning
   mid-campaign.
+
+### Adoption amendment (parent-side, 2026-12-11 02:51-03:0xZ — user decision (b))
+
+- Merged PR #71 with the kernel opt-in: artifact patch + host tree default
+  flipped 1→0 (GGML_SYCL_FEP2 env reader, common.hpp); host `fep2-codebook-dot`
+  amended 5b2666507 → b2f3b8b0 (1-line diff, verified by before/after grep +
+  diff --stat ±1/±1); format-patch regenerated, re-landed as
+  engine-patches-fep2/0001-*.patch (file diff vs old = header sha + index
+  hashes + the one default line only). Both knob states bitwise-verified in
+  S1 → flip carries no correctness risk; evidence forms unchanged (gates ran
+  on explicit env states over 5b2666507). Adoption hold recorded in
+  RESULTS.md §7: default ON only on a verdict-grade F1/E2E positive in a
+  sustained quiet window.
+- Context stamped at merge: user directed the chunker workstream off 5.45
+  (~02:2xZ); parent host audit identified the non-arc-infer "archgate"
+  workstream footprints on the host (run.<pid> dirs @ 00:44/00:57/01:21Z —
+  protected-ELF gate jobs, make/bash/curl .prot + Wine prefixes + Redis
+  state; nothing post-reboot; no resident unit). The 00:44Z run overlaps
+  r2's MARGINAL arms (00:43-00:47Z) = contention suspect for the user's
+  r2 window judgment; three-way attribution (sibling/archgate/neighbor) is
+  chartered to the baseline lane, which is running.
