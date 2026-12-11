@@ -180,8 +180,39 @@ decides; both branches are pre-registered.
 
 ## Results (fill as stages complete)
 
-- C0 census / seam measurement: TBD
-- resume executed (legs, walks, coverage reached): TBD
+### C0 census — MEASURED 2026-12-11T12:2xZ (evidence/c0: evidence/evidence_c0.json)
+
+- Checkpoint exact state: **C0 = 19,456 tokens** (max dense count; source tensor
+  blk.0.hc_attn_down_inject.weight; dense spread [19200, 19456]; expert max single
+  14,023) = **9 complete windows (corpus 2-10) + 1,024 tokens of window 11 = an
+  exact 50% seam** — the D1 round-to-nearest band model confirmed EXACTLY
+  (`seam_p0_if_9full = 1024, band_ok = True`; the `.at_10` save fired at the first
+  microbatch entering the [9.5×2048, 10.5×2048) band). **S = 12 validated**;
+  window 11 stays a recorded 50% partial (no double-count).
+- KV: general.type=imatrix, chunk_count=10, chunk_size=2048,
+  datasets=[imatrix_corpus.txt] ✓.
+- **blk.40 baseline: ABSENT — 0 tensors in the file** (not zero-count entries:
+  structurally excluded from m_stats at model load — the D9 prediction's baseline
+  half; the final census tests whether coverage changes it).
+- Expert routing at 12.3%: 238-256 of 256 experts routed per role in blk.0-39
+  (lowest = blk.37 at 92.97%) — the merged record's "never routed" narrative
+  applied ONLY to structural blk.40; blk.0-39 expert coverage was never the gap.
+- True coverage of the merged verdict's artifact, restated exactly: 19,456/169,984
+  = **11.45% of the corpus** (9.5 windows), vs the record's estimated "12.3%"
+  (10/81) — the correction is stamped here (append-only; merged record untouched).
+
+### Lane launch — 2026-12-11T12:26Z
+
+- chain_t2r.sh detached (timeout-25 + setsid nohup + separate-call verify):
+  convert (pid 117948 verified running, n_tensors=912/60.0G self-report matching
+  the original conversion, ~70-85 MB/s) → orchestrator auto-chains on success.
+- Sibling check at launch: board clear (no measurement-lane procs; the W4-impl
+  campaign closed with PR #82). df 106-107G. Window probe: lane is CPU-saturating
+  by design — probes during the lane read elevated = consumed-by-lane (stamped).
+- C0 census + parser dry-run (D12: pass-rate/geometry/skip/df parsers ALL PASS
+  against the real attempt-2 log lines) completed BEFORE launch; census u64-dims
+  fix committed (first dry-run desynced on u32 — the two proven parsers in this
+  tree read dims as u64; fixed + guards added).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
