@@ -109,12 +109,12 @@ stop_pid() {
 }
 
 wait_health() {
-    local t=${1:-480} i=0
+    local t=${1:-480} pidf="$2" i=0
     while [ "$i" -lt "$t" ]; do
         if curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/health" 2>/dev/null | grep -q 200; then
             return 0
         fi
-        local pid; pid="$(cat "$OUT/last.pid" 2>/dev/null)"
+        local pid; pid="$(cat "$pidf" 2>/dev/null)"
         if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then return 1; fi
         sleep 2; i=$((i+2))
     done
@@ -122,22 +122,30 @@ wait_health() {
 }
 
 # start_batch_server <gate> <debug> <nslots> <ctx_total> <logfile> <outdir>
+# NB: never reassigns the global OUT (the 2026-12-11 pre-launch review caught
+# it misrouting census/campaign index CSVs); the pid file path is explicit.
+LAST_PIDFILE=""
 start_batch_server() {
     local g="$1" dbg="$2" np="$3" ctx="$4" lg="$5" outdir="$6"
-    OUT="$outdir"   # sampler/pid files live in the cell dir
+    local pidf="$outdir/last.pid"
     GGML_SYCL_SPARSE_FA=$g GGML_SYCL_SPARSE_FA_DEBUG=$dbg GGML_SYCL_FEP2=0 \
     "$BIN/llama-server" -m "$MODEL" -ngl 99 -fa on -c "$ctx" -np "$np" \
         --port "$PORT" --host 127.0.0.1 --no-webui \
         > "$lg" 2>&1 < /dev/null &
-    echo $! > "$outdir/last.pid"
+    echo $! > "$pidf"
+    LAST_PIDFILE="$pidf"
     sleep 3
-    local pid; pid="$(cat "$outdir/last.pid")"
+    local pid; pid="$(cat "$pidf")"
     if [ -r "/proc/$pid/environ" ]; then
         tr '\0' '\n' < "/proc/$pid/environ" | grep -E "^GGML_SYCL_(SPARSE_FA|TOP_K_MASK|FEP2)" \
             > "$outdir/$(basename "$lg" .log).env.txt" 2>/dev/null || echo "env-capture-failed" > "$outdir/$(basename "$lg" .log).env.txt"
     fi
-    wait_health 480
+    wait_health 480 "$pidf"
 }
+
+# orphan safety net (host-ops rule): explicit stops remain primary; this catches
+# a script death mid-arm so no server holds VRAM for the next phase
+trap '[ -n "${LAST_PIDFILE:-}" ] && stop_pid "$LAST_PIDFILE"' EXIT
 
 # build_prompt <target_tokens> <outfile> [reps]  (W1 pattern: 5.78 B/tok)
 BASE_TEXT='Speculative decoding accelerates inference by drafting several candidate tokens with a small draft model and verifying them in parallel with the target model. The verification step runs one forward pass over the whole draft batch, so the cost of verifying k draft tokens is close to the cost of verifying one. Acceptance depends on how often the draft tokens agree with the target model distribution; temperature zero makes the target distribution deterministic. Sparse attention reduces the memory traffic of the attention step by gathering only the key-value rows that the indexer selects, instead of streaming the whole cache. '
@@ -349,8 +357,10 @@ campaign)
     # ---- cells ----
     echo "cell,arm,gate,np,ctx_slot_arg,n_ctx_slot,prompt_n,per_slot_tps,agg_tps,concurrency_ratio,probe_pre,probe_post,pre_class,post_class,archgate,wall_s,tokens_sha,rc" > "$OUT/cell_index.csv"
     ABORT=0; CONSEC_HIGH=0
+    CELL_BOUND_MIN="${CELL_BOUND_MIN:-30}"   # D1 outer bound: per-cell <= 30 min
     for CELL in $CELLS; do
         [ "$ABORT" = 1 ] && { log "campaign aborted (window) — data kept"; break; }
+        CELL_T0=$(date +%s)
         NP="$(cell_N "$CELL")"; TCTX="$(cell_CTX "$CELL")"
         CD="$(cell_dir "$CELL")"; mkdir -p "$CD"
         CTXARG=$((NP * TCTX))
@@ -424,8 +434,14 @@ print('yes' if f and min(float(x) for x in f) < 5 else 'no')" 2>/dev/null || ech
                 ABORT=1; break
             fi
         done
-        # per-cell outer bound is enforced by arm timeouts + the phase-level ceremony;
-        # hard-stop marker if we blow past 30min/cell (D1 outer bounds)
+        # per-cell outer bound (D1 frozen): hard-stop marker + partial-record
+        # semantics — exceeding the bound aborts remaining cells, evidence kept
+        cell_el=$(( $(date +%s) - CELL_T0 ))
+        if [ "$cell_el" -gt $((CELL_BOUND_MIN * 60)) ]; then
+            log "HARD-STOP: cell $CELL exceeded the ${CELL_BOUND_MIN}min outer bound (elapsed ${cell_el}s) — partial-record marker written; aborting remaining cells (D1 outer-bound ceremony)"
+            echo "HARD-STOP cell=$CELL elapsed_s=$cell_el bound_min=$CELL_BOUND_MIN $(date -u +%FT%TZ)" > "$CD/hard_stop.txt"
+            ABORT=1; break
+        fi
     done
     log "CAMPAIGN ARMS COMPLETE (window_class=$WINDOW_CLASS abort=$ABORT) — running verdict parser"
     if [ -f "$VERDICT_PY" ]; then
