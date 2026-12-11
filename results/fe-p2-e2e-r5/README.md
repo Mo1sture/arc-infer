@@ -27,6 +27,17 @@ reports the number; parent/user decides the flip.
 
 ## Verdict
 
+**PENDING — WAITING (2026-12-11 20:2xZ)**: UPDATE — the host was power-cycled
+~20:11Z (recovery (A) executed above the lane); GPU RECOVERED and verified
+(rebind + sycl-ls enumerate B50; artifacts intact; probe 5.29s QUIET at
+20:13Z); the GPU-gated wrapper is ARMED (pid 3024, launched 20:13:33Z, 12h
+bound) and waits on the resumed imatrix lane (orchestrator 5060 + segment
+5533, resumed 20:17:17Z from at_42; ETA ~00:30-01:00Z) — it fires the driver
+~3 min after the orchestrator exits; preflight re-verifies the device, then
+QUIET-only hunt + 11 arms + verdict (~01:00-02:00Z expected). No arm has
+fired — no r5 campaign data exists yet. History of the block + recovery:
+IMPL-LOG D17 addenda 4-5. Original block record follows.
+
 **PENDING — DEVICE-BLOCKED** (2026-12-11 20:1xZ): the GPU wedged at 18:47Z
 (dmesg `Xe declared device wedged` during the w4-adopt lane's P0 load_model —
 their record owns the forensics; driver/GuC GT0-stall class, not

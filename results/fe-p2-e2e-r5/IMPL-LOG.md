@@ -377,3 +377,55 @@ sibling state: imatrix only (orchestrator 117933 + segment 394529).
   >logs/e2e-r5-wrapper-launch.log 2>&1 </dev/null & echo PID=$!'` + verify in
   a separate ssh call; (3) the driver's preflight trivial-kernel is the
   device gate before any arm fires.
+
+### D17 addendum 5 — host power cycle EXECUTED (recovery (A)); GPU recovered; imatrix lane RESUMED 20:17Z; wrapper WAITING (20:13:33Z launch)
+
+- **Power cycle**: the host was power-cycled/VM-restarted between 20:06Z and
+  20:11Z (kernel uptime ~37s at the 20:12:45Z check; /dev/dri recreated 20:11Z
+  with card0+card1+renderD128; dmesg = fresh boot) — recovery option (A) from
+  the w4-adopt incident record, executed above the lane (user/parent). The
+  D-state deadlock chain (402415/408113/408287/410155) died with the VM as
+  their record predicted (0 D-tasks at 20:12:45Z; the unbind-attribution
+  footnote above is moot for recovery purposes).
+- **Recovery verified (20:13:20Z)**: rebind check PASS (0000:01:00.0 bound in
+  /sys/bus/pci/drivers/xe/); sycl-ls enumerates level_zero:gpu + Arc Pro B50
+  (20.1.0) + opencl gpu; r5 artifacts intact across the restart (bench
+  52d955d2 + clean lib 6122ad92 + scripts present — disk persists); df 49G;
+  probe 5.29s QUIET-class at 20:13:20Z. The authoritative device gate remains
+  the driver's preflight trivial kernel (wedged-device discipline) — it runs
+  at fire time, not before.
+- **Wrapper relaunch**: the 20:10Z detached launch attempt died in the ssh
+  teardown race (0-byte launch log, never reached the first wlog — the
+  foreground test at 20:12:12 proved the script itself healthy; host file
+  sha 784e57b4 == local). Relaunched 20:13:33Z with `setsid --fork` (the
+  robust detach variant) — pid 3024, verified alive + logging. Monitor log
+  truncated first (the 20:12:12 foreground-diagnostic lines were not a
+  launch record).
+- **The window was briefly open, then the imatrix lane resumed**: first clear
+  reading 20:13:33Z; a transient python3 sibling (3779) reset the count at
+  20:14:33Z; the count re-accumulated (1/3 at 20:16:33Z) and was then reset
+  by **pid 5060 = run_t2r_imatrix.py (started 20:17:17Z, ppid=1 — the
+  quality-axis lane RESUMED post-reboot from the at_42 checkpoint, its
+  recorded resume lever) + its segment llama-imatrix 5533**. The wrapper now
+  waits on the persistent orchestrator (correct serialization: the task
+  brief's original contention statement holds — imatrix was always the
+  pacing sibling; the power cycle killed it mid-wait and its owner resumed
+  it ~6 min after recovery).
+- **Expected timeline**: imatrix resume ~41 windows from at_42 at the
+  observed ~6-7 min/window cadence => completion ~00:30-01:00Z (churn risk
+  noted — the pre-reboot run checkpointed at 18:25Z then stalled; the
+  post-reboot cadence is the owner's to reconcile). Wrapper fires ~3 min
+  after the orchestrator exits (3 consecutive clear polls + GPU gate + build
+  artifacts) => preflight => hunt (QUIET-only, 2-consecutive <=6.2 + sibling
+  clear at both points) => 11 arms ~12-18 min => verdict ~01:00-02:00Z —
+  inside the wrapper's 12h bound (expiry ~08:13Z, honest stamp + watchdog
+  re-dispatch if exceeded).
+- **Contention note (cross-lane)**: the w4-adopt lane will also want its
+  verification re-run post-recovery (their record: "re-runnable in one
+  command"); if it fires while imatrix runs or while r5's campaign is in
+  flight, the sibling mesh stamps the overlap and the 6.2 bar + class stamps
+  decide each arm (co-scheduling doctrine — recorded, not auto-voiding). r5
+  holds NO host claim beyond its own wrapper/driver processes.
+- **Lane state: WAITING (wrapper armed, all artifacts verified, verdict
+  PENDING the imatrix completion + a clean probe pair). PR opened in this
+  state; verdict commits amend it before the parent's merge.**
