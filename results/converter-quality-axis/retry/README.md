@@ -286,6 +286,11 @@ decides; both branches are pre-registered.
   152,576 = **89.76%**; mid-run bank 72,704 tokens (42.8%) at 17:35Z. Tally
   6/21 = 29%; ETA ~00:25Z (2.3h margin). **Parity observation RETIRED** (w43
   odd — small-sample artifact; no action was ever taken on it).
+- **SPIN-SKIP #7 — corpus window 49 (18:19:46Z), leg 7 → leg 8**: evidence
+  `evidence/spin-skip-window49.md`. First-observation eligibility → D5e
+  `crash-relaunch 1/2 from at_41 (C1=82944, k=5) → LEG 8 --chunk 50` (verified
+  33-chunk geometry). Bank 82,944 (48.8%); projection 150,528 = **88.55%**;
+  tally 7/24 = 29%; ETA ~00:20Z.
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
