@@ -175,3 +175,36 @@ results/fe-p2-e2e-r4/evidence/ (progress/probes/arm_index/stack/window_class/
 bin_sha256/arm logs/energy CSVs/gate output — all small); cleanup recipe
 recorded at close (host tree + launch log; delete-after-sha-recording per the
 quality-axis precedent).
+
+### D15 addendum 2 — launch sequence + sibling context (2026-12-11 06:0x-06:1xZ)
+
+- **F1-retry-r2 (sibling lane) LANDED: rc=0 VERDICT-GRADE at 05:52:03Z** —
+  clean opportunity acquired 05:46:22Z (dips=2/2, sib_waits=0); arms k1
+  43.67/43.47/36.32 vs k0 44.18/43.92(b2)/43.65 t/s; k0-p2 violator (MARGINAL
+  7.73s; sibling proc 51868 present) replaced by k0-p2-b2 QUIET 5.49s 43.92;
+  all final arms QUIET; their record owns the verdict details (citation only
+  here — results/fe-p2-design/ is theirs, zero-collision rule). The
+  adoption-hold evidence half (§7) has landed alongside this lane's E2E half.
+- **W4/W5 (sibling lane) acquired the window 06:05:43Z** (hunt probes
+  5.34/5.32 QUIET x2) — batch-serving cells C2→C3→C4→C1 (llama-server,
+  ctx≤32768, n_predict=128), wrapper resident for the campaign, arms ~2-3 min
+  each; ETA ~06:50-07:20Z. Their sibling check ([k]nob_ab|[f]ep2, script
+  line 72) will stamp my driver on their arms once launched (overlap recorded,
+  not auto-voiding — symmetric courtesy confirmed; their arms at 06:08Z still
+  reading QUIET 5.35/5.47 under their own load = floor below bar holds).
+- **My launch: self-scheduling wrapper** (scripts/r4_launch_when_clear.sh →
+  host ~/arc-infer-fep2/r4_launch_when_clear.sh; launched detached 06:08:20Z,
+  pid 59262 setsid-verified, monitor logs/e2e-r4-wrapper.log, bound 180min
+  honest expiry): NEUTRAL name (matches no sibling pattern while waiting),
+  waits for sibling clear (poll 60s), then execs the pre-registered driver
+  UNCHANGED. Rationale: launching the driver directly while the W4/W5 wrapper
+  is resident would trip the D15 preflight sibling gate (180s => rc=2 DEFER)
+  before the hunt — the wrapper serializes behind the in-window sibling
+  (co-scheduling: "physics serializes, no lockfile needed") with ZERO change
+  to the driver's pre-registered rules; the window is secured for hours, so
+  serialization costs nothing against the 90-min cap.
+- **Expected timeline**: handoff ~06:50-07:20Z => preflight => acquisition
+  ~2-4min (window live, floor below bar) => campaign 7 arms ~10-20min =>
+  verdict ~07:10-07:50Z — inside the secured window (~13:30-15:30Z). Wrapper
+  live-state verified 06:08:48Z: monitor "sibling active: 56732 — waiting";
+  driver OUT not yet created (correct).
