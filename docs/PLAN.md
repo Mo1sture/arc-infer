@@ -1472,3 +1472,44 @@ in-repo.
   unless the user re-opens. **Ratification**: recorded per the autonomous
   continuation directive (recommended path + rationale in repo); override
   = flip the default ON (1-line amend at b2f3b8b0d + rebuild).
+- **2026-12-11 (06:2xZ) — NEW-ERA QUIET-BAND baseline suite LAUNCHED (slot 3 of
+  the raised cap): TRUE-QUIET acquisition + the stamped STOCK-stack band table —
+  the two-tier re-baseline COMPLETION the original new-era baseline lane
+  recommended** (`results/2026-12-11-new-era-baseline/README.md` §5.4: "one suite
+  run acquired inside a QUIET dip would put this lane's own dip-class numbers on
+  record"). The regime changed: the user suspended the neighbor KVM VMs (~05:2xZ,
+  committed ~8-10h quiet to ~13:30-15:30Z) and the idle floor is now BELOW the
+  6.2s QUIET bar (parent probes 5.37/5.39/5.80; F1-retry-r2 arm probes 5.29-5.58s
+  independently confirmed — PR #76). **Instrument**: `scripts/newera_quiet_suite.sh`
+  EXTENDS the original lane's `newera_baseline.sh` into QUIET-acquisition mode
+  (sibling-gated dip-hunt per `fep2_knob_ab.sh` D14; per-arm three-column stamping
+  per the F1-r2 verdict-grade instrument). **Rules PRE-REGISTERED before any data**
+  (record §0 D1, commit c7b8fc7): QUIET = own 2-consecutive sha256-1GB probes ≤6.2s
+  WITH sibling-clear at both points (interruption resets the count); POST class decides
+  band membership (D12/D14); no relaxed-tier fallback (QUIET-or-DEFER); arm set = the
+  old quiet-band anchors reproduced not invented (`fa_on`=W0-class control / `ctx2k`
+  pp2048+tg512@2k / `energy_tg_only` / Vulkan `fa_on` incumbent re-measure; REPS=3);
+  tok/J = the recorded collect_results.py convention (validated by exact old-era
+  reproduction 21.12 W / 1.651 tok/J before launch). **Provenance verified, no
+  rebuild** (D1.6): SYCL = build-sycl/bin tree b2f3b8b0d with explicit
+  `GGML_SYCL_FEP2=0` (the F1-r2-governance-accepted stock-class instrument, lib
+  sha 78dd0353); Vulkan = the Dec-7 build-vulkan/bin incumbent binary (sha 361a6579,
+  same-binary comparability with the 40.15±0.11 @ 1.632 anchor). **Three-lane sibling
+  mesh** (D1.2): W4/W5 batch-serving + E2E-r4 both ACTIVE at dispatch — ps-checked
+  before every acquisition attempt + arm, stamped per-arm, overlap RECORDED not
+  auto-voiding; **D1.2-ADDENDUM** refined `[f]ep2`→`[f]ep2_e2e|[f]ep2_knob` after
+  finding the bare pattern false-positived on the idle r4 launcher's directory path
+  (would have blocked the mesh-wait indefinitely). **Bounded caps** (D1.4): Phase M
+  mesh-wait ≤90min (no probe) + Phase H hunt ≤90min (the defensible 45-90 range,
+  generous end — window secured for hours so acquisition-first with a bounded cap);
+  honest DEFER rc=2 if no clean opportunity; no window-shopping (ONE campaign).
+  **Launched 06:21:55Z** detached (pid 66303), provenance preflight PASSED, effective
+  config verified from the stamp; entered Phase M (mesh occupied by W4/W5 cells +
+  r4 queued — the binding constraint is sibling OCCUPANCY, not the floor, which the
+  siblings' own QUIET arm stamps confirm). **Product shape (report, don't over-
+  claim)**: the stamped QUIET-band table (new-era operational bands + old-band
+  validation deltas + incumbent re-measure) FEEDS future verdicts (W0 anchor classes,
+  exit-bar math, the F-EP2 reversal question); it decides nothing itself. Record:
+  `results/2026-12-11-new-era-quiet-suite/` (IMPL-LOG-style + evidence/ + §0
+  pre-registration); branch `baseline/new-era-quiet-suite`; PR at completion (lane
+  does not merge). Host end-state + cleanup recipe in record §7.
