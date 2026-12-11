@@ -285,3 +285,51 @@ acquires if the window is still quiet (sibling done, VMs suspended — likely),
 else honest DEFER rc=3. Deliverable (a) needs the batch A/B (sparse on-vs-off
 in the concurrent regime) — C0 + census alone give the structural answer but
 not the empirical batch delta; the re-launch lands it if the window holds.
+
+## D8 — 2026-12-11T06:10Z r2 ACQUIRED quiet window; C2 (batch 4×8k) = VERDICT-GRADE NEUTRAL
+
+Re-launch (fixed abort rule) acquired a QUIET window at **06:05:43Z** (probes
+5.34/5.31 — new regime holds; sibling done, VMs suspended). The aggregate-
+based pathology floor did NOT misfire (C2 off_a1 per-slot 3.78 passed; agg
+36.672 > 5). Cell order C2→C3→C4→C1 (C0 landed in run-1, not re-measured).
+
+**C2 (4×8k concurrent — the PRIMARY batch-contention cell) — VERDICT-GRADE,
+evidence raw/p-c2-r2/:**
+
+| arm | SPARSE_FA | agg t/s | per-slot tps | ratio | probes (class) | tokens_sha |
+|---|---|---|---|---|---|---|
+| off_a1 | 0 | 36.672 | 5.61/11.04/16.24/3.78 | 3.947 | 5.31/5.39 QUIET | e5f40967a8ea44f6 |
+| on_b | 1 | 36.173 | 5.57/15.96/10.89/3.75 | 3.946 | 5.35/5.47 QUIET | e5f40967a8ea44f6 |
+| off_a2 | 0 | 36.483 | 5.59/16.17/10.97/3.75 | 3.947 | 5.58/5.32 QUIET | e5f40967a8ea44f6 |
+
+A-mean 36.578, **delta −1.11%, drift 0.52%** ⇒ all-QUIET + drift≤10 + valid
+agg ⇒ **VERDICT-GRADE; NEUTRAL** (parser-confirmed). tokens_sha IDENTICAL
+across all arms + across C0 (run-1) ⇒ W3 determinism holds in the batch
+regime with the path on.
+
+- **This is the empirical confirmation of the census (D4).** The batch-
+  serving regime — the only regime where the design predicted a win
+  (concurrent KV-read contention) — measures **NEUTRAL** for sparse FA,
+  exactly as H1-BULK-INERT predicts: the path fires on only ~3-6% of
+  concurrent decode steps (the rest are T>1 batched, structurally inert), so
+  its KV-read reduction cannot convert to batch throughput. The "unmeasured
+  long-context prize" is measured: **it does not exist with the current
+  T==1-gated op contract** — not refuted-as-small, but unreachable-in-regime.
+- **Batch-serving capacity finding (the real serving signal):** 4 concurrent
+  8k-ctx streams deliver **agg ~36.5 t/s > C0 single-stream 33.6 t/s** (+8.6%
+  aggregate from 1→4 streams) — concurrent batching DOES raise aggregate
+  throughput (per-token weight read amortizes across sequences), and sparse
+  FA is neutral on top of it. Per-slot rates vary widely (3.75-16.24) — the
+  device is shared across 4 sequences; the AGGREGATE is the serving metric.
+  This is the number a batch-serving product decision needs, and it is
+  orthogonal to sparse FA.
+- **W4 gate: RE-OPEN (revised scope), now DOUBLY evidence-backed** — census
+  (mechanism: H1-BULK-INERT, firing fraction 3-6%) + perf (C2 verdict-grade
+  NEUTRAL). The gate no longer rests on the census alone. The revised-scope
+  finding stands: a W4-class T>1-capable index-direct selection + gather is
+  the only route into the batch regime; the current contract cannot enter it.
+- C3 (2×32k) in progress at commit time; C4 (4×32k stretch), C1 (2×8k) to
+  follow. Window holding (QUIET). Provenance note: C0 (run-1 window) +
+  C2-C4/C1 (run-2 window) — both QUIET new-regime windows; cross-window
+  comparison is same-era/same-class valid (D5 regime applies to both), noted
+  per-cell in the final verdict table.
