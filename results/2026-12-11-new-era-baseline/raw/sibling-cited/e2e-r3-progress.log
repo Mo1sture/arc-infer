@@ -1,0 +1,34 @@
+[2026-12-11T01:59:17Z] === fep2_e2e_ab start (stack: ~/arc-infer-fep2/e2e-r3/stack.txt)
+[2026-12-11T01:59:17Z] wait-phase: quiet <= 6.2s x2 consecutive (poll 120s), deadline 2026-12-11T02:44:17Z, stable-hunt +15min, gate 15 t/s
+[2026-12-11T01:59:22Z] wait-probe: 5.61s
+[2026-12-11T01:59:22Z] wait-probe 5.61s class=QUIET (consec_quiet=0)
+[2026-12-11T02:01:28Z] wait-probe: 5.71s
+[2026-12-11T02:01:28Z] wait-probe 5.71s class=QUIET (consec_quiet=1)
+[2026-12-11T02:01:28Z] QUIET WINDOW DETECTED (2 consecutive <= 6.2s) — launching campaign
+[2026-12-11T02:01:34Z] ARM w0-ctrl (w0) start probe-pre=5.77s
+[2026-12-11T02:02:19Z] ARM w0-ctrl end rc=0 probe-post=6.41s class-post=MARGINAL tg128 |         36.56
+[2026-12-11T02:02:19Z] W0 anchor: 36.56 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-11T02:02:26Z] ARM ctrl-1 (ctrl) start probe-pre=6.43s
+[2026-12-11T02:03:24Z] ARM ctrl-1 end rc=0 probe-post=7.34s class-post=MARGINAL tg128 |         30.11
+[2026-12-11T02:03:31Z] ARM treat-1 (treat) start probe-pre=7.35s
+[2026-12-11T02:04:27Z] ARM treat-1 end rc=0 probe-post=7.12s class-post=MARGINAL tg128 |         30.09
+[2026-12-11T02:04:34Z] ARM ctrl-2 (ctrl) start probe-pre=7.28s
+[2026-12-11T02:05:38Z] ARM ctrl-2 end rc=0 probe-post=7.48s class-post=MARGINAL tg128 |         26.43
+[2026-12-11T02:05:46Z] ARM treat-2 (treat) start probe-pre=7.09s
+[2026-12-11T02:06:42Z] ARM treat-2 end rc=0 probe-post=6.80s class-post=MARGINAL tg128 |         31.36
+[2026-12-11T02:06:48Z] ARM ctrl-3 (ctrl) start probe-pre=6.71s
+[2026-12-11T02:07:47Z] ARM ctrl-3 end rc=0 probe-post=6.85s class-post=MARGINAL tg128 |         30.92
+[2026-12-11T02:07:54Z] ARM treat-3 (treat) start probe-pre=6.93s
+[2026-12-11T02:08:48Z] ARM treat-3 end rc=0 probe-post=6.94s class-post=MARGINAL tg128 |         30.05
+[2026-12-11T02:08:48Z] ARM-BAND violation: w0-ctrl probe-post=6.41s > 6.2s — re-running ONCE (w0, label w0-ctrl-b2; pre-registered replacement)
+[2026-12-11T02:08:55Z] ARM w0-ctrl-b2 (w0) start probe-pre=7.68s
+[2026-12-11T02:10:01Z] ARM w0-ctrl-b2 end rc=0 probe-post=6.96s class-post=MARGINAL tg128 |         29.15
+[2026-12-11T02:10:01Z] ARM-BAND violation: ctrl-1 probe-post=7.34s > 6.2s — re-running ONCE (ctrl, label ctrl-1-b2; pre-registered replacement)
+[2026-12-11T02:10:08Z] ARM ctrl-1-b2 (ctrl) start probe-pre=7.46s
+[2026-12-11T02:11:07Z] ARM ctrl-1-b2 end rc=0 probe-post=6.92s class-post=MARGINAL tg128 |         28.56
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: treat-1
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: ctrl-2
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: treat-2
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: ctrl-3
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: treat-3
+arm_band_check: ctrl-1(6.92) ctrl-2(7.48) ctrl-3(6.85) treat-1(7.12) treat-2(6.8) treat-3(6.94) w0-ctrl(6.96) 

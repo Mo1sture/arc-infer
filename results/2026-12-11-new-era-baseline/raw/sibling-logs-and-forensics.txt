@@ -1,0 +1,660 @@
+[2026-12-11T01:50:00Z] QUIET window acquired (QUIET probes consecutive) — launching F1
+[2026-12-11T01:50:52Z] ARM k1-p1 done probe-post=6.94s class=MARGINAL tg=33.82
+[2026-12-11T01:51:45Z] ARM k0-p1 done probe-post=6.51s class=MARGINAL tg=35.07
+[2026-12-11T01:52:41Z] ARM k1-p2 done probe-post=6.59s class=MARGINAL tg=32.55
+[2026-12-11T01:53:32Z] ARM k0-p2 done probe-post=5.62s class=QUIET tg=40.17
+[2026-12-11T01:54:16Z] ARM k1-p3 done probe-post=5.70s class=QUIET tg=43.70
+[2026-12-11T01:55:01Z] ARM k0-p3 done probe-post=5.68s class=QUIET tg=42.32
+[2026-12-11T01:55:01Z] ARM-BAND violation: k1-p1 — re-running ONCE (knob=1, label k1-p1-b2; pre-registered replacement)
+[2026-12-11T01:55:48Z] ARM k1-p1-b2 done probe-post=5.64s class=QUIET tg=39.46
+F1 verdict inputs: 6 final arms, 3 valid pairs, band=6.2s
+  pair1: knob1=39.46 knob0=35.07 delta=+4.39 (+12.5%)
+  pair2: knob1=32.55 knob0=40.17 delta=-7.62 (-19.0%)
+  pair3: knob1=43.70 knob0=42.32 delta=+1.38 (+3.3%)
+== F1: UNRESOLVED (ARM-BAND: ['k0-p1', 'k1-p2'] not QUIET after the pre-registered re-run budget) — rc=3
+   (window/noise blocked the attribution instrument — D11/D12; retry on a later quiet window)
+F1 verdict rc=3 at 2026-12-11T01:55:48Z
+===E2E-R3-LAUNCH===
+[2026-12-11T01:59:17Z] === fep2_e2e_ab start (stack: ~/arc-infer-fep2/e2e-r3/stack.txt)
+[2026-12-11T01:59:17Z] wait-phase: quiet <= 6.2s x2 consecutive (poll 120s), deadline 2026-12-11T02:44:17Z, stable-hunt +15min, gate 15 t/s
+[2026-12-11T01:59:22Z] wait-probe: 5.61s
+[2026-12-11T01:59:22Z] wait-probe 5.61s class=QUIET (consec_quiet=0)
+[2026-12-11T02:01:28Z] wait-probe: 5.71s
+[2026-12-11T02:01:28Z] wait-probe 5.71s class=QUIET (consec_quiet=1)
+[2026-12-11T02:01:28Z] QUIET WINDOW DETECTED (2 consecutive <= 6.2s) — launching campaign
+[2026-12-11T02:01:34Z] ARM w0-ctrl (w0) start probe-pre=5.77s
+    rc=0 wall_s=39 end=2026-12-11T02:02:19Z probe-post=6.41s class-post=MARGINAL  tg128 |         36.56
+[2026-12-11T02:02:19Z] ARM w0-ctrl end rc=0 probe-post=6.41s class-post=MARGINAL tg128 |         36.56
+[2026-12-11T02:02:19Z] W0 anchor: 36.56 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-11T02:02:26Z] ARM ctrl-1 (ctrl) start probe-pre=6.43s
+    rc=0 wall_s=50 end=2026-12-11T02:03:24Z probe-post=7.34s class-post=MARGINAL  tg128 |         30.11
+[2026-12-11T02:03:24Z] ARM ctrl-1 end rc=0 probe-post=7.34s class-post=MARGINAL tg128 |         30.11
+[2026-12-11T02:03:31Z] ARM treat-1 (treat) start probe-pre=7.35s
+    rc=0 wall_s=49 end=2026-12-11T02:04:27Z probe-post=7.12s class-post=MARGINAL  tg128 |         30.09
+[2026-12-11T02:04:27Z] ARM treat-1 end rc=0 probe-post=7.12s class-post=MARGINAL tg128 |         30.09
+[2026-12-11T02:04:34Z] ARM ctrl-2 (ctrl) start probe-pre=7.28s
+    rc=0 wall_s=57 end=2026-12-11T02:05:38Z probe-post=7.48s class-post=MARGINAL  tg128 |         26.43
+[2026-12-11T02:05:38Z] ARM ctrl-2 end rc=0 probe-post=7.48s class-post=MARGINAL tg128 |         26.43
+[2026-12-11T02:05:46Z] ARM treat-2 (treat) start probe-pre=7.09s
+    rc=0 wall_s=49 end=2026-12-11T02:06:42Z probe-post=6.80s class-post=MARGINAL  tg128 |         31.36
+[2026-12-11T02:06:42Z] ARM treat-2 end rc=0 probe-post=6.80s class-post=MARGINAL tg128 |         31.36
+[2026-12-11T02:06:48Z] ARM ctrl-3 (ctrl) start probe-pre=6.71s
+    rc=0 wall_s=52 end=2026-12-11T02:07:47Z probe-post=6.85s class-post=MARGINAL  tg128 |         30.92
+[2026-12-11T02:07:47Z] ARM ctrl-3 end rc=0 probe-post=6.85s class-post=MARGINAL tg128 |         30.92
+[2026-12-11T02:07:54Z] ARM treat-3 (treat) start probe-pre=6.93s
+    rc=0 wall_s=47 end=2026-12-11T02:08:48Z probe-post=6.94s class-post=MARGINAL  tg128 |         30.05
+[2026-12-11T02:08:48Z] ARM treat-3 end rc=0 probe-post=6.94s class-post=MARGINAL tg128 |         30.05
+[2026-12-11T02:08:48Z] ARM-BAND violation: w0-ctrl probe-post=6.41s > 6.2s — re-running ONCE (w0, label w0-ctrl-b2; pre-registered replacement)
+[2026-12-11T02:08:55Z] ARM w0-ctrl-b2 (w0) start probe-pre=7.68s
+    rc=0 wall_s=59 end=2026-12-11T02:10:01Z probe-post=6.96s class-post=MARGINAL  tg128 |         29.15
+[2026-12-11T02:10:01Z] ARM w0-ctrl-b2 end rc=0 probe-post=6.96s class-post=MARGINAL tg128 |         29.15
+[2026-12-11T02:10:01Z] ARM-BAND violation: ctrl-1 probe-post=7.34s > 6.2s — re-running ONCE (ctrl, label ctrl-1-b2; pre-registered replacement)
+[2026-12-11T02:10:08Z] ARM ctrl-1-b2 (ctrl) start probe-pre=7.46s
+    rc=0 wall_s=52 end=2026-12-11T02:11:07Z probe-post=6.92s class-post=MARGINAL  tg128 |         28.56
+[2026-12-11T02:11:07Z] ARM ctrl-1-b2 end rc=0 probe-post=6.92s class-post=MARGINAL tg128 |         28.56
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: treat-1
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: ctrl-2
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: treat-2
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: ctrl-3
+[2026-12-11T02:11:07Z] ARM-BAND: re-run budget exhausted — violation stands: treat-3
+=== abort-gate check (controls < 15 t/s or drift > 10% => not verdict-grade; R3: + every-arm QUIET band)
+arm_band_check: ctrl-1(6.92) ctrl-2(7.48) ctrl-3(6.85) treat-1(7.12) treat-2(6.8) treat-3(6.94) w0-ctrl(6.96) 
+controls: 28.56 26.43 30.92  treat: 30.09 31.36 30.05  window_class=QUIET  w0=36.56
+mean_control=28.64 controls=[28.56, 26.43, 30.92] drift=15.7% treat_mean=30.50 ratio=+6.5% window_class=QUIET => NOT-VERDICT-GRADE (gates: controls>=15 t/s, drift<=10%)
+ctrl-1-b2: samples=49 wall_s=51.7 W_pkg=18.78 W_card=28.95 tps=28.56 tok/J(pkg)=1.521
+ctrl-1: samples=48 wall_s=50.8 W_pkg=17.42 W_card=27.32 tps=30.11 tok/J(pkg)=1.729
+ctrl-2: samples=53 wall_s=56.2 W_pkg=17.61 W_card=27.53 tps=26.43 tok/J(pkg)=1.500
+ctrl-3: samples=48 wall_s=50.9 W_pkg=19.12 W_card=29.41 tps=30.92 tok/J(pkg)=1.617
+treat-1: samples=46 wall_s=48.0 W_pkg=19.48 W_card=29.86 tps=30.09 tok/J(pkg)=1.545
+treat-2: samples=46 wall_s=48.1 W_pkg=19.15 W_card=29.34 tps=31.36 tok/J(pkg)=1.638
+treat-3: samples=44 wall_s=46.0 W_pkg=20.15 W_card=30.80 tps=30.05 tok/J(pkg)=1.491
+w0-ctrl-b2: samples=54 wall_s=57.0 W_pkg=19.32 W_card=29.58 tps=29.15 tok/J(pkg)=1.509
+w0-ctrl: samples=37 wall_s=37.6 W_pkg=21.99 W_card=33.68 tps=36.56 tok/J(pkg)=1.662
+=== window-class-final: QUIET (stamped at acquisition; per-arm class-post in probes.log)
+=== arm_band_check (R3 D12): ctrl-1(6.92) ctrl-2(7.48) ctrl-3(6.85) treat-1(7.12) treat-2(6.8) treat-3(6.94) w0-ctrl(6.96) 
+=== raw logs + energy CSVs: ~/arc-infer-fep2/e2e-r3  (arm_index.csv carries rc/probes/wall per arm)
+NOT-VERDICT-GRADE-ARM-BAND (rc=3 DEFER semantics — D12: an arm exceeded the QUIET band and the pre-registered re-run did not clear it)
+===ARCHGATE-LISTING===
+drwxrwxr-x 222 ubuntuai ubuntuai 12288 2026-12-11T01:21:40Z .
+drwxr-x---  96 ubuntuai ubuntuai  4096 2026-12-11T01:13:10Z ..
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T02:29:56Z run.2666556
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T02:47:58Z run.2684051
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T03:08:55Z run.2700757
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T03:18:40Z run.2715463
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T04:13:56Z run.2747074
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T06:35:03Z run.2808919
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T06:44:53Z run.2820240
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T07:44:47Z run.2858582
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T09:30:05Z run.2941542
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T09:48:40Z run.2957162
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T09:59:13Z run.2967901
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T11:23:46Z run.3012540
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T13:37:19Z run.3092713
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T13:56:11Z run.3108295
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T14:10:25Z run.3121921
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T15:53:05Z run.3195695
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T16:10:31Z run.3214094
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T16:44:38Z run.3242524
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T17:23:28Z run.3272675
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T20:17:24Z run.3408380
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T21:08:31Z run.3460452
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T22:16:21Z run.3514074
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T22:53:57Z run.3536577
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T23:34:55Z run.3575167
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-10T23:53:10Z run.3598119
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-11T00:17:11Z run.3624397
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-11T00:25:55Z run.3632823
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-11T00:44:40Z run.3656700
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-11T00:57:32Z run.3675558
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-11T01:21:59Z run.3705891
+===WATCHER-FULL===
+== watcher start 2026-12-11T02:50:29Z cycles=90
+== one-shot archgate forensics 2026-12-11T02:50:29Z
+-- ~/.archgate listing (run dirs + mtimes):
+total 896
+drwxrwxr-x 222 ubuntuai ubuntuai 12288 2026-12-11T01:21:40Z .
+drwxr-x---  96 ubuntuai ubuntuai  4096 2026-12-11T01:13:10Z ..
+drwxrwxr-x   3 ubuntuai ubuntuai  4096 2026-12-05T08:28:20Z ev82-83
+drwxrwxr-x   5 ubuntuai ubuntuai  4096 2026-12-06T20:38:19Z issue122
+drwxrwxr-x   9 ubuntuai ubuntuai  4096 2026-12-07T12:59:43Z rc-dogfood
+drwxrwxr-x   4 ubuntuai ubuntuai  4096 2026-12-08T02:20:07Z rc-dogfood-200
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T07:29:26Z run.1005720
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T07:55:10Z run.1024828
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T08:59:14Z run.1063508
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:09:50Z run.1078198
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:10:44Z run.1080946
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:21:37Z run.1094629
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:23:15Z run.1097104
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:25:08Z run.1099960
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:29:42Z run.1107867
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:30:20Z run.1110221
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:35:59Z run.1120692
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:38:30Z run.1124427
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:39:12Z run.1125203
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:41:55Z run.1131085
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:43:16Z run.1132703
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:43:52Z run.1135026
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:45:00Z run.1139115
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:48:41Z run.1147869
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-07T12:30:21Z run.116225
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T10:32:50Z run.1178677
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T10:46:19Z run.1195520
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-07T12:33:31Z run.121026
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T11:01:34Z run.1211567
+-- systemd units matching archgate/chunker/gate:
+  (none)
+-- resident redis/wine services:
+  (none)
+== 2026-12-11T02:50:32Z cycle=1
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:50:52Z cycle=2
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:51:12Z cycle=3
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:51:32Z cycle=4
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:51:52Z cycle=5
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:52:12Z cycle=6
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:52:32Z cycle=7
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:52:52Z cycle=8
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:53:12Z cycle=9
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:53:32Z cycle=10
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:53:52Z cycle=11
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:54:12Z cycle=12
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:54:32Z cycle=13
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:54:52Z cycle=14
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:55:12Z cycle=15
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:55:32Z cycle=16
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:55:52Z cycle=17
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:56:12Z cycle=18
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:56:32Z cycle=19
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:56:52Z cycle=20
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:57:12Z cycle=21
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:57:32Z cycle=22
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:57:52Z cycle=23
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:58:12Z cycle=24
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:58:33Z cycle=25
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:58:53Z cycle=26
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:59:13Z cycle=27
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
