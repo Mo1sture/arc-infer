@@ -87,12 +87,22 @@ classify() { # $1=probe s -> QUIET | MARGINAL | DEGRADED | CONTENDED (sparse_fa 
 
 # --- D17 sibling mesh (imatrix lane included; dispatch mandate) ---
 # sibling_check: W4/W5 + F1 lanes + imatrix/quality-axis CPU lane;
-# SELF-EXCLUSION: argv containing e2e_r5 / e2e-r5 / r5_launch / r5_when =
-# this lane (the [f]ep2 pattern would otherwise self-match this lane's own
-# launcher). Prints "yes(<evidence>)" or "no" (evidence comma-free).
+# SELF-EXCLUSION: argv containing e2e_r5 / e2e-r5 / r5_launch / r5_when /
+# r5-build / r5_build = this lane (the [f]ep2 pattern would otherwise
+# self-match this lane's own launcher AND its r5-build paths).
+# D17 addendum (pre-launch refinement): bare [c]onvert REPLACED by
+# [r]un_convert + [l]lama-perplexity ADDED — the literal [c]onvert
+# FALSE-POSITIVES on the imatrix lane's stuck launcher shells (pids
+# 117932/123205, argv carrying the converter/t2r DIRECTORY path, children
+# setsid-detached — demonstrated alive 18:40Z; the skill's mesh-deadlock
+# class: "refine or the mesh-wait deadlocks => guaranteed DEFER"). The
+# refinement preserves intent (run_convert workers still match; llama-imatrix
+# matches [i]matrix; the orchestrator matches [r]un_t2r; quantize matches
+# [q]uantize) and drops only the inert launcher shells. Prints "yes(<evidence>)"
+# or "no" (evidence comma-free).
 sibling_check() {
   local procs ev
-  procs="$(ps aux | grep -E "[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[k]nob_ab|[f]ep2|[i]matrix|[c]onvert|[q]uantize|[w]4|[r]un_t2r" 2>/dev/null | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when" | head -2)"
+  procs="$(ps aux | grep -E "[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[l]lama-perplexity|[k]nob_ab|[f]ep2|[i]matrix|[r]un_convert|[q]uantize|[w]4|[r]un_t2r" 2>/dev/null | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when\|r5-build\|r5_build" | head -2)"
   if [ -n "$procs" ]; then
     ev="$(echo "$procs" | head -1 | awk '{print $2, $11, $12, $13}' | tr ' ' '_' | cut -c1-60)"
     echo "yes($ev)"

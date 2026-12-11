@@ -30,10 +30,15 @@ POLL=60
 mkdir -p "$FEP2/logs"
 wlog() { echo "[$(date -u +%FT%TZ)] $*" | tee -a "$MONITOR"; }
 # sibling check: ALL measurement/GPU/CPU-saturating lane patterns; self-
-# excluding this wrapper (r5_launch/r5_when) + the r5 lane (e2e_r5/e2e-r5).
+# excluding this wrapper (r5_launch/r5_when) + the r5 lane (e2e_r5/e2e-r5/
+# r5-build/r5_build). D17 addendum: [c]onvert -> [r]un_convert (the literal
+# pattern false-positives on the imatrix lane's stuck launcher shells — pids
+# 117932/123205, converter/t2r path in argv, children setsid-detached; the
+# mesh-deadlock class) + [l]lama-perplexity added (the quality-axis tail's
+# post-marker eval work; also a w4-adopt verification possibility).
 sib() {
-  ps aux | grep -E "[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[k]nob_ab|[f]ep2|[i]matrix|[c]onvert|[q]uantize|[w]4|[r]un_t2r" 2>/dev/null \
-    | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when" | head -1
+  ps aux | grep -E "[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[l]lama-perplexity|[k]nob_ab|[f]ep2|[i]matrix|[r]un_convert|[q]uantize|[w]4|[r]un_t2r" 2>/dev/null \
+    | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when\|r5-build\|r5_build" | head -1
 }
 end=$(( $(date +%s) + BOUND_MIN * 60 ))
 wlog "wrapper start: waiting for sibling clear — 3 consecutive clear polls (bound ${BOUND_MIN}min, poll ${POLL}s), then exec pre-registered r5 driver (OUT=$FEP2/e2e-r5)"

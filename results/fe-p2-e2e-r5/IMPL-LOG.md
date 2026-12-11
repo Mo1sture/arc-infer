@@ -187,3 +187,39 @@ TREAT_DIR=~/arc-infer-fep2/r5-build/bin (clean rebuild — delta #4).
 - Zero-collision rule: this lane writes ONLY results/fe-p2-e2e-r5/ +
   scripts/{fep2_e2e_r5.sh,r5_launch_when_clear.sh,r5_build_treat.sh} + its
   own host scratch (~/arc-infer-fep2/{r5-src,r5-build,e2e-r5,logs/e2e-r5-*}).
+
+### D17 addendum 1 — pre-launch mesh refinement + sibling state (2026-12-11 18:40Z)
+
+- **Pattern refinement (both scripts, pre-data)**: bare `[c]onvert` REPLACED
+  by `[r]un_convert`; `[l]lama-perplexity` ADDED; self-exclusion extended
+  with `r5-build`/`r5_build`. WHY: the literal `[c]onvert` FALSE-POSITIVES on
+  the imatrix lane's stuck launcher shells (pids 117932/123205 — argv carries
+  the converter/t2r DIRECTORY path; children setsid-detached; demonstrated
+  alive 18:40Z) — the wrapper would never see sibling clear => guaranteed
+  DEFER (the skill's mesh-deadlock class; precedent: r4's bare-[fep2]
+  directory-path false-positive). Intent preserved: run_convert workers match
+  `[r]un_convert`; llama-imatrix matches `[i]matrix`; the orchestrator matches
+  `[r]un_t2r`; quantize matches `[q]uantize`; the tail's post-marker eval
+  matches `[l]lama-perplexity`. The `r5-build` self-exclusion: my own
+  build/arm paths carry "arc-infer-fep2" => would self-match `[f]ep2`.
+  (r5-src compile procs exist only DURING my build; the wrapper launches only
+  after build verification by sequencing — no r5-src exclusion needed.)
+- **Sibling state 18:40Z (patched logic)**: imatrix ACTIVE (orchestrator
+  117933 persistent + segment llama-imatrix 394529 RESTARTED 18:37Z — the
+  chain restarts segments frequently, which is exactly what the wrapper's
+  3-consecutive-clear-polls stability gate is for; the persistent orchestrator
+  anchors the clear condition — segment gaps never false-clear); w4-adopt lane
+  HOST BUILD ACTIVE (395916 w4_adopt_build.sh + cmake --build
+  llama.cpp_mainline/build-sycl, started 18:38Z — matches `[w]4`, a true
+  sibling; the wrapper waits for it too — its verification arms would match
+  `[l]lama-bench`/`[l]lama-server`); my r5 build IN PROGRESS (397944,
+  ggml-base 4%, sharing ~/.ccache with the w4-adopt build — lock-safe).
+  Wrapper clear condition = ALL of these done; probe gates arbitrate anything
+  unpatterned (the 6.2 bar decides, overlap recorded).
+- **Dry-run evidence COMMITTED (f655b11)**: the shipped gate+flip block
+  (byte-identical extraction) reproduces r4's recorded verdict EXACTLY from
+  r4's raw logs (+4.0% / drift 8.0% / drop-ctrl-1 +1.47% vs recorded +1.5%)
+  AND the flip gate correctly REJECTS r4's fragile positive (robustness leg
+  FAIL => STAYS-OFF) — the gate discriminates a robust ≥+3% from a
+  single-arm-carried one, as designed. Regex validated against the "± dev"
+  tail (leading-numeric second grep).
