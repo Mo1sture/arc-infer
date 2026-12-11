@@ -223,3 +223,25 @@ TREAT_DIR=~/arc-infer-fep2/r5-build/bin (clean rebuild — delta #4).
   FAIL => STAYS-OFF) — the gate discriminates a robust ≥+3% from a
   single-arm-carried one, as designed. Regex validated against the "± dev"
   tail (leading-numeric second grep).
+
+### D17 addendum 2 — transient self-match class (pre-launch, 18:47Z, observed live)
+
+The patched mesh logic was tested against the LIVE host: the stuck-launcher
+fix works (117932/123205 no longer match; my cmake 398912 excluded via
+r5-build). Residual self-matches observed, all TRANSIENT (exist only DURING
+my r5 build, which completes + verifies BEFORE the wrapper launches —
+sequencing rule): (a) gmake procs carry the TARGET NAME in argv
+(`gmake -f Makefile -j2 llama-bench`) => match [l]lama-bench (no path token
+to exclude on); (b) icx/icpx compile procs carry r5-src SOURCE paths
+(arc-infer-fep2/r5-src/...) => match [f]ep2 — now excluded via an added
+`r5-src` self-exclusion token (belt-and-suspenders; (a) is accepted:
+over-waiting is the safe direction, under-detection is the dangerous one,
+and the wrapper is not running during my build by construction). At campaign
+time the only self-matches possible are arm llama-bench procs (argv carries
+r5-build/bin => excluded) and the driver/sampler (argv carries e2e_r5 =>
+excluded) — r4 proved this class in production (all-arms no/no stamps).
+Also observed: the w4-adopt lane's host build (395916 + cmake --build
+build-sycl, started 18:38Z) COMPLETED within ~9 min (incremental; launcher
+gone by 18:47Z) — its verification arms (if any) would match
+[l]lama-server/[l]lama-bench and serialize the wrapper correctly. Current
+sibling state: imatrix only (orchestrator 117933 + segment 394529).

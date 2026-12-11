@@ -102,7 +102,7 @@ classify() { # $1=probe s -> QUIET | MARGINAL | DEGRADED | CONTENDED (sparse_fa 
 # or "no" (evidence comma-free).
 sibling_check() {
   local procs ev
-  procs="$(ps aux | grep -E "[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[l]lama-perplexity|[k]nob_ab|[f]ep2|[i]matrix|[r]un_convert|[q]uantize|[w]4|[r]un_t2r" 2>/dev/null | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when\|r5-build\|r5_build" | head -2)"
+  procs="$(ps aux | grep -E "[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[l]lama-perplexity|[k]nob_ab|[f]ep2|[i]matrix|[r]un_convert|[q]uantize|[w]4|[r]un_t2r" 2>/dev/null | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when\|r5-build\|r5_build\|r5-src" | head -2)"
   if [ -n "$procs" ]; then
     ev="$(echo "$procs" | head -1 | awk '{print $2, $11, $12, $13}' | tr ' ' '_' | cut -c1-60)"
     echo "yes($ev)"
