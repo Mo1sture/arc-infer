@@ -1,5 +1,5 @@
 --- fattn-sparse.cpp.orig	2026-12-11 00:07:26.839465459 -0800
-+++ fattn-sparse.cpp.new	2026-12-11 00:08:43.081816405 -0800
++++ fattn-sparse.cpp.new	2026-12-11 00:11:29.686520180 -0800
 @@ -4,6 +4,7 @@
  #include <cstdint>
  #include <cstdio>
@@ -220,7 +220,7 @@
      const ggml_tensor * Q    = dst->src[0];
      const ggml_tensor * K    = dst->src[1];
      const ggml_tensor * V    = dst->src[2];
-@@ -210,12 +400,30 @@
+@@ -210,12 +400,38 @@
          return false;
      }
  
@@ -247,6 +247,14 @@
 +        if (mask->ne[1] != 1 || mask->ne[2] != 1) {
 +            return false;
 +        }
++        // W4 ms gather reads each stream's mask column as a CONTIGUOUS f16
++        // block at stream stride nb[3] (the graph's [n_kv, T/ns, 1, ns] mask
++        // is a C-contiguous reshape view — per-stream columns contiguous).
++        // Defensive gate: a non-contiguous column layout would break the
++        // per-stream scan => fall back to dense rather than misread.
++        if (mask->nb[0] != sizeof(sycl::half)) {
++            return false;
++        }
 +    } else {
 +        if (V->ne[3] != 1 || mask->ne[2] != 1 || mask->ne[3] != 1) {
 +            return false;
@@ -254,7 +262,7 @@
      }
      if (mask->type != GGML_TYPE_F16 || mask->ne[0] < K->ne[1]) {
          return false;
-@@ -235,18 +443,25 @@
+@@ -235,18 +451,25 @@
          return false;
      }
  
@@ -281,7 +289,7 @@
          return false;
      }
  
-@@ -256,7 +471,6 @@
+@@ -256,7 +479,6 @@
  
      const int64_t n_kv     = K->ne[1];
      const int64_t n_head_k = K->ne[2];
@@ -289,7 +297,7 @@
  
      const size_t k_row = ggml_row_size(K->type, K->ne[0]);
      const size_t v_row = ggml_row_size(V->type, V->ne[0]);
-@@ -265,6 +479,133 @@
+@@ -265,6 +487,133 @@
  
      const int64_t n_chunks = (n_kv + SPARSE_FA_CHUNK - 1) / SPARSE_FA_CHUNK;
  
@@ -423,7 +431,7 @@
      ggml_sycl_pool_alloc<int32_t>    idx_alloc(ctx.pool(), (size_t) n_kv_g);
      // stats block: [0] clamped count, [1] overflow flag, [2] unclamped total.
      // The W3 compaction WRITES all three unconditionally — the old atomic
-@@ -353,4 +694,4 @@
+@@ -353,4 +702,4 @@
      ggml_sycl_flash_attn_ext(ctx, &dst_g);
  
      return true;

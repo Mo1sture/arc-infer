@@ -420,6 +420,14 @@ static bool sparse_fa_applicable(const ggml_tensor * dst, int64_t & n_kv_g_out, 
         if (mask->ne[1] != 1 || mask->ne[2] != 1) {
             return false;
         }
+        // W4 ms gather reads each stream's mask column as a CONTIGUOUS f16
+        // block at stream stride nb[3] (the graph's [n_kv, T/ns, 1, ns] mask
+        // is a C-contiguous reshape view — per-stream columns contiguous).
+        // Defensive gate: a non-contiguous column layout would break the
+        // per-stream scan => fall back to dense rather than misread.
+        if (mask->nb[0] != sizeof(sycl::half)) {
+            return false;
+        }
     } else {
         if (V->ne[3] != 1 || mask->ne[2] != 1 || mask->ne[3] != 1) {
             return false;
