@@ -1,0 +1,22 @@
+{
+ "label": "census_np1",
+ "n": 1,
+ "n_predict": 32,
+ "wall_s": 11.47,
+ "sum_walls_s": 11.47,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 21.306,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796967509.836,
+   "t1": 1796967521.306,
+   "wall_s": 11.47,
+   "prompt_n": 8067,
+   "predicted_n": 32,
+   "predicted_per_second": 21.305651564625197,
+   "tokens_sha": "ba6b789917c8555e"
+  }
+ ]
+}

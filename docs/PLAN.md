@@ -1337,3 +1337,56 @@ in-repo.
   printout; cleanup recipe recorded). PR opened (parent verifies + merges;
   lane does not merge). Host end-state: 0 orphaned lane procs (the campaign
   exited cleanly at the verdict), df + evidence paths in the lane report.
+- **2026-12-11 (06:3xZ) — sparse-FA BATCH-SERVING lane (W4/W5 territory)
+  COMPLETE: the "unmeasured long-context prize" is measured — it does NOT exist
+  with the current T==1-gated op contract; W4 gate RE-OPEN (revised scope),
+  quadruple evidence-backed (PR opened; parent verifies + merges; lane does not
+  merge)**: continuation-queue item (7), sole host-GPU owner, re-dispatch after
+  a model-loop failure (worktree verified untouched at master 8ef0dcb).
+  **Structural finding (census, window-INDEPENDENT mechanism evidence)**: the
+  upstream sparse-gather FA is gated to single-token decode
+  (fattn-sparse.cpp:214, `Q->ne[1] != 1 ⇒ inert`); concurrent batch decode runs
+  T = n_slots tokens/ubatch, so the path fires on only ~3-6% of concurrent
+  decode steps — census: control np1 = 310 [FA-SPARSE] lines, np2/np4 = 40 each
+  (= 4 solo-tail steps × 10 QSA layers) while request walls truly overlap
+  (concurrency_ratio 1.97/3.91); log-position proof: the FA-line cluster sits
+  AFTER a slot's `release` line + BEFORE the survivor's final timing ⇒ the path
+  fires only in the solo tail (T=1 after a slot finishes); the BULK of concurrent
+  decode is T=N batched ⇒ structurally inert. Verdict **H1-BULK-INERT**: the
+  batch regime — the only one where the design predicted a win (concurrent KV-read
+  contention) — is UNREACHABLE by the current op contract. **Perf (verdict-grade,
+  ONE QUIET window, new regime)**: ALL 4 batch cells **NEUTRAL** (C2 4×8k −1.11%,
+  C3 2×32k +0.67%, C4 4×32k +0.77%, C1 2×8k −3.12%; drift <0.6% every cell,
+  frozen 5% neutral band) = the empirical confirmation of the census; single-
+  stream C0 (1×8k, W1-continuity anchor) = **RESOLVABLE-LOSS −6.2%** (the gather
+  per-token overhead EXPOSED in a quiet window — refines W1's contended-window
+  +0.9% neutral per the W2-amendment "overhead-class effects are what bad windows
+  inflate" lesson). tokens_sha IDENTICAL across every arm + cell (e5f40967…) ⇒
+  W3 determinism holds in the batch regime with the path on. **Batch-capacity
+  finding (orthogonal to sparse FA)**: 4 concurrent 8k streams deliver agg ~36.5
+  > single 33.6 (+8.6% aggregate from batching = weight-read amortization);
+  140k×≥2 slots = VRAM-INFEASIBLE f16 (≥17.7 GiB vs 16 GB — a serving-capacity
+  finding; 140k single-stream already NEUTRAL per W1). **W4 gate: RE-OPEN
+  (revised scope)** — a W4-class T>1-capable index-direct selection + gather is
+  the ONLY route into the batch regime; backed by census mechanism + 4
+  verdict-grade cells (quadruple). **W5**: assessment only (W5-ASSESSMENT.md) —
+  #34322 OPEN/0-comments (verified live), F16-only GEMV gate stands at the pin
+  (a constrained bf16 DNNL GEMM path coexists at ggml-sycl.cpp:3320), NEW
+  batch-regime scope note (T>1 ⇒ indexer GEMVs become small GEMMs whose bf16
+  dispatch is UNMEASURED), R11's 2.30 ms/tok persists across regimes, NO upstream
+  action (filing = parent/user). **Regime-change addendum (parent-verified,
+  record obligation)**: the era-B 6.5-8.5s "idle floor" was NEIGHBOR-VM TAX
+  (suspendable, not inherent) — the user suspended the other KVM VMs ~05:2xZ,
+  probes then read 5.3-5.8s QUIET directly; results/2026-12-11-new-era-baseline/
+  floor claim amended (D5). **Two honest in-flight amendments**: D4a (the
+  `grep -c … || echo 0` double-output bug corrupted census_index.csv — overflow=0
+  → "0\n0" split rows; regenerated from source, verdict unchanged, annotate-
+  never-rewrite) + D7 (the D1 per-slot<5 device-pathology floor MISFIRED on
+  healthy C2 off_a1 — agg 36.36, all slots rc=0/complete, but slot3 3.76 tripped
+  it — burning run-1's window, the pre-registered "misfiring gate burns a window"
+  pitfall realized; corrected to AGGREGATE<5 = device stall, re-launched, full
+  grid landed abort=0). Record: results/sparse-fa-serving/ (README verdict +
+  plain-English, IMPL-LOG D0-D9, PLAN.md pre-registration D1 frozen + D4a/D7
+  amendments, W5-ASSESSMENT.md, raw/ evidence pitcheck+census+p-c0+p-campaign-r2).
+  Host end-state: 0 orphaned lane procs (campaign exited clean), df + evidence
+  paths + cleanup recipe in the lane report.

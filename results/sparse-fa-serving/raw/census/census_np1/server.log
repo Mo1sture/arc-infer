@@ -1,0 +1,364 @@
+0.00.406.207 I srv  llama_server: initializing ...
+0.00.406.232 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.406.447 I srv  init_listene: The UI is disabled
+0.00.406.453 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.406.568 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.408.189 I srv    load_model: loading model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.01.170.527 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.01.170.541 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.01.170.556 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.01.170.604 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.01.170.609 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.01.170.625 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.01.170.696 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.01.170.714 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.01.170.728 W model has unused tensor blk.40.attn_v.weight (size = 589824 bytes) -- ignoring
+0.01.170.757 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.01.170.778 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.01.170.782 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.01.170.786 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.01.170.801 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.01.170.816 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.01.170.820 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.01.170.824 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.01.170.838 W model has unused tensor blk.40.ffn_down_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.170.867 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.170.881 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.170.897 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.01.170.918 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.170.939 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.170.961 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.170.982 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.01.171.003 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.01.171.014 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.01.171.018 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.01.171.022 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.01.171.037 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.18.112.036 I cmn          init: llama threadpool init, n_threads = 3
+0.26.108.343 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.26.185.384 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.26.185.673 I srv  server_run_i: model loaded
+0.26.185.961 I srv  server_on_li: listening on http://127.0.0.1:8198
+0.26.354.228 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.26.354.282 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.30.774.884 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   4096, progress = 0.51, t =   4.42 s / 926.58 tokens per second
+0.33.164.370 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   6144, progress = 0.76, t =   6.81 s / 902.20 tokens per second
+0.35.118.287 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   7551, progress = 0.94, t =   8.76 s / 861.60 tokens per second
+0.35.633.507 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   8063, progress = 1.00, t =   9.28 s / 868.93 tokens per second
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2051
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2048
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2049
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+[FA-SPARSE] n_kv=8192 n_kv_max=2051 n_kv_g=2560 finite=2050
+0.37.772.856 I slot print_timing: id  0 | task 0 | prompt eval time =    9963.22 ms /  8067 tokens (    1.24 ms per token,   809.68 tokens per second)
+0.37.772.865 I slot print_timing: id  0 | task 0 |        eval time =    1455.01 ms /    32 tokens (   46.94 ms per token,    21.31 tokens per second)
+0.37.772.866 I slot print_timing: id  0 | task 0 |       total time =   11418.23 ms /  8099 tokens
+0.37.772.870 I slot print_timing: id  0 | task 0 |    graphs reused =         31
+0.37.772.870 I slot print_timing: id  0 | task 0 |   graph reallocs =         15    /     0        (same size) / (changed size)
+0.37.777.915 I slot      release: id  0 | task 0 | stop processing: n_tokens = 8098, truncated = 0
+0.37.799.406 I srv    operator(): operator(): cleaning up before exit...

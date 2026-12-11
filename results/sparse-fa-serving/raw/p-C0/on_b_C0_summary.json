@@ -1,0 +1,22 @@
+{
+ "label": "on_b_C0",
+ "n": 1,
+ "n_predict": 128,
+ "wall_s": 13.98,
+ "sum_walls_s": 13.98,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 31.562,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796968552.532,
+   "t1": 1796968566.509,
+   "wall_s": 13.98,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 31.561671506122966,
+   "tokens_sha": "e5f40967a8ea44f6"
+  }
+ ]
+}

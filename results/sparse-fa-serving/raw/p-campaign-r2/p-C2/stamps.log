@@ -1,0 +1,6 @@
+[2026-12-11T06:05:49Z] off_a1_C2-pre archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T06:07:12Z] off_a1_C2-post archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T06:07:18Z] on_b_C2-pre archgate_active=no sibling_active=no newest_run=~/.archgate/run.3865448/ procs=none sib_procs=none
+[2026-12-11T06:08:43Z] on_b_C2-post archgate_active=no sibling_active=yes newest_run=~/.archgate/run.3865448/ procs=none sib_procs=59260 bash -c cd ~/arc-infer-fep2 && setsid nohup bash ./r4_launch_when_clear.sh > ~/arc-infer-fep2/logs/e2e-r4-wrapper-launch.log 2>&1 </dev/null & echo WRAPPER_LAUNCHED pid=$!
+[2026-12-11T06:08:48Z] off_a2_C2-pre archgate_active=no sibling_active=yes newest_run=~/.archgate/run.3865448/ procs=none sib_procs=59260 bash -c cd ~/arc-infer-fep2 && setsid nohup bash ./r4_launch_when_clear.sh > ~/arc-infer-fep2/logs/e2e-r4-wrapper-launch.log 2>&1 </dev/null & echo WRAPPER_LAUNCHED pid=$!
+[2026-12-11T06:10:12Z] off_a2_C2-post archgate_active=no sibling_active=yes newest_run=~/.archgate/run.3865448/ procs=none sib_procs=59260 bash -c cd ~/arc-infer-fep2 && setsid nohup bash ./r4_launch_when_clear.sh > ~/arc-infer-fep2/logs/e2e-r4-wrapper-launch.log 2>&1 </dev/null & echo WRAPPER_LAUNCHED pid=$!

@@ -1,0 +1,9 @@
+=== sparse-fa-serving batch campaign verdict (frozen D1 rules) ===
+--- per-cell A-B-A (aggregate t/s; strict QUIET rule) ---
+C1: NEUTRAL {"delta": -3.1175701378982392, "drift": 0.4636233951497825}
+C2: NEUTRAL {"delta": -1.105871095618888, "drift": 0.5167110928849704}
+C3: NEUTRAL {"delta": 0.6714119844515255, "drift": 0.5754959866727285}
+C4: NEUTRAL {"delta": 0.7741973180636319, "drift": 0.20450495194133714}
+WINDOW: window_class_trigger=QUIET
+--- census mechanism class: H1-BULK-INERT {"control_fa_lines": 310.0, "per_np": {"np2": ["H1-BULK-INERT", 40.0, 1.97, 0.0625], "np4": ["H1-BULK-INERT", 40.0, 3.912, 0.0312]}, "note": "firing fraction = observed [FA-SPARSE] lines / (n_slots*n_predict*10); bulk-inert (frac<<1 while walls overlap) => concurrent decode is T>1 batched and the T==1-gated path is structurally inert for the bulk; tail-firing = solo T=1 steps after a slot releases"} ---
+--- W4 GATE VERDICT: RE-OPEN (revised scope): batch regime structurally unreachable by the current T==1-gated op contract regardless of mask residual — concurrent decode is T>1 batched (inert for the bulk; only solo tail T=1 steps fire when census=H1-BULK-INERT); W4-class T>1-capable index-direct selection + gather is the only route into the regime where the win was predicted (census = evidence; perf half: 4 verdict-grade cells) ---

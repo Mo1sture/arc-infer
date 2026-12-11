@@ -1,0 +1,3 @@
+positive_control(1 slot): fa_lines=310 => FIRES (positive)
+np=2: fa_lines=40.0 ratio=None => H2-CONCURRENT (path fires AND walls overlap — true concurrent KV reads)
+np=4: fa_lines=40.0 ratio=None => H2-CONCURRENT (path fires AND walls overlap — true concurrent KV reads)
