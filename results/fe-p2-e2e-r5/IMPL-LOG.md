@@ -429,3 +429,60 @@ sibling state: imatrix only (orchestrator 117933 + segment 394529).
 - **Lane state: WAITING (wrapper armed, all artifacts verified, verdict
   PENDING the imatrix completion + a clean probe pair). PR opened in this
   state; verdict commits amend it before the parent's merge.**
+
+### D17 addendum 6 — WAIT-STATE timeline + handoff state + the two scheduling options (2026-12-11 21:15Z)
+
+- **Wait timeline (wrapper pid 3024, launched 20:13:33Z, bound expiry ~08:13Z)**:
+  first clear reading 20:13:33Z (post-recovery); transient sibling 3779 reset
+  the count 20:14:33Z; re-accumulated 1/3 at 20:16:33Z; **imatrix lane
+  RESUMED 20:17:17Z** (orchestrator 5060 ppid=1 + segment rotation
+  5533->17566-class churn, absorbed by design — the persistent orchestrator
+  anchors the clear condition) => the wrapper waits on 5060 (stamped every
+  poll; gpu_node=ok throughout).
+- **imatrix checkpoint cadence since resume**: at_43 20:22:45, at_44
+  20:42:45 (20m), at_45 20:49:24 (6.7m), at_46 21:06:20 (17m) — irregular
+  6.7-20m/window (the pre-reboot run showed the same 6-18m irregularity).
+  Rolling mean ~14.6m/window; ~36-37 windows remain (at_46 toward the ~83
+  total) => **ETA range ~01:30Z (fast-patch phase) to ~09:30Z (slowest),
+  median-class ~05:00-06:00Z**. The wrapper's 12h bound covers the slow case
+  to ~08:13Z; beyond that => honest expiry stamp + watchdog re-dispatch (the
+  task's pre-registered semantics; relaunch recipe = addendum 4).
+- **Window probes during the wait**: 20:13:20Z 5.29 QUIET (post-recovery,
+  pre-imatrix-resume); 20:40:16Z 9.69 DEGRADED-class and 20:48:55Z 9.67
+  (imatrix active — its load phases push the floor above the bar; the
+  18:27Z precedent of 5.73-5.82 QUIET-with-imatrix shows the floor oscillates
+  around 6.2). Consequence: even after imatrix exits, the driver's QUIET-only
+  hunt may need several clean pairs before acquisition (its 180-min cap
+  covers; honest rc=2 DEFER if no clean pair ever — the r2/r3 lesson: never
+  fire dirty).
+- **Handoff state (this commit)**: lane state = WAITING, everything armed and
+  durable: wrapper armed on the host; driver + clean-rebuild instrument
+  verified (addendum 3); gate+flip parser dry-run-verified (evidence/); PR #85
+  open in this state (verdict commits amend before the parent's merge); this
+  IMPL-LOG is the complete instrument context for any continuation
+  (pre-registration ceremony + evidence conventions + relaunch/cleanup
+  recipes). No r5 campaign data exists yet — no arm fired, nothing to void.
+- **The two scheduling options (parent/user decision — presented, not
+  auto-fired, per the imatrix-vs-W4-impl sequencing precedent)**:
+  (a) DEFAULT/armed — let the wrapper wait: imatrix continues and closes its
+  own verdict (interview decision (4)); r5 fires ~3 min after the orchestrator
+  exits (ETA-class ~06:00Z, inside the bound); zero coordination cost; the
+  verdict lands late-night or the watchdog re-dispatches a continuation.
+  (b) ACCELERATE — pause the imatrix lane now (its checkpoints are durable:
+  resume lever --in-file at_46-class recorded in the quality-axis record; the
+  chain is idempotent): the wrapper's next 3 clear polls (~3 min) fire r5,
+  the campaign runs ~15-20 min => verdict TONIGHT (~22:00Z), then imatrix
+  resumes. Cost: imatrix's own mission stalls for the campaign window + the
+  pause/resume coordination. Note (b) does NOT violate any r5 pre-registration
+  (the wrapper's wait is on sibling state, which the pause changes honestly).
+  r5's recommendation: (a) unless the parent/user wants tonight's number —
+  the instrument is identical either way and the gates are unchanged.
+- **Cleanup recipe (post-verdict)**: copy the host evidence tree
+  (~/arc-infer-fep2/e2e-r5/) into results/fe-p2-e2e-r5/evidence/host-tree/
+  (the committed copy IS the record — r4 precedent); then deletable: the host
+  e2e-r5 tree + wrapper logs (after the sha recording) and the r5-src worktree
+  (`git -C ~/llama.cpp_mainline worktree remove ~/arc-infer-fep2/r5-src`);
+  KEEP r5-build/ until the record's provenance shas are re-verified post-merge
+  (then deletable — the libs are reproducible from b2f3b8b0d + the recorded
+  flags). The wrapper (3024) must be gone or expired before any host cleanup;
+  explicit-PID discipline applies (never pattern-kills on the host).
