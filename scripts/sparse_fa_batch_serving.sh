@@ -379,22 +379,30 @@ campaign)
             row="$(python3 - "$CD" "$LABEL" "$CELL" "$ARM" "$GATE" "$NP" "$CTXARG" "${ncs:-NONE}" "$pre" "$post" "$ag/$ag2" "$((t1 - t0))" "$lrc" "$crc" <<'EOF'
 import json, sys, os
 cd, label, cell, arm, gate, np, ctxarg, ncs, pre, post, ag, wall, lrc, crc = sys.argv[1:15]
-import subprocess
-cls = lambda v: "QUIET" if float(v) <= 6.2 else "MARGINAL" if float(v) <= 8.7 else "DEGRADED" if float(v) <= 13.0 else "CONTENDED"
-tps_list, pns, shas, ratio = [], [], [], "NA"
+def cls(v):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return "?"
+    return "QUIET" if v <= 6.2 else "MARGINAL" if v <= 8.7 else "DEGRADED" if v <= 13.0 else "CONTENDED"
 try:
-    s = json.load(open(os.path.join(cd, f"{label}_summary.json")))
-    ratio = s.get("concurrency_ratio", "NA")
-    for r in s.get("per_slot", []):
-        if r.get("predicted_per_second"): tps_list.append(float(r["predicted_per_second"]))
-        if r.get("prompt_n"): pns.append(r["prompt_n"])
-        if r.get("tokens_sha"): shas.append(r["tokens_sha"])
-except Exception: pass
-agg = round(sum(tps_list), 3) if tps_list else ""
-per = "/".join(f"{t:.2f}" for t in tps_list)
-sha = shas[0] if shas else ""
-pn = pns[0] if pns else ""
-print(f"{cell},{arm},{gate},{np},{ctxarg},{ncs},{pn},{per},{agg},{ratio},{pre},{post},{cls(pre)},{cls(post)},{ag},{wall},{sha},load={lrc};client={crc}")
+    tps_list, pns, shas, ratio = [], [], [], "NA"
+    try:
+        s = json.load(open(os.path.join(cd, f"{label}_summary.json")))
+        ratio = s.get("concurrency_ratio", "NA")
+        for r in s.get("per_slot", []):
+            if r.get("predicted_per_second"): tps_list.append(float(r["predicted_per_second"]))
+            if r.get("prompt_n"): pns.append(r["prompt_n"])
+            if r.get("tokens_sha"): shas.append(r["tokens_sha"])
+    except Exception: pass
+    agg = round(sum(tps_list), 3) if tps_list else ""
+    per = "/".join(f"{t:.2f}" for t in tps_list)
+    sha = shas[0] if shas else ""
+    pn = pns[0] if pns else ""
+    print(f"{cell},{arm},{gate},{np},{ctxarg},{ncs},{pn},{per},{agg},{ratio},{pre},{post},{cls(pre)},{cls(post)},{ag},{wall},{sha},load={lrc};client={crc}")
+except Exception as e:
+    # fallback row so a probe/parse failure never corrupts the CSV (gate-misfire lesson)
+    print(f"{cell},{arm},{gate},{np},{ctxarg},{ncs},?,?,?,?,?,{pre},{post},?,?,'{ag}',{wall},,ROWFAIL={e};load={lrc};client={crc}")
 EOF
 )"
             echo "$row" >> "$OUT/cell_index.csv"
