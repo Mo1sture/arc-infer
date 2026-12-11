@@ -1,0 +1,30 @@
+# F-EP2 E2E r5 — verdict-grade re-run with 5 control replicates (STATUS: PRE-REGISTERED, awaiting window)
+
+Mission (PLAN.md USER INTERVIEW 2026-12-11 14:5xZ decision (2)): resolve the
+r4 ctrl-1 sensitivity (the +4.0% verdict-grade positive was single-low-control-
+arm-carried; sans ctrl-1 -> +1.5%) with MORE control replicates, and decide the
+adoption flip: **RECOMMEND-FLIP-ON iff VERDICT-GRADE AND ratio >= +3.0% AND
+robust (min one-at-a-time ctrl-exclusion >= +3.0%)**; else F-EP2 STAYS
+~neutral/OFF (§7 close confirmed — a valid outcome). Report-only: the lane
+reports the number; parent/user decides the flip.
+
+## Lane state
+
+- **D17 pre-registration**: `IMPL-LOG.md` (committed BEFORE any r5 probe/arm
+  data — arm set 5+5=11 arms, flip gate, sensitivity table, clean-rebuild
+  provenance path, sibling mesh extension, wrapper/wait design, rc semantics).
+- Provenance: ctrl bench 52d955d2 + ctrl lib 3d22ddd2 (verified live); treat
+  lib = CLEAN REBUILD from b2f3b8b0d in an isolated worktree (r4's 78dd0353
+  superseded by the 09:04Z dirty-tree W4-era rebuild — not a clean product
+  contrast; task-sanctioned rebuild). Verify gates in D17 delta #4.
+- Window: probe-gated QUIET-only acquisition (2 consecutive sha256-1GB <=6.2s
+  + sibling clear at both points + final re-check); currently CONTENDED by the
+  imatrix CPU lane (ETA ~4-6h at 18:2xZ) — self-scheduling wrapper
+  (scripts/r5_launch_when_clear.sh, 12h bound) waits it out; honest DEFER
+  rc=2 if no clean window (watchdog re-dispatches). DO NOT fire dirty (r2/r3).
+- Records: this dir (IMPL-LOG.md = lane log; RESULTS.md + verdict + evidence/
+  host-tree copy land here at campaign end).
+
+## Verdict
+
+PENDING — campaign not yet fired at time of writing (pre-registration state).
