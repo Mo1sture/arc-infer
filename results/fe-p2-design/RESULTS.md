@@ -1,0 +1,199 @@
+# fe-p2-design — F-EP2-A int8 codebook dot for the MoE expert-role GEMV (implementation + verdict)
+
+**Workstream**: F-EP2 = the production-integration step of the arc-infer kernel
+workstream (Battlemage XMX engine, Intel Arc Pro B50 in a KVM guest). Carries
+the design of record (`results/fe-p2-design/README.md`, PR #62) from design to
+a shipped patch: the S0 lab A/B verdict, the S1 production minimal patch
+(vecdotq.hpp codebook dot + mtp-dv.cpp sync + `GGML_SYCL_FEP2` knob), the S1
+gate matrix, and the S2 verdict-grade E2E tg128 A-B-A on UD-IQ2_XXS.
+**Branch**: `fe-p2/impl-fep2a` (off master `6103af3`).
+**Host tree**: `~/llama.cpp_mainline` branch `fep2-codebook-dot` @ `5b2666507`
+(base `848682f12`; series = `engine-patches-fep2/0001-*.patch`).
+**Date**: 2026-12-10/11 · **Host**: ubuntuai@gpu-host (B50 KVM guest).
+
+Status legend (kernel-expert-path convention): MEASURED = tool-backed number
+with a committed evidence file · DERIVED = arithmetic from MEASURED inputs ·
+UNMEASURED/DEFERRED = marked as such, never papered over.
+
+> **STATE: S0+S1 COMPLETE — gates green (bitwise 3-way PASS 80/80, TBO
+> parity, PPL PASS, census PASS); S2 E2E in the probe-gated wait phase at the
+> time of writing (box contended; rc=2 DEFERRED is a valid recorded outcome —
+> §5 carries the final stamp).**
+
+---
+
+## 0. Plain-English summary (user-facing)
+
+**What was asked:** the lab proved a faster way to do the MoE "expert"
+multiply-accumulate at decode time (+42-49% on the three expert shapes,
+measured same-window against the exact production kernel shape). Put that
+form into the production engine with the same correctness bar F-EP1 set —
+bit-for-bit identical outputs — and measure whether the real model gets
+faster (verdict-grade quiet-window A-B-A).
+
+**What was done:**
+1. **S0 — lab A/B verdict (R1 SHIP, variant v1b).** A probe-stamped 2-pass
+   A/B in the kernel lab, production-shape gates + V0-replica anchor:
+   **v1b (packed `vec<int16>` MAC + in-kernel sign spread) wins all 3 expert
+   shapes, both passes: +49.2/+48.4% (gate), +47.7/+48.4% (up),
+   +42.0/+42.9% (down)** over the V0-replica — the design's stretch band met
+   => the packed-MAC-exists case is empirically confirmed (the lab A/B IS the
+   design's decision evidence, §4.2; the static ISA dump is blocked on the
+   host toolchain — recorded negative). Evidence:
+   `evidence/s0-lab-ab-r1|r2/` (QUIET window, probes 5.27-5.37s, 194 CHECK
+   / 0 FAIL, V0 drift 0.0-1.2%). Negative recorded: the table-swap variant
+   (v1e) measured SLOWER than spread+packed (op-budget ordering lost to
+   latency) — ship form = v1b, exactly why §9 mandates measurement.
+2. **S1 — production minimal patch (one logical change, 4 files).** The v1b
+   form: grid-entry load (kept from F-EP1) + in-kernel sign spread
+   (`fep2_spread4`) + XOR two's-complement pack + packed int16 MAC
+   (`fep2_dot4_packed`) + the production fp epilogue VERBATIM, as
+   `vec_dot_iq2_{xxs,xs}_q8_1_fep2` twins next to the untouched legacy dots
+   (= the knob-0 path); `_moe` adapters + launch-site branches (IQ2_XXS/XS)
+   selected by `GGML_SYCL_FEP2` (default ON, `=0` instant rollback,
+   same-binary A/B); the MTP-DV B>1 verify kernel synced to the SAME shared
+   helpers (single source of truth, §4.4.1 — value-preserving, so B>1 never
+   diverges under either knob state). No CMake change, no new table (the
+   in-kernel spread measured faster than any table form — D7/D8).
+3. **Bitwise-exact, proven not claimed:** 80/80 production-shape output files
+   sha256-identical three-way (`pre == post_knob1 == post_knob0`). The
+   arithmetic is exact by construction (§5.2 overflow proof: codebook
+   {±8,±25,±43} verified from the verbatim tables; |43×128| = 5504 < 32768
+   int16-lane exact; per-row |sumi| << 2^31 int-exact + order-free; the fp
+   epilogue expression is byte-identical).
+4. **Correctness (S1 gate matrix, all recorded):** op-harness VERDICT PASS
+   both knob states; TBO `-o MUL_MAT_ID,MUL_MAT,ADD_ID` 3668/3668 pre, FAIL-
+   line parity post (OK counts 3670 = 3670); PPL 1.1033 vs 1.1030 reference
+   (rel delta 0.0003, tol 0.02 — 66× margin); §5.3.5 census PASS (1200
+   MUL_MAT_ID expert-node lines, ffn_moe_gate/up/down → SYCL0, BOTH knob
+   states, on the patched binary — the dispatch-eligibility lesson gate: the
+   path is TAKEN; the rate is MEASURED by §5).
+5. **The MTP-DV sync gate needed redesign after measurement (D9)** — the B>1
+   fused path is INTRINSICALLY run-to-run non-deterministic (240-320 of 400
+   dump files differ between ANY two runs of the SAME binary, pre- AND
+   post-patch — fp accumulation order), so a cross-run bitwise gate is
+   ill-defined. Resolution: selection proof (402 `[mtp-dv] node` lines — the
+   fused kernel dispatches B=2/3/4) + transitivity (the sync uses the same
+   helpers as the B=1 dot that the bitwise gate verified) + noise-floor
+   calibration (pre-vs-post sits inside the intrinsic band). The G1 semantic
+   gate (NMSE≤1e-08) is BLOCKED by the item-3-documented environmental
+   device-lost class — measured 4/4 identical failures on BOTH the post-patch
+   AND the pre-patch ctrl libs (patch-independent; dmesg xe timed-out job +
+   coredump; device recovered every time) — recorded, retry on a later pass.
+
+**The product number — §5:** see the E2E section for the final stamp
+(VERDICT-GRADE / caveat / DEFERRED). Expectation band (design §7.3, honest):
+composite +3-8% t/s (44.43 -> ~45.7-48.0), ceiling +10-12%; F-EP1's precedent
+conversion was ~50% of lab projection. F-EP2 alone does NOT cross the 50 band.
+
+---
+
+## 1. S0 — lab A/B verdict (MEASURED)
+
+- Driver: `scripts/fep2_lab_ab.sh` (probe-stamped 2-pass, pre-registered
+  ship-gate parser). Lab source: `kernel-lab/src/gemv_bench.cpp` (F-EP2 arms
+  v0-replica + v1a-e, bitwise mini+prod gates both formats, q8_1-mirror
+  activation per D2/D3, D7 warmup burn).
+- **Run-2 verdict** (`evidence/s0-lab-ab-r2/`): window QUIET (probes
+  5.27-5.37s, spread 0.10s), 194 CHECK / 0 FAIL, V0-replica drift 0.0%/1.2%
+  (D7 burn eliminated the run-1 ramp artifact — run-1 recorded superseded,
+  `evidence/s0-lab-ab-r1/`).
+
+  | shape | V0-replica GB/s | v1a | **v1b (SHIP)** | v1c | v1d | v1e |
+  |---|---|---|---|---|---|---|
+  | gate | 72.8 | +12.7/+21.3 | **+49.2/+48.4 (108.7/108.1)** | +23.9/+26.1 | +24.5/+25.0 | +22.8/+23.4 |
+  | up   | 72.8 | +7.1/+21.8  | **+47.7/+48.4 (107.6/108.1)** | +26.7/+27.2 | +25.5/+26.1 | +22.8/+22.8 |
+  | down | 94.2/93.1 | — | **+42.0/+42.9 (133.8/133.0)** | +12.3/+16.8 | — | +19.9/+22.5 |
+
+  (ratios p1/p2 vs per-pass V0 med; down role 133 GB/s = 59.7% of the 224
+  GB/s roofline; residual to the ceiling anchors = format-inherent unpack
+  cost, §9 — recorded, not chased.)
+- **R1 ship gate MET** (≥+10% same-window, all 3 shapes, both passes, drift
+  ≤10%, correctness PASS) => ship v1b to S1; ESIMD v2 probe (R4) does not
+  fire; S3 not triggered.
+- Negatives recorded: v1e (table+packed) slower than v1b (spread+packed) —
+  the table load sits on the pack chain's critical path; the static ISA dump
+  is blocked on the host toolchain (no ocloc/spirv-dis; AOT bundle opaque) —
+  the rate A/B is the design's decision evidence (§4.2).
+
+## 2. S1 — production patch (the series)
+
+`engine-patches-fep2/0001-sycl-F-EP2-A-codebook-dot.patch` (format-patch of
+host `5b2666507`; apply via `git am` OR `scripts/fep2_apply_patch.py` — 8
+anchored edits, count-asserted, dry-run-verified first):
+
+| file | change |
+|---|---|
+| `common.hpp` | `ggml_sycl_fep2_enabled()` — `GGML_SYCL_FEP2` knob (default ON; `=0` reverts the MMVQ MoE launch sites to the legacy dots — same-binary A/B + instant rollback) |
+| `vecdotq.hpp` | `fep2_spread4` (bit k -> byte k 0xFF) + `fep2_dot4_packed` (XOR two's-complement pack -> int8->int16 sign-extend (exact: \|43×128\|=5504 < 32768) -> `vec<int16,4>` MAC) + `vec_dot_iq2_xxs_q8_1_fep2` / `vec_dot_iq2_xs_q8_1_fep2` (legacy dots untouched; production fp epilogues VERBATIM) |
+| `mmvq.cpp` | `_moe` fep2 adapters + launch-site knob branches (IQ2_XXS / IQ2_XS — both template instantiations in-binary) |
+| `mtp-dv.cpp` | `vecdotq.hpp` include + the B>1 verify sync: weight-side pack shared across pairs (`fep2_spread4`), per-pair dot via `fep2_dot4_packed` — value-preserving (§4.4.1 single source of truth) |
+
+Bitwise-exactness argument (§5.2, MEASURED-confirmed): codebook {±8,±25,±43}
+verified from the verbatim ggml tables; per-32-group |sumi| ≤ 176128, per-row
+≤ 11.3M << 2^31 => int accumulation exact + order-free; the fp epilogue
+expression is byte-identical to the legacy dots.
+
+## 3. S1 gate matrix (MEASURED — `scripts/fep2_verify_chain.sh`, host `~/arc-infer-fep2/logs/`)
+
+| gate | result | detail |
+|---|---|---|
+| S1/S2 op harness | **PASS** | `test_mmvq_iq2xxs` (ne12==1 decode shapes) `--sycl-only`: knob=1 VERDICT PASS, knob=0 VERDICT PASS (80 dumps each) |
+| S3 bitwise 3-way | **PASS 80/80** | `pre_mmvq == post_fep2on == post_fep2off` sha256-identical (the core contract — both knob states bitwise == pre-patch) |
+| S4a-0 selection proof | **PASS** | 402 `[mtp-dv] node` lines — the fused kernel dispatches B=2/3/4 (realized 1.000-1.385x), post-patch, clean path rc=0 |
+| S4a G1 semantic gate | **BLOCKED (environmental)** | item-3-documented UR_RESULT_ERROR_DEVICE_LOST class: 4/4 identical rc=134 failures on post-patch AND pre-patch ctrl libs (patch-independent; dmesg xe timed-out job + coredump; device recovered every time). Retry on a later pass — §6 |
+| S4b dump comparison | **PASS (within band)** | pre-vs-post 240/400 (dv1), 320/400 (dv0) — inside the intrinsic run-to-run band 240-320/400 measured same-day (D9) |
+| S5 TBO | **PASS** | `-o MUL_MAT_ID,MUL_MAT,ADD_ID`: pre 3668/3668, post FAIL-line parity PASS (OK counts 3670 = 3670, zero FAIL lines both) |
+| S6 PPL | **PASS** | 1.1033 vs 1.1030 reference, rel delta 0.0003 (tol 0.02 — 66× margin); per-chunk worst 0.0004 |
+| §5.3.5 census | **PASS** | `GGML_SCHED_DEBUG=2 --verbose`: 1200 MUL_MAT_ID lines, ffn_moe_gate/up/down (66M IQ2_XXS / 74M IQ2_XS expert tensors) → **SYCL0**, BOTH knob states, build 5b2666507 (the `--verbose` requirement recorded — GGML_LOG_DEBUG gate, common.cpp:2332) |
+
+## 4. D9 — the MTP-DV gate redesign (measured mid-lane, before any verdict use)
+
+- **Finding**: the B>1 fused path is intrinsically run-to-run non-deterministic
+  — 240-320 of 400 dump files differ between ANY two runs of the SAME binary
+  (pre-patch ctrl 320/400; post-patch 240/400 + 296/400 — fp accumulation
+  order). Evidence: `~/arc-infer-fep2/dumps-determinism/` (1600 files).
+- **Consequence**: the cross-run bitwise pre==post gate is ill-defined (it
+  would fail pre-vs-pre too) — the S4 gate was redesigned BEFORE any verdict
+  use: selection proof (hard) + G1 device-lost-tolerant + noise-floor
+  calibration (band 240-320/400; >360/400 => investigate).
+- **Sync claim carries on**: selection proof (fused dispatches) + S3
+  transitivity (the sync uses the SAME `fep2_spread4`/`fep2_dot4_packed`
+  helpers as the B=1 dot that S3 verified bitwise == pre-patch) + the 4b band
+  (pre-vs-post indistinguishable from noise).
+- **Device-lost isolation**: the G1 check-inclusive path faults 4/4 on BOTH
+  libs => environmental, patch-independent (the `--no-check --sycl-only`
+  fused path runs 400+ instances clean: pre-dumps, post-dumps, determinism
+  runs, selection probe — all rc=0).
+
+## 5. S2 — E2E verdict-grade tg128 A-B-A (FINAL STAMP)
+
+Driver: `scripts/fep2_e2e_ab.sh` (probe-gated wait phase — sparse_fa_w2_amend
+pattern; A-B-A + W0-class window anchor; gates: controls ≥15 t/s + drift
+≤10% => VERDICT-GRADE; window class stamped honestly; rc=2 DEFERRED valid;
+tok/J per the energy convention; gate logic dry-run-verified against
+real-format synthetic logs before launch).
+
+<!-- E2E-FILL: campaign outcome (window class + probes, W0 anchor, per-arm
+     tg128, gate verdict, tok/J, evidence tree) or the DEFERRED stamp + retry
+     note. Filled by the lane before the PR opens. -->
+
+PENDING — campaign in the probe-gated wait phase at the time of writing
+(box contended: wait-probes 6.5-11.1s; deadline fallback = STABLE band ≤12.0s
+honestly stamped, or rc=2 DEFERRED).
+
+## 6. Follow-ups (recorded, not chased — deferrals by policy)
+
+1. **G1 semantic gate retry** (MTP-DV fused-vs-B1 NMSE≤1e-08): blocked by the
+   environmental device-lost class on the check path (4/4, patch-independent)
+   — retry on a later pass when the check path is stable (the `--no-check`
+   path is healthy; the fault is in the check-inclusive default path).
+2. **F-EP3 piggyback** (optime re-application): best-effort per IMPL-LOG R10
+   — separate step after the S2 verdict.
+3. **Table-swap revisit**: `ksigns64[128]` already in-tree (ggml-common.h,
+   D8-verified == spread(ksigns_iq2xs)); the S0 A/B measured the table form
+   SLOWER in the lab context — a production-context revisit is measurement,
+   not speculation.
+4. **Post-landing serial queue** (PLAN.md): MTP-posture memo (confirmatory) →
+   W4/W5 batch-serving sparse FA → quality-axis checkpoint-retry (user
+   decision) — NOT this lane.
