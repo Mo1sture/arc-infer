@@ -1,0 +1,3 @@
+arm_band_check: treat-2(6.8) ctrl-3(6.85) treat-3(6.94) ctrl-2(7.48) w0-ctrl(6.96) ctrl-1(6.92) treat-1(7.12) 
+controls: 28.56 26.43 30.92  treat: 30.09 31.36 30.05  window_class=QUIET  w0=36.56
+mean_control=28.64 controls=[28.56, 26.43, 30.92] drift=15.7% treat_mean=30.50 ratio=+6.5% window_class=QUIET => NOT-VERDICT-GRADE (gates: controls>=15 t/s, drift<=10%)
