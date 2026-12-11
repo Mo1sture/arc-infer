@@ -408,6 +408,19 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
 - Lane remains sole host-GPU owner (cap=2, no sibling lanes). Host end-state
   hygiene as before (no orphaned procs, evidence kept, cleanup recipe
   recorded, df checked).
+- **Piggyback CANCELLATION (user ruling ~01:5xZ, supersedes the baseline
+  steer)**: the new-era baseline runs INDEPENDENTLY as its own sibling lane —
+  this lane drops it entirely (no run_baseline.sh suite, no
+  results/2026-12-11-new-era-baseline record here). The prepared baseline
+  branch `baseline/new-era-20261211` (launcher `scripts/newera_baseline.sh` +
+  record skeleton, pushed 2026-12-11 ~01:47Z off master 5aae12d) is left in
+  place as a head start / reference for the sibling — NOT deleted (shared
+  state; ratification-governed). Coordination: the sibling's probe-bursts and
+  short GPU arms may contend — this lane's per-arm stamps + pre-registered
+  rules handle contamination (elevated class-post => arm re-run or campaign
+  DEFER); a quick ps check for sibling bench procs before launching an arm is
+  courtesy, not a gate. Mission unchanged: F1 + r3 verdict, tightened
+  all-arms-QUIET discipline, r2 downgrade annotation.
 - **ERA BOUNDARY note (user infra update, boundary pinned 2026-12-11
   ~01:25:14Z)**: the host REBOOTED at ~01:25:14Z with the user's KVM-host
   affinity restructure applied (3 of 4 host cores now pinned EXCLUSIVELY to
