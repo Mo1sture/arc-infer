@@ -1545,3 +1545,44 @@ in-repo.
   unchanged. Record `results/2026-12-11-new-era-quiet-suite/` (28-file evidence tree);
   PR `baseline/new-era-quiet-suite`→master opened (parent verifies + merges; lane does
   not merge).
+- **2026-12-11 (07:16Z) — W4 DESIGN lane LANDED: T>1-capable selection+gather
+  design of record (results/sparse-fa-w4-design/, PR #81 — parent verifies+merges)** —
+  the W4 gate RE-OPEN (revised scope) route, designed HOST-FREE (read-only ssh
+  source RE @ ~/llama.cpp_mainline b2f3b8b0d; no host builds/GPU/campaigns — the
+  E2E r4 + quiet-suite baseline lanes held the host). **Design shape**: REUSE the
+  W2 TOP_K_MASK selection AS-IS (already per-token/per-stream-capable — bit-exact
+  74/74 incl. T=4; no new selection op) + EXTEND fattn-sparse.cpp's gather
+  PER-STREAM (Strategy A: per-stream index lists + per-stream gathered K/V/mask +
+  re-dispatch the UNCHANGED VEC single-query kernel on the gathered shape — no
+  new op, no graph change, no new FA kernel; Strategy B block-diagonal =
+  measured-fallback-only, Strategy C index-direct = deferred, NOT a prerequisite).
+  **Source-RE refinement (new this lane)**: the applicability gate is DOUBLE —
+  the T gate (fattn-sparse.cpp:214) AND the stream gate (:218-220,
+  K->ne[3]/mask->ne[3]!=1); in the census's kv_unified=false concurrent decode
+  (T=n_slots, 1 token/stream) Q->ne[1]=T/n_stream=1 PASSES the T gate — the
+  stream gate is the co-blocker (the :214-only attribution is incomplete;
+  "T>1-capable" = MULTI-STREAM-capable for the batch decode regime). **Conversion
+  band (F-EP2 lesson; results/fe-p2-design/ D14: lab +42-49% → in-graph −6.3%)**:
+  E2E aggregate 0% (8k-class — ~120 MiB/19% traffic saving eaten by the 3×-n_sel
+  gather tax) to low-single-digit % (32k-class — ~2.0 GiB/80% saving, IF the
+  batch decode is KV-bound AND in-graph conversion holds); the structural win
+  (firing fraction 3-6% → ~100% of concurrent steps) lands regardless. **Stacking
+  ledger**: does NOT move the short-ctx exit anchor (≥2× ≈ 85 t/s — gated off
+  below 5120 cells; orthogonal lever); stacks on the batch-capacity +8.6%
+  finding. **Pre-registered gates (BEFORE implementation)**: WI-0 census
+  kill-switch (T>1 op-budget split measured FIRST — indexer-GEMM vs FA-KV vs MoE
+  class; closes bounded-small if the FA-KV share is below bar) / WI-1 lab
+  microbench (ceiling only) / WI-2 MANDATORY graph-context validation (firing
+  census + in-graph optime + E2E batch A/B verdict-grade — the F-EP2 phase;
+  verdict-grade negative CLOSES the workstream) / WI-3 determinism (tokens_sha
+  on-vs-on repetition identity; on-vs-off = match-rate gate w/ the W1 §3.5
+  near-tie caveat) / WI-4 adoption hold (default OFF; merge-before-adoption).
+  **Cost model**: scratch O(ns×n_sel) ~20-40 MiB transient — respects the
+  140k×≥2 VRAM-infeasibility (the KV cache is the constraint; orthogonal).
+  **W5/#34322**: independent (WI-0(b) closes the W5-ASSESSMENT open scope
+  question as a side effect; #34322 = the T=1 GEMV class, the T>1 GEMM class is
+  a different dispatch). **Verdict implications (report, don't decide)**: the
+  design re-opens W4 with a viable route; the honest bound (incl. "the batch
+  prize may not survive the graph either") is a successful outcome — the
+  pre-registered gates close it honestly at any stage. Record:
+  results/sparse-fa-w4-design/ (README design of record §1-§8 + IMPL-LOG D0+).
