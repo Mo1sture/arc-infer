@@ -169,11 +169,13 @@ expression is byte-identical to the legacy dots.
 
 ## 5. S2 — E2E verdict-grade tg128 A-B-A (FINAL STAMP)
 
-**ERA BOUNDARY (user infra update ~01:3xZ 2026-12-11, IMPL-LOG D12)**: 3 of 4
-KVM-host cores re-pinned exclusively to this VM — machine state differs from
-every prior era; absolute rates (t/s, tok/J, W0 anchors) are NOT comparable
-across the boundary; same-window ratios remain the claim (bands/rules
-unchanged, not retuned; only this lane's stamps are authoritative for r3/F1).
+**ERA BOUNDARY (user infra update, boundary pinned 2026-12-11 ~01:25:14Z
+host reboot + KVM affinity restructure — 3/4 host cores exclusively this VM;
+IMPL-LOG D12)**: machine state differs from every prior era; absolute rates
+(t/s, tok/J, W0 anchors) are NOT comparable across the boundary; same-window
+ratios remain the claim (bands/rules unchanged, not retuned; only this lane's
+post-reboot stamps are authoritative for r3/F1 — the D11 knob-ab.log is the
+old-era instrument record).
 
 Driver: `scripts/fep2_e2e_ab.sh` (probe-gated wait phase — sparse_fa_w2_amend
 pattern; A-B-A + W0-class window anchor; gates: controls ≥15 t/s + drift

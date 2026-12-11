@@ -408,15 +408,23 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
 - Lane remains sole host-GPU owner (cap=2, no sibling lanes). Host end-state
   hygiene as before (no orphaned procs, evidence kept, cleanup recipe
   recorded, df checked).
-- **ERA BOUNDARY note (user infra update ~01:3xZ 2026-12-11, exact time
-  unrecorded)**: the user restructured KVM-host CPU allocation — 3 of 4 host
-  cores are now affinity-pinned EXCLUSIVELY to this VM (5.45 guest); 1 core
-  remains assigned to other VMs. The host is still shared but the VM now has
-  dedicated cores. Probe bands and the pre-registered rules are UNCHANGED;
-  machine state differs from every prior era => absolute rates (t/s, tok/J,
-  W0 anchors) are NOT comparable across the boundary — same-window ratios
-  remain the claim, exactly as before. The parent's 01:26-01:29Z probes
-  (5.72/5.99/5.95) may straddle the boundary — only THIS lane's stamps are
-  authoritative for F1/r3. The restructure makes the all-arms-QUIET
-  discipline MORE attainable (the user's intent) — do NOT loosen it; stamp
-  what is measured, honestly. No gate/band/rule retuning mid-campaign.
+- **ERA BOUNDARY note (user infra update, boundary pinned 2026-12-11
+  ~01:25:14Z)**: the host REBOOTED at ~01:25:14Z with the user's KVM-host
+  affinity restructure applied (3 of 4 host cores now pinned EXCLUSIVELY to
+  this VM / the 5.45 guest; 1 core remains with other VMs — uptime showed
+  11 min at 01:36:24Z). The host is still shared but the VM now has dedicated
+  cores. Probe bands and the pre-registered rules are UNCHANGED; machine
+  state differs from every prior era => absolute rates (t/s, tok/J, W0
+  anchors) are NOT comparable across the boundary — same-window ratios remain
+  the claim, exactly as before. The parent's 01:26-01:29Z probes (5.72/5.99/
+  5.95) were POST-reboot (1-4 min into boot) — early NEW-era data points, not
+  pre-restructure; only THIS lane's stamps are authoritative for F1/r3 (this
+  lane's first post-reboot probes read 6.51/6.87/6.95s = MARGINAL at
+  01:36Z — probe-decides, no adjustment). The old-era instrument record is
+  the prior knob-ab.log (D11, probes 8.78/10.02 — pre-reboot); everything
+  written from now on is new-era. Everything on disk persisted (repo,
+  evidence trees, build dirs, scripts — the reboot destroyed no lane state;
+  no running procs existed at reboot time). The restructure makes the
+  all-arms-QUIET discipline MORE attainable (the user's intent) — do NOT
+  loosen it; stamp what is measured, honestly. No gate/band/rule retuning
+  mid-campaign.
