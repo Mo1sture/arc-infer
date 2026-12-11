@@ -149,6 +149,40 @@ def main():
         print(f"# WI-0(b) hint: FA_KV share={fa_share:.2f}%  ceiling prize(0.8x)={prize:.2f}% "
               f"vs 5% band => {verdict}  (BAR frozen in README: >=6.25% GO, [4,6.25) marginal, <4 NO-GO)")
 
+    # ---- QSA-layer detection + FA class split (the design's KV-read model
+    # counts the QSA layers only — 10 QSA layers x 2 KiB = 20 KiB/token; the
+    # exploitable class is the QSA layers' FA time, not the all-layer total).
+    # QSA set = layer indices carrying an indexer chain (blk.N.index_[kq]_proj
+    # MUL_MAT src0 names carry the blk index in the optime log).
+    import re as _re
+    qsa_layers = set()
+    for op, s0, _, _, _ in events:
+        m = _re.match(r"blk\.(\d+)\.index_[kq]_proj", s0)
+        if m:
+            qsa_layers.add(int(m.group(1)))
+    print(f"# QSA layer set (from indexer chain src0 names): {sorted(qsa_layers)}")
+
+    fa_qsa_us = 0
+    fa_all_us = 0
+    fa_by_layer = defaultdict(int)
+    for op, s0, s0ne, _, us in events:
+        if op in FA_OPS:
+            fa_all_us += us
+            m = _re.match(r"blk\.(\d+)\.", s0)
+            if m:
+                blk = int(m.group(1))
+                fa_by_layer[blk] += us
+                if blk in qsa_layers:
+                    fa_qsa_us += us
+    if fa_all_us:
+        print(f"# FA total (all layers, serialized scale): {fa_all_us/1000:.1f} ms "
+              f"of which QSA-layer FA: {fa_qsa_us/1000:.1f} ms ({fa_qsa_us/fa_all_us*100:.1f}%)")
+        top = sorted(fa_by_layer.items(), key=lambda kv: -kv[1])[:6]
+        print(f"#   top FA layers (blk, ms): {[(b, round(v/1000, 1)) for b, v in top]}")
+    if not qsa_layers:
+        print("# WARN: no indexer-chain layers detected — QSA split unavailable "
+              "(check src0 name schema in this run; first run = schema discovery)")
+
     # ---- WI-0(a)/(c) shape evidence ----
     tkm = [(s0ne, dnne, us) for op, s0, s0ne, dnne, us in events if op == "TOP_K_MASK"]
     if tkm:
