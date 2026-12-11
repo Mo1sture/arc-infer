@@ -1081,3 +1081,125 @@ in-repo.
   economics (flagged not edited — era-stamped docs). Queue state: memo
   item DONE; next = F-EP2-impl landing (S2 E2E r2 probe-gated at writing),
   then W4/W5 sparse-FA impl.
+- **2026-12-11 (01:1xZ) — F-EP2-impl lane COMPLETE: S0 R1 SHIP + S1
+  bitwise-exact production patch + gate matrix green + S2 E2E NEGATIVE-CLOSE
+  (honest record)**: the F-EP2-A codebook-dot lane (spec =
+  results/fe-p2-design/README.md §7-8, design of record PR #62) delivered its
+  full stage contract on branch fe-p2/impl-fep2a (host tree branch
+  fep2-codebook-dot @ 5b2666507, series engine-patches-fep2/0001-*.patch,
+  apply via git am OR scripts/fep2_apply_patch.py — 8 anchored edits,
+  count-asserted, dry-run-verified). **S0**: probe-stamped 2-pass lab A/B —
+  **R1 SHIP gate MET**: v1b (packed vec<int16> MAC + in-kernel sign spread)
+  +49.2/+48.4% (gate), +47.7/+48.4% (up), +42.0/+42.9% (down) over the
+  V0-replica, all 3 shapes both passes, QUIET window (probes 5.27-5.37s, 194
+  CHECK/0 FAIL, V0 drift 0.0-1.2%) — the packed-MAC-exists case confirmed
+  empirically; negative recorded (v1e table-swap SLOWER than spread+packed —
+  op-budget ordering lost to latency; the static ISA dump blocked on the host
+  toolchain, recorded). **S1**: minimal patch (vecdotq.hpp helpers + *_fep2
+  dot twins, legacy dots untouched = knob-0 path; mmvq.cpp adapters +
+  launch-site branches; mtp-dv.cpp B>1 sync to the SAME shared helpers §4.4.1;
+  common.hpp GGML_SYCL_FEP2 knob default ON = instant rollback; no CMake
+  change, no new table). **Gates (all recorded, evidence/s1-gates/)**:
+  bitwise 3-way **PASS 80/80** (pre == knob1 == knob0, sha256/file — the core
+  contract), op harness VERDICT PASS both knobs, MTP-DV selection proof 402
+  lines, MTP-DV dump comparison within the intrinsic noise band + **D9**
+  (measured mid-lane: the B>1 fused path is intrinsically run-to-run
+  non-deterministic, 240-320/400 files between ANY two same-binary runs — the
+  cross-run bitwise gate was ill-defined, redesigned BEFORE any verdict use),
+  MTP-DV G1 semantic gate **BLOCKED-environmental** (item-3-documented
+  device-lost class, measured 4/4 identical on BOTH pre- AND post-patch libs
+  => patch-independent; dmesg xe timed-out job + coredump; device recovered
+  every time), TBO FAIL-line parity PASS (OK 3670=3670), PPL PASS (rel 0.0003
+  vs tol 0.02), §5.3.5 census PASS (GGML_SCHED_DEBUG=2 --verbose — the
+  --verbose requirement recorded, common.cpp:2332: 1200 MUL_MAT_ID expert-node
+  lines -> SYCL0, BOTH knobs, patched binary — path TAKEN, rate MEASURED).
+  **S2 E2E (honest negative-close)**: r1 **void** — window degraded
+  mid-campaign, ctrl-3 contended arm 30.67 => drift 24.8% > 10%, the
+  pre-registered gate fired as designed (no post-hoc surgery; D10); r2
+  **VERDICT-GRADE** (QUIET window, ctrl drift 1.5%: 40.07/40.64/40.05) —
+  **ratio −5.9%** (treat 38.89/35.40/39.31; treat-2 outlier drags, no arm
+  surgery) => **the E2E A-B-A did NOT demonstrate a composite speedup on this
+  machine state** (W0 37.3 — absolute rates ran low machine-state;
+  same-window ratios are the claim). **Attribution (D11)**: the −5.9% is NOT
+  attributable to the dot's arithmetic with the instruments available — the
+  same-binary knob A/B (scripts/fep2_knob_ab.sh) is UNRESOLVED in the
+  contended window states (clean run: arms track 1:1; an earlier truncated
+  attempt suggested ~+7% for fep2 but is not a clean instrument) and
+  cross-binary A/B on a shared host carries rebuild effects within a few % —
+  follow-up **F1** = verdict-grade same-binary knob A/B in a quiet window.
+  Net: lab verdict + bitwise + gates stand; lab->production conversion
+  **not demonstrated E2E** (F-EP1 precedent ~50%; here negative + attribution
+  window-blocked); GGML_SYCL_FEP2=0 = instant rollback; adoption is the
+  parent/user's, informed by results/fe-p2-design/RESULTS.md (the verdict
+  record) + IMPL-LOG.md (rules R1-R12, decisions D1-D11, incidents). Host
+  end-state: 108G free, load 0.13, 0 orphaned lane procs, evidence trees
+  kept (~/arc-infer-fep2 916M; cleanup recipe = delete-after-sha per
+  quality-axis precedent). PR #71 opened (parent verifies + merges; lane does
+  not merge). Post-landing queue unchanged: MTP-posture memo -> W4/W5 sparse FA
+  -> quality-axis checkpoint-retry.
+- **2026-12-11 (02:1xZ) — F-EP2-impl REMEASURE (user-ordered after the r2
+  close) CLOSED: F1 UNRESOLVED + r3 NOT-VERDICT-GRADE — the E2E effect is
+  below the noise floor of the available windows (honest rc=3/DEFER close;
+  D12)**: the user judged the r2 window NOT TRULY QUIET (three per-arm
+  MARGINAL stamps 6.2-6.9s made the −5.9% verdict-grade suspect despite
+  passing the pre-registered gates) and ordered a remeasure with TIGHTENED
+  discipline, PRE-REGISTERED before any data (D12): F1 FIRST = verdict-grade
+  SAME-BINARY knob A/B (isolates the dot's runtime effect from the
+  cross-binary rebuild confound — D11), THEN E2E r3 with the tightened
+  all-arms-QUIET verdict rule (EVERY arm probe-post ≤6.2s, zero MARGINAL;
+  violator re-run with pre-registered replacement; violations standing =>
+  rc=3 DEFER semantics); bounded deadlines; NO window-shopping beyond the
+  one pre-registered campaign. **Era boundary stamped**: the host REBOOTED
+  ~01:25:14Z with the user's KVM affinity restructure (3/4 host cores
+  exclusively this VM, 1 shared) — bands/rules UNCHANGED, absolutes NOT
+  comparable across the boundary, same-window ratios remain the claim, only
+  this lane's stamps authoritative (the D11 knob-ab.log is the old-era
+  instrument record). **Results**: F1 **UNRESOLVED rc=3** — the window
+  oscillated around the 6.2s boundary (arms alternating QUIET/MARGINAL
+  5.62-6.94s; pre-registered re-run fired for k1-p1 -> k1-p1-b2 QUIET 39.46,
+  budget max-1 exhausted, k0-p1/k1-p2 violations stand); directional pair
+  deltas +12.5/−19.0/+3.3% inconsistent; new-era absolutes 32.55-43.70 t/s
+  (k0-p3 42.32 = the old healthy class — the restructure is visibly
+  effective). r3 **NOT-VERDICT-GRADE rc=3 — DOUBLE gate failure**: drift
+  15.7% > 10% AND all 7 final arms MARGINAL (6.4-7.5s; re-runs w0/ctrl-1
+  both MARGINAL, budget max-2 exhausted); W0 36.56; arms 26.43-31.36 t/s;
+  directional treat_mean +6.5% vs ctrl_mean — OPPOSITE sign to r2's −5.9%
+  (noise-dominated both). **Net: the E2E effect is BELOW THE NOISE FLOOR of
+  the available windows — verdict AND attribution both window-blocked**,
+  recorded per the pre-registered rc=3/DEFER semantics; r2 downgraded
+  REPORT-ONLY (amend-in-place, history preserved). **Piggyback CANCELLED**
+  (user ruling mid-flight: the new-era baseline runs independently as its own
+  sibling lane — the prepared `baseline/new-era-20261211` branch is left in
+  place as a head start, NOT deleted (shared state); coordination courtesy
+  ps-checks done). Records: RESULTS.md §5 (STATE + stamps + net) + IMPL-LOG
+  D10-D12 + evidence/{e2e-r3,f1-knob-ab-r3}/; PR #71 updated (parent verifies
+  + merges). **Follow-ups open**: F1 retry (quiet-window same-binary knob
+  A/B) + a future verdict-grade E2E on a sustained QUIET window; adoption
+  posture = the patch is bitwise-exact with a green gate matrix + instant-
+  rollback knob, the E2E speedup undemonstrated — parent/user decides with
+  the record. Host end-state: no orphaned lane procs, evidence kept, df
+  recorded in the lane report.
+- **2026-12-11 (03:0xZ) — F-EP2-impl merged (PR #71): kernel lands OPT-IN
+  (user decision (b), default-OFF amendment)**: the lane closed the full
+  design-of-record chain — S0 lab verdict R1 SHIP v1b (+42-49% verdict-grade,
+  v1e negative recorded); S1 production patch bitwise-exact (3-way 80/80,
+  TBO 3670=3670, PPL rel 0.0003, census PASS path-TAKEN, MTP-DV synced);
+  S2 E2E honest UNRESOLVED — r1 VOID by its own drift gate (D10), r2 −5.9%
+  DOWNGRADED to report-only per the user's window judgment (D12), F1
+  same-binary knob A/B rc=3 UNRESOLVED (one clean pair +3.3% n=1; window
+  oscillated 5.6-6.9s across the 6.2 boundary), r3 rc=3 NOT-VERDICT-GRADE
+  (drift 15.7% > 10% + all 7 arms MARGINAL under the tightened all-arms-QUIET
+  rule). Parent verification: scope clean (lane-owned paths only), gate
+  arithmetic recomputed exact from committed raw evidence, labels honest
+  (acquisition-QUIET vs per-arm MARGINAL both stamped; window died
+  mid-campaign — recorded not laundered). ADOPTION (user decision b):
+  GGML_SYCL_FEP2 default flipped 1→0 in the artifact patch + host tree
+  (amended 5b2666507→b2f3b8b0, 1-line diff) — kernel opt-in; RESULTS.md §7
+  hold semantics: default ON only on a verdict-grade F1/E2E positive in a
+  sustained quiet window. Context stamped: user directed the chunker
+  workstream off 5.45 (~02:2xZ); parent host audit identified the archgate
+  workstream footprints (run.<pid> dirs @ 00:44/00:57/01:21Z — protected-ELF
+  gate jobs; nothing post-reboot; the 00:44Z run overlaps r2's MARGINAL arms
+  = contention suspect for the r2 window judgment). Queue: baseline lane
+  (running, three-way attribution chartered) → F1 retry → adoption decision;
+  W4/W5 sparse-FA stays serialized behind it; subagent cap = 2 stands.

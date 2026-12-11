@@ -1,0 +1,15 @@
+=== census knob=1 start 2026-12-10T23:52:44Z
+census knob=1 rc=0 at 2026-12-10T23:53:17Z
+=== census knob=0 start 2026-12-10T23:53:17Z
+census knob=0 rc=0 at 2026-12-10T23:53:52Z
+== MUL_MAT_ID census (knob=1) ==
+0
+== backend assignment lines (sample) ==
+  GGML_SYCL_DNNL: yes
+  GGML_SYCL_F16: yes
+  GGML_SYCL_FORCE_MMQ: no
+  GGML_SYCL_SUPPORT_XMX: yes
+  GGML_SYCL_GRAPH: yes
+  GGML_SYCL_SUPPORT_LEVEL_ZERO_API: yes
+== tg128 rate from the census run (the 'measured' half) ==
+CENSUS DONE

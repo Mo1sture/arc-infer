@@ -1,0 +1,13 @@
+F1 knob-ab start 2026-12-11T01:36:31Z binary=~/llama.cpp_mainline/build-sycl/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf rules=D12 (pre-registered): acquisition 2x<=6.2s, deadline 20min, 3 interleaved pairs r=3, verdict = all-arms-QUIET + direction-consistent
+[2026-12-11T01:50:00Z] QUIET window acquired (QUIET probes consecutive) — launching F1
+[2026-12-11T01:50:52Z] ARM k1-p1 done probe-post=6.94s class=MARGINAL tg=33.82
+[2026-12-11T01:51:45Z] ARM k0-p1 done probe-post=6.51s class=MARGINAL tg=35.07
+[2026-12-11T01:52:41Z] ARM k1-p2 done probe-post=6.59s class=MARGINAL tg=32.55
+[2026-12-11T01:53:32Z] ARM k0-p2 done probe-post=5.62s class=QUIET tg=40.17
+[2026-12-11T01:54:16Z] ARM k1-p3 done probe-post=5.70s class=QUIET tg=43.70
+[2026-12-11T01:55:01Z] ARM k0-p3 done probe-post=5.68s class=QUIET tg=42.32
+[2026-12-11T01:55:01Z] ARM-BAND violation: k1-p1 — re-running ONCE (knob=1, label k1-p1-b2; pre-registered replacement)
+[2026-12-11T01:55:48Z] ARM k1-p1-b2 done probe-post=5.64s class=QUIET tg=39.46
+F1 verdict rc=3 at 2026-12-11T01:55:48Z

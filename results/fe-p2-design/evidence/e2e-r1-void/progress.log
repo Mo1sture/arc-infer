@@ -1,0 +1,28 @@
+[2026-12-10T23:53:05Z] === fep2_e2e_ab start (stack: ~/arc-infer-fep2/e2e/stack.txt)
+[2026-12-10T23:53:05Z] wait-phase: quiet <= 6.2s x2 consecutive (poll 120s), deadline 2026-12-11T01:23:05Z, stable-hunt +15min, gate 15 t/s
+[2026-12-10T23:53:15Z] wait-probe: 9.97s
+[2026-12-10T23:53:15Z] wait-probe 9.97s class=DEGRADED (consec_quiet=0)
+[2026-12-10T23:55:22Z] wait-probe: 6.53s
+[2026-12-10T23:55:22Z] wait-probe 6.53s class=MARGINAL (consec_quiet=0)
+[2026-12-10T23:57:33Z] wait-probe: 11.05s
+[2026-12-10T23:57:33Z] wait-probe 11.05s class=DEGRADED (consec_quiet=0)
+[2026-12-10T23:59:39Z] wait-probe: 6.15s
+[2026-12-10T23:59:39Z] wait-probe 6.15s class=QUIET (consec_quiet=0)
+[2026-12-11T00:01:45Z] wait-probe: 5.62s
+[2026-12-11T00:01:45Z] wait-probe 5.62s class=QUIET (consec_quiet=1)
+[2026-12-11T00:01:45Z] QUIET WINDOW DETECTED (2 consecutive <= 6.2s) — launching campaign
+[2026-12-11T00:01:51Z] ARM w0-ctrl (w0) start probe-pre=6.02s
+[2026-12-11T00:02:38Z] ARM w0-ctrl end rc=0 probe-post=6.59s class-post=MARGINAL tg128 |         37.28
+[2026-12-11T00:02:38Z] W0 anchor: 37.28 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-11T00:02:45Z] ARM ctrl-1 (ctrl) start probe-pre=6.73s
+[2026-12-11T00:03:34Z] ARM ctrl-1 end rc=0 probe-post=5.70s class-post=QUIET tg128 |         39.60
+[2026-12-11T00:03:40Z] ARM treat-1 (treat) start probe-pre=6.10s
+[2026-12-11T00:04:37Z] ARM treat-1 end rc=0 probe-post=7.79s class-post=MARGINAL tg128 |         33.84
+[2026-12-11T00:04:45Z] ARM ctrl-2 (ctrl) start probe-pre=8.12s
+[2026-12-11T00:05:35Z] ARM ctrl-2 end rc=0 probe-post=6.28s class-post=MARGINAL tg128 |         39.75
+[2026-12-11T00:05:41Z] ARM treat-2 (treat) start probe-pre=5.98s
+[2026-12-11T00:06:31Z] ARM treat-2 end rc=0 probe-post=6.85s class-post=MARGINAL tg128 |         40.88
+[2026-12-11T00:06:38Z] ARM ctrl-3 (ctrl) start probe-pre=6.36s
+[2026-12-11T00:07:50Z] ARM ctrl-3 end rc=0 probe-post=10.41s class-post=DEGRADED tg128 |        30.67
+[2026-12-11T00:07:59Z] ARM treat-3 (treat) start probe-pre=8.37s
+[2026-12-11T00:08:56Z] ARM treat-3 end rc=0 probe-post=6.16s class-post=QUIET tg128 |         39.31

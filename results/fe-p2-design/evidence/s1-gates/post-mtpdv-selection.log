@@ -1,0 +1,468 @@
+Build with Macros:
+  GGML_SYCL_DNNL: yes
+  GGML_SYCL_F16: yes
+  GGML_SYCL_FORCE_MMQ: no
+  GGML_SYCL_SUPPORT_XMX: yes
+  GGML_SYCL_GRAPH: yes
+  GGML_SYCL_SUPPORT_LEVEL_ZERO_API: yes
+  GGML_SYCL_SUPPORT_VMM: yes
+Running with Environment Variables:
+  GGML_SYCL_DEBUG: 0
+  GGML_SYCL_DEV_DEBUG: 0
+  GGML_SYCL_FA_TILE_DEBUG: 0
+  GGML_SYCL_DEV2DEV_MEMCPY: 0 (SYCL API)
+  GGML_SYCL_GET_MEM_API: 0 (Level Zero API)
+  GGML_SYCL_ENABLE_DNN: 1
+  GGML_SYCL_FA_ONEDNN: 1
+  GGML_SYCL_FA_ONEDNN_MAX_KV: 0
+  GGML_SYCL_ENABLE_MKL_FA: 1
+  GGML_SYCL_FA_DPAS: 1
+  GGML_SYCL_MEMTRACE: 0
+  GGML_SYCL_MEMTRACE_STEP: 64
+  GGML_SYCL_ENABLE_FLASH_ATTN: 1
+  GGML_SYCL_ENABLE_GRAPH: 0
+  GGML_SYCL_GRAPH_EVICTION_TIMEOUT: 10
+  GGML_SYCL_ENABLE_OPT: 1
+  GGML_SYCL_XMX_GATHER_TYPES: -1
+  GGML_SYCL_MMID_SCHED: 1
+  GGML_SYCL_MMID_ESIMD: 1
+  GGML_SYCL_XMX_GATHER_SHAPES: 255
+  GGML_SYCL_DYNAMIC_PRECISION: F16
+  GGML_SYCL_DYNAMIC_REQUIRED_PRECISION: F32
+  GGML_SYCL_ENABLE_VMM: 1
+  GGML_SYCL_ENABLE_FUSION: 1
+  GGML_SYCL_FUSE_CONV_WINDOW: 1
+  GGML_SYCL_UPLOAD_STAGING_SLOTS: 4
+  GGML_SYCL_ENABLE_ESIMD: 1
+  GGML_SYCL_MMVQ_WIDE: 1
+  GGML_SYCL_ENABLE_XMX_ESIMD: 1
+  GGML_SYCL_XMX_MAX_COLS: 80
+  GGML_SYCL_XMX_GLU_MAX_COLS: 16
+  GGML_SYCL_PRIORITIZE_DMMV: 0
+  GGML_SYCL_USE_ASYNC_MEM_OP: 1
+  GGML_SYCL_USE_LEVEL_ZERO_API: 1
+  GGML_SYCL_USM_SYSTEM: 0
+  GGML_SYCL_BMG_VRAM_CHECK: 1
+  GGML_SYCL_ENABLE_HOST_PINNED_MEM: 1
+  GGML_SYCL_HOST_PINNED_MEM_2G: 0
+  GGML_SYCL_SPARSE_FA: 0
+  GGML_SYCL_SPARSE_FA_DEBUG: 0
+  GGML_SYCL_TOP_K_MASK: 1
+  GGML_SYCL_SPARSE_FA_MARGIN: 256
+Found 1 SYCL devices:
+|  |                   |                                       |       |Max    |        |Max  |Global |                     |
+|  |                   |                                       |       |compute|Max work|sub  |mem    |                     |
+|ID|        Device Type|                                   Name|Version|units  |group   |group|size   |       Driver version|
+|--|-------------------|---------------------------------------|-------|-------|--------|-----|-------|---------------------|
+| 0| [level_zero:gpu:0]|             Intel Arc Pro B50 Graphics|   20.1|    128|    1024|   32| 17095M|        1.18.40196+15|
+SYCL Optimization Feature:
+|ID|        Device Type|Reorder|
+|--|-------------------|-------|
+| 0| [level_zero:gpu:0]|      Y|
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=16 distinct=16 realized=1.000x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=40 distinct=33 realized=1.212x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=72 distinct=50 realized=1.440x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=112 distinct=67 realized=1.672x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=176 distinct=85 realized=2.071x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=192 distinct=97 realized=1.979x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=216 distinct=111 realized=1.946x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=248 distinct=125 realized=1.984x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=288 distinct=139 realized=2.072x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=352 distinct=154 realized=2.286x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=368 distinct=162 realized=2.272x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=392 distinct=172 realized=2.279x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=424 distinct=182 realized=2.330x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=464 distinct=192 realized=2.417x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=528 distinct=203 realized=2.601x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=544 distinct=219 realized=2.484x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=568 distinct=237 realized=2.397x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=600 distinct=255 realized=2.353x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=640 distinct=273 realized=2.344x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=704 distinct=292 realized=2.411x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=720 distinct=304 realized=2.368x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=744 distinct=318 realized=2.340x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=776 distinct=332 realized=2.337x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=816 distinct=346 realized=2.358x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=880 distinct=361 realized=2.438x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=896 distinct=369 realized=2.428x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=920 distinct=379 realized=2.427x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=952 distinct=389 realized=2.447x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=992 distinct=399 realized=2.486x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=1056 distinct=410 realized=2.576x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=1072 distinct=426 realized=2.516x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=1096 distinct=444 realized=2.468x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=1128 distinct=462 realized=2.442x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=1168 distinct=480 realized=2.433x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=1232 distinct=499 realized=2.469x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=1248 distinct=511 realized=2.442x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=1272 distinct=525 realized=2.423x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=1304 distinct=539 realized=2.419x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=1344 distinct=553 realized=2.430x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=1408 distinct=568 realized=2.479x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=1424 distinct=576 realized=2.472x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=1448 distinct=586 realized=2.471x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=1480 distinct=596 realized=2.483x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=1520 distinct=606 realized=2.508x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=1584 distinct=617 realized=2.567x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=1600 distinct=633 realized=2.528x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=1624 distinct=650 realized=2.498x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=1656 distinct=667 realized=2.483x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=1696 distinct=684 realized=2.480x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=1760 distinct=702 realized=2.507x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=1776 distinct=714 realized=2.487x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=1800 distinct=728 realized=2.473x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=1832 distinct=742 realized=2.469x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=1872 distinct=756 realized=2.476x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=1936 distinct=771 realized=2.511x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=1952 distinct=779 realized=2.506x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=1976 distinct=789 realized=2.504x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=2008 distinct=799 realized=2.513x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=2048 distinct=809 realized=2.532x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=2112 distinct=820 realized=2.576x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=2128 distinct=836 realized=2.545x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=2152 distinct=854 realized=2.520x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=2184 distinct=872 realized=2.505x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=2224 distinct=890 realized=2.499x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=2288 distinct=909 realized=2.517x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=2304 distinct=921 realized=2.502x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=2328 distinct=935 realized=2.490x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=2360 distinct=949 realized=2.487x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=2400 distinct=963 realized=2.492x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=2464 distinct=978 realized=2.519x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=2480 distinct=986 realized=2.515x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=2504 distinct=996 realized=2.514x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=2536 distinct=1006 realized=2.521x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=2576 distinct=1016 realized=2.535x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=2640 distinct=1027 realized=2.571x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=2656 distinct=1043 realized=2.547x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=2680 distinct=1061 realized=2.526x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=2712 distinct=1079 realized=2.513x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=2752 distinct=1097 realized=2.509x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=2816 distinct=1116 realized=2.523x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=2832 distinct=1128 realized=2.511x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=2856 distinct=1142 realized=2.501x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=2888 distinct=1156 realized=2.498x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=2928 distinct=1170 realized=2.503x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=2992 distinct=1185 realized=2.525x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=3008 distinct=1193 realized=2.521x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=3032 distinct=1203 realized=2.520x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=3064 distinct=1213 realized=2.526x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=3104 distinct=1223 realized=2.538x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=3168 distinct=1234 realized=2.567x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=3184 distinct=1250 realized=2.547x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=3208 distinct=1268 realized=2.530x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=3240 distinct=1286 realized=2.519x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=3280 distinct=1304 realized=2.515x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=3344 distinct=1323 realized=2.528x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=3360 distinct=1335 realized=2.517x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=3384 distinct=1349 realized=2.509x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=3416 distinct=1363 realized=2.506x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=3456 distinct=1377 realized=2.510x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=3520 distinct=1392 realized=2.529x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=3536 distinct=1400 realized=2.526x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=3560 distinct=1410 realized=2.525x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=3592 distinct=1420 realized=2.530x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=3632 distinct=1430 realized=2.540x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=3696 distinct=1441 realized=2.565x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=3712 distinct=1457 realized=2.548x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=3736 distinct=1475 realized=2.533x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=3768 distinct=1493 realized=2.524x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=3808 distinct=1511 realized=2.520x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=3872 distinct=1530 realized=2.531x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=3888 distinct=1542 realized=2.521x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=3912 distinct=1555 realized=2.516x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=3944 distinct=1568 realized=2.515x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=3984 distinct=1581 realized=2.520x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=4048 distinct=1595 realized=2.538x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=4064 distinct=1603 realized=2.535x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=4088 distinct=1613 realized=2.534x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=4120 distinct=1623 realized=2.539x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=4160 distinct=1633 realized=2.547x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=4224 distinct=1644 realized=2.569x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=4240 distinct=1660 realized=2.554x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=4264 distinct=1678 realized=2.541x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=4296 distinct=1696 realized=2.533x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=4336 distinct=1714 realized=2.530x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=4400 distinct=1733 realized=2.539x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=4416 distinct=1745 realized=2.531x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=4440 distinct=1759 realized=2.524x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=4472 distinct=1773 realized=2.522x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=4512 distinct=1787 realized=2.525x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=4576 distinct=1802 realized=2.539x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=4592 distinct=1810 realized=2.537x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=4616 distinct=1820 realized=2.536x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=4648 distinct=1830 realized=2.540x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=4688 distinct=1840 realized=2.548x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=4752 distinct=1851 realized=2.567x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=4768 distinct=1867 realized=2.554x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=4792 distinct=1884 realized=2.544x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=4824 distinct=1901 realized=2.538x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=4864 distinct=1918 realized=2.536x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=4928 distinct=1936 realized=2.545x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=4944 distinct=1948 realized=2.538x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=4968 distinct=1962 realized=2.532x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=5000 distinct=1976 realized=2.530x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=5040 distinct=1990 realized=2.533x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=5104 distinct=2005 realized=2.546x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=5120 distinct=2013 realized=2.543x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=5144 distinct=2022 realized=2.544x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=5176 distinct=2031 realized=2.548x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=5216 distinct=2040 realized=2.557x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=5280 distinct=2050 realized=2.576x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=5296 distinct=2066 realized=2.563x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=5320 distinct=2084 realized=2.553x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=5352 distinct=2102 realized=2.546x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=5392 distinct=2120 realized=2.543x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=5456 distinct=2139 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=5472 distinct=2151 realized=2.544x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=5496 distinct=2165 realized=2.539x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=5528 distinct=2179 realized=2.537x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=5568 distinct=2193 realized=2.539x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=5632 distinct=2208 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=5648 distinct=2216 realized=2.549x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=5672 distinct=2226 realized=2.548x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=5704 distinct=2236 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=5744 distinct=2246 realized=2.557x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=5808 distinct=2257 realized=2.573x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=5824 distinct=2273 realized=2.562x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=5848 distinct=2291 realized=2.553x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=5880 distinct=2309 realized=2.547x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=5920 distinct=2327 realized=2.544x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=5984 distinct=2346 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=6000 distinct=2358 realized=2.545x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=6024 distinct=2372 realized=2.540x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=6056 distinct=2386 realized=2.538x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=6096 distinct=2400 realized=2.540x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=6160 distinct=2415 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=6176 distinct=2423 realized=2.549x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=6200 distinct=2433 realized=2.548x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=6232 distinct=2443 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=6272 distinct=2453 realized=2.557x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=6336 distinct=2464 realized=2.571x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=6352 distinct=2480 realized=2.561x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=6376 distinct=2498 realized=2.552x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=6408 distinct=2516 realized=2.547x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=6448 distinct=2534 realized=2.545x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=6512 distinct=2553 realized=2.551x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=6528 distinct=2565 realized=2.545x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=6552 distinct=2578 realized=2.542x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=6584 distinct=2591 realized=2.541x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=6624 distinct=2604 realized=2.544x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=6688 distinct=2618 realized=2.555x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=6704 distinct=2626 realized=2.553x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=6728 distinct=2636 realized=2.552x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=6760 distinct=2646 realized=2.555x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=6800 distinct=2656 realized=2.560x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=6864 distinct=2667 realized=2.574x
+[mtp-dv] node K=2048 N=512 B=2 n_as=256: cumulative pairs=6880 distinct=2681 realized=2.566x
+[mtp-dv] node K=2048 N=512 B=3 n_as=256: cumulative pairs=6904 distinct=2697 realized=2.560x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=6936 distinct=2713 realized=2.557x
+[mtp-dv] node K=2048 N=512 B=5 n_as=256: cumulative pairs=6976 distinct=2729 realized=2.556x
+[mtp-dv] node K=2048 N=512 B=8 n_as=256: cumulative pairs=7040 distinct=2746 realized=2.564x
+[mtp-dv] node K=2048 N=512 B=4 n_as=256: cumulative pairs=7072 distinct=2774 realized=2.549x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=7088 distinct=2790 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=7112 distinct=2808 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=7144 distinct=2826 realized=2.528x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=7184 distinct=2844 realized=2.526x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=7248 distinct=2863 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=7264 distinct=2875 realized=2.527x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=7288 distinct=2889 realized=2.523x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=7320 distinct=2903 realized=2.522x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=7360 distinct=2917 realized=2.523x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=7424 distinct=2932 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=7440 distinct=2940 realized=2.531x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=7464 distinct=2950 realized=2.530x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=7496 distinct=2960 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=7536 distinct=2970 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=7600 distinct=2981 realized=2.549x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=7616 distinct=2997 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=7640 distinct=3015 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=7672 distinct=3033 realized=2.530x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=7712 distinct=3051 realized=2.528x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=7776 distinct=3070 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=7792 distinct=3082 realized=2.528x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=7816 distinct=3096 realized=2.525x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=7848 distinct=3110 realized=2.523x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=7888 distinct=3124 realized=2.525x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=7952 distinct=3139 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=7968 distinct=3147 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=7992 distinct=3157 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=8024 distinct=3167 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=8064 distinct=3177 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=8128 distinct=3188 realized=2.550x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=8144 distinct=3204 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=8168 distinct=3222 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=8200 distinct=3240 realized=2.531x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=8240 distinct=3258 realized=2.529x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=8304 distinct=3277 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=8320 distinct=3289 realized=2.530x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=8344 distinct=3303 realized=2.526x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=8376 distinct=3317 realized=2.525x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=8416 distinct=3331 realized=2.527x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=8480 distinct=3346 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=8496 distinct=3354 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=8520 distinct=3363 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=8552 distinct=3372 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=8592 distinct=3381 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=8656 distinct=3391 realized=2.553x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=8672 distinct=3407 realized=2.545x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=8696 distinct=3425 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=8728 distinct=3443 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=8768 distinct=3461 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=8832 distinct=3480 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=8848 distinct=3492 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=8872 distinct=3506 realized=2.531x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=8904 distinct=3520 realized=2.530x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=8944 distinct=3534 realized=2.531x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=9008 distinct=3549 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=9024 distinct=3557 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=9048 distinct=3567 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=9080 distinct=3577 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=9120 distinct=3587 realized=2.543x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=9184 distinct=3598 realized=2.553x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=9200 distinct=3614 realized=2.546x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=9224 distinct=3632 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=9256 distinct=3650 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=9296 distinct=3668 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=9360 distinct=3687 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=9376 distinct=3699 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=9400 distinct=3713 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=9432 distinct=3727 realized=2.531x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=9472 distinct=3741 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=9536 distinct=3756 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=9552 distinct=3764 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=9576 distinct=3774 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=9608 distinct=3784 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=9648 distinct=3794 realized=2.543x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=9712 distinct=3805 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=9728 distinct=3821 realized=2.546x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=9752 distinct=3839 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=9784 distinct=3857 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=9824 distinct=3875 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=9888 distinct=3894 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=9904 distinct=3906 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=9928 distinct=3920 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=9960 distinct=3934 realized=2.532x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=10000 distinct=3948 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=10064 distinct=3963 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=10080 distinct=3971 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=10104 distinct=3981 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=10136 distinct=3991 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=10176 distinct=4001 realized=2.543x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=10240 distinct=4012 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=10256 distinct=4028 realized=2.546x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=10280 distinct=4046 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=10312 distinct=4064 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=10352 distinct=4082 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=10416 distinct=4101 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=10432 distinct=4113 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=10456 distinct=4127 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=10488 distinct=4141 realized=2.533x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=10528 distinct=4155 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=10592 distinct=4170 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=10608 distinct=4178 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=10632 distinct=4188 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=10664 distinct=4198 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=10704 distinct=4208 realized=2.544x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=10768 distinct=4219 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=10784 distinct=4235 realized=2.546x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=10808 distinct=4253 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=10840 distinct=4271 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=10880 distinct=4289 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=10944 distinct=4308 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=10960 distinct=4320 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=10984 distinct=4334 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=11016 distinct=4348 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=11056 distinct=4362 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=11120 distinct=4377 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=11136 distinct=4385 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=11160 distinct=4395 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=11192 distinct=4405 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=11232 distinct=4415 realized=2.544x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=11296 distinct=4426 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=11312 distinct=4442 realized=2.547x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=11336 distinct=4460 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=11368 distinct=4478 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=11408 distinct=4496 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=11472 distinct=4515 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=11488 distinct=4527 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=11512 distinct=4541 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=11544 distinct=4555 realized=2.534x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=11584 distinct=4569 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=11648 distinct=4584 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=11664 distinct=4592 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=11688 distinct=4602 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=11720 distinct=4612 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=11760 distinct=4622 realized=2.544x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=11824 distinct=4633 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=11840 distinct=4649 realized=2.547x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=11864 distinct=4667 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=11896 distinct=4685 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=11936 distinct=4703 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=12000 distinct=4722 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=12016 distinct=4734 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=12040 distinct=4748 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=12072 distinct=4762 realized=2.535x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=12112 distinct=4776 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=12176 distinct=4791 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=12192 distinct=4799 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=12216 distinct=4809 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=12248 distinct=4819 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=12288 distinct=4829 realized=2.545x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=12352 distinct=4840 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=12368 distinct=4856 realized=2.547x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=12392 distinct=4874 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=12424 distinct=4892 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=12464 distinct=4910 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=12528 distinct=4929 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=12544 distinct=4941 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=12568 distinct=4955 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=12600 distinct=4969 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=12640 distinct=4983 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=12704 distinct=4998 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=12720 distinct=5006 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=12744 distinct=5016 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=12776 distinct=5026 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=12816 distinct=5036 realized=2.545x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=12880 distinct=5047 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=12896 distinct=5063 realized=2.547x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=12920 distinct=5081 realized=2.543x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=12952 distinct=5099 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=12992 distinct=5117 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=13056 distinct=5136 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=13072 distinct=5148 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=13096 distinct=5162 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=13128 distinct=5176 realized=2.536x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=13168 distinct=5190 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=13232 distinct=5205 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=13248 distinct=5213 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=13272 distinct=5223 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=13304 distinct=5233 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=13344 distinct=5243 realized=2.545x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=13408 distinct=5254 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=13424 distinct=5270 realized=2.547x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=13448 distinct=5288 realized=2.543x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=13480 distinct=5306 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=13520 distinct=5324 realized=2.539x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=13584 distinct=5343 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=13600 distinct=5355 realized=2.540x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=13624 distinct=5369 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=13656 distinct=5383 realized=2.537x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=13696 distinct=5397 realized=2.538x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=13760 distinct=5412 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=13776 distinct=5420 realized=2.542x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=13800 distinct=5430 realized=2.541x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=13832 distinct=5440 realized=2.543x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=13872 distinct=5450 realized=2.545x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=13936 distinct=5461 realized=2.552x
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=13952 distinct=5475 realized=2.548x
+[mtp-dv] node K=512 N=2048 B=3 n_as=256: cumulative pairs=13976 distinct=5491 realized=2.545x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=14008 distinct=5507 realized=2.544x
+[mtp-dv] node K=512 N=2048 B=5 n_as=256: cumulative pairs=14048 distinct=5523 realized=2.544x
+[mtp-dv] node K=512 N=2048 B=8 n_as=256: cumulative pairs=14112 distinct=5539 realized=2.548x
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=14144 distinct=5567 realized=2.541x
+# test_mtp_dv_fused — MTP fused draft-verify kernel op-level gates
+# gates: G1 fused-vs-B1-MMVQ NMSE<=1e-08 | G2 self-det bitwise | G3 cross-B bitwise | G4 sentinel zero | G5 vs-CPU NMSE<=5e-04
+SHAPE gate_up_iq2xxs: inst=40 B={2..} checks=1 fails=0 G1_maxNMSE=0.000e+00 (tol 1e-08) G5_maxNMSE=0.000e+00 (tol 5e-04) fused_ms_median=4.842
+SHAPE down_iq2xs: inst=40 B={2..} checks=2 fails=0 G1_maxNMSE=0.000e+00 (tol 1e-08) G5_maxNMSE=0.000e+00 (tol 5e-04) fused_ms_median=4.753
+PASS: 2 checks, 0 fails

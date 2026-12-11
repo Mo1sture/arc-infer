@@ -1,0 +1,19 @@
+[2026-12-10T23:53:15Z] wait-probe: 9.97s
+[2026-12-10T23:55:22Z] wait-probe: 6.53s
+[2026-12-10T23:57:33Z] wait-probe: 11.05s
+[2026-12-10T23:59:39Z] wait-probe: 6.15s
+[2026-12-11T00:01:45Z] wait-probe: 5.62s
+[2026-12-11T00:01:51Z] ARM w0-ctrl (w0) start probe-pre=6.02s bin=~/llama.cpp_mainline/build-sycl/bin
+[2026-12-11T00:02:38Z] ARM w0-ctrl probe-post=6.59s
+[2026-12-11T00:02:45Z] ARM ctrl-1 (ctrl) start probe-pre=6.73s bin=~/arc-infer-fep2/control
+[2026-12-11T00:03:34Z] ARM ctrl-1 probe-post=5.70s
+[2026-12-11T00:03:40Z] ARM treat-1 (treat) start probe-pre=6.10s bin=~/llama.cpp_mainline/build-sycl/bin
+[2026-12-11T00:04:37Z] ARM treat-1 probe-post=7.79s
+[2026-12-11T00:04:45Z] ARM ctrl-2 (ctrl) start probe-pre=8.12s bin=~/arc-infer-fep2/control
+[2026-12-11T00:05:35Z] ARM ctrl-2 probe-post=6.28s
+[2026-12-11T00:05:41Z] ARM treat-2 (treat) start probe-pre=5.98s bin=~/llama.cpp_mainline/build-sycl/bin
+[2026-12-11T00:06:31Z] ARM treat-2 probe-post=6.85s
+[2026-12-11T00:06:38Z] ARM ctrl-3 (ctrl) start probe-pre=6.36s bin=~/arc-infer-fep2/control
+[2026-12-11T00:07:50Z] ARM ctrl-3 probe-post=10.41s
+[2026-12-11T00:07:59Z] ARM treat-3 (treat) start probe-pre=8.37s bin=~/llama.cpp_mainline/build-sycl/bin
+[2026-12-11T00:08:56Z] ARM treat-3 probe-post=6.16s

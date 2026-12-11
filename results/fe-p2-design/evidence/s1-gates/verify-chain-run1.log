@@ -1,0 +1,24 @@
+chain start 2026-12-10T22:38:26Z; waiting for build-fep2.done (10s poll, 6h cap)
+build RC=0 detected at 2026-12-10T23:14:19Z; pin=b12992-11-g5b2666507 head=5b2666507
+=== S1 post-dump knob=1 start 2026-12-10T23:14:20Z
+S1 rc=0 at 2026-12-10T23:15:26Z  VERDICT: == VERDICT: PASS ==
+=== S2 post-dump knob=0 start 2026-12-10T23:15:26Z
+S2 rc=0 at 2026-12-10T23:16:10Z  VERDICT: == VERDICT: PASS ==
+=== S3 bitwise 3-way compare start 2026-12-10T23:16:10Z
+S3 rc=0 at 2026-12-10T23:16:10Z
+files=80 sets={ pre:80, post_fep2on:80, post_fep2off:80 }
+== bitwise 3-way gate (pre == post_fep2on == post_fep2off): PASS
+   (the F-EP2 codebook dot is value-preserving by §5.2 => identical; knob-0
+    is the untouched legacy path => identical; a non-bitwise result = epilogue
+    drift = FAIL, not a tolerance question — R6)
+=== S4 MTP-DV sync gate start 2026-12-10T23:16:10Z
+S4 dv1 post-dump rc=0 at 2026-12-10T23:17:08Z
+S4 dv0 post-dump rc=0 at 2026-12-10T23:18:06Z
+S4 rc=1 at 2026-12-10T23:18:07Z
+  MISMATCH fused_down_iq2xs_B3_inst04.bin
+  MISMATCH fused_down_iq2xs_B3_inst05.bin
+  MISMATCH fused_down_iq2xs_B3_inst06.bin
+  MISMATCH fused_down_iq2xs_B3_inst07.bin
+== MTP-DV sync bitwise gate (B>1, both modes, pre==post): FAIL
+   (the sync is value-preserving — §5.2/R7: B>1 verify never diverges)
+CHAIN ABORT at S4

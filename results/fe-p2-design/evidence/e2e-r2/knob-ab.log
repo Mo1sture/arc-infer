@@ -1,0 +1,8 @@
+knob-ab start 2026-12-11T01:07:34Z binary=~/llama.cpp_mainline/build-sycl/bin/llama-bench (post-patch 5b2666507)
+probe-pre: 8.78s
+knob=1: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         17.52 ± 1.31 |
+knob=0: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         17.68 ± 0.19 |
+knob=1: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         13.73 ± 0.67 |
+knob=0: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         13.79 ± 0.36 |
+probe-post: 10.02s
+knob-ab done 2026-12-11T01:13:17Z

@@ -1,0 +1,348 @@
+From b2f3b8b0da1f8fc454f5bc6e8776c447f14053f0 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Thu, 10 Dec 2026 22:37:21 +0000
+Subject: [PATCH] sycl: F-EP2-A int8 codebook dot for the MMVQ MoE expert GEMV
+ + MTP-DV sync (see engine-patches-fep2/fep2_commit_msg.txt)
+
+---
+ ggml/src/ggml-sycl/common.hpp  |  14 ++++
+ ggml/src/ggml-sycl/mmvq.cpp    |  39 ++++++++--
+ ggml/src/ggml-sycl/mtp-dv.cpp  |  60 +++++++++------
+ ggml/src/ggml-sycl/vecdotq.hpp | 136 +++++++++++++++++++++++++++++++++
+ 4 files changed, 218 insertions(+), 31 deletions(-)
+
+diff --git a/ggml/src/ggml-sycl/common.hpp b/ggml/src/ggml-sycl/common.hpp
+index f9b7a2821..45df1f60a 100644
+--- a/ggml/src/ggml-sycl/common.hpp
++++ b/ggml/src/ggml-sycl/common.hpp
+@@ -830,6 +830,20 @@ inline bool ggml_sycl_dnnl_has_optimized_gemm(int device) {
+ 
+ int ggml_sycl_get_env(const char *env_name, int default_val);
+ 
++// F-EP2 (results/fe-p2-design/): int8 codebook dot selector (the
++// GGML_SYCL_MTP_DV / GGML_ROUTER_FUSED env-knob pattern). Default ON;
++// GGML_SYCL_FEP2=0 reverts the MMVQ MoE expert dots to the pre-FEP2 form
++// (same-binary A/B + instant rollback). Dispatch-level: branches at the MMVQ
++// MoE launch sites (the production decode expert path). The MTP-DV verify
++// kernel syncs to the codebook helpers unconditionally (design §4.4) — the
++// codebook form is bitwise-identical to the scalar forms it replaces (int
++// accumulation exact + order-free, design §5.2), so B>1 verify never diverges
++// from B=1 decode under either knob state.
++static inline bool ggml_sycl_fep2_enabled() {
++    static const int v = ggml_sycl_get_env("GGML_SYCL_FEP2", 0);
++    return v != 0;
++}
++
+ template <int N, class T> std::string debug_get_array_str(const std::string & prefix, const T array[N]) {
+     if (LIKELY(!g_ggml_sycl_debug)) {
+         return "";
+diff --git a/ggml/src/ggml-sycl/mmvq.cpp b/ggml/src/ggml-sycl/mmvq.cpp
+index 614b38b22..a6c09c606 100644
+--- a/ggml/src/ggml-sycl/mmvq.cpp
++++ b/ggml/src/ggml-sycl/mmvq.cpp
+@@ -25,6 +25,21 @@ static __dpct_inline__ float vec_dot_iq2_xs_q8_1_moe(const void * __restrict__ v
+     return vec_dot_iq2_xs_q8_1(vbq, bq8_1, iqs, iq2xs_grid);
+ }
+ 
++// F-EP2-A (design §4.3): the codebook-dot twins. The GGML_SYCL_FEP2 knob
++// selects at LAUNCH time (the dispatch-level branch below); both variants are
++// template arguments of mul_mat_vec_q_moe — same-binary A/B + instant rollback.
++static __dpct_inline__ float vec_dot_iq2_xxs_q8_1_moe_fep2(const void * __restrict__ vbq,
++                                                      const block_q8_1 * __restrict__ bq8_1,
++                                                      const int & iqs) {
++    return vec_dot_iq2_xxs_q8_1_fep2(vbq, bq8_1, iqs, iq2xxs_grid, ksigns_iq2xs, kmask_iq2xs);
++}
++
++static __dpct_inline__ float vec_dot_iq2_xs_q8_1_moe_fep2(const void * __restrict__ vbq,
++                                                     const block_q8_1 * __restrict__ bq8_1,
++                                                     const int & iqs) {
++    return vec_dot_iq2_xs_q8_1_fep2(vbq, bq8_1, iqs, iq2xs_grid);
++}
++
+ static __dpct_inline__ float vec_dot_iq3_xxs_q8_1_moe(const void * __restrict__ vbq,
+                                                       const block_q8_1 * __restrict__ bq8_1,
+                                                       const int & iqs) {
+@@ -2867,14 +2882,26 @@ bool ggml_sycl_mul_mat_vec_q_id(
+                 expert_weight_stride, dst_row_stride, src1_row_stride, stream);
+             return true;
+         case GGML_TYPE_IQ2_XXS:
+-            launch_mul_mat_vec_q_moe<QK_K, QI2_XXS/2, block_iq2_xxs, VDR_IQ2_XXS_Q8_1_MMVQ, vec_dot_iq2_xxs_q8_1_moe>(
+-                vx_base, vy, ids_dev, dst_base, ncols, nrows, n_experts_used,
+-                expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++            if (ggml_sycl_fep2_enabled()) {
++                launch_mul_mat_vec_q_moe<QK_K, QI2_XXS/2, block_iq2_xxs, VDR_IQ2_XXS_Q8_1_MMVQ, vec_dot_iq2_xxs_q8_1_moe_fep2>(
++                    vx_base, vy, ids_dev, dst_base, ncols, nrows, n_experts_used,
++                    expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++            } else {
++                launch_mul_mat_vec_q_moe<QK_K, QI2_XXS/2, block_iq2_xxs, VDR_IQ2_XXS_Q8_1_MMVQ, vec_dot_iq2_xxs_q8_1_moe>(
++                    vx_base, vy, ids_dev, dst_base, ncols, nrows, n_experts_used,
++                    expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++            }
+             return true;
+         case GGML_TYPE_IQ2_XS:
+-            launch_mul_mat_vec_q_moe<QK_K, QI2_XS/2, block_iq2_xs, VDR_IQ2_XS_Q8_1_MMVQ, vec_dot_iq2_xs_q8_1_moe>(
+-                vx_base, vy, ids_dev, dst_base, ncols, nrows, n_experts_used,
+-                expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++            if (ggml_sycl_fep2_enabled()) {
++                launch_mul_mat_vec_q_moe<QK_K, QI2_XS/2, block_iq2_xs, VDR_IQ2_XS_Q8_1_MMVQ, vec_dot_iq2_xs_q8_1_moe_fep2>(
++                    vx_base, vy, ids_dev, dst_base, ncols, nrows, n_experts_used,
++                    expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++            } else {
++                launch_mul_mat_vec_q_moe<QK_K, QI2_XS/2, block_iq2_xs, VDR_IQ2_XS_Q8_1_MMVQ, vec_dot_iq2_xs_q8_1_moe>(
++                    vx_base, vy, ids_dev, dst_base, ncols, nrows, n_experts_used,
++                    expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++            }
+             return true;
+         case GGML_TYPE_IQ2_S:
+             launch_mul_mat_vec_q_moe<QK_K, QI2_S/2, block_iq2_s, VDR_IQ2_S_Q8_1_MMVQ, vec_dot_iq2_s_q8_1>(
+diff --git a/ggml/src/ggml-sycl/mtp-dv.cpp b/ggml/src/ggml-sycl/mtp-dv.cpp
+index 99a3f34f3..9f739d3e5 100644
+--- a/ggml/src/ggml-sycl/mtp-dv.cpp
++++ b/ggml/src/ggml-sycl/mtp-dv.cpp
+@@ -61,6 +61,7 @@
+ 
+ #include "ggml.h"
+ #include "quants.hpp"
++#include "vecdotq.hpp"  // F-EP2-A sync: the shared codebook-dot helpers (§4.4.1)
+ 
+ #define MTP_DV_BMAX 8   // pairs per chunk (register-bounded; cnt may exceed — chunked)
+ #define MTP_DV_WG   128 // workgroup size (lab-proven; LZ uniform)
+@@ -262,13 +263,21 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
+                             const uint16_t * q2 = Bl->qs + 4 * ib32;
+                             const uint8_t * aux8 = (const uint8_t *) q2;
+                             const uint32_t aux32 = q2[2] | (q2[3] << 16);
+-                            // v3 entry-extract (F-EP1 landed form): each 32-weight
+-                            // group's grid entries loaded ONCE, shared across pairs.
+-                            uint64_t entry[4];
+-                            uint8_t signs[4];
++                            // F-EP2-A sync (design §4.4): weight-side pack ONCE per
++                            // 32-group, shared across pairs (replaces the entry[]/
++                            // signs[] arrays); the per-pair dot below is the shared
++                            // codebook helper — bitwise-identical to the scalar form
++                            // it replaces (int exact + order-free, §5.2), so B>1 verify
++                            // never diverges from B=1 under either GGML_SYCL_FEP2 state.
++                            uint32_t wl[4], wh[4];
+                             for (int l = 0; l < 4; ++l) {
+-                                entry[l] = iq2xxs_grid[aux8[l]];
+-                                signs[l] = ksigns_iq2xs[(aux32 >> (7 * l)) & 127];
++                                const uint64_t entry = iq2xxs_grid[aux8[l]];
++                                const uint8_t signs = ksigns_iq2xs[(aux32 >> (7 * l)) & 127];
++                                const uint32_t gl = (uint32_t) entry, gh = (uint32_t) (entry >> 32);
++                                const uint32_t s_lo = fep2_spread4(signs & 0xfu);
++                                const uint32_t s_hi = fep2_spread4(signs >> 4);
++                                wl[l] = (gl ^ s_lo) + (s_lo & 0x01010101u);
++                                wh[l] = (gh ^ s_hi) + (s_hi & 0x01010101u);
+                             }
+                             const uint32_t scale_nib = aux32 >> 28;
+                             for (int j = 0; j < m; ++j) {
+@@ -278,10 +287,7 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
+                                 const int8_t * q8 = q8b->qs;
+                                 int sumi = 0;
+                                 for (int l = 0; l < 4; ++l) {
+-                                    for (int jj = 0; jj < 8; ++jj) {
+-                                        const uint8_t gridj = (uint8_t) ((entry[l] >> (8 * jj)) & 0xff);
+-                                        sumi += q8[8 * l + jj] * gridj * (signs[l] & kmask_iq2xs[jj] ? -1 : 1);
+-                                    }
++                                    sumi += fep2_dot4_packed(wl[l], wh[l], q8 + 8 * l);
+                                 }
+                                 // production group-scale chain (vecdotq.hpp:1566-1567 form)
+                                 const float dsc = d_w * (0.5f + (float) scale_nib) * (float) q8b->ds[0] * 0.25f;
+@@ -293,18 +299,25 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
+                             const uint16_t * q2 = Bl->qs + 4 * ib32;
+                             const uint8_t ls1 = Bl->scales[ib32] & 0xf;
+                             const uint8_t ls2 = Bl->scales[ib32] >> 4;
+-                            uint64_t entry[4];
+-                            uint8_t signs[4];
++                            // F-EP2-A sync (design §4.4): weight-side pack ONCE per
++                            // 32-group, shared across pairs; per-pair dot = the shared
++                            // codebook helper (bitwise-identical to the scalar form, §5.2).
++                            // Sign semantics == the production dp4a fold BY CONSTRUCTION:
++                            // ksigns_iq2xs[v] (ggml-common.h:513-527) = v's bits at 0-6
++                            // PLUS bit 7 = popcount(v)&1 (verified: index 1 -> 129, 2 ->
++                            // 130, 3 -> 3), and kmask_iq2xs[7] = 128 (ggml-common.h:509-511)
++                            // -- i.e. exactly iq_sign_bits()'s parity-augmented fold
++                            // (vecdotq.hpp:1533-1540). int-exact => value-identical to
++                            // the production dp4a two's-complement fold.
++                            uint32_t wl[4], wh[4];
+                             for (int l = 0; l < 4; ++l) {
+-                                entry[l] = iq2xs_grid[q2[l] & 511];
+-                                // sign semantics == the production dp4a fold BY CONSTRUCTION:
+-                                // ksigns_iq2xs[v] (ggml-common.h:513-527) = v's bits at 0-6
+-                                // PLUS bit 7 = popcount(v)&1 (verified: index 1 -> 129, 2 ->
+-                                // 130, 3 -> 3), and kmask_iq2xs[7] = 128 (ggml-common.h:509-511)
+-                                // — i.e. exactly iq_sign_bits()'s parity-augmented fold
+-                                // (vecdotq.hpp:1533-1540). int-exact => value-identical to
+-                                // the production dp4a two's-complement fold.
+-                                signs[l] = ksigns_iq2xs[q2[l] >> 9];
++                                const uint64_t grid = iq2xs_grid[q2[l] & 511];
++                                const uint8_t signs = ksigns_iq2xs[q2[l] >> 9];
++                                const uint32_t gl = (uint32_t) grid, gh = (uint32_t) (grid >> 32);
++                                const uint32_t s_lo = fep2_spread4(signs & 0xfu);
++                                const uint32_t s_hi = fep2_spread4(signs >> 4);
++                                wl[l] = (gl ^ s_lo) + (s_lo & 0x01010101u);
++                                wh[l] = (gh ^ s_hi) + (s_hi & 0x01010101u);
+                             }
+                             for (int j = 0; j < m; ++j) {
+                                 const block_q8_1 * q8b = (const block_q8_1 *)
+@@ -314,10 +327,7 @@ static void mtp_dv_fused_main_kernel(sycl::handler & cgh,
+                                 int sumi1 = 0, sumi2 = 0;   // production scale split (l<2 -> ls1, l>=2 -> ls2)
+                                 for (int l = 0; l < 4; ++l) {
+                                     int & sumi = (l < 2) ? sumi1 : sumi2;
+-                                    for (int jj = 0; jj < 8; ++jj) {
+-                                        const uint8_t gridj = (uint8_t) ((entry[l] >> (8 * jj)) & 0xff);
+-                                        sumi += q8[8 * l + jj] * (int) gridj * (signs[l] & kmask_iq2xs[jj] ? -1 : 1);
+-                                    }
++                                    sumi += fep2_dot4_packed(wl[l], wh[l], q8 + 8 * l);
+                                 }
+                                 const float dsc = d_w * (float) q8b->ds[0] * 0.25f;
+                                 accs[j] += dsc * ((0.5f + (float) ls1) * (float) sumi1
+diff --git a/ggml/src/ggml-sycl/vecdotq.hpp b/ggml/src/ggml-sycl/vecdotq.hpp
+index 59133d382..917bcf416 100644
+--- a/ggml/src/ggml-sycl/vecdotq.hpp
++++ b/ggml/src/ggml-sycl/vecdotq.hpp
+@@ -1581,6 +1581,142 @@ vec_dot_iq2_xxs_q8_1(const void *__restrict__ vbq,
+ #endif
+ }
+ 
++// ============================================================================
++// F-EP2-A (results/fe-p2-design/README.md §4.1; S0 verdict 2026-12-10: ship
++// v1b = packed vec<int16> MAC + in-kernel sign spread — +42-49% over the
++// V0-replica on all 3 expert shapes, both passes, QUIET window; the lab R1
++// ship gate. Evidence: results/fe-p2-design/evidence/s0-lab-ab-r2/).
++//
++// int8 codebook dot: grid-entry load (kept from F-EP1) + in-kernel sign
++// spread + XOR two's-complement pack + packed int16 MAC + the production fp
++// epilogue VERBATIM. BITWISE-EXACT vs the scalar-chain dots above (§5.2
++// overflow proof: codebook {+-8,+-25,+-43} verified from the verbatim tables,
++// |x8| <= 128, per-32-group |sumi| <= 176128, per-row <= 11.3M << 2^31 =>
++// int accumulation is exact and order-free; the fp epilogue expression is
++// byte-identical to the legacy dots). Lab gates: bitwise V0==V1 mini+prod
++// both formats + exactness max_rel <= 2.9e-6 (same evidence tree).
++// ============================================================================
++
++// iq_sign_mask (above) generalized: bit k -> byte k = 0xFF.
++static __dpct_inline__ uint32_t fep2_spread4(const uint32_t b) {
++    const uint32_t bits = (b & 0x01u) | ((b & 0x02u) << 7) | ((b & 0x04u) << 14) | ((b & 0x08u) << 21);
++    return bits * 0xffu;
++}
++
++// Packed 4-lane int dot. wl/wh hold 4 signed int8 weight lanes each (the XOR
++// two's-complement pack output: (g ^ s) + (s & 0x01010101), s = 0xFF byte
++// masks); q8 = 8 int8 activations (two halves). int8 lanes sign-extend to
++// int16 (exact: |43*128| = 5504 < 32768); the vec<int16,4> multiply is the
++// S0-measured fast path (the packed-MAC-exists case, confirmed empirically —
++// the lab A/B IS the design's decision evidence, §4.2). Int addition is
++// exact => any lane/accum order yields the identical int32 (§5.2).
++static __dpct_inline__ int fep2_dot4_packed(const uint32_t wl, const uint32_t wh,
++                                            const int8_t * q8) {
++    const sycl::vec<int8_t, 4> w8  = sycl::vec<int32_t, 1>((int32_t)wl).as<sycl::vec<int8_t, 4>>();
++    const sycl::vec<int8_t, 4> x8  = *reinterpret_cast<const sycl::vec<int8_t, 4> *>(q8);
++    const sycl::vec<int8_t, 4> w8h = sycl::vec<int32_t, 1>((int32_t)wh).as<sycl::vec<int8_t, 4>>();
++    const sycl::vec<int8_t, 4> x8h = *reinterpret_cast<const sycl::vec<int8_t, 4> *>(q8 + 4);
++    const sycl::vec<int16_t, 4> pr  = w8.convert<int16_t>()  * x8.convert<int16_t>();
++    const sycl::vec<int16_t, 4> prh = w8h.convert<int16_t>() * x8h.convert<int16_t>();
++    return (int)pr[0] + (int)pr[1] + (int)pr[2] + (int)pr[3]
++         + (int)prh[0] + (int)prh[1] + (int)prh[2] + (int)prh[3];
++}
++
++// F-EP2-A twin of vec_dot_iq2_xxs_q8_1 (above; the knob-0 path stays as-is).
++// Same signature (the _moe adapter binds the same globals). kmask_iq2xs is
++// unused here (the spread consumes the sign byte directly; kmask_iq2xs[j] ==
++// 1<<j) — kept for call-site symmetry with the legacy dot.
++static __dpct_inline__ float
++vec_dot_iq2_xxs_q8_1_fep2(const void *__restrict__ vbq,
++                          const block_q8_1 *__restrict__ bq8_1, const int &iqs,
++                          const uint64_t *iq2xxs_grid, const uint8_t *ksigns_iq2xs,
++                          const uint8_t *kmask_iq2xs) {
++#if QK_K == 256
++    const block_iq2_xxs * bq2 = (const block_iq2_xxs *) vbq;
++
++    const int ib32 = iqs;
++    const uint16_t * q2 = bq2->qs + 4*ib32;
++    const uint8_t  * aux8 = (const uint8_t *)q2;
++    const int8_t   * q8 = bq8_1[ib32].qs;
++    uint32_t aux32 = q2[2] | (q2[3] << 16);
++    int sumi = 0;
++#pragma unroll
++    for (int l = 0; l < 4; ++l) {
++        const uint64_t entry = iq2xxs_grid[aux8[l]];
++        const uint8_t  signs = ksigns_iq2xs[aux32 & 127];
++        const uint32_t gl = (uint32_t)entry, gh = (uint32_t)(entry >> 32);
++        const uint32_t s_lo = fep2_spread4(signs & 0xfu);
++        const uint32_t s_hi = fep2_spread4(signs >> 4);
++        const uint32_t wl = (gl ^ s_lo) + (s_lo & 0x01010101u);
++        const uint32_t wh = (gh ^ s_hi) + (s_hi & 0x01010101u);
++        sumi += fep2_dot4_packed(wl, wh, q8);
++        q8 += 8;
++        aux32 >>= 7;
++    }
++    // legacy epilogue VERBATIM (aux32 after 4 shifts == the legacy's final
++    // scale nibble; the fp expression is byte-identical => bitwise-exact):
++    const float d = (float)bq2->d * (0.5f + aux32) * bq8_1[ib32].ds[0] * 0.25f;
++    return d * sumi;
++#else
++    assert(false);
++    return 0.f;
++#endif
++}
++
++// F-EP2-A twin of vec_dot_iq2_xs_q8_1 (below; the knob-0 path stays as-is).
++// The legacy sign path (iq_sign_bits + 2x iq_sign_mask) is KEPT (the S0
++// A/B: the table-swap variant v1e measured SLOWER than spread+packed —
++// IMPL-LOG D7/run-2 negative); the packed MAC replaces the emulated dp4a.
++static __dpct_inline__ float
++vec_dot_iq2_xs_q8_1_fep2(const void *__restrict__ vbq,
++                         const block_q8_1 *__restrict__ bq8_1, const int &iqs,
++                         const uint64_t *iq2xs_grid) {
++#if DPCT_COMPATIBILITY_TEMP >= MIN_CC_DP4A // lowest compute capability for integer intrinsics
++#if QK_K == 256
++    const block_iq2_xs * bq2 = (const block_iq2_xs *) vbq;
++
++    const int ib32 = iqs;
++    const uint16_t * q2 = bq2->qs + 4*ib32;
++    const int8_t   * q8 = bq8_1[ib32].qs;
++    const uint8_t ls1 = bq2->scales[ib32] & 0xf;
++    const uint8_t ls2 = bq2->scales[ib32] >>  4;
++    int sumi1 = 0;
++#pragma unroll
++    for (int l = 0; l < 2; ++l) {
++        const uint64_t grid = iq2xs_grid[q2[l] & 511];
++        const uint32_t sign_bits = iq_sign_bits(q2[l] >> 9);
++        const uint32_t signs0 = iq_sign_mask(sign_bits);
++        const uint32_t signs1 = iq_sign_mask(sign_bits >> 4);
++        const uint32_t wl = ((uint32_t)grid ^ signs0) + (signs0 & 0x01010101u);
++        const uint32_t wh = ((uint32_t)(grid >> 32) ^ signs1) + (signs1 & 0x01010101u);
++        sumi1 += fep2_dot4_packed(wl, wh, q8);
++        q8 += 8;
++    }
++    int sumi2 = 0;
++#pragma unroll
++    for (int l = 2; l < 4; ++l) {
++        const uint64_t grid = iq2xs_grid[q2[l] & 511];
++        const uint32_t sign_bits = iq_sign_bits(q2[l] >> 9);
++        const uint32_t signs0 = iq_sign_mask(sign_bits);
++        const uint32_t signs1 = iq_sign_mask(sign_bits >> 4);
++        const uint32_t wl = ((uint32_t)grid ^ signs0) + (signs0 & 0x01010101u);
++        const uint32_t wh = ((uint32_t)(grid >> 32) ^ signs1) + (signs1 & 0x01010101u);
++        sumi2 += fep2_dot4_packed(wl, wh, q8);
++        q8 += 8;
++    }
++    // legacy epilogue VERBATIM:
++    const float d = (float)bq2->d * bq8_1[ib32].ds[0] * 0.25f;
++    return d * ((0.5f + ls1) * sumi1 + (0.5f + ls2) * sumi2);
++#else
++    assert(false);
++    return 0.f;
++#endif
++#else
++    assert(false);
++    return 0.f;
++#endif
++}
++
+ #define VDR_IQ2_XS_Q8_1_MMVQ 1
+ 
+ static __dpct_inline__ float
+-- 
+2.53.0
+

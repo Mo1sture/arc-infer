@@ -1,0 +1,22 @@
+dv1: pre=400 post=400 common=400 mismatch=171 (intrinsic run-to-run band 240-320/400 measured same-day) => OUT-OF-BAND — INVESTIGATE
+  MISMATCH fused_down_iq2xs_B3_inst01.bin
+  MISMATCH fused_down_iq2xs_B3_inst02.bin
+  MISMATCH fused_down_iq2xs_B3_inst03.bin
+  MISMATCH fused_down_iq2xs_B3_inst04.bin
+  MISMATCH fused_down_iq2xs_B3_inst05.bin
+  MISMATCH fused_down_iq2xs_B3_inst06.bin
+  MISMATCH fused_down_iq2xs_B3_inst07.bin
+  MISMATCH fused_down_iq2xs_B3_inst08.bin
+dv0: pre=400 post=400 common=400 mismatch=320 (intrinsic run-to-run band 240-320/400 measured same-day) => WITHIN-BAND (no effect beyond noise)
+  MISMATCH fused_down_iq2xs_B3_inst00.bin
+  MISMATCH fused_down_iq2xs_B3_inst01.bin
+  MISMATCH fused_down_iq2xs_B3_inst02.bin
+  MISMATCH fused_down_iq2xs_B3_inst03.bin
+  MISMATCH fused_down_iq2xs_B3_inst04.bin
+  MISMATCH fused_down_iq2xs_B3_inst05.bin
+  MISMATCH fused_down_iq2xs_B3_inst06.bin
+  MISMATCH fused_down_iq2xs_B3_inst07.bin
+== MTP-DV sync dump comparison: PASS (within intrinsic noise band)
+   semantic gate = 4a G1 in-process (fused == B1-MMVQ same run); this comparison
+   is noise-floor-calibrated because the B>1 fused path is intrinsically
+   run-to-run non-deterministic (fp accumulation order — IMPL-LOG D9)

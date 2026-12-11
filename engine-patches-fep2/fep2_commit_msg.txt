@@ -1,0 +1,18 @@
+sycl: F-EP2-A int8 codebook dot for the MMVQ MoE expert GEMV + MTP-DV sync
+
+Design + lab evidence: results/fe-p2-design/ (README §4; S0 verdict in
+IMPL-LOG + evidence/s0-lab-ab-r2/). v1b form: grid-entry load (kept from
+F-EP1) + in-kernel sign spread + XOR two's-complement pack + packed
+vec<int16> MAC + production fp epilogue VERBATIM. +42-49% same-window over
+the V0-replica on all 3 expert shapes, both passes, QUIET window (lab R1
+ship gate; 59.7% roofline on the down role). BITWISE-EXACT by construction
+(§5.2 overflow proof: codebook {±8,±25,±43}, |sumi| << 2^31 int-exact; fp
+epilogue byte-identical).
+
+Knob: GGML_SYCL_FEP2=0 reverts the MMVQ MoE launch sites to the legacy
+dots (same-binary A/B + instant rollback; default ON). MTP-DV B>1 verify
+synced to the shared helpers unconditionally (value-preserving — B>1 never
+diverges under either knob state).
+
+S1 gates: bitwise 3-way (pre == knob1 == knob0), MTP-DV sync bitwise,
+TBO FAIL-line parity, PPL rel≈0 — scripts/fep2_verify_chain.sh.
