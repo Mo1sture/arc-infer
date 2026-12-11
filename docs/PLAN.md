@@ -1620,3 +1620,28 @@ in-repo.
   to low-single-digit % (32k-class, conditional); W4 is ORTHOGONAL to the short-ctx
   exit anchor and stacks on the batch-capacity +8.6% finding. Record:
   results/sparse-fa-w4-impl/ (README stamped record + IMPL-LOG lane journal).
+- **2026-12-11 (14:5xZ) — USER INTERVIEW: four decisions recorded (clarify
+  form; user answers authoritative; parent executes).**
+  (1) **W4 ADOPTION: ctx-conditional ON** — flip the GGML_SYCL_SPARSE_FA_T
+  default to ON; the kernel's own 5120-cell engagement floor keeps it inert
+  below (a pure win at 32k+ batch, no downside short-ctx — the #82 verdict-grade
+  result). Adoption lane dispatched: flip + rebuild + firing/determinism
+  verification (the win is already measured in #82, so this is behavior
+  confirmation of the flipped default, not re-litigation).
+  (2) **F-EP2: r4 RE-RUN with more control replicates** — resolve the ctrl-1
+  sensitivity that made the +4.0% fragile; flip the F-EP2 default ON ONLY on a
+  robust ≥+3% verdict-grade positive (else it stays closed ~neutral, as §7
+  recorded). Re-run lane dispatched — probe-gated, needs a clean verdict window;
+  currently contended by the imatrix CPU lane, so it fires when one is available
+  (watchdog re-dispatches if it DEFERs).
+  (3) **EXIT ANCHOR REDEFINED** — the ≥2× single-stream (~85 t/s) exit criterion
+  is RETIRED as exhausted with the current kernel set: composite all-on = 44.43
+  t/s (+8.7%), single-stream decode tops ~44-45, the kernel backlog is complete,
+  and W4's win is batch-serving-orthogonal. **THE PRODUCT IS: ~45 t/s
+  single-stream + the W4 batch-serving wins (+13-18% at 32k).** 85 t/s
+  single-stream would need a fundamentally different approach, not more kernel
+  tweaks. Future phase-boundary/exit decisions anchor to this, not the old ≥2×.
+  (4) **WATCHDOG RE-ARMED** (change-gated board-fingerprint backstop) so the
+  loop (verify→merge→dispatch) keeps moving if this session goes idle/dies —
+  the parent stays the active manager while alive; the watchdog is the SPOF net.
+  Unaffected: the imatrix quality-axis lane continues (closes its own verdict).
