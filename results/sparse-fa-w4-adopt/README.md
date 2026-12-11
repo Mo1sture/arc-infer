@@ -65,8 +65,26 @@ copies kept host-side (~/arc-infer-w4-adopt/pre-flip/) for diff provenance.
 timeout-25-wrapped; build PID 395915 -> cmake 396434, icpx-via-ccache
 396506): tree b2f3b8b0d + working patches, pre_server_sha=ee3cc12620d96091,
 df 50G free pre-build. Co-tenancy: imatrix CPU lane live (llama-imatrix
-PID 385632 -ngl 0, -t 3; load ~2.0/3 pinned cores) — build shares CPU,
-GPU untouched until the verification bursts; build time patient-stamped.
+PID 385632 -ngl 0, -t 3) + the F-EP2 r5 lane's build (cmake
+arc-infer-fep2/r5-build -j2, PID 398912) — build shares CPU, GPU untouched
+until the verification bursts; build time patient-stamped.
+
+**Build COMPLETE 2026-12-11T18:42:21Z — BUILD_RC=0** (incremental: 4 min, not
+the 28-35 min full-build band — one TU recompile + relinks; host was triply
+shared imatrix+fep2-r5+this build, load peaked 3.66/3 cores, still patient-
+fast):
+- ggml-sycl.cpp.o RECOMPILED 18:40:25Z (build.log "Building CXX object ...
+  ggml-sycl.cpp.o" — the flip's TU).
+- **libggml-sycl.so RELINKED: sha dcaecbeed63b0361** (pre-flip W4 lib was
+  b8c25ded0222efca per the #82 record §WI-1/2) — the flip is IN THE LIB.
+- llama-server exe sha UNCHANGED ee3cc12620d96091 / llama-bench 52d955d26c0418cd
+  — EXPECTED: the change lives in the shared lib; the exe is a thin wrapper
+  (the #82 lane tracked "server sha + lib sha" separately for this reason).
+- knob string census: `strings libggml-sycl.so | grep -c GGML_SYCL_SPARSE_FA_T`
+  = 2 (the string lives in the LIB — a 0-hit grep on the exe alone would be the
+  skill's recorded false-negative class; checked the right file).
+- Functional confirmation of the live default = the P0 arm's server init env
+  line (`GGML_SYCL_SPARSE_FA_T: 1` with the env UNSET) — captured per arm.
 
 ## Verification plan (PRE-REGISTERED — frozen before data)
 
