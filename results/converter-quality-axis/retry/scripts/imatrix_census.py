@@ -24,6 +24,8 @@ ALIGN = 32  # GGUF_DEFAULT_ALIGNMENT
 
 def read_str(f):
     (n,) = struct.unpack("<Q", f.read(8))
+    if n > 4096:  # desync guard (gguf_validate.py precedent: plausible string lengths)
+        raise ValueError(f"implausible string length {n} at file pos {f.tell() - 8}")
     return f.read(n).decode("utf-8", "replace")
 
 
@@ -70,11 +72,17 @@ def main():
         for _ in range(nt):
             name = read_str(f)
             (nd,) = struct.unpack("<I", f.read(4))
-            dims = list(struct.unpack("<" + "I" * nd, f.read(4 * nd))) if nd else []
+            if nd > 8:
+                raise ValueError(f"tensor {name}: implausible ndim {nd}")
+            # THIS TREE'S GGUF VARIANT stores dims as u64 (verified against the two
+            # proven parsers: gguf_model_info.py + t2/tools/gguf_validate.py, both
+            # "Q"*nd — first census dry-run desynced on u32, MemoryError; fixed 12:3xZ)
+            dims = list(struct.unpack("<" + "Q" * nd, f.read(8 * nd))) if nd else []
             (dt,) = struct.unpack("<I", f.read(4))
             (off,) = struct.unpack("<Q", f.read(8))
             infos.append((name, dims, dt, off))
-        data_start = align(f.tell())
+        info_end = f.tell()
+        data_start = align(info_end)
 
         def read_counts(name, dims, off):
             n = 1

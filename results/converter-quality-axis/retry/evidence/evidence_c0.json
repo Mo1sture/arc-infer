@@ -1,0 +1,95 @@
+{
+ "file": "~/models/converter/t2/imatrix_t2.gguf",
+ "version": 3,
+ "n_tensors": 2532,
+ "kv": {
+  "general.type": "imatrix",
+  "imatrix.chunk_count": 10,
+  "imatrix.chunk_size": 2048,
+  "imatrix.datasets": [
+   "~/models/converter/imatrix_corpus.txt"
+  ]
+ },
+ "census": {
+  "n_dense_tensors": 513,
+  "n_expert_tensors": 120,
+  "C_max_dense_count": 19456,
+  "C_source_tensor": "blk.0.hc_attn_down_inject.weight",
+  "dense_count_spread": [
+   19200,
+   19456
+  ],
+  "expert_max_single": 14023,
+  "seam_p0_if_9full": 1024,
+  "seam_band_ok": true,
+  "blk40": {
+   "any_blk40_tensor_present": false,
+   "n_blk40_tensors": 0,
+   "counts_tensors": {},
+   "any_routed": false
+  },
+  "expert_partial_lowest10": [
+   {
+    "tensor": "blk.37.ffn_down_exps.weight",
+    "routed": 238,
+    "total": 256,
+    "pct": 92.97
+   },
+   {
+    "tensor": "blk.37.ffn_gate_exps.weight",
+    "routed": 238,
+    "total": 256,
+    "pct": 92.97
+   },
+   {
+    "tensor": "blk.37.ffn_up_exps.weight",
+    "routed": 238,
+    "total": 256,
+    "pct": 92.97
+   },
+   {
+    "tensor": "blk.19.ffn_down_exps.weight",
+    "routed": 242,
+    "total": 256,
+    "pct": 94.53
+   },
+   {
+    "tensor": "blk.19.ffn_gate_exps.weight",
+    "routed": 242,
+    "total": 256,
+    "pct": 94.53
+   },
+   {
+    "tensor": "blk.19.ffn_up_exps.weight",
+    "routed": 242,
+    "total": 256,
+    "pct": 94.53
+   },
+   {
+    "tensor": "blk.24.ffn_down_exps.weight",
+    "routed": 242,
+    "total": 256,
+    "pct": 94.53
+   },
+   {
+    "tensor": "blk.24.ffn_gate_exps.weight",
+    "routed": 242,
+    "total": 256,
+    "pct": 94.53
+   },
+   {
+    "tensor": "blk.24.ffn_up_exps.weight",
+    "routed": 242,
+    "total": 256,
+    "pct": 94.53
+   },
+   {
+    "tensor": "blk.28.ffn_down_exps.weight",
+    "routed": 244,
+    "total": 256,
+    "pct": 95.31
+   }
+  ],
+  "expert_partial_full": 0
+ }
+}
