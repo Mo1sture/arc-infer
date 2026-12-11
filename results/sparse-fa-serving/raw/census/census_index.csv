@@ -1,7 +1,4 @@
 label,rc_load,rc_client,fa_lines,overflow,n_ctx_slot,concurrency_ratio,archgate,probes
-census_np1,0,0,310,0
-0,8192,1.0,no/no,5.46/5.36
-census_np2,0,0,40,0
-0,8192,1.97,no/no,5.45/5.35
-census_np4,0,0,40,0
-0,8192,3.912,no/no,5.50/6.24
+census_np1,0,0,310,0,8192,1.0,no/no,5.46/5.36
+census_np2,0,0,40,0,8192,1.97,no/no,5.45/5.35
+census_np4,0,0,40,0,8192,3.912,no/no,5.50/6.24

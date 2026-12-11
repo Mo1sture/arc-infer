@@ -144,6 +144,21 @@ D2H-serialization; mechanism counts are the payload).
   the load-bearing input). The perf campaign still runs to (a) confirm the
   dilution at the aggregate level, (b) produce the batch-regime throughput
   numbers, at whatever window grade is honestly earned.
+- **D4a evidence-integrity fix (2026-12-11 ~05:5xZ, post-census)**: the
+  derived `census_index.csv` was CORRUPTED by the classic
+  `grep -c X || echo 0` double-output bug — when the OVERFLOW count is 0,
+  `grep -c` prints "0" AND exits 1, so `|| echo 0` appended a second "0" and
+  the variable held "0\n0", splitting each CSV row mid-field after
+  `overflow` (so `concurrency_ratio` parsed as null). The census RESULT is
+  unaffected (fa_lines + the per-arm `*_summary.json` are ground truth and
+  carry the true ratio; the classifier landed H1-BULK-INERT via the fa>0
+  fallback branch). Fixed: (1) script `grep -c ... || echo 0` sites →
+  `$(grep -c ...); x=${x:-0}` (census fa/ovf, W2-spot tk/tksycl, hunt-probe
+  count); (2) regenerated `census_index.csv` from source (summary JSON +
+  server logs) — ratios restored to 1.97/3.912, corrupt version kept as
+  `census_index.csv.corrupt.bak`, corrected parser re-run confirms
+  H1-BULK-INERT with ratio detail. Annotate-never-rewrite: the as-run
+  artifacts + the bug + the fix are all recorded; no verdict changed.
 
 ## D5 — 2026-12-11 ~05:4xZ REGIME-CHANGE ADDENDUM (parent steering; record obligation)
 

@@ -225,8 +225,8 @@ pitcheck)
     log "pitcheck: W2 census spot (SCHED_DEBUG=2 tiny arm; expect TOP_K_MASK=10/dump on SYCL0)"
     GGML_SCHED_DEBUG=2 timeout 900 "$BIN/llama-bench" -m "$MODEL" -r 1 -ngl 99 -fa 1 \
         -p 64 -n 8 > "$OUT/w2_census_spot.log" 2>&1
-    tk="$(grep -c "TOP_K_MASK" "$OUT/w2_census_spot.log" 2>/dev/null || echo 0)"
-    tksycl="$(grep "TOP_K_MASK" "$OUT/w2_census_spot.log" 2>/dev/null | grep -c "SYCL0" || echo 0)"
+    tk="$(grep -c "TOP_K_MASK" "$OUT/w2_census_spot.log" 2>/dev/null)"; tk="${tk:-0}"
+    tksycl="$(grep "TOP_K_MASK" "$OUT/w2_census_spot.log" 2>/dev/null | grep -c "SYCL0")"; tksycl="${tksycl:-0}"
     echo "w2_census_spot: TOP_K_MASK mentions=$tk on-SYCL0=$tksycl (expect >0; W2 e2e precedent: 10/dump on SYCL0)" \
         | tee -a "$OUT/progress.log"
 
@@ -277,8 +277,8 @@ census)
         sampler_stop
         post="$(probe)"; echo "$(date -u +%FT%TZ) $label probe-post=${post}s class=$(classify "$post")" >> "$OUT/probes.log"
         ag2="$(archgate_stamp "$label-post" "$cdir")"
-        fa=$(grep -c "\[FA-SPARSE\]" "$cdir/server.log" 2>/dev/null || echo 0)
-        ovf=$(grep -c "OVERFLOW" "$cdir/server.log" 2>/dev/null || echo 0)
+        fa="$(grep -c "\[FA-SPARSE\]" "$cdir/server.log" 2>/dev/null)"; fa="${fa:-0}"
+        ovf="$(grep -c "OVERFLOW" "$cdir/server.log" 2>/dev/null)"; ovf="${ovf:-0}"
         ncs="$(grep -oE "n_ctx_slot = [0-9]+" "$cdir/server.log" 2>/dev/null | head -1 | grep -oE "[0-9]+$")"
         ratio="$(python3 -c "import json;print(json.load(open('$cdir/${label}_summary.json'))['concurrency_ratio'])" 2>/dev/null || echo NA)"
         echo "$label,$lrc,$crc,$fa,$ovf,${ncs:-NONE},$ratio,$ag/$ag2,$pre/$post" >> "$OUT/census_index.csv"
@@ -351,7 +351,8 @@ campaign)
             fi
             if [ "$now" -ge "$STABLE_DEADLINE" ]; then
                 log "DEFERRED rc=3: no quiet window within ${WAIT_MINUTES}min and no stable probe by $(date -u -d "@$STABLE_DEADLINE" +%FT%TZ) (last ${p}s class=$cls)"
-                echo "DEFERRED-NO-WINDOW last_probe=${p}s class=$cls $(date -u +%FT%TZ) hunt_probes=$(grep -c hunt-probe "$OUT/probes.log" 2>/dev/null || echo 0)" > "$OUT/deferred.txt"
+                hp="$(grep -c hunt-probe "$OUT/probes.log" 2>/dev/null)"; hp="${hp:-0}"
+                echo "DEFERRED-NO-WINDOW last_probe=${p}s class=$cls $(date -u +%FT%TZ) hunt_probes=$hp" > "$OUT/deferred.txt"
                 exit 3
             fi
             log "deadline; probe ${p}s > ${STABLE_PROBE}s — hunting stable until $(date -u -d "@$STABLE_DEADLINE" +%FT%TZ)"
