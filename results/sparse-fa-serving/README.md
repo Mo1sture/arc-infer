@@ -50,9 +50,16 @@ co-tenancy WATCH still stamped per arm, not auto-voiding).
 | file | content | status |
 |---|---|---|
 | `README.md` | this index + final verdict summary | SKELETON |
-| `IMPL-LOG.md` | D-numbered decision log (pre-registration first) | SKELETON |
-| `PLAN.md` | measurement plan + pre-registered decision rules | SKELETON |
-| `raw/` | raw evidence per arm/run (OUT-dir discipline) | EMPTY |
+| `IMPL-LOG.md` | D-numbered decision log (pre-registration first) | D0+D1 landed |
+| `PLAN.md` | measurement plan + pre-registered decision rules | **D1 PRE-REGISTERED (frozen)** |
+| `W5-ASSESSMENT.md` | W5 coordination assessment (deliverable c) | LANDED (citations verified live) |
+| `raw/` | raw evidence per arm/run (OUT-dir discipline) | EMPTY (pitcheck running) |
+
+Instruments (this branch, `scripts/`): `sparse_fa_batch_serving.sh`
+(phases pitcheck/census/campaign/verdict) + `sparse_fa_batch_client.py`
+(N concurrent clients + concurrency_ratio) + `sparse_fa_batch_verdict.py`
+(frozen D1 verdict rules + W4 gate table + fixture dry-run; dry-run PASS
+pre-launch per the pit-check rule).
 
 ## Era stamp (applies to every number this lane produces)
 
