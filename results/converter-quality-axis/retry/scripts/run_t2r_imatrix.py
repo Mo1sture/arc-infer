@@ -157,8 +157,9 @@ def load_state():
         with open(STATE) as f:
             return json.load(f)
     return {"t0": None, "s_leg": S_LEG0, "load_file": CKPT, "c_leg_start": None,
-            "walk_n": 0, "leg_n": 0, "relaunches": 0, "child_pid": None,
-            "child_start": None, "legs": [], "mode": None, "done": False}
+            "walk_n": 0, "leg_n": 0, "relaunches": 0, "stall_relaunches": 0,
+            "child_pid": None, "child_start": None, "legs": [], "mode": None,
+            "done": False}
 
 def save_state(st):
     tmp = STATE + ".tmp"
@@ -315,6 +316,17 @@ def main():
                 return finish(st, "complete", "natural completion rc=0")
             log(f"child exited rc={rc} — crash path (D5e)")
             best = best_save()
+            # CRASH-LOOP GUARD (incident 2026-12-11: the inert relaunch counter let
+            # a 32s/cycle arg-parse crash loop skip 19 windows): count consecutive
+            # relaunches that make NO progress (no new save) AND die fast (<10 min
+            # = crash-loop signature; spin-skips run ≥10 min and are not counted).
+            # ≥3 → stop-and-use-partial (the honest outcome class).
+            fast_noprog = (now - (st.get("child_start") or 0)) < 600 and \
+                          best is not None and best[1] <= st["c_leg_start"]
+            st["stall_relaunches"] = (st.get("stall_relaunches", 0) + 1) if fast_noprog else 0
+            if st["stall_relaunches"] >= 3:
+                return finish(st, "partial-stop",
+                              f"crash-loop guard: {st['stall_relaunches']} consecutive fast no-progress relaunches")
             if st["relaunches"] < 2 and best is not None:
                 st["relaunches"] += 1
                 C1 = best[1]
