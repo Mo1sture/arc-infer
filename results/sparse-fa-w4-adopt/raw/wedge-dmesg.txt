@@ -1,0 +1,408 @@
+[62461.479986] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188014, lrc_seqno=188014, guc_id=0, not started
+[62466.599865] xe 0000:01:00.0: [drm] Tile0: GT0: Schedule disable failed to respond, guc_id=0
+[62466.599877] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.600100] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.600120] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.600133] xe 0000:01:00.0: [drm] *ERROR* Tile0: GT0: GuC RC enable mode=0 failed: -EPIPE
+[62466.600234] ------------[ cut here ]------------
+[62466.600237] WARNING: drivers/gpu/drm/xe/xe_uc.c:250 at xe_uc_gucrc_disable+0x23/0x30 [xe], CPU#2: kworker/u12:4/394517
+[62466.600391] Modules linked in: tcp_diag inet_diag xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set mei_lb mei_gsc_proxy nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat x_tables nf_tables qrtr mei_gsc mei_me cmdlinepart mtd_intel_dg pmt_telemetry pmt_discovery pmt_crashlog mtd mei pmt_class vxlan ip6_udp_tunnel udp_tunnel overlay nfnetlink cfg80211 xe binfmt_misc drm_gpusvm_helper intel_vsec gpu_sched nls_iso8859_1 drm_gpuvm drm_buddy drm_ttm_helper ttm drm_exec i2c_i801 drm_suballoc_helper i2c_smbus i2c_mux lpc_ich drm_display_helper cec rc_core i2c_algo_bit snd_hda_intel video snd_hda_codec vmgenid wmi snd_hda_core snd_intel_dspcfg snd_intel_sdw_acpi snd_hwdep snd_pcm snd_timer snd soundcore bochs joydev input_leds mac_hid sch_fq_codel efi_pstore dm_multipath vsock_loopback vmw_vsock_virtio_transport_common vmw_vsock_vmci_transport vsock vmw_vmci hid_generic usbhid hid psmouse ahci libahci serio_raw dm_mirror dm_region_hash dm_log msr dmi_sysfs
+[62466.600467]  qemu_fw_cfg autofs4 aesni_intel
+[62466.600475] CPU: 2 UID: 0 PID: 394517 Comm: kworker/u12:4 Tainted: G        W           7.0.0-48-generic #48-Ubuntu PREEMPT(lazy) 
+[62466.600480] Tainted: [W]=WARN
+[62466.600482] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 4.2026.08-1 08/26/2026
+[62466.600485] Workqueue: gt-ordered-wq gt_reset_worker [xe]
+[62466.600605] RIP: 0010:xe_uc_gucrc_disable+0x23/0x30 [xe]
+[62466.600743] Code: 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 81 c7 48 0a 00 00 48 89 e5 e8 bb 0d fb ff 85 c0 75 0a 5d 31 c0 31 ff e9 bd 40 ad f2 <0f> 0b 5d 31 c0 31 ff c3 cc cc cc cc 90 90 90 90 90 90 90 90 90 90
+[62466.600746] RSP: 0000:ffffcc49c56d3df0 EFLAGS: 00010282
+[62466.600749] RAX: 00000000ffffffe0 RBX: ffff896d18ae8580 RCX: 0000000000000000
+[62466.600751] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[62466.600753] RBP: ffffcc49c56d3df0 R08: 0000000000000000 R09: 0000000000000000
+[62466.600755] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000010003
+[62466.600756] R13: ffff896d18ae8470 R14: ffff896d18ae8028 R15: ffff896d18ae81f0
+[62466.600758] FS:  0000000000000000(0000) GS:ffff896f40cf6000(0000) knlGS:0000000000000000
+[62466.600760] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[62466.600762] CR2: 00005e98a2815000 CR3: 0000000105ace000 CR4: 00000000000006f0
+[62466.600771] Call Trace:
+[62466.600774]  <TASK>
+[62466.600779]  gt_reset_worker.cold+0x120/0x1d3 [xe]
+[62466.600953]  process_one_work+0x1ac/0x3d0
+[62466.600962]  worker_thread+0x1b8/0x360
+[62466.600966]  ? __pfx_worker_thread+0x10/0x10
+[62466.600969]  kthread+0xf7/0x130
+[62466.600972]  ? __pfx_kthread+0x10/0x10
+[62466.600974]  ret_from_fork+0x195/0x2a0
+[62466.600978]  ? __pfx_kthread+0x10/0x10
+[62466.600980]  ? __pfx_kthread+0x10/0x10
+[62466.600993]  ret_from_fork_asm+0x1a/0x30
+[62466.600999]  </TASK>
+[62466.601001] ---[ end trace 0000000000000000 ]---
+[62466.652209] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.652231] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188014, lrc_seqno=188014, guc_id=0, flags=0x73 in no process [-1]
+[62466.652236] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.652445] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.652462] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=515, lrc_seqno=515, guc_id=2, flags=0x20 in llama-imatrix [394529]
+[62466.652501] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=1549, lrc_seqno=1549, guc_id=6, flags=0x20 in llama-imatrix [394529]
+[62466.652520] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.697223] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.697248] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188014, lrc_seqno=188014, guc_id=0, not started
+[62466.699190] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188014, lrc_seqno=188014, guc_id=0, flags=0x73 in no process [-1]
+[62466.699198] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.699419] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.699433] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.741240] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.741344] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188015, lrc_seqno=188015, guc_id=0, not started
+[62466.743594] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188015, lrc_seqno=188015, guc_id=0, flags=0x73 in no process [-1]
+[62466.743604] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.743819] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.744101] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.788220] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.788388] ------------[ cut here ]------------
+[62466.788391] xe 0000:01:00.0: [drm] Tile0: GT0: Unexpected engine class:instance 3:8 for context utilization
+[62466.788394] WARNING: drivers/gpu/drm/xe/xe_lrc.c:2412 at xe_lrc_timestamp+0x1b6/0x1e0 [xe], CPU#2: kworker/u12:4/394517
+[62466.788672] Modules linked in: tcp_diag inet_diag xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set mei_lb mei_gsc_proxy nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat x_tables nf_tables qrtr mei_gsc mei_me cmdlinepart mtd_intel_dg pmt_telemetry pmt_discovery pmt_crashlog mtd mei pmt_class vxlan ip6_udp_tunnel udp_tunnel overlay nfnetlink cfg80211 xe binfmt_misc drm_gpusvm_helper intel_vsec gpu_sched nls_iso8859_1 drm_gpuvm drm_buddy drm_ttm_helper ttm drm_exec i2c_i801 drm_suballoc_helper i2c_smbus i2c_mux lpc_ich drm_display_helper cec rc_core i2c_algo_bit snd_hda_intel video snd_hda_codec vmgenid wmi snd_hda_core snd_intel_dspcfg snd_intel_sdw_acpi snd_hwdep snd_pcm snd_timer snd soundcore bochs joydev input_leds mac_hid sch_fq_codel efi_pstore dm_multipath vsock_loopback vmw_vsock_virtio_transport_common vmw_vsock_vmci_transport vsock vmw_vmci hid_generic usbhid hid psmouse ahci libahci serio_raw dm_mirror dm_region_hash dm_log msr dmi_sysfs
+[62466.788752]  qemu_fw_cfg autofs4 aesni_intel
+[62466.788760] CPU: 2 UID: 0 PID: 394517 Comm: kworker/u12:4 Tainted: G        W           7.0.0-48-generic #48-Ubuntu PREEMPT(lazy) 
+[62466.788766] Tainted: [W]=WARN
+[62466.788767] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 4.2026.08-1 08/26/2026
+[62466.788770] Workqueue: gt-ordered-wq drm_sched_job_timedout [gpu_sched]
+[62466.788780] RIP: 0010:xe_lrc_timestamp+0x1c9/0x1e0 [xe]
+[62466.788962] Code: 48 89 55 c8 89 4d d4 44 89 45 d8 e8 a1 b8 42 f2 48 8d 3d ea 5d 3b 00 41 57 44 8b 45 d8 45 89 f1 48 89 c6 8b 4d d4 48 8b 55 c8 <67> 48 0f b9 3a 58 e9 3d ff ff ff 90 66 66 2e 0f 1f 84 00 00 00 00
+[62466.788966] RSP: 0018:ffffcc49c56d3cc8 EFLAGS: 00010246
+[62466.788970] RAX: ffffffffc072e855 RBX: ffff896d0c72aa80 RCX: 0000000000000000
+[62466.788971] RDX: ffff896d009f8860 RSI: ffffffffc072e855 RDI: ffffffffc0c02490
+[62466.788973] RBP: ffffcc49c56d3d18 R08: 0000000000000000 R09: 0000000000000003
+[62466.788974] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[62466.788976] R13: 0000000000001388 R14: 0000000000000003 R15: 0000000000000008
+[62466.788977] FS:  0000000000000000(0000) GS:ffff896f40cf6000(0000) knlGS:0000000000000000
+[62466.788979] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[62466.788994] CR2: 0000709532cfd5c8 CR3: 000000010424e000 CR4: 00000000000006f0
+[62466.788998] Call Trace:
+[62466.789001]  <TASK>
+[62466.789007]  check_timeout+0x4f/0x160 [xe]
+[62466.789129]  guc_exec_queue_timedout_job+0x322/0xcb0 [xe]
+[62466.789241]  ? _raw_spin_unlock_irqrestore+0x11/0x60
+[62466.789248]  ? try_to_wake_up+0x91/0x8b0
+[62466.789253]  ? __pwq_activate_work+0x3d/0xf0
+[62466.789258]  drm_sched_job_timedout+0x8c/0x1a0 [gpu_sched]
+[62466.789264]  process_one_work+0x1ac/0x3d0
+[62466.789268]  worker_thread+0x1b8/0x360
+[62466.789272]  ? __pfx_worker_thread+0x10/0x10
+[62466.789275]  kthread+0xf7/0x130
+[62466.789277]  ? __pfx_kthread+0x10/0x10
+[62466.789280]  ret_from_fork+0x195/0x2a0
+[62466.789283]  ? __pfx_kthread+0x10/0x10
+[62466.789285]  ? __pfx_kthread+0x10/0x10
+[62466.789287]  ret_from_fork_asm+0x1a/0x30
+[62466.789293]  </TASK>
+[62466.789294] ---[ end trace 0000000000000000 ]---
+[62466.789409] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188018, lrc_seqno=188018, guc_id=0, not started
+[62466.792253] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188018, lrc_seqno=188018, guc_id=0, flags=0x73 in no process [-1]
+[62466.792263] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.792469] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.792668] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.840250] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.841707] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188018, lrc_seqno=188018, guc_id=0, flags=0x73 in no process [-1]
+[62466.841717] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.841959] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.842088] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.885263] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.887095] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188019, lrc_seqno=188019, guc_id=0, flags=0x73 in no process [-1]
+[62466.887106] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.887328] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.887498] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.933315] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.934052] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188020, lrc_seqno=188020, guc_id=0, flags=0x73 in no process [-1]
+[62466.934062] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.934245] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.934464] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62466.976371] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62466.978196] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188021, lrc_seqno=188021, guc_id=0, flags=0x73 in no process [-1]
+[62466.978208] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62466.978491] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62466.978884] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.014694] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.016355] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188022, lrc_seqno=188022, guc_id=0, flags=0x73 in no process [-1]
+[62467.016366] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.016579] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.016737] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.044268] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.046654] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188032, lrc_seqno=188032, guc_id=0, flags=0x73 in no process [-1]
+[62467.046669] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.047118] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.047308] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.083624] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.087413] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188034, lrc_seqno=188034, guc_id=0, flags=0x73 in no process [-1]
+[62467.087426] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.087726] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.088581] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.112530] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.116473] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188049, lrc_seqno=188049, guc_id=0, not started
+[62467.117459] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188049, lrc_seqno=188049, guc_id=0, flags=0x73 in no process [-1]
+[62467.117471] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.117743] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.117770] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.157271] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.157302] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188052, lrc_seqno=188052, guc_id=0, not started
+[62467.157751] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188052, lrc_seqno=188052, guc_id=0, flags=0x73 in no process [-1]
+[62467.157757] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.158077] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.158093] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.193745] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.197723] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188055, lrc_seqno=188055, guc_id=0, not started
+[62467.198377] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188055, lrc_seqno=188055, guc_id=0, flags=0x73 in no process [-1]
+[62467.198385] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.198697] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.198726] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.225590] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.225728] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188056, lrc_seqno=188056, guc_id=0, not started
+[62467.226493] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188056, lrc_seqno=188056, guc_id=0, flags=0x73 in no process [-1]
+[62467.226504] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.226927] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.232046] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.260518] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.260651] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188058, lrc_seqno=188058, guc_id=0, not started
+[62467.265369] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188058, lrc_seqno=188058, guc_id=0, flags=0x73 in no process [-1]
+[62467.265389] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.266290] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.266654] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.302622] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.664363] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188065, lrc_seqno=188065, guc_id=0, not started
+[62467.666107] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188065, lrc_seqno=188065, guc_id=0, flags=0x73 in no process [-1]
+[62467.666125] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.666605] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.667074] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.694725] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.694924] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188068, lrc_seqno=188068, guc_id=0, not started
+[62467.697308] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188068, lrc_seqno=188068, guc_id=0, flags=0x73 in no process [-1]
+[62467.697323] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.697669] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.697699] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.726019] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.726396] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188068, lrc_seqno=188068, guc_id=0, flags=0x73 in no process [-1]
+[62467.726404] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.726672] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.726689] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.756412] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.756486] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188069, lrc_seqno=188069, guc_id=0, not started
+[62467.757116] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188069, lrc_seqno=188069, guc_id=0, flags=0x73 in no process [-1]
+[62467.757130] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.757595] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.757626] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.786759] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.788338] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188070, lrc_seqno=188070, guc_id=0, flags=0x73 in no process [-1]
+[62467.788349] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.788577] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.788589] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.811310] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.811379] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188071, lrc_seqno=188071, guc_id=0, not started
+[62467.813859] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188071, lrc_seqno=188071, guc_id=0, flags=0x73 in no process [-1]
+[62467.813871] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.814199] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.814224] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.840699] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.840881] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188072, lrc_seqno=188072, guc_id=0, not started
+[62467.842304] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188072, lrc_seqno=188072, guc_id=0, flags=0x73 in no process [-1]
+[62467.842316] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.842584] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.842603] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.869177] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.869319] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188073, lrc_seqno=188073, guc_id=0, not started
+[62467.871690] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188073, lrc_seqno=188073, guc_id=0, flags=0x73 in no process [-1]
+[62467.871701] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.872081] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.872099] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.902304] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.902384] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188074, lrc_seqno=188074, guc_id=0, not started
+[62467.903220] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188074, lrc_seqno=188074, guc_id=0, flags=0x73 in no process [-1]
+[62467.903231] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.903459] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.903477] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.930855] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.930953] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188075, lrc_seqno=188075, guc_id=0, not started
+[62467.932281] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188075, lrc_seqno=188075, guc_id=0, flags=0x73 in no process [-1]
+[62467.932294] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.932868] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.933157] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.959234] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.959386] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188079, lrc_seqno=188079, guc_id=0, not started
+[62467.960152] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188079, lrc_seqno=188079, guc_id=0, flags=0x73 in no process [-1]
+[62467.960161] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.960457] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.960808] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62467.987603] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62467.988021] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188085, lrc_seqno=188085, guc_id=0, timestamp stuck
+[62467.990620] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188085, lrc_seqno=188085, guc_id=0, flags=0x73 in no process [-1]
+[62467.990631] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62467.992530] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62467.992551] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.019779] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.023775] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188091, lrc_seqno=188091, guc_id=0, not started
+[62468.025582] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188091, lrc_seqno=188091, guc_id=0, flags=0x73 in no process [-1]
+[62468.025596] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.026066] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.026087] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.054318] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.054356] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188091, lrc_seqno=188091, guc_id=0, not started
+[62468.055180] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188091, lrc_seqno=188091, guc_id=0, flags=0x73 in no process [-1]
+[62468.055191] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.055626] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.055651] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.086323] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.087378] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188093, lrc_seqno=188093, guc_id=0, not started
+[62468.089452] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188093, lrc_seqno=188093, guc_id=0, flags=0x73 in no process [-1]
+[62468.089467] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.090113] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.090480] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.116257] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.116807] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188096, lrc_seqno=188096, guc_id=0, not started
+[62468.120327] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188096, lrc_seqno=188096, guc_id=0, flags=0x73 in no process [-1]
+[62468.120338] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.120710] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.121156] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.151747] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.151890] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188099, lrc_seqno=188099, guc_id=0, not started
+[62468.154633] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188099, lrc_seqno=188099, guc_id=0, flags=0x73 in no process [-1]
+[62468.154645] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.156478] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.156872] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.182052] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.182191] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188101, lrc_seqno=188101, guc_id=0, not started
+[62468.186601] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188101, lrc_seqno=188101, guc_id=0, flags=0x73 in no process [-1]
+[62468.186614] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.186924] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.187298] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.214806] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.215166] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188105, lrc_seqno=188105, guc_id=0, not started
+[62468.217333] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188105, lrc_seqno=188105, guc_id=0, flags=0x73 in no process [-1]
+[62468.217346] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.217590] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.217613] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.241655] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.241962] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188108, lrc_seqno=188108, guc_id=0, timestamp stuck
+[62468.242376] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188108, lrc_seqno=188108, guc_id=0, flags=0x73 in no process [-1]
+[62468.242384] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.242637] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.242774] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.270603] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.271278] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188113, lrc_seqno=188113, guc_id=0, not started
+[62468.273295] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188113, lrc_seqno=188113, guc_id=0, flags=0x73 in no process [-1]
+[62468.273308] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.273616] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.274049] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.310586] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.310996] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188118, lrc_seqno=188118, guc_id=0, not started
+[62468.313294] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188118, lrc_seqno=188118, guc_id=0, flags=0x73 in no process [-1]
+[62468.313306] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.313574] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.313942] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.340554] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.341353] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188123, lrc_seqno=188123, guc_id=0, not started
+[62468.343241] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188123, lrc_seqno=188123, guc_id=0, flags=0x73 in no process [-1]
+[62468.343253] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.343489] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.343868] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.371226] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62468.372171] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188136, lrc_seqno=188136, guc_id=0, flags=0x73 in no process [-1]
+[62468.372181] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62468.372466] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62468.372804] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62468.400673] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.793157] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188246, lrc_seqno=188246, guc_id=0, not started
+[62487.793353] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188246, lrc_seqno=188246, guc_id=0, flags=0x73 in no process [-1]
+[62487.793362] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.793578] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.793616] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.818062] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.825538] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188248, lrc_seqno=188248, guc_id=0, not started
+[62487.826854] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188248, lrc_seqno=188248, guc_id=0, flags=0x73 in no process [-1]
+[62487.826871] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.827112] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.827132] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.851183] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.851215] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188249, lrc_seqno=188249, guc_id=0, not started
+[62487.851695] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188249, lrc_seqno=188249, guc_id=0, flags=0x73 in no process [-1]
+[62487.851725] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.851943] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.852112] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.876392] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.876409] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188250, lrc_seqno=188250, guc_id=0, not started
+[62487.876859] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188250, lrc_seqno=188250, guc_id=0, flags=0x73 in no process [-1]
+[62487.876875] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.877083] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.877093] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.897091] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.897230] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188251, lrc_seqno=188251, guc_id=0, not started
+[62487.897732] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188251, lrc_seqno=188251, guc_id=0, flags=0x73 in no process [-1]
+[62487.897742] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.897971] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.897988] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.918583] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.918691] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188252, lrc_seqno=188252, guc_id=0, not started
+[62487.919733] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188252, lrc_seqno=188252, guc_id=0, flags=0x73 in no process [-1]
+[62487.919741] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.920002] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.920023] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.941364] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.941746] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188253, lrc_seqno=188253, guc_id=0, flags=0x73 in no process [-1]
+[62487.941755] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.941979] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.942000] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.966602] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.967036] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188254, lrc_seqno=188254, guc_id=0, flags=0x73 in no process [-1]
+[62487.967047] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.967241] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.967369] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62487.988148] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62487.988576] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188258, lrc_seqno=188258, guc_id=0, flags=0x73 in no process [-1]
+[62487.988602] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62487.988900] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62487.989233] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62488.009564] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62488.009579] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188258, lrc_seqno=188258, guc_id=0, not started
+[62488.009953] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188258, lrc_seqno=188258, guc_id=0, flags=0x73 in no process [-1]
+[62488.009962] xe 0000:01:00.0: [drm] Tile0: GT0: trying reset from guc_exec_queue_timedout_job [xe]
+[62488.010148] xe 0000:01:00.0: [drm] Tile0: GT0: reset queued
+[62488.010193] xe 0000:01:00.0: [drm] Tile0: GT0: reset started
+[62488.030298] xe 0000:01:00.0: [drm] Tile0: GT0: reset done
+[62488.030345] xe 0000:01:00.0: [drm] Tile0: GT0: Check job timeout: seqno=188258, lrc_seqno=188258, guc_id=0, not started
+[62488.031117] xe 0000:01:00.0: [drm] Tile0: GT0: Timedout job: seqno=188258, lrc_seqno=188258, guc_id=0, flags=0x73 in no process [-1]
+[62488.031142] ------------[ cut here ]------------
+[62488.031144] xe 0000:01:00.0: [drm] Tile0: GT0: Kernel-submitted job timed out
+[62488.031146] WARNING: drivers/gpu/drm/xe/xe_guc_submit.c:1597 at guc_exec_queue_timedout_job+0x61a/0xcb0 [xe], CPU#0: kworker/u12:0/363809
+[62488.031330] Modules linked in: tcp_diag inet_diag xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set mei_lb mei_gsc_proxy nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat x_tables nf_tables qrtr mei_gsc mei_me cmdlinepart mtd_intel_dg pmt_telemetry pmt_discovery pmt_crashlog mtd mei pmt_class vxlan ip6_udp_tunnel udp_tunnel overlay nfnetlink cfg80211 xe binfmt_misc drm_gpusvm_helper intel_vsec gpu_sched nls_iso8859_1 drm_gpuvm drm_buddy drm_ttm_helper ttm drm_exec i2c_i801 drm_suballoc_helper i2c_smbus i2c_mux lpc_ich drm_display_helper cec rc_core i2c_algo_bit snd_hda_intel video snd_hda_codec vmgenid wmi snd_hda_core snd_intel_dspcfg snd_intel_sdw_acpi snd_hwdep snd_pcm snd_timer snd soundcore bochs joydev input_leds mac_hid sch_fq_codel efi_pstore dm_multipath vsock_loopback vmw_vsock_virtio_transport_common vmw_vsock_vmci_transport vsock vmw_vmci hid_generic usbhid hid psmouse ahci libahci serio_raw dm_mirror dm_region_hash dm_log msr dmi_sysfs
+[62488.031402]  qemu_fw_cfg autofs4 aesni_intel
+[62488.031409] CPU: 0 UID: 0 PID: 363809 Comm: kworker/u12:0 Tainted: G        W           7.0.0-48-generic #48-Ubuntu PREEMPT(lazy) 
+[62488.031413] Tainted: [W]=WARN
+[62488.031414] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 4.2026.08-1 08/26/2026
+[62488.031417] Workqueue: gt-ordered-wq drm_sched_job_timedout [gpu_sched]
+[62488.031425] RIP: 0010:guc_exec_queue_timedout_job+0x628/0xcb0 [xe]
+[62488.031541] Code: 48 85 d2 75 03 48 8b 17 48 89 55 90 44 89 45 a4 e8 3d cc 43 f2 48 8d 3d 06 6a 3c 00 44 8b 45 a4 48 8b 55 90 44 89 e1 48 89 c6 <67> 48 0f b9 3a 49 8b 46 08 48 8b 00 48 8b 38 e8 d4 1a fd ff e9 56
+[62488.031543] RSP: 0000:ffffcc49cab3fd68 EFLAGS: 00010246
+[62488.031546] RAX: ffffffffc072e855 RBX: ffff896d18b3e000 RCX: 0000000000000000
+[62488.031548] RDX: ffff896d009f8860 RSI: ffffffffc072e855 RDI: ffffffffc0c01d10
+[62488.031549] RBP: ffffcc49cab3fdf0 R08: 0000000000000000 R09: 0000000000000000
+[62488.031551] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[62488.031552] R13: ffff896d0b199400 R14: ffff896d018c2c00 R15: 00000000ffffffc2
+[62488.031554] FS:  0000000000000000(0000) GS:ffff896f40bf6000(0000) knlGS:0000000000000000
+[62488.031556] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[62488.031558] CR2: 000063c8ce382bd0 CR3: 0000000245bfe000 CR4: 00000000000006f0
+[62488.031565] Call Trace:
+[62488.031567]  <TASK>
+[62488.031572]  ? __pfx_autoremove_wake_function+0x10/0x10
+[62488.031578]  drm_sched_job_timedout+0x8c/0x1a0 [gpu_sched]
+[62488.031584]  process_one_work+0x1ac/0x3d0
+[62488.031588]  worker_thread+0x1b8/0x360
+[62488.031592]  ? __pfx_worker_thread+0x10/0x10
+[62488.031595]  kthread+0xf7/0x130
+[62488.031597]  ? __pfx_kthread+0x10/0x10
+[62488.031599]  ret_from_fork+0x195/0x2a0
+[62488.031603]  ? __pfx_kthread+0x10/0x10
+[62488.031604]  ? __pfx_kthread+0x10/0x10
+[62488.031606]  ret_from_fork_asm+0x1a/0x30
+[62488.031611]  </TASK>
+[62488.031612] ---[ end trace 0000000000000000 ]---
+[62488.031617] xe 0000:01:00.0: [drm] *ERROR* CRITICAL: Xe has declared device 0000:01:00.0 as wedged.
+               IOCTLs and executions are blocked. Only a rebind may clear the failure
+               Please file a _new_ bug report at https://gitlab.freedesktop.org/drm/xe/kernel/issues/new
+[62488.037152] xe 0000:01:00.0: [drm] device wedged, needs recovery

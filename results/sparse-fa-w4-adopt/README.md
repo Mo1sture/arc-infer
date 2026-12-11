@@ -122,5 +122,89 @@ precedent). Any hard-gate failure → record honestly, no laundering.
 
 ## Results (grows)
 
-TBD — flip diff, build evidence, arm evidence, verdicts, adoption note,
-host end-state.
+TBD — arm evidence, verdicts, adoption note, host end-state.
+
+## INCIDENT — GPU device wedge at P0 (2026-12-11T18:47Z), verification BLOCKED on device recovery
+
+**What happened (timeline, all UTC).** 18:38:17 flip-build launched → 18:42:21
+BUILD_RC=0 (lib relink dcaecbeed63b0361). 18:44:12 verification campaign
+launched (stack.txt stamped). 18:45:36 P0 arm started (preflight, np1@8k,
+512-token prompt) → server began load_model. **18:46:55** dmesg first symptom:
+`xe 0000:01:00.0: Tile0: GT0: Unexpected engine class:instance 3:8 for context
+utilization` (xe_lrc.c:2412 WARN). **18:47:17** (62488s):
+`Check job timeout: seqno=188258, lrc_seqno=188258, guc_id=0, NOT STARTED` +
+`Timedout job: ... flags=0x73 in no process [-1]` + **`*ERROR* CRITICAL: Xe has
+declared device 0000:01:00.0 as wedged`** + `device wedged, needs recovery`.
+My P0 server (PID 402415) entered D-state on `dma_fence_default_wait` inside
+load_model (SYCL init / weight-upload path — BEFORE any FA dispatch) and never
+recovered; health 503 → 000; log frozen at 36 lines. The campaign's
+wait_health (~25-min envelope) was still burning when recovery was attempted.
+
+**Attribution (honest, bounded).** The wedge fired on the FIRST GPU workload
+after ~8.5h of guest GPU idle (last prior GPU work = the #82 lane's morning
+session), under heavy CPU contention (load 3-4/3 cores: imatrix -t 3 + fep2-r5
+build + my build finishing simultaneously). The timed-out job was "not
+started / in no process [-1]" and the utilization-check WARN preceded it —
+a driver/GuC-level GT0 stall, NOT a user-kernel fault class. **The flip is
+mechanistically innocent**: the wedge occurred during load_model, before any
+decode dispatch; the flipped constant only affects the ns>1 FA gate at
+decode time; the identical binary lineage (b2f3b8b0d + W4 patches, T=0
+default) ran clean this morning 09:00-10:10Z. Trigger-context correlation
+with P0 is recorded; causation is NOT claimable from inside the guest.
+Full kernel evidence: `raw/wedge-dmesg.txt` (host capture, 408 lines).
+
+**Recovery attempts + the deadlock (recorded, not laundered).** 18:59:03 the
+F-EP2-r5 lane's detached recovery script ran the skill recipe
+(`echo ... | sudo tee /sys/bus/pci/drivers/xe/unbind`) — its tee (408113)
+entered D-state. 18:59:32 my recovery attempt (`timeout 60 sudo sh -c echo >
+.../unbind`) queued behind it: hung-task detector: `task sh:408287 is blocked
+on a mutex likely owned by task tee:408113`. **Circular block**: unbind/DRM
+release waits on the open fd of D-state server 402415; the server waits on a
+fence that only device recovery can signal; the device recovery path is what
+the stuck unbind is trying (and failing) to complete. `drm_fb_helper_damage_work`
+hogged CPU >40ms ×35 (GPU dead, fb helper spinning); hung-task reports
+subsequently suppressed. Guest-side levers EXHAUSTED: SIGKILL cannot reap a
+D-state task (402415 unkillable since ~19:00); unbind/bind blocked; PCI FLR
+documented-insufficient for this wedge class (2026-12-08 precedent); orderly
+reboot/sysrq-b risk the documented worst case (reboot -ff WEDGED in the
+2026-12-08 faulted-kernel incident — only a host-side QEMU power cycle
+recovered that one).
+
+**Current host end-state (19:1xZ stamp).** Device 0000:01:00.0: UNBOUND (no
+driver symlink) with the unbind write stuck (r5's tee 408113 D-state; my
+recovery chain 408283/408284 + orphan client 406851 KILLED by this lane —
+explicit PIDs). Server 402415: D-state, SIGKILL-pending, holds ~5.7G RSS
+(mostly reclaimable file-backed). **NO orphans from this lane beyond the
+unkillable D-state server** (documented; dies with any device recovery or VM
+restart). Siblings: **imatrix lane STOPPED** — wrapper 117933 + child gone
+between 18:54-19:05, NOT killed by this lane (my kill set never touched
+their PIDs); state.json `done: False`, last checkpoint `.at_42` (18:25),
+child had been relaunched at 18:57 (PID 407105); NO OOM-killer lines in
+dmesg — attribution open (memory pressure plausible: 9G-RAM host, server
+5.7G + imatrix 5.6G + builds; their lane/parent reconciles; resume lever
+`--in-file imatrix_t2r.gguf.at_42` recorded in the quality-axis record).
+fep2-r5: recovery chain stuck (theirs to reap); build was CPU-only, ccache-warm.
+
+**Recovery options (parent/user decision — above a child lane's pay grade).**
+(A) HOST-SIDE QEMU power cycle / VM restart — the RELIABLE path (the
+2026-12-08 precedent's only recovery); costs: everything on the guest dies
+(imatrix already down + checkpointed-resumable; r5 build ccache-warm; this
+campaign re-runnable in one command). (B) Guest hard reboot (sysrq-b) —
+coin-flip: kernel is mostly healthy outside the GPU subsystem, but the
+documented precedent had reboot -ff wedge in a comparable GPU-stuck state.
+(C) Keep waiting — LOW expected value after 25+ min of D-state with hung-task
+reports suppressed and no GuC-reset progress in dmesg. RECOMMENDATION: (A),
+executed host-side by the user/parent; on recovery: rebind check
+(`ls /sys/bus/pci/drivers/xe/` shows 0000:01:00.0) + trivial-kernel preflight
+BEFORE any campaign relaunch (wedged-device discipline).
+
+**Re-run readiness (this lane).** Flip + build are DONE and durable (host
+tree + lib sha + this record). Verification re-runs with the UNCHANGED
+pre-registered plan: `cd ~/arc-infer-w4-adopt && setsid nohup
+./w4_adopt_verify.sh >adopt_verify2.log 2>&1 </dev/null &` (fresh OUT).
+Incident hardening applied to the script: wait_health now carries a WEDGE
+GUARD (D-state server + frozen log + never-healthy ≥ ~4-10 min → rc=2 →
+campaign aborts rc=4 with a WEDGE-ABORT stamp instead of burning 9 arms'
+full waits on a dead device); P0's incident evidence preserved host-side at
+`~/arc-infer-w4-adopt/verify-wedge-incident-1/` (stack.txt + P0/server.log;
+renamed before any re-run can clobber it).

@@ -50,12 +50,29 @@ stop_pid() {
 }
 wait_health() {
     local t=${1:-600} pidf="$2" i=0
+    local logf="${pidf%last.pid}server.log"
+    local last_sz=-1 frozen=0
     while [ "$i" -lt "$t" ]; do
         if curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/health" 2>/dev/null | grep -q 200; then
             return 0
         fi
         local pid; pid="$(cat "$pidf" 2>/dev/null)"
         if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then return 1; fi
+        # WEDGE GUARD (2026-12-11 incident: device wedged mid-load; D-state server
+        # + frozen log + never-healthy = dead device; fail fast instead of burning
+        # the full wait per arm). Fires after ~120 frozen iterations (4-10 min).
+        if [ -n "$pid" ]; then
+            local st sz
+            st="$(awk '{print $3}' "/proc/$pid/stat" 2>/dev/null)"
+            sz="$(stat -c %s "$logf" 2>/dev/null || echo -1)"
+            if [ "$st" = "D" ] && [ "$sz" != "-1" ] && [ "$sz" = "$last_sz" ]; then
+                frozen=$((frozen+1))
+            else
+                frozen=0
+            fi
+            last_sz="$sz"
+            [ "$frozen" -ge 120 ] && return 2
+        fi
         sleep 2; i=$((i+2))
     done
     return 1
@@ -129,6 +146,11 @@ run_arm() { # $1=label $2=np $3=ctxarg $4=prompt_tokens $5=n_predict $6=sparse $
     PF="$AD/prompt.txt"; build_prompt "$pn" "$PF"
     start_server "$np" "$ctx" "$AD/server.log" "$AD" "$sp" "$tg" "$dbg"
     lrc=$?
+    if [ "$lrc" = 2 ]; then
+        log "WEDGE-SUSPECT at $label — D-state server + frozen log + never-healthy; device recovery needed — aborting campaign (rc=4, no further arms on a dead device)"
+        touch "$OUT/WEDGE-ABORT-$label"
+        exit 4
+    fi
     python3 "$CLIENT" --url "http://127.0.0.1:$PORT/completion" --prompt-file "$PF" \
         --n "$np" --n-predict "$npr" --out-dir "$AD" --label "$label" --timeout 1800 \
         > "$AD/client_stdout.json" 2> "$AD/client_stderr.txt"
