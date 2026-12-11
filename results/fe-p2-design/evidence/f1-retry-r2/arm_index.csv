@@ -1,0 +1,8 @@
+label,knob,ts,probe_pre,probe_post,class,tg128,archgate,sibling
+k1-p1,1,2026-12-11T05:47:05Z,5.34,5.30,QUIET,43.67,pre=no/post=no,pre=no/post=no
+k0-p1,0,2026-12-11T05:47:49Z,5.35,5.44,QUIET,44.18,pre=no/post=no,pre=no/post=no
+k1-p2,1,2026-12-11T05:48:35Z,5.58,5.43,QUIET,43.47,pre=no/post=no,pre=no/post=no
+k0-p2,0,2026-12-11T05:49:34Z,5.71,7.73,MARGINAL,29.83,pre=no/post=no,pre=no/post=yes(51868_bash_-c_cd)
+k1-p3,1,2026-12-11T05:50:31Z,6.98,5.42,QUIET,36.32,pre=no/post=no,pre=yes(51868_bash_-c_cd)/post=yes(51868_bash_-c_cd)
+k0-p3,0,2026-12-11T05:51:17Z,5.52,5.29,QUIET,43.65,pre=no/post=no,pre=yes(51868_bash_-c_cd)/post=yes(51868_bash_-c_cd)
+k0-p2-b2,0,2026-12-11T05:52:03Z,5.69,5.49,QUIET,43.92,pre=no/post=no,pre=yes(51868_bash_-c_cd)/post=yes(51868_bash_-c_cd)

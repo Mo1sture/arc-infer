@@ -660,3 +660,48 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   clobbered — OUT-override convention). Work-style mandate: skeleton commit
   first, records grow in many small commits (pushed commits are recoverable,
   lost sessions are not).
+- **F1-RETRY-R2 RESULT (2026-12-11 05:46-05:52Z): VERDICT-GRADE-F1 rc=0 —
+  attribution RESOLVED: KNOB0 (legacy dot) FASTER, mean -2.76 t/s (-6.3%),
+  direction consistent across all 3 pairs.** The clean opportunity arrived
+  4 min after dispatch (acquisition 05:46:22Z: 2-consecutive ≤6.2 + sibling
+  clear; dips=2/2, sib_waits=0 — the suspension was in effect AND the sibling
+  census had cleared): the floor-drop is REAL and documented by this lane's
+  own probes (acquisition + arm probe-post 5.29-5.58s = BELOW the old 6.2
+  bar — the baseline's 6.5-8.5s "idle floor" was indeed neighbor-VM tax,
+  suspendable). Arms (final set, ALL QUIET): k1-p1 43.67 / k0-p1 44.18 /
+  k1-p2 43.47 / k0-p2-b2 43.92 (re-run replacement — the original k0-p2 hit
+  7.73 MARGINAL when sibling pid 51868 appeared mid-arm; the pre-registered
+  re-run cleared it to 43.92 QUIET) / k1-p3 36.32 / k0-p3 43.65. Pair deltas:
+  -1.2% / -1.0% / -16.8% — ALL knob0-faster (direction consistent).
+- **Caveats (recorded, not laundered)**: (a) k1-p3's 36.32 (pair3's -16.8%)
+  ran with sibling co-tenancy (stamp yes/yes, pid 51868) + probe-pre 6.98
+  MARGINAL (post 5.42 QUIET = valid per the bar — the POST class decides) —
+  the sibling overlap likely depressed that k1 arm; pairs 1-2 alone are
+  -1.2%/-1.0% (direction IDENTICAL — knob0 faster either way; the
+  pre-registered verdict uses all 3 pairs: mean -6.3%). (b) The late campaign
+  (k0-p2 post / k1-p3 / k0-p3 / k0-p2-b2) overlapped sibling pid 51868
+  (W4/W5 lane) — stamped, recorded, NOT auto-voiding (D14 rule: the 6.2 bar
+  + class stamps decide). (c) archgate: no/no on every arm (the D13 watch
+  stayed clean through the campaign).
+- **Convergence (the attribution question, answered)**: the verdict-grade
+  same-binary test (-6.3% mean, direction consistent) CONVERGES with r2's
+  cross-binary E2E (-5.9%, report-only per the user's window judgment) — the
+  fep2 dot is GENUINELY slightly slower in the production decode-graph
+  context (not a cross-binary rebuild confound — D11's question resolved).
+  The S0 lab verdict (+42-49% isolated-kernel) does NOT convert: in-graph the
+  packed-MAC kernel loses ~1-17% per pair (mean -6.3%). The lab measured the
+  kernel in isolation (dedicated warmup, back-to-back submits); production
+  runs it interleaved with other ops at different occupancy/scheduling — the
+  lab->production conversion here is not just reduced, it INVERTS.
+- **Verdict implications (§7 — report, don't decide)**: verdict-grade
+  NEGATIVE => the adoption hold STANDS (the default stays OFF — already the
+  case per the §7 amendment b2f3b8b0d). The +3-8% band stays unrealized —
+  now with a verdict-grade measurement of WHY (the dot is slower in production
+  context, direction-consistent). Any future reversal would need a new
+  verdict-grade positive (the instrument is proven; the regime was the blocker
+  for D13, and it delivered a definitive negative).
+- Evidence: `evidence/f1-retry-r2/` (probes.log = the full hunt + arm series
+  with sibling/archgate stamps; progress.log; f1.done=0; arm_index.csv with
+  the sibling column; arms.log; launch log with the verdict printout).
+  Cleanup: host `~/arc-infer-fep2/f1-retry-r2/` + launch log kept (small;
+  delete after sha-recording per the quality-axis precedent).

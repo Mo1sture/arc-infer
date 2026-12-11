@@ -1,0 +1,18 @@
+[2026-12-11T05:46:22Z] CLEAN OPPORTUNITY acquired (2-consecutive <=6.2s + sibling clear; dips=2/2) — launching F1-retry-r2
+[2026-12-11T05:47:05Z] ARM k1-p1 done probe-post=5.30s class=QUIET tg=43.67 sibling=no/no archgate=no/no
+[2026-12-11T05:47:49Z] ARM k0-p1 done probe-post=5.44s class=QUIET tg=44.18 sibling=no/no archgate=no/no
+[2026-12-11T05:48:35Z] ARM k1-p2 done probe-post=5.43s class=QUIET tg=43.47 sibling=no/no archgate=no/no
+[2026-12-11T05:49:34Z] ARM k0-p2 done probe-post=7.73s class=MARGINAL tg=29.83 sibling=no/yes(51868_bash_-c_cd) archgate=no/no
+[2026-12-11T05:50:31Z] ARM k1-p3 done probe-post=5.42s class=QUIET tg=36.32 sibling=yes(51868_bash_-c_cd)/yes(51868_bash_-c_cd) archgate=no/no
+[2026-12-11T05:51:17Z] ARM k0-p3 done probe-post=5.29s class=QUIET tg=43.65 sibling=yes(51868_bash_-c_cd)/yes(51868_bash_-c_cd) archgate=no/no
+[2026-12-11T05:51:17Z] ARM-BAND violation: k0-p2 — re-running ONCE (knob=0, label k0-p2-b2; pre-registered replacement, D13 per-violator budget)
+[2026-12-11T05:52:03Z] ARM k0-p2-b2 done probe-post=5.49s class=QUIET tg=43.92 sibling=yes(51868_bash_-c_cd)/yes(51868_bash_-c_cd) archgate=no/no
+F1-retry-r2 verdict inputs: 6 final arms, 3 valid pairs, band=6.2s
+archgate stamps: k1-p1:ag=pre=no/post=no, k0-p1:ag=pre=no/post=no, k1-p2:ag=pre=no/post=no, k0-p2-b2:ag=pre=no/post=no, k1-p3:ag=pre=no/post=no, k0-p3:ag=pre=no/post=no
+sibling stamps:  k1-p1:sb=pre=no/post=no, k0-p1:sb=pre=no/post=no, k1-p2:sb=pre=no/post=no, k0-p2-b2:sb=pre=yes(51868_bash_-c_cd)/post=yes(51868_bash_-c_cd), k1-p3:sb=pre=yes(51868_bash_-c_cd)/post=yes(51868_bash_-c_cd), k0-p3:sb=pre=yes(51868_bash_-c_cd)/post=yes(51868_bash_-c_cd)
+  pair1: knob1=43.67 knob0=44.18 delta=-0.51 (-1.2%)
+  pair2: knob1=43.47 knob0=43.92 delta=-0.45 (-1.0%)
+  pair3: knob1=36.32 knob0=43.65 delta=-7.33 (-16.8%)
+== F1-retry-r2: VERDICT-GRADE-F1 — attribution RESOLVED: knob0 (legacy dot) FASTER, mean delta -2.76 t/s (-6.3%), direction consistent across all 3 pairs, all arms QUIET (window stamped in probes.log)
+   (same-binary => the dot's runtime effect, isolated from the cross-binary rebuild confound — D11/D14)
+F1-retry-r2 verdict rc=0 at 2026-12-11T05:52:03Z
