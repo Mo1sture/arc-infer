@@ -1,0 +1,195 @@
+# Quality-axis imatrix CHECKPOINT-RETRY — resume the 12.3% partial toward closure of the +12.76% verdict
+
+Status: **IN PROGRESS** (branch `quality-axis/imatrix-retry`, worktree
+`~/arc-infer-wt/quality-axis-imatrix-retry`; host jobs under
+`~/models/converter/t2r/` on gpu-host; extends the MERGED record at
+`results/converter-quality-axis/README.md` — append-only, merged history untouched).
+
+## Mandate
+
+The merged quality-axis record (PR #67) closed its run with the +12.76% same-window
+PPL delta **NOT closed at 12.3% corpus coverage** (verdict left OPEN at partial
+imatrix coverage; user decision #3 of the 2026-12-10T16:1xZ interview accepted the
+partial as an honest record and pre-approved a checkpoint retry as the later option).
+This lane resumes imatrix accumulation from the saved checkpoint to a higher-coverage
+target, requantizes + re-gates + re-measures PPL, and either CLOSES the verdict at the
+coverage actually reached or records an honest INCONCLUSIVE (the task's valid-outcome
+provision, inherited from the original mandate).
+
+## Ground truth established BEFORE any new compute (record reading + source verification)
+
+### (a) TRUE coverage state — reconciling the 12.3% vs 97.6% references
+
+The merged record references both numbers; they are NOT in conflict once the attempt
+structure is reconstructed:
+
+- **Attempt-1** (2026-12-10 10:26Z): full 83-window run from scratch. Window 0 =
+  389.34 s (fast class); window 1 = the reproducible single-thread-spin pathology
+  (ground 2:49:44 uncompleted; killed 13:16:20Z by the pre-registered pit check).
+- **Attempt-2** (13:16:26Z): skip-restart `--chunk 2` → target windows 2..82 =
+  **81/83 = 97.6%** — this was the TARGET, runtime-verified ("removing initial 2
+  chunks (4096 tokens)" + "computing over 81 chunks").
+- Attempt-2 **died at the SECOND spin position (~window 12)** — stop-and-use-partial
+  15:47:11Z (rules v3.3 band (3) EXECUTED). The preserved rolling imatrix was
+  cmp-byte-identical to the `.at_10` save (389,436,512 B; KV self-describes
+  `imatrix.chunk_count=10, imatrix.chunk_size=2048`) — **the 10-chunk checkpoint**.
+- **The merged +12.76% verdict used the 10-chunk partial (12.3%)**: Q1 attempt-1
+  bailed on it (blk.40 imatrix-completeness guard), Q1 attempt-2 passed with the
+  `types_parity_t2fix.txt` Q2_K override, and the whole gate+S5 chain ran on it.
+  The 97.6% figure is attempt-2's design target, never accumulated coverage.
+- **Checkpoint identity**: `~/models/converter/t2/imatrix_t2.gguf`, sha256
+  `4b11d51e8e5fdbfa2e382b0f939f7e01a64eee57adaa1705506637ea73598df9` (re-verified
+  on host 2026-12-11T12:1xZ), 389,436,512 B, mtime Dec 10 14:25 = the `.at_10`
+  save time. The `.at_5`/`.at_10` snapshots were deleted post-chain (ledger); the
+  rolling file IS the checkpoint and is the resume point.
+- Coverage arithmetic correction (source-derived, to be confirmed by census — D9):
+  the save trigger uses `rows_to_chunks = (n + chunk_size/2) / chunk_size`
+  (ROUND-TO-NEAREST, imatrix.cpp:556), so the `.at_10` snapshot fired at the first
+  microbatch crossing the round-to-nearest band — i.e. it contains 9 COMPLETE
+  windows (corpus 2-10) + p0 tokens of window 11 with p0 = C0 − 9×2048 ∈ [1024,
+  1280), NOT a clean 10×2048 = 20,480 tokens. The merged record's "12.3%"
+  (10/81) is therefore a ~0.1-1.2pp overstatement of true token coverage
+  (9.06-9.6 windows ≈ 11.2-11.9% of the 81-window target); the exact C0 is
+  measured by census before resume (D1) and the verdict scopes to the MEASURED
+  number, not the estimate.
+
+### (b) The pipeline (unchanged shape, retry-scoped)
+
+1. Re-convert the FULL Q8_0 intermediate (the original `t2/full-q8.gguf`,
+   59,979,714,944 B, was deleted post-chain per the merged ledger) — same pinned
+   tree (0570c9701) + conv-venv (py3.14.4, torch-CPU/transformers, reused as-is),
+   `--outtype q8_0`, no `--no-ple/--ple-only`, output to the FRESH `t2r/` dir.
+2. Resume imatrix accumulation from the checkpoint (`--in-file` + `--chunk`,
+   semantics verified in source — see (c)) with a per-window save cadence and a
+   spin-pathology walk (D2/D3).
+3. Census the final imatrix (exact per-tensor counts; blk.40 verification — D9).
+4. Quantize (type-file choice census-decided — D10) → split (`val_split_ple.py`)
+   → gates (gate#1 `gguf_validate.py` + gate#2 `vet_dispatch_coverage.py` against
+   the staged optime rate rows) → S5 PPL (T2R arm + UD same-window control,
+   tier-1-identical protocol) → verdict per the pre-registered bands (D8).
+
+### (c) Resume-lever semantics — VERIFIED against the pinned source (b12992-1-g0570c9701)
+
+The merged record left `--in-file partial.gguf --chunk N` as "verify semantics
+before use". Verified 2026-12-11 in `~/llama.cpp_stockpin/tools/imatrix/imatrix.cpp`
+(line cites are to that tree):
+
+- **`--chunk N`** (i_chunk): erases the first N×n_ctx tokens post-tokenization
+  (imatrix.cpp:1440-1446, log line "removing initial N chunks (M tokens)"); guard
+  requires (N+2)×n_ctx < token count. Attempt-2 runtime-verified it.
+- **`--in-file F`** (common/arg.cpp:1814-1824, imatrix example only): loaded by
+  main() BEFORE corpus processing (imatrix.cpp:1875-1882 loop over
+  `params.in_files` → `load_imatrix`).
+- **Merge semantics are exact for GGUF-format files**: `load_imatrix` GGUF path
+  (imatrix.cpp:1094-1130) — "GGUF format: raw sums and counts, accumulate
+  directly": `values[j] += entry.sums[j]`, `counts[j] += entry.counts[j]`,
+  activations merged likewise; size mismatches are hard errors. The checkpoint is
+  GGUF format (v3, 2532 stats tensors per the SPIN_NOTE), so resume accumulation
+  is a statistically exact weighted-sum merge — no normalization loss.
+- **chunk_count KV semantics**: `m_last_chunk = rows_to_chunks(max_count, 2048)`
+  where max_count is over ALL per-tensor counts; dense tensors accrue
+  `ggml_nrows(src1)/n_mat` per batch = one row per token processed, so
+  `imatrix.chunk_count = round(total_tokens/2048)` — a token-consumption counter,
+  NOT a window-index. Expert-tensor counts (per-expert routed rows, 256 experts /
+  top-8 / ffn 512 per the model header) stay far below the dense total and never
+  dominate the max.
+- **Per-tensor counts are PERSISTED** in the GGUF (`<name>.counts` F32 tensors,
+  imatrix.cpp:966-985) → the coverage frontier of any saved imatrix is MEASURED
+  exactly, killing the "unit↔window mapping uncertainty" that made the merged run
+  reject the continuation-walk. The census tool (retry/scripts/imatrix_census.py)
+  is the instrument.
+- **Save cadence**: `(m_last_chunk % freq)/chunk_step == 0` fires on round-to-
+  nearest crossings (imatrix.cpp:675-683, 744-752); snapshot naming `<out>.at_N`
+  (imatrix.cpp:880-883). With `--save-frequency 1 --output-frequency 1` a save
+  fires at EVERY window's ~50% crossing → the frontier is never more than one
+  window stale → walk-restart offsets become exact (D3) and stop-and-use-partial
+  is available at any moment from the latest `.at_N`.
+- **Post-load `m_last_chunk`** is recomputed from the loaded counts
+  (imatrix.cpp:1144-1154) → resume legs continue the chunk numbering (saves land
+  at `.at_11`, `.at_12`, ... on top of the checkpoint's 10).
+
+### (d) Spin-pathology class (the hazard this lane must survive)
+
+Reproducible single-thread-spin at specific corpus positions: window 1 (3
+processes: probe + attempt-1 + the 12-09 probe) and ~window 12 (attempt-2).
+Signature (SPIN_NOTE.txt + README execution notes): main thread ~95-100% CPU
+user-space pinned on one core, ALL worker threads futex-sleeping (+0/+14/+0/+0
+ticks per 30 s), zero saves/IO/pass-lines, 26× non-proportional vs the same-size
+window-0 input; load ~1 (vs 2.5-3 healthy). NOT co-tenant (steady all day), NOT
+corpus-content verdict (host-budget pathology class; upstream-note candidate).
+This lane's handling = the watched-continuation-walk (D3): per-thread utime-delta
+watchdog, 2-consecutive-sample declaration, explicit-PID kill, census the latest
+save, relaunch skipping the in-progress window (seam recorded), capped at 4 walk
+events before stop-and-use-partial.
+
+### (e) VALIDITY-FLOOR finding — mechanism correction candidate (census-pending)
+
+The merged record's Q1-attempt-1 analysis attributed blk.40's missing imatrix to
+"never routed in windows 2-11 ... 12.3% coverage is a VALIDITY floor". The probe
+log (t2/imatrix_probe.log, model-load phase, BEFORE any chunk processed) shows
+the imatrix tool marking **every blk.40 tensor "unused tensor ... -- ignoring"**
+(attn_q/k/v, all three ffn_*_exps, indexer.*, hc_*): blk.40 is the NextN/MTP layer
+(`qwen4exp.nextn_predict_layers = 1`; 41 blocks = blk.0-40 trunk+MTP) and the
+imatrix computation graph excludes it STRUCTURALLY — coverage-independent.
+Prediction (D9): at 97% coverage blk.40 expert counts remain 0/absent → the
+`t2fix` Q2_K override stays load-bearing at ANY coverage and the merged record's
+"coverage floor" mechanism is corrected to "structural NextN exclusion" (append-only
+amendment candidate; the override decision itself stands either way). The census
+decides; both branches are pre-registered.
+
+## Host state at lane start (2026-12-11T12:1xZ, measured)
+
+- df: 107G free (501G vol, 78% used) — above every pre-registered guard (D7).
+- No arc-infer processes running (bracket-pattern ps; board clear per the brief —
+  W4-impl merged #82, quiet-suite done; this lane owns the host CPU).
+- Checkpoint intact (sha re-verified); corpus intact (479,105 B, sha
+  56f1b8cc… verified by drivers at launch); HF source intact (106G, 33 shards);
+  conv-venv py3.14.4 intact; tools staged under t2/tools/ (version-aligned to the
+  merged branch — reused); optime rate rows present (agg_UD/VAL.csv).
+- Prior artifacts NOT touched: ~/models/converter/{imatrix_probe.fail,.log,
+  run_imatrix.out,.sh} (Dec-9 probe era) and t2/ (merged-run evidence + checkpoint
+  + T2 split pair) — all read-only inputs; this lane writes only t2r/.
+- Window/probe stamp: sha256-1GB probe stamped at launch + S5 (informational —
+  CPU arms are window-robust; the lane's own -t 3 load will elevate probes by
+  design: the CPU-saturating lane CONSUMES quiet windows; a later GPU lane gets
+  the host back at lane end — stamped for the record per the brief).
+
+## Disk ledger (pre-registered trajectory; live df watched every 60 s in write phases)
+
+| event | free after (projected) | note |
+|---|---|---|
+| lane start (measured) | 107G | no emergency-lever authorization needed or exercised (D7) |
+| re-convert full-q8.gguf | ~51G | −55.9 GiB (59,979,714,944 B class); guard ≥62G pre-check PASSED at 107G |
+| imatrix resume saves | ~49.5G | keep-latest-3 `.at_N` + rolling ≈ 1.5 GiB steady (watchdog prunes, logged) |
+| Q1 quantize output | ~28.5G at peak | +21.0 GiB beside the 55.9 GiB input; driver guard ≥24G — headroom ~4.5G, NO deviation expected |
+| Q2 delete full-q8 | ~84G | +55.9 GiB back |
+| Q3 split pair | ~63G | +21.0 GiB (T2R artifact identity) |
+| post-S5 delete full-quant | ~84G | end-state df ~84G; t2r/ persistent ≈ 22G |
+
+## Plan of stages (markers under host t2r/; every stage idempotent-per-marker)
+
+| stage | script | marker | status |
+|---|---|---|---|
+| C0 census of checkpoint + blk.40 baseline | scripts/imatrix_census.py | evidence/census_c0.* | PENDING |
+| re-convert full Q8_0 + verify | scripts/run_convert_t2r.sh | conv_full.done | PENDING |
+| imatrix resume + walk loop | scripts/run_imatrix_resume.sh | imatrix_resume.done | PENDING |
+| final census + coverage ledger | scripts/imatrix_census.py | evidence/census_final.* | PENDING |
+| quantize (census-decided type-file) + split + gates | scripts/run_quantize_t2r.sh | q*.done | PENDING |
+| S5 PPL (T2R + UD same-window) | scripts/run_s5_t2r.sh | s5.done | PENDING |
+| verdict per D8 bands + record finalization | (this file + main README append) | — | PENDING |
+
+## Results (fill as stages complete)
+
+- C0 census / seam measurement: TBD
+- resume executed (legs, walks, coverage reached): TBD
+- final census / coverage ledger: TBD
+- blk.40 verification outcome: TBD
+- gates: TBD
+- PPL table + delta verdict (D8 bands) + coverage scope: TBD
+
+## Evidence index
+
+- `DECISION-RULES.md` — the pre-registered D1-D12 rules (committed BEFORE any new host compute)
+- `evidence/` — census outputs, walk-event logs, final coverage ledger (added as produced)
+- `scripts/` — retry drivers (committed with the rules; host copies md5-verified at deploy)
+- upstream record: `results/converter-quality-axis/README.md` (merged; append-only at lane end)
