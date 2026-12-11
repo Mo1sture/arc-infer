@@ -271,6 +271,14 @@ decides; both branches are pre-registered.
   52-chunk geometry). Coverage projection 156,672 = **92.16%**. Tally 4/13 =
   31%; ETA ~00:35Z inside the bound with ~2h margin; detection latency 11 min
   (v2 working as designed); signature specificity 4/4 vs 0 healthy polls.
+- **SPIN-SKIP #5 — corpus window 34 (16:32:44Z), leg 5 → leg 6**: evidence
+  `evidence/spin-skip-window34.md`. Kill at eligibility (3rd decisive
+  observation; 11.0 min no-progress) → D5e `crash-relaunch 1/2 from at_28
+  (C1=56320, k=3) → LEG 6 --chunk 35` (verified 48-chunk geometry). Projection
+  154,624 = **90.96%**. Tally 5/16 = 31%; spacing ~1 per 4-5 windows; ETA
+  ~00:25Z inside bound. **Position-parity observation**: all 5 this-run spin
+  positions EVEN (+ historical w12; only w1 odd) — 6/7 even, upstream-note
+  material, not actionable here (parity-skip would halve coverage).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
