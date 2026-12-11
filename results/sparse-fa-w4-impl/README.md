@@ -12,9 +12,115 @@ window this lane's WI-2(c) phase must probe-poll).
 
 ## Status
 
-SKELETON — record grows in small commits (work-style mandate). This index is
-the resume anchor. Gate verdicts land here IN ORDER (WI-0 first); each stage's
-verdict is committed before the next stage starts.
+**WI-0 verdict: GO (2026-12-11T09:0xZ)** — the census kill-switch did NOT
+fire; the design's central bet (KV share grows with ns×C and clears the noise
+floor at the 32k class) is MEASURED and CONFIRMED. Gate detail + evidence:
+§WI-0-verdict below. Next: W4 build (Strategy A, staged) => WI-1/WI-2(b)
+session => WI-2(c) campaign (probe-gated) => WI-3 => record + PR.
+
+## WI-0 verdict — GO (census 08:45:50-08:59:30Z, OUT host ~/arc-infer-w4/w0-census3, repo raw/w0-census/)
+
+Instrument: build-optime binaries (stock b2f3b8b0d + env-guarded optime patch =
+documented no-op; server sha f7eff6453b2556c2; build-sycl's binaries were STALE
+vs b2f3b8b0d — mtime finding, recorded). All arms rc=0, probes QUIET
+(5.31-5.47s), no siblings (sibling stamps), stack stamp in stack.txt.
+
+### (a) selection firing at T>1 — GO (the design's §2.2 UNVERIFIED note, closed)
+
+TOP_K_MASK dispatches per arm: 640 (np2@8k) / 258k-log (np4@8k) / 407k (np2@32k)
+/ 798k (np4@32k) optime lines carrying TOP_K_MASK lines incl. T>1 dst shapes:
+dnne=(256,2,1,1) (concurrent T=2), (N,512,1,1) (prefill chunks T=512),
+(2304,511,1,1) (mixed) — the selection op IS dispatched at T>1 in production
+(the W2 kernel's T-capability holds at the graph level, not just the op gate).
+
+### (b) T>1 op-budget split — GO (the frozen bar is cleared by measured cells)
+
+Concurrent-decode (T=ns) steady-state per-step budget (median of decode_conc
+intervals; serialized-drain scale — absolutes inflated ~1.2-2x common-mode;
+the per-op floor inflates the many-call classes (OTHER ~2100 calls/step) MORE
+than FA (10 calls/step) => the measured FA_KV shares are CONSERVATIVE
+(true shares >= measured)):
+
+| cell | FA_KV share | FA ms/step | total ms/step | OTHER (SSM/hc) | MOE | INDEXER |
+|---|---|---|---|---|---|---|
+| np2@8k | 4.00% | 3.545 | 88.6 | 61.7% | 30.8% | 3.5% |
+| np4@8k | **6.50%** | 6.631 | 102.0 | 57.5% | 32.0% | 4.0% |
+| np2@32k | **12.19%** | 12.558 | 103.0 | 56.4% | 27.2% | 4.2% |
+| np4@32k | DEGRADED-ARM (see below) | — | — | — | — | — |
+
+- **The design's ns×C growth prediction is CONFIRMED monotonic**: FA ms/step
+  3.5 -> 6.6 (ns 2->4) -> 12.6 (C 8k->32k); the share crosses the frozen
+  6.25% GO bar at np4@8k (6.50%) and doubles it at np2@32k (12.19%).
+  Ceiling prize (0.8x savings fraction x share): ~5.2% (np4@8k) to ~9.8%
+  (np2@32k) — above the 5% neutral band at the 32k class, exactly the design's
+  band analysis. The 8k class is marginal (4.00% np2) — the design's
+  "8k marginal-to-break-even" prediction holds.
+- **GO-MARGINAL condition satisfied**: the share growth with ns×C IS measured
+  (the KV-bound hypothesis the marginal class required).
+- FA_KV = 10 calls/step, 100% QSA-layer FA (the hc/SSM layers run no FA —
+  the QSA-FA adjacency heuristic reads 10/10, 110/110, 80/80; the [FA-SPARSE]
+  10-lines-per-step census is the calibration cross-check). ALL FA in the
+  concurrent regime is exploitable-class FA.
+- **np4@32k arm DEGRADED — recorded, not used for the bar**: the serialized
+  instrument at 4x32k produced starvation dynamics (per-slot tps 7.87/0.30/
+  0.48/0.30 — slots 1-3 stalled behind the 131k-token prefill; 0 sustained
+  decode_conc intervals; Q shapes (1,16,2)x350 + (1,16,3)x200 = partial
+  concurrency). The trend extrapolation (np4@32k ~20%+) is NOT claimed; the
+  bar is cleared by measured cells alone. The E2E campaign covers np4@32k at
+  production scale (WI-2c).
+- W5-ASSESSMENT side effect (the design's §2.5 scope question): the T>1
+  indexer class is MEASURED — INDEXER share 3.2-4.2% of the T>1 step budget
+  (the R11/2.30ms-tok T=1 family does not dominate at T>1; the budget is
+  dominated by OTHER=SSM/hc state machinery ~56-62% + MoE ~27-32%). The
+  T>1 indexer GEMM class does NOT cap the relative prize materially at the
+  measured cells.
+
+### (c) concurrent-decode graph shapes — design §2.1 HOLDS for the dominant class; a secondary composition is a recorded scope note
+
+- **The (1,ns) stream-split class — the design's §2.1 shape — is the DOMINANT
+  concurrent-decode composition**: Q=[256,1,16,ns] (230-350+ FA calls/arm at
+  np2/np4; 100% of np4@8k's concurrent FA calls are (256,1,16,4)). The
+  design's gate analysis is correct for this class: Q->ne[1]=1 PASSES the
+  T-gate; K->ne[3]=ns>1 is the co-blocker at the stream gate — the W4
+  stream-gate relaxation targets exactly this class.
+- **NEW finding — a (T,1) single-stream composition also occurs** (Q=[256,T,16,1],
+  20 calls/arm at np2 cells; mixed ubatch compositions): Q->ne[1]=T>1 REJECTS
+  at the T-gate — these steps stay DENSE under W4 (by design §3.2: the T-gate
+  stays). **Firing-contract revision**: W4 fires on ~100% of (1,ns)-composition
+  concurrent steps (the dominant class), not literally 100% of all concurrent
+  steps — the WI-2(a) census quantifies the realized fraction per arm.
+- K/V/mask shapes (src[1..3]): source-derived at this pin (build_attn_mha
+  :3267-3276 + get_k 4-D view + build_attn_qsa:1003 reshape_4d C-contiguous
+  per-stream columns — all verified at b2f3b8b0d this session); the optime
+  instrument logs src[0] only. Empirical verification path: the W4 gate + the
+  WI-2(a) firing census (a shape mismatch => gate rejection => zero ns= firing
+  lines => detected + diagnosable; a separate one-shot shape-diag build was
+  SKIPPED to protect the window timeline — the decision + its cover are
+  recorded here).
+- The concurrent-decode graph node-count stamp (the class no record has):
+  the SCHED_DEBUG=2 server-side dump came back EMPTY (0 node lines — the
+  server's common log callback filters GGML_LOG_LEVEL_DEBUG below the default
+  verbosity; the W0/W2 census method worked on llama-bench which does not
+  install the filtering callback). Node-count census = BLOCKED-instrument;
+  the op-level census (optime lines/step: ~2100 OTHER + 280 MOE + 70 INDEXER
+  + 10 FA calls per concurrent step) substitutes as the graph-class stamp.
+  Recorded as a method limitation, not a gap in the verdict inputs.
+
+### Phase-A cross-checks (the new binary behaves like the serving-lane stock)
+
+- A_np1_8k control FIRES: 150 [FA-SPARSE] lines (15 steps x 10 layers) — the
+  census is valid on the census binary.
+- A_np2/np4 fire 40 lines (solo-tail only) at ratios 1.968/3.938 — H1-BULK-
+  INERT RE-STAMPED on the b2f3b8b0d+optime-noop binary: the firing fraction
+  6.25%/3.12% reproduces the serving lane's D4 exactly.
+
+### Verdict classes applied (the frozen README rules)
+
+GO (share >= 6.25% at the strongest feasible cell: np4@8k 6.50%, np2@32k
+12.19%) — the GO-MARGINAL growth condition is additionally satisfied; NO-GO
+(< 4%) not approached. **PROCEED to kernel work** (the staged Strategy A
+implementation matches the (1,ns) dominant class — its stream-gate relaxation
+fires exactly on the production shape).
 
 ## The design of record (cited, never re-derived)
 

@@ -1,0 +1,6 @@
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-3 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=83370
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-7 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=57
+[SYCL][OPTIME] op=FLASH_ATTN_EXT s0=Qcur-11 (view) (permuted) t=f32 s0ne=256,2,16,1 dnne=256,16,2,1 us=55
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_518 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=9460
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_1051 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=49
+[SYCL][OPTIME] op=TOP_K_MASK s0=node_1584 t=f16 s0ne=256,1,1,1 dnne=256,2,1,1 us=45

@@ -138,3 +138,46 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   np1/2/4 @8k) + phase B (optime op-budget split np2/4 × 8k/32k), serialized
   ~25-35 min expected. The contaminated OUT dirs (w0-census, w0-census2) are
   left as host-side debris (not evidence; the record cites w0-census3 only).
+
+## D3 — 2026-12-11T09:0xZ WI-0 verdict: GO — the kill-switch did not fire; the design's ns×C growth prediction is measured and confirmed
+
+- Census complete 08:45:50-08:59:30Z (all arms rc=0, QUIET probes 5.31-5.47s,
+  no siblings). Verdict + full evidence in README §WI-0-verdict; repo copy
+  raw/w0-census/ (host full logs cited by path).
+- **(a) GO**: TOP_K_MASK fires at T>1 in production (640-3360 dispatches/arm
+  incl. T>1 dst shapes — the design's §2.2 UNVERIFIED note closed).
+- **(b) GO**: FA_KV share np2@8k 4.00% -> np4@8k 6.50% -> np2@32k 12.19% —
+  the frozen 6.25% bar is cleared by measured cells; the ns×C growth the
+  GO-MARGINAL class required IS measured (monotonic); the ceiling prize
+  (0.8x×share) ~5.2-9.8% at the feasible cells = the design's band analysis.
+  Serialized-drain scale caveat: the per-op floor inflates many-call classes
+  more than FA (10 calls/step) => measured shares are CONSERVATIVE.
+  np4@32k arm DEGRADED (starvation at 4×32k serialized: per-slot tps
+  7.87/0.30/0.48/0.30, 0 sustained conc intervals) — recorded, not used for
+  the bar; the E2E campaign covers np4@32k at production scale.
+  W5 side effect: the T>1 INDEXER class is 3.2-4.2% — does NOT cap the prize;
+  the budget is dominated by SSM/hc OTHER (~56-62%) + MoE (~27-32%).
+- **(c) design §2.1 HOLDS for the DOMINANT class**: the (1,ns) stream-split
+  Q=[256,1,16,ns] composition is the bulk of concurrent FA calls (100% of
+  np4@8k's) — the stream-gate relaxation targets exactly the production shape.
+  **NEW finding**: a (T,1) single-stream composition also occurs (mixed
+  ubatches, 20 calls/arm at np2 cells) — stays DENSE under the T-gate (design
+  §3.2 as written); firing-contract REVISED to "~100% of (1,ns)-composition
+  concurrent steps" (WI-2(a) quantifies the realized fraction).
+- Method limitations recorded: SCHED_DEBUG=2 server dump EMPTY (the server's
+  common log callback filters DEBUG; the W0/W2 method worked on llama-bench
+  which doesn't install it) — the op-level census substitutes as the
+  graph-class stamp; K/V/mask shapes remain source-derived + WI-2(a)-verified
+  (the one-shot shape-diag build skipped to protect the window timeline —
+  the cover is recorded in README §WI-0(c)).
+- Aggregator schema discovery (v1->v3, annotate-never-rewrite): s0 names carry
+  spaces ("Qcur-3 (view) (permuted)") — v1's \S+ missed every FA line; the
+  interval rule needed total-tokens=ne[1]*ne[3] (the (1,ns) class has ne[1]=1
+  — v2's ne[1]==1 rule mislabeled it solo); QSA names are
+  blk.N.indexer.{k,q}_proj (not index_[kq]_proj). The as-run aggregate.txt
+  files keep the v1 output; aggregate_v3.txt are the corrected derived copies.
+- **Next**: w4_deploy (apply the staged patch + dual rebuild + ns=1 smoke) =>
+  WI-1/WI-2(b) session (W4 optime arms at the clean-baseline cells) => WI-2(c)
+  campaign hunter (probe-gated; the window was QUIET through the census and
+  read 6.26s MARGINAL at 08:58 — degrading or stochastic dip; the hunter
+  acquires whatever genuine window exists or DEFERs rc=3) => WI-3 => PR.
