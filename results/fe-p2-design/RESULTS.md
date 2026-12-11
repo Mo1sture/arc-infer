@@ -313,3 +313,40 @@ verdict-grade F1/E2E positive in a sustained quiet window — queued behind
 the baseline lane's era characterization (F1 retry ~10 min when the window
 regime allows). Hold cost stated: the +3-8% band stays unrealized until
 then; either direction is a one-env-var flip.
+
+## 8. F1-retry addendum (2026-12-11 03:16-04:48Z — D13; adoption-hold status: HOLD STANDS)
+
+The F1-retry lane (user green-lit; charter = the PLAN.md 03:5xZ entry + this
+§7) re-ran the verdict-grade same-binary knob A/B with DIP-HUNTING
+acquisition (the bar KEPT at 6.2s for cross-era comparability; bounded
+90-min pre-registered horizon; per-violator re-run budget; archgate
+co-tenant watch per the D13 rules).
+
+**RESULT: DEFERRED (rc=2) — honest pre-registered close. The adoption hold
+STANDS (§7 semantics: DEFER keeps the hold).** The 90-min horizon was
+consumed in full: **81 wait-probes, 0 dips** — no reading ≤6.2s (floor
+6.95-8.58s across 63 archgate-absent probes, above the baseline lane's
+5.53-7.46s idle band — the retry window ran busier; co-tenant-present
+probes 7.22-10.77s incl. one DEGRADED at 03:48:48Z; parent
+merge-verification recompute corrected the initial 7.06-8.53s prose; the
+host was in a no-dip state throughout the hunt; contrast: the baseline
+lane saw 3 dips in 23 wait-probes — dips are stochastic). NO arms ran
+(acquisition never fired; arm_index.csv header-only by design). DEFER
+stamped 04:48:27Z per D13. Deadline met exactly as pre-registered — no
+window-shopping (one campaign, bounded horizon, honest DEFER).
+
+**archgate (the correction's "would be real" case FIRED)**: the D13 watcher
+stamped **2 genuine post-reboot run dirs** — run.3801355 (contents dated
+tonight 03:45-03:46Z: bash/curl/git.prot + dump.rdb) and run.3823372 (fresh
+04:10-04:11Z) — the FIRST genuine archgate activity post-reboot (the 03:19Z
+premise correction: the earlier "re-emergence" claim was a watcher misflag —
+run.1005720 = Dec 8 dated; the baseline's 00:44:40Z r2 co-tenancy finding
+STANDS, dir-mtime based). Stamp transitions visible in probes.log; the gate
+jobs did not move the sha-probe floor materially (7.0-8.5s throughout).
+
+**Net**: the hold releases only on a verdict-grade F1/E2E positive in a
+sustained quiet window; the instrument is ready (D13 form, pre-registered,
+dry-run-verified), the window regime is the blocker. **Retry remains open**
+(the honest next step when a dip regime returns). Evidence:
+`results/fe-p2-design/evidence/f1-retry/` (the full 81-probe series +
+archgate stamps + DEFER stamp; cleanup recipe in IMPL-LOG D13).

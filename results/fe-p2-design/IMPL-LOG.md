@@ -504,3 +504,114 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   r2's MARGINAL arms (00:43-00:47Z) = contention suspect for the user's
   r2 window judgment; three-way attribution (sibling/archgate/neighbor) is
   chartered to the baseline lane, which is running.
+
+### D13 — F1-RETRY pre-registration (user green-lit ~04:1xZ; BEFORE any data) — 2026-12-11
+
+- **Charter**: PLAN.md 03:5xZ entry + RESULTS.md §7 adoption-hold semantics —
+  the verdict-grade same-binary knob A/B that D12 chartered but the window
+  states blocked (F1-r3 UNRESOLVED rc=3: the window oscillated around the
+  6.2s bar). The adoption hold releases ONLY on a verdict-grade F1 positive
+  in a sustained quiet window (§7: parent/user decides the default flip —
+  this lane reports, does not decide). Charter evidence: the baseline lane
+  (PR #72, results/2026-12-11-new-era-baseline/) characterized the new-era
+  idle band as BOUNDED 5.53-7.46s with ZERO plateaus (honest idle floor
+  6.5-7.5s = host-neighbor/KVM residual tax +0.8-1.2s above the old 6.2s
+  bar); dips DO occur and DO sustain multi-arm runs (3 dips in 23 wait-
+  probes ≈ 46 min; F1-r3's own 4 QUIET arms at 5.62-5.71s). The bar STAYS
+  at 6.2s (cross-era comparability); acquisition is now DIP-HUNTING; the
+  clean pair +3.3% (n=1) finally gets its verdict-grade test.
+- **Instruments unaffected by the §7 adoption amendment** (default 1→0, host
+  tree fep2-codebook-dot amended 5b2666507 → b2f3b8b0d): explicit env states
+  dominate the default; both knob states bitwise-verified (S3 80/80); NO
+  rebuild — the existing build-sycl binaries remain valid (verified 03:12Z:
+  tree at b2f3b8b0d, branch fep2-codebook-dot, 0 llama/bench procs, probe
+  7.68s = idle-floor band).
+- **Rules (D12 carried + charter deltas)**:
+  * Campaign: `scripts/fep2_knob_ab.sh` D13 form — 3 interleaved pairs
+    (k1/k0 ×3), r=3, per-arm probe pre+post, OUT=`~/arc-infer-fep2/f1-retry/`
+    (NEW subdir; r3 evidence never clobbered — OUT-override convention).
+  * Acquisition (DIP-HUNTING): 2 consecutive probes ≤6.2s as always;
+    bounded wait horizon **90 min**. RATIONALE (pre-registered): baseline
+    observed 3 dips/46 min => dip recurrence ~1/15 min; a verdict-grade run
+    needs a dip sustaining ~8-10 min (6 arms × 60-75s + probes + up to 6
+    per-violator re-runs); 90 min = the top of the dispatch's defensible
+    60-90 band — maximizes the chance of catching a sustaining dip while
+    staying bounded. NO window-shopping beyond this one campaign; no dip
+    sustained within the horizon => honest DEFER rc=2.
+  * VERDICT-GRADE-F1 iff EVERY arm probe-post ≤6.2s (zero MARGINAL) AND the
+    knob1−knob0 delta direction is consistent across all 3 pairs; else
+    UNRESOLVED rc=3 (D12 semantics).
+  * DELTA from D12 (recorded): re-run budget = max 1 PER VIOLATOR (charter
+    wording; D12 was max-1 total) — each violating arm gets its own single
+    re-run (label -b2, pre-registered replacement, both samples on record,
+    violator list snapshotted before re-runs append — no chaining).
+  * NEW — **archgate co-tenant watch** (dispatch requirement; archgate
+    RE-EMERGED post-reboot — baseline forensics 02:50Z saw run.1005720 +
+    newer run.* dirs; detection template = the baseline's watcher log +
+    forensics file): before each arm + during waits, check (a) gate procs
+    (make/bash/curl .prot bracket patterns), (b) ~/.archgate/run.* dir mtimes
+    (fresh ≤10 min = active; older = residual). Stamp EVERY arm
+    `archgate_active=yes/no` + detection evidence. Overlap does NOT auto-void
+    an arm (the per-arm QUIET bar decides) — it must be VISIBLE (contamination
+    attribution stays possible).
+    **(CORRECTED 2026-12-11 03:19Z — parent host check, read-only: the
+    "archgate RE-EMERGED post-reboot" premise was a BASELINE-WATCHER MISFLAG.
+    Evidence: run.1005720/'s contents (bash.prot, curl.prot, dump.rdb) are ALL
+    DATED DEC 8 07:28-29 — a 3-day-old directory, not a new run; the newest
+    actual run dir is run.3705891 @ 01:21Z tonight (pre-reboot); ZERO run dirs
+    post-reboot; zero gate processes; zero live ssh sessions. The chunker
+    workstream independently confirmed zero chunker-family activity (their
+    suspension holds). CONSEQUENCES: the watch is KEPT as cheap empirical
+    insurance — it is mtime-freshness-based, so it correctly stamps
+    archgate=no on the Dec-8 residual dirs (this lane's live watcher output:
+    archgate=no at 03:21-03:25Z — cited as the post-correction empirical
+    layer); a NEW run.<pid> dir with a tonight/post-reboot timestamp WOULD be
+    stamped as a genuine re-emergence (that would be real). The baseline
+    record's 00:44:40Z r2 co-tenancy finding STANDS (dir-mtime based,
+    independent of the misflag). Bounded amend-in-place per the W2/graph-claim
+    precedent — annotate, never rewrite.)**
+- **Verdict implications (report, don't decide)**: verdict-grade F1 POSITIVE
+  unlocks the adoption decision per §7 (parent/user flips the default);
+  NEGATIVE/UNRESOLVED/DEFER keeps the hold (recorded honestly either way).
+- Evidence conventions: D12 (host tree kept; committed evidence copy;
+  cleanup recipe recorded).
+- **F1-RETRY RESULT (2026-12-11 03:16-04:48Z): DEFERRED rc=2 — honest
+  pre-registered close; the adoption hold STANDS (§7)**. The 90-min
+  dip-hunting horizon was consumed in full: **81 wait-probes, 0 dips** (no
+  reading ≤6.2s — floor 6.95-8.58s across the 63 archgate-absent
+  wait-probes, above the baseline lane's 5.53-7.46s idle band (the retry
+  window ran busier — co-tenant activity was observed in-window); co-tenant-
+  present probes (n=18) spanned 7.22-10.77s incl. one DEGRADED at
+  03:48:48Z inside run.3801355's window. Parent merge-verification 05:0xZ:
+  prose range corrected from the initial 7.06-8.53s claim to the exact
+  committed-raw values; operative facts (81 probes, 0 dips, deadline
+  arithmetic, stamps) verified exact. The host was in a no-dip state
+  throughout the hunt). DEFER stamped 04:48:27Z per D13: "no sustaining dip within the
+  90min horizon; probes=81 dips=0". NO arms ran (acquisition never fired —
+  arm_index.csv is header-only, by design). Contrast: the baseline lane saw
+  3 dips in 23 wait-probes (its window) — dips are stochastic; this hunt
+  landed in a no-dip regime. Deadline met exactly as pre-registered (no
+  window-shopping: one campaign, bounded horizon, honest DEFER).
+- **archgate genuine re-emergence (the correction's "would be real" case
+  FIRED)**: the D13 watcher stamped **2 genuine post-reboot run dirs** —
+  run.3801355 (contents dated tonight 03:45-03:46Z: bash/curl/git.prot +
+  dump.rdb; detected fresh 03:51-03:52Z; the gate job finished before the
+  03:52Z forensics check) and run.3823372 (fresh 04:10-04:11Z) — the FIRST
+  genuine archgate activity post-reboot (the 03:19Z correction's misflag was
+  about run.1005720 = Dec 8; these are current-boot pid-class dirs,
+  tonight-dated). Stamp transitions visible in probes.log (no ->
+  yes(fresh_run_dirs) -> no -> yes -> no); per the D13 rule the stamps are
+  VISIBLE insurance — the per-arm QUIET bar decides (no arms ran, so no arm
+  was affected). The gate jobs did not move the sha-probe floor materially
+  (absent-co-tenant probes 6.95-8.58s; co-tenant-present probes elevated to
+  7.22-10.77s incl. one DEGRADED — visible and stamped, no dip prospects
+  created or destroyed in either regime; parent merge-verification recompute).
+- **Verdict implications (report, don't decide — §7)**: DEFER keeps the
+  adoption hold (default stays OFF, host tree b2f3b8b0d). The hold releases
+  only on a verdict-grade F1/E2E positive in a sustained quiet window —
+  retry remains open (the instrument is ready; the window regime is the
+  blocker). Evidence: `evidence/f1-retry/` (probes.log = the full 81-probe
+  series + archgate stamps; progress.log; f1.done=2; arm_index.csv
+  header-only; launch log). Cleanup recipe: host `~/arc-infer-fep2/f1-retry/`
+  + `~/arc-infer-fep2/logs/f1-retry-launch.log` kept (small; delete after
+  sha-recording per the quality-axis precedent).

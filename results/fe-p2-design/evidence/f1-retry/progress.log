@@ -1,0 +1,4 @@
+F1-retry knob-ab start 2026-12-11T03:18:16Z binary=~/llama.cpp_mainline/build-sycl/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf rules=D12+D13 (pre-registered): DIP-HUNT acquisition 2x<=6.2s horizon 90min, 3 interleaved pairs r=3, re-run max-1 PER VIOLATOR, verdict = all-arms-QUIET + direction-consistent, archgate stamped per arm
+[2026-12-11T04:48:27Z] DEFERRED (rc=2): no sustaining dip within the 90min horizon; probes=81 dips=0; last probe 7.27s class=MARGINAL archgate=no

@@ -1240,3 +1240,39 @@ in-repo.
   convention exact; all 4 arm anchors verbatim from raw suite logs), labels
   honest (era-separated, sibling-stamped, STABLE-fallback not QUIET-laundered,
   archgate re-emergence disclosed).
+- **2026-12-11 (04:5xZ) — F1-RETRY lane CLOSED: DEFERRED rc=2 (honest
+  pre-registered close) — the adoption hold STANDS; archgate genuine
+  re-emergence captured + premise correction recorded (D13)**: the F1-retry
+  lane (user green-lit; charter = the 03:5xZ entry + RESULTS.md §7 adoption-
+  hold semantics) re-ran the verdict-grade same-binary knob A/B with
+  DIP-HUNTING acquisition: bar KEPT at 6.2s (cross-era comparability),
+  bounded 90-min pre-registered horizon (rationale: baseline 3 dips/46 min
+  => ~1/15 min recurrence; a verdict run needs a ~8-10 min sustaining dip;
+  90 = top of the defensible 60-90 band), per-violator re-run budget (max 1,
+  charter delta from D12's max-1-total, recorded), archgate co-tenant watch
+  (NEW: gate-proc + ~/.archgate/run.* fresh-mtime checks, stamp every arm
+  archgate_active=yes/no + evidence — visible insurance, not auto-voiding).
+  **RESULT: DEFERRED rc=2 — the 90-min horizon was consumed in full: 81
+  wait-probes, 0 dips** (floor 6.95-8.58s across 63 archgate-absent probes,
+  above the baseline's 5.53-7.46s band — the retry window ran busier;
+  co-tenant-present 7.22-10.77s incl. one DEGRADED 03:48:48Z; parent
+  merge-verification corrected the initial 7.06-8.53s prose; no-dip state
+  throughout; contrast the baseline's 3 dips/23 probes — dips are stochastic). NO arms
+  ran (acquisition never fired; arm_index.csv header-only by design).
+  Deadline met exactly as pre-registered — no window-shopping (one campaign,
+  bounded horizon, honest DEFER; the D12 rc=2 semantics carried). **adoption
+  hold STANDS** (§7: DEFER keeps the hold; it releases only on a verdict-
+  grade F1/E2E positive in a sustained quiet window; retry open — the
+  instrument is ready, the window regime is the blocker). **archgate**: the
+  03:19Z premise correction (the "re-emergence" claim was a watcher misflag —
+  run.1005720 = Dec 8 dated; recorded as a bounded amend-in-place in D13,
+  annotate-never-rewrite) met its "would be real" case: the watcher stamped
+  **2 genuine post-reboot run dirs** — run.3801355 (contents dated tonight
+  03:45-03:46Z: bash/curl/git.prot + dump.rdb) + run.3823372 (fresh
+  04:10-04:11Z) — the FIRST genuine archgate activity post-reboot; stamp
+  transitions visible in probes.log; the gate jobs did not move the sha-probe
+  floor materially. Records: IMPL-LOG D13 (pre-registration + correction +
+  result) + RESULTS.md §8 addendum + evidence/f1-retry/ (81-probe series +
+  DEFER stamp; cleanup recipe recorded). PR opened (parent verifies + merges;
+  lane does not merge). Host end-state: 0 orphaned lane procs (the hunt
+  script exited cleanly at DEFER), df + evidence paths in the lane report.
