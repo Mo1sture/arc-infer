@@ -350,3 +350,48 @@ dry-run-verified), the window regime is the blocker. **Retry remains open**
 (the honest next step when a dip regime returns). Evidence:
 `results/fe-p2-design/evidence/f1-retry/` (the full 81-probe series +
 archgate stamps + DEFER stamp; cleanup recipe in IMPL-LOG D13).
+
+## 9. F1-retry-r2 addendum (2026-12-11 05:46-05:52Z — D14; adoption-hold status: HOLD STANDS — verdict-grade NEGATIVE)
+
+The opportunity-dispatch rerun (the user SUSPENDED the other KVM VMs ~05:2xZ
+— the baseline's 6.5-8.5s idle floor was NEIGHBOR-VM tax, suspendable, not
+inherent KVM overhead) with the D14 sibling protocol (W4/W5 batch-serving
+lane ps-checked before every acquisition attempt + arm launch, stamped
+per-arm/per-probe, overlap recorded not auto-voiding) + the 50-min
+opportunistic hunt cap (suspension-transience rationale, pre-registered
+before data).
+
+**RESULT: VERDICT-GRADE-F1 rc=0 — attribution RESOLVED: KNOB0 (legacy dot)
+FASTER, mean -2.76 t/s (-6.3%), direction consistent across all 3 pairs.**
+The clean opportunity arrived 4 min post-dispatch (acquisition 05:46:22Z:
+2-consecutive ≤6.2 + sibling clear; dips=2/2, sib_waits=0). **The floor-drop
+is REAL, documented empirically by this lane's own probes**: acquisition +
+arm probe-post 5.29-5.58s — BELOW the old 6.2 bar (the baseline's 6.5-8.5s
+"idle floor" was indeed suspendable neighbor-VM tax). Final set ALL QUIET:
+k1-p1 43.67 / k0-p1 44.18 / k1-p2 43.47 / k0-p2-b2 43.92 (re-run replacement
+— the original k0-p2 hit 7.73 MARGINAL when sibling pid 51868 appeared
+mid-arm; the pre-registered re-run cleared it) / k1-p3 36.32 / k0-p3 43.65.
+Pair deltas -1.2% / -1.0% / -16.8% — ALL knob0-faster. Caveats recorded not
+laundered: k1-p3 (pair3's -16.8%) ran with sibling co-tenancy (stamp
+yes/yes) + probe-pre 6.98 MARGINAL (post 5.42 QUIET = valid — the POST class
+decides); pairs 1-2 alone are -1.2%/-1.0% (direction IDENTICAL); the late-
+campaign sibling overlap is stamped, not voided; archgate no/no throughout.
+
+**CONVERGENCE (the attribution question, answered)**: the verdict-grade
+same-binary negative (-6.3% mean, direction consistent) CONVERGES with r2's
+cross-binary E2E (-5.9%, report-only per the user's window judgment) — the
+fep2 dot is GENUINELY slightly slower in the production decode-graph context
+(NOT a cross-binary rebuild confound — D11's question resolved). The S0 lab
+verdict (+42-49% isolated-kernel) does NOT convert: in-graph the packed-MAC
+kernel loses ~1-17% per pair (mean -6.3%) — the lab measured the kernel in
+isolation (dedicated warmup, back-to-back submits); production runs it
+interleaved with other ops at different occupancy/scheduling; the
+lab->production conversion here is not just reduced, it INVERTS.
+
+**§7 semantics: verdict-grade NEGATIVE => the adoption hold STANDS** (the
+default stays OFF — already the case per the §7 amendment b2f3b8b0d). The
++3-8% band stays unrealized — now with a verdict-grade measurement of WHY
+(the dot is slower in production context, direction-consistent). Any future
+reversal would need a new verdict-grade positive (the instrument is proven;
+the regime was the blocker for D13, and it delivered a definitive negative).
+Evidence: `results/fe-p2-design/evidence/f1-retry-r2/` + IMPL-LOG D14.
