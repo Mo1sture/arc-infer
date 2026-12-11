@@ -1,0 +1,20 @@
+[2026-12-11T01:36:38Z] wait-probe 6.57s class=MARGINAL (consec=0)
+[2026-12-11T01:37:45Z] wait-probe 7.09s class=MARGINAL (consec=0)
+[2026-12-11T01:38:52Z] wait-probe 7.04s class=MARGINAL (consec=0)
+[2026-12-11T01:39:59Z] wait-probe 6.86s class=MARGINAL (consec=0)
+[2026-12-11T01:41:06Z] wait-probe 6.87s class=MARGINAL (consec=0)
+[2026-12-11T01:42:13Z] wait-probe 6.93s class=MARGINAL (consec=0)
+[2026-12-11T01:43:20Z] wait-probe 7.12s class=MARGINAL (consec=0)
+[2026-12-11T01:44:27Z] wait-probe 7.14s class=MARGINAL (consec=0)
+[2026-12-11T01:45:34Z] wait-probe 6.85s class=MARGINAL (consec=0)
+[2026-12-11T01:46:41Z] wait-probe 6.98s class=MARGINAL (consec=0)
+[2026-12-11T01:47:48Z] wait-probe 7.04s class=MARGINAL (consec=0)
+[2026-12-11T01:48:54Z] wait-probe 5.53s class=QUIET (consec=0)
+[2026-12-11T01:50:00Z] wait-probe 5.98s class=QUIET (consec=1)
+[2026-12-11T01:50:06Z] ARM k1-p1 (knob=1) probe-pre=5.93s class=QUIET
+[2026-12-11T01:50:58Z] ARM k0-p1 (knob=0) probe-pre=6.69s class=MARGINAL
+[2026-12-11T01:51:52Z] ARM k1-p2 (knob=1) probe-pre=6.77s class=MARGINAL
+[2026-12-11T01:52:48Z] ARM k0-p2 (knob=0) probe-pre=6.53s class=MARGINAL
+[2026-12-11T01:53:38Z] ARM k1-p3 (knob=1) probe-pre=5.71s class=QUIET
+[2026-12-11T01:54:22Z] ARM k0-p3 (knob=0) probe-pre=5.86s class=QUIET
+[2026-12-11T01:55:07Z] ARM k1-p1-b2 (knob=1) probe-pre=6.38s class=MARGINAL

@@ -1,0 +1,398 @@
+== watcher start 2026-12-11T02:50:29Z cycles=90
+== one-shot archgate forensics 2026-12-11T02:50:29Z
+-- ~/.archgate listing (run dirs + mtimes):
+total 896
+drwxrwxr-x 222 ubuntuai ubuntuai 12288 2026-12-11T01:21:40Z .
+drwxr-x---  96 ubuntuai ubuntuai  4096 2026-12-11T01:13:10Z ..
+drwxrwxr-x   3 ubuntuai ubuntuai  4096 2026-12-05T08:28:20Z ev82-83
+drwxrwxr-x   5 ubuntuai ubuntuai  4096 2026-12-06T20:38:19Z issue122
+drwxrwxr-x   9 ubuntuai ubuntuai  4096 2026-12-07T12:59:43Z rc-dogfood
+drwxrwxr-x   4 ubuntuai ubuntuai  4096 2026-12-08T02:20:07Z rc-dogfood-200
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T07:29:26Z run.1005720
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T07:55:10Z run.1024828
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T08:59:14Z run.1063508
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:09:50Z run.1078198
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:10:44Z run.1080946
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:21:37Z run.1094629
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:23:15Z run.1097104
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:25:08Z run.1099960
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:29:42Z run.1107867
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:30:20Z run.1110221
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:35:59Z run.1120692
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:38:30Z run.1124427
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:39:12Z run.1125203
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:41:55Z run.1131085
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:43:16Z run.1132703
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:43:52Z run.1135026
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:45:00Z run.1139115
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T09:48:41Z run.1147869
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-07T12:30:21Z run.116225
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T10:32:50Z run.1178677
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T10:46:19Z run.1195520
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-07T12:33:31Z run.121026
+drwx------   3 ubuntuai ubuntuai  4096 2026-12-08T11:01:34Z run.1211567
+-- systemd units matching archgate/chunker/gate:
+  (none)
+-- resident redis/wine services:
+  (none)
+== 2026-12-11T02:50:32Z cycle=1
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:50:52Z cycle=2
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:51:12Z cycle=3
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:51:32Z cycle=4
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:51:52Z cycle=5
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:52:12Z cycle=6
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:52:32Z cycle=7
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:52:52Z cycle=8
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:53:12Z cycle=9
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:53:32Z cycle=10
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:53:52Z cycle=11
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:54:12Z cycle=12
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:54:32Z cycle=13
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:54:52Z cycle=14
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:55:12Z cycle=15
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:55:32Z cycle=16
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:55:52Z cycle=17
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:56:12Z cycle=18
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
+== 2026-12-11T02:56:32Z cycle=19
+procs:       4 [kworker/R-rcu_gp]
+     16 [rcu_exp_par_gp_kthread_worker/0]
+     17 [rcu_exp_gp_kthread_worker]
+     18 [migration/0]
+     24 [migration/1]
+     30 [migration/2]
+     35 [kworker/R-inet_frag_wq]
+     39 [khungtaskd]
+archgate_runs: run.1005720
+run.1024828
+run.1063508
+run.1078198
+run.1080946
+run.1094629
+run.1097104
+run.1099960
+run.1107867
+run.1110221
