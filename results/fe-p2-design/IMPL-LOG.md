@@ -363,3 +363,7 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   files + e2e-r1-void/e2e trees; <100M total; cleanup recipe = delete after
   sha-recording, quality-axis precedent). No orphaned processes; df recorded
   in the PR report.
+- **PR #71 OPENED** (2026-12-11 01:2xZ, Gitea admin/arc-infer, base master,
+  head fe-p2/impl-fep2a @ 4f93cbf+; 73 files; parent verifies + merges — the
+  lane does not merge). Branch state = the deliverable: pushed, coherent,
+  self-describing (this log + RESULTS.md + the evidence trees).

@@ -1095,6 +1095,6 @@ in-repo.
   record) + IMPL-LOG.md (rules R1-R12, decisions D1-D11, incidents). Host
   end-state: 108G free, load 0.13, 0 orphaned lane procs, evidence trees
   kept (~/arc-infer-fep2 916M; cleanup recipe = delete-after-sha per
-  quality-axis precedent). PR opened (parent verifies + merges; lane does not
-  merge). Post-landing queue unchanged: MTP-posture memo -> W4/W5 sparse FA
+  quality-axis precedent). PR #71 opened (parent verifies + merges; lane does
+  not merge). Post-landing queue unchanged: MTP-posture memo -> W4/W5 sparse FA
   -> quality-axis checkpoint-retry.
