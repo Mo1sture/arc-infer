@@ -264,6 +264,13 @@ decides; both branches are pre-registered.
   ETA at that rate ~01:30Z (inside the 02:44Z outer bound BECAUSE of v2's
   ~15-min/skip latency vs v1's ~30-40). Signature specificity 3/3 spins vs
   0 healthy-poll occurrences (workers ≥14% active in every healthy sample).
+- **SPIN-SKIP #4 — corpus window 30 (16:01:37Z), leg 4 → leg 5**: evidence
+  `evidence/spin-skip-window30.md`. Amendment-v2 kill at eligibility (signature
+  15:51 observation / 16:00 eligibility, no-progress 11.2 min) → D5e
+  `crash-relaunch 1/2 from at_25 (C1=50176, k=5) → LEG 5 --chunk 31` (verified
+  52-chunk geometry). Coverage projection 156,672 = **92.16%**. Tally 4/13 =
+  31%; ETA ~00:35Z inside the bound with ~2h margin; detection latency 11 min
+  (v2 working as designed); signature specificity 4/4 vs 0 healthy polls.
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
