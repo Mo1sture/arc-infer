@@ -27,4 +27,18 @@ reports the number; parent/user decides the flip.
 
 ## Verdict
 
-PENDING — campaign not yet fired at time of writing (pre-registration state).
+**PENDING — DEVICE-BLOCKED** (2026-12-11 20:1xZ): the GPU wedged at 18:47Z
+(dmesg `Xe declared device wedged` during the w4-adopt lane's P0 load_model —
+their record owns the forensics; driver/GuC GT0-stall class, not
+user-kernel-caused; guest-side recovery levers EXHAUSTED — D-state
+unbind/bind deadlock, verified by kernel stacks, IMPL-LOG D17 addendum 4).
+Recovery = host-side QEMU power cycle (user/parent action; w4-adopt
+recommendation (A)). The campaign is READY (pre-registered, artifacts
+verified, parsers dry-run-verified) and self-scheduling: the GPU-gated
+wrapper (launched detached, 12h bound) fires the driver when sibling-clear
+x3 AND renderD128 present; the driver's preflight trivial-kernel re-verifies
+the device before any arm (honest rc=4 if still wedged at fire time). No
+arm fired as of this stamp — no r5 campaign data exists yet; the verdict
+(robust >=+3% flip-ON vs stays-OFF per the D17 flip gate) lands here +
+evidence/ when the window and device allow. Relaunch recipe after a VM
+restart: IMPL-LOG D17 addendum 4.

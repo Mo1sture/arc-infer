@@ -297,3 +297,83 @@ sibling state: imatrix only (orchestrator 117933 + segment 394529).
   3d22ddd2; knob strings; ldd/RUNPATH+resolved-lib-sha). Gate (b) satisfied
   by this revision's stronger form (identical bytes, not deterministic-
   expectation equality). CAMPAIGN CLEARS TO FIRE once the window does.
+
+### D17 addendum 4 — GPU device wedge 18:47Z: campaign READY, DEVICE-BLOCKED; wrapper GPU-gated + launched (2026-12-11 20:0x-20:1xZ)
+
+- **Incident (cite: results/sparse-fa-w4-adopt/README.md §INCIDENT, sibling
+  lane's branch sparse-fa/w4-adopt @ cab7cf4 — their record owns the forensics;
+  zero-collision rule)**: 18:46:55Z first dmesg symptom (engine-class WARN) ->
+  18:47:17Z `Xe has declared device 0000:01:00.0 as wedged` (timed-out job
+  NOT STARTED, "in no process [-1]") during the w4-adopt P0 server's
+  load_model — BEFORE any FA dispatch — after ~8.5h guest-GPU idle under
+  heavy CPU contention (load 3-4/3 cores: imatrix + r5 build + their build).
+  Their bounded attribution: driver/GuC-level GT0 stall class, NOT a
+  user-kernel fault; the W4 flip mechanistically innocent. Server 402415
+  entered D-state (dma_fence_default_wait) and never recovered.
+- **Independent verification (this lane, 20:02-20:06Z)**: sycl-ls lists
+  opencl:cpu ONLY (no Level Zero platform); /dev/dri = card0 only (NO
+  renderD128; dir mtime 18:59Z = the unbind removing the render node);
+  device 0000:01:00.0 UNBOUND (no driver symlink) with the removal stuck —
+  zombie state. D-state chain verified by kernel stacks: 408113 tee-unbind
+  (18:59:03; stack ttm_bo_evict_first <- xe_bo_pci_dev_remove_all <-
+  xe_pci_remove — eviction waits on the fence-pinned BO), 408287 sh-echo
+  (18:59:32; device_release_driver_internal — queued on the device mutex),
+  410155 tee-bind (19:03:18; same mutex), 402415 llama-server (the fence
+  waiter). CIRCULAR deadlock confirmed: unbind/DRM release waits on the
+  open fd of the D-state server; the server waits on a fence only device
+  recovery can signal; the recovery path is the stuck unbind. Guest-side
+  levers EXHAUSTED (w4-adopt record + 2026-12-08 precedent): D-state
+  unkillable, unbind/bind blocked, PCI FLR documented-insufficient for this
+  wedge class, reboot -ff a coin-flip (documented wedge precedent).
+  **Recovery = (A) host-side QEMU power cycle / VM restart — a user/parent
+  action (their words: "above a child lane's pay grade"); their recommendation
+  (A) + on-recovery discipline: rebind check + trivial-kernel preflight
+  BEFORE any campaign relaunch.**
+- **My lane's smoke test (20:05Z) hit the dead device**: "can not find
+  preferred GPU platform" — and the r4-CONFIG control test failed IDENTICALLY
+  (=> device state, not the r5 instrument). No campaign arm fired; the
+  pre-registered rc=4 DEVICE-SUSPECT class exists for exactly this, but the
+  lane never reached preflight (wrapper not yet launched at the time).
+- **Attribution footnote (honest, no action impact)**: the w4-adopt record
+  attributes the 18:59:03Z unbind to "the F-EP2-r5 lane's detached recovery
+  script". This lane's provable timeline excludes it (build launched 18:39Z;
+  NO r5 recovery script of this lane exists on the host — verified:
+  ~/arc-infer-fep2/ holds only this lane's 18:39+ artifacts; sudo journal
+  18:56-18:57 = dmesg reads only). Candidates: a prior r5 dispatch's one-shot
+  command that left zero durable state (the child-death history class), or
+  sibling-lane inference (r5 = the other GPU lane). Recorded, not laundered;
+  the deadlock/recovery facts and decisions are identical either way. The
+  D-state chain + server 402415 are unkillable from inside and die with any
+  device recovery / VM restart (their stamp) — listed as a cleanup item for
+  whoever executes recovery (A).
+- **Instrument revision (pre-data, addendum-eligible)**: wrapper clear
+  condition now ALSO requires /dev/dri/renderD128 PRESENT (GPU-health gate —
+  prevents burning the exec on an obviously-dead device when siblings clear
+  first; the AUTHORITATIVE device gate remains the driver's preflight trivial
+  kernel per the wedged-device discipline). Both conditions stamped every
+  poll; bound expiry records WHICH condition was unmet.
+- **imatrix sibling state (20:06Z stamp)**: CHURNING — orchestrator 117933
+  persistent; segment llama-imatrix 427771 (started 19:48Z, Rl, CPU 123%,
+  4 threads momentarily D in folio_wait = memory pressure); NO new checkpoint
+  since at_42 (18:25Z) — the w4-adopt record stamped imatrix STOPPED once
+  (18:54-19:05Z, "not by this lane", attribution open: memory pressure
+  plausible, resume lever --in-file at_42 recorded in the quality-axis
+  record). Their ETA is the pacing item; the wrapper waits on the persistent
+  orchestrator (segment restarts never false-clear).
+- **Lane state: READY + DEVICE-BLOCKED. Verdict PENDING.** Ready = D17
+  pre-registration + 4 addenda, clean-rebuild artifacts verified (addendum 3:
+  harness-identical 52d955d2 bench both arms; clean lib 6122ad92 @ b2f3b8b0d;
+  ldd-verified resolution; ctrl set 3d22ddd2 self-consistent), gate+flip
+  parser dry-run-verified against r4's real logs, wrapper+driver deployed.
+  Blocked = device wedge (recovery (A) pending user/parent) + imatrix churn.
+  Wrapper launched detached 20:1xZ (12h bound): fires the driver when
+  sibling-clear x3 AND renderD128 present; preflight re-verifies the device
+  (honest rc=4 if still wedged at fire time); campaign ~15 min once fired.
+- **Relaunch recipe after ANY VM restart/power cycle** (the wrapper dies with
+  the VM; artifacts persist on disk): (1) rebind check —
+  `ls /sys/bus/pci/drivers/xe/` shows 0000:01:00.0 + `ls /dev/dri/` shows
+  renderD128; (2) relaunch — `cd ~/arc-infer-fep2 && timeout 25 ssh
+  ubuntuai@gpu-host 'setsid nohup bash ./r5_launch_when_clear.sh
+  >logs/e2e-r5-wrapper-launch.log 2>&1 </dev/null & echo PID=$!'` + verify in
+  a separate ssh call; (3) the driver's preflight trivial-kernel is the
+  device gate before any arm fires.

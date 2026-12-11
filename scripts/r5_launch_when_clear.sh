@@ -41,13 +41,21 @@ sib() {
     | grep -v grep | grep -v "e2e_r5\|e2e-r5\|r5_launch\|r5_when\|r5-build\|r5_build\|r5-src" | head -1
 }
 end=$(( $(date +%s) + BOUND_MIN * 60 ))
-wlog "wrapper start: waiting for sibling clear — 3 consecutive clear polls (bound ${BOUND_MIN}min, poll ${POLL}s), then exec pre-registered r5 driver (OUT=$FEP2/e2e-r5)"
+# D17 addendum 4 (pre-data, 20:1xZ): GPU-HEALTH gate added to the clear
+# condition — /dev/dri/renderD128 must be PRESENT (the wedge left the device
+# unbound with NO render node; the authoritative device gate stays the driver's
+# preflight trivial kernel — this wrapper-level check only prevents burning the
+# exec on an obviously-dead device when siblings clear first). Both conditions
+# stamped every poll; bound expiry records WHICH condition was unmet.
+GPU_NODE="/dev/dri/renderD128"
+wlog "wrapper start: waiting for sibling clear x3 AND GPU node $GPU_NODE present (bound ${BOUND_MIN}min, poll ${POLL}s), then exec pre-registered r5 driver (OUT=$FEP2/e2e-r5)"
 clears=0
 while :; do
   s="$(sib)"
-  if [ -z "$s" ]; then
+  if [ -e "$GPU_NODE" ]; then g="ok"; else g="ABSENT"; fi
+  if [ -z "$s" ] && [ "$g" = "ok" ]; then
     clears=$((clears + 1))
-    wlog "sibling clear reading $clears/3 — need 3 consecutive (stability vs imatrix segment restarts)"
+    wlog "sibling clear + GPU node present — reading $clears/3 (need 3 consecutive; stability vs imatrix segment restarts)"
     if [ "$clears" -ge 3 ]; then
       # pre-exec check: the clean-rebuild treat artifacts must exist (D17 #4) —
       # a missing build here would mislabel as rc=4 DEVICE-SUSPECT in the driver
@@ -56,18 +64,18 @@ while :; do
         echo "wrapper_defer_build_missing" > "$FEP2/e2e-r5-wrapper-deferred.txt"
         exit 2
       fi
-      wlog "sibling CLEAR x3 + build artifacts present — execing r5 driver (driver runs its D17 rules unchanged: preflight + sibling-gated QUIET-only hunt + gates + flip-gate)"
+      wlog "sibling CLEAR x3 + GPU ok + build artifacts present — execing r5 driver (driver runs its D17 rules unchanged: preflight + sibling-gated QUIET-only hunt + gates + flip-gate)"
       exec bash "$DRIVER"
     fi
   else
-    if [ "$clears" -gt 0 ]; then wlog "sibling re-appeared — clear-count reset ($clears->0): $(echo "$s" | awk '{print $2, $11, $12}' | tr ' ' '_' | cut -c1-70)"; fi
+    if [ "$clears" -gt 0 ]; then wlog "condition lost (sibling=$([ -z "$s" ] && echo clear || echo active), gpu=$g) — clear-count reset ($clears->0)"; fi
     clears=0
-    wlog "sibling active: $(echo "$s" | awk '{print $2, $11, $12}' | tr ' ' '_' | cut -c1-70) — waiting"
+    wlog "waiting: sibling=$([ -z "$s" ] && echo CLEAR || echo "active($(echo "$s" | awk '{print $2, $11}' | tr ' ' '_' | cut -c1-50))") gpu_node=$g"
   fi
   now=$(date +%s)
   if [ "$now" -ge "$end" ]; then
-    wlog "WRAPPER BOUND EXPIRED (${BOUND_MIN}min): sibling still active — honest stamp, NO r5 data collected; reassess sibling/window (watchdog re-dispatches)"
-    echo "wrapper_bound_expired sibling_persistent" > "$FEP2/e2e-r5-wrapper-deferred.txt"
+    wlog "WRAPPER BOUND EXPIRED (${BOUND_MIN}min): unmet condition(s) at expiry — sibling=$([ -z "$s" ] && echo CLEAR || echo ACTIVE) gpu_node=$g — honest stamp, NO r5 data collected; reassess (watchdog re-dispatches)"
+    echo "wrapper_bound_expired sibling=$([ -z "$s" ] && echo clear || echo active) gpu_node=$g" > "$FEP2/e2e-r5-wrapper-deferred.txt"
     exit 2
   fi
   sleep "$POLL"
