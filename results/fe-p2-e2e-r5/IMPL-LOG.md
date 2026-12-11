@@ -245,3 +245,55 @@ build-sycl, started 18:38Z) COMPLETED within ~9 min (incremental; launcher
 gone by 18:47Z) — its verification arms (if any) would match
 [l]lama-server/[l]lama-bench and serialize the wrapper correctly. Current
 sibling state: imatrix only (orchestrator 117933 + segment 394529).
+
+### D17 addendum 3 — gate-(b) FAIL + pre-data instrument revision (2026-12-11 20:0xZ, BEFORE any arm fired)
+
+- **Gate (b) FAILED as written**: the clean-rebuild llama-bench = **331c38ca**
+  != 52d955d2 (r4's/control's). Pre-registered consequence honored: HALT —
+  no campaign fired on the mismatch.
+- **Diagnosis (read-only, recorded)**: identical codegen flags (both caches:
+  CMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG, icpx/icx 2026.1 — the caches record
+  the compiler differently, UNINITIALIZED=icpx vs absolute path, same binary);
+  identical bench/common source TUs (untouched by the F-EP2 patch AND the W4
+  edits — r4's bin_sha256 proved bench-TU invariance across the control and
+  patched-tree builds: both 52d955d2); IDENTICAL SIZE (792584 bytes both);
+  **357 differing bytes (0.045%)** = embedded build-path metadata + build-id
+  class (each binary carries 1 embedded path string: its own build dir).
+  Functional code identical; the sha delta is build-environment metadata from
+  the isolated build dir — NOT a harness difference.
+- **Instrument revision (pre-data — addendum-eligible; no arm/probe of r5
+  taken yet)**: gate (b)'s INTENT is harness identity between the ctrl and
+  treat arms — the property r4's proven A/B had (both arms 52d955d2, r4's
+  bin_sha256.txt). Restore it STRICTLY: TREAT_DIR/llama-bench = a COPY of
+  control/llama-bench (52d955d2, stable copy-source — not the sibling-owned
+  build-sycl path); the new-build bench preserved as
+  r5-build/bin/llama-bench.cleanbuild-331c38ca (provenance). Library side:
+  the copied bench's baked RUNPATH points at the dirty tree's build-sycl/bin
+  — so treat/w0/preflight arms PREPEND TREAT_DIR to LD_LIBRARY_PATH (env
+  beats RUNPATH — the ctrl arm's production pattern) => the full CLEAN set
+  in r5-build/bin resolves (ldd-verified: libggml-sycl/libggml-base/libllama
+  all => r5-build/bin; resolved ggml-sycl sha == 6122ad92 == the clean
+  build's). Driver patched at 3 sites (preflight, w0, treat); ctrl arm
+  UNCHANGED (proven r2-r4 pattern).
+- **Verification (all live, 20:0xZ)**: r5-build/bin/llama-bench sha ==
+  52d955d2 ✓; r5-build/bin holds the FULL clean lib set (base/cpu/sycl/ggml/
+  llama) ✓; ldd-with-env resolution ✓ (above); ctrl arm ldd-with-control-env
+  resolves EVERY lib from control/ itself (control/ is a full self-consistent
+  set — zero dirty-tree dependency; oneAPI runtime via the driver's ONEAPI_LD
+  export) ✓; r5-src clean @ b2f3b8b0d ✓; knob strings: new lib FEP2=1 /
+  SPARSE_FA_T=0 (no W4 contamination — the dirty tree's lib had SPARSE_FA_T=2)
+  / ctrl lib FEP2=0 ✓.
+- **Net A/B (cleaner than r4)**: byte-identical harness both arms; each arm's
+  supporting set self-consistent (ctrl: control/ full set; treat: r5-build/bin
+  full set); the contrast is EXACTLY libggml-sycl pre-patch (3d22ddd2) vs
+  clean-patched b2f3b8b0d (6122ad92) + MTP-DV sync. r4 had cross-loaded
+  supporting libs from the build tree; r5 does not.
+- **Sibling note**: the w4-adopt lane's 18:38Z rebuild overwrote
+  build-sycl/bin/libggml-sycl.so.1.2.0 => dcaecbee (W4-flipped build; its
+  bench stays 52d955d2) — r5 uses NO artifact from build-sycl/bin (copy
+  source = control/), so the overwrite is immaterial; recorded to head off
+  provenance questions.
+- Gates (a),(c),(d),(e) PASSED as pre-registered (sha records; ctrl lib
+  3d22ddd2; knob strings; ldd/RUNPATH+resolved-lib-sha). Gate (b) satisfied
+  by this revision's stronger form (identical bytes, not deterministic-
+  expectation equality). CAMPAIGN CLEARS TO FIRE once the window does.

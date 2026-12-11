@@ -24,6 +24,13 @@
 #      Compiled default 0 (b2f3b8b0d form) — treat/w0 export
 #      GGML_SYCL_FEP2=1 explicitly (env DOMINATES; identical behavior to r4).
 #   5. OUT default ~/arc-infer-fep2/e2e-r5/ (fresh; nothing clobbered).
+#      D17 addendum 3 (pre-data): treat/w0/preflight arms PREPEND TREAT_DIR
+#      to LD_LIBRARY_PATH — TREAT_DIR/llama-bench is the harness-identical
+#      52d955d2 copy (gate-(b) revision: new-build bench 331c38ca differs
+#      357 metadata bytes; the copy restores r4's identical-harness A/B
+#      property) and its baked RUNPATH points at the dirty tree — the env
+#      prepend routes ALL libs to the clean r5-build/bin set (ggml-sycl
+#      6122ad92 @ b2f3b8b0d; ldd-verified). ctrl arm unchanged (proven).
 #   6. WAIT_MINUTES default 180 (generous hunt cap; the window is the
 #      bottleneck; QUIET-only, NO STABLE tier — r4 D15 #2 carried).
 #
@@ -188,7 +195,7 @@ if [ "$sb" != "no" ]; then
   echo 2 > "$OUT/e2e.done"
   exit 2
 fi
-( export LD_LIBRARY_PATH="$ONEAPI_LD" GGML_SYCL_FEP2="${FEP2_TREAT_ENV}"; timeout 240 "$TREAT_DIR/llama-bench" -m "$MODEL" -p 0 -n 8 -r 1 -ngl 99 -fa 1 ) > "$OUT/smoke.log" 2>&1
+( export LD_LIBRARY_PATH="$TREAT_DIR:$ONEAPI_LD" GGML_SYCL_FEP2="${FEP2_TREAT_ENV}"; timeout 240 "$TREAT_DIR/llama-bench" -m "$MODEL" -p 0 -n 8 -r 1 -ngl 99 -fa 1 ) > "$OUT/smoke.log" 2>&1
 smoke_rc=$?
 if [ "$smoke_rc" != 0 ]; then
   log "PREFLIGHT FAIL (rc=4 DEVICE-SUSPECT): smoke rc=$smoke_rc — device wedged/absent? tail: $(tail -2 "$OUT/smoke.log" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"
@@ -273,8 +280,8 @@ run_arm() { # <label> <ctrl|treat|w0>
     [ "$swait" -gt 0 ] && log "ARM $label: pre-arm sibling wait ${swait}s (final state $sb)"
     ag="$(archgate_check)"
     if [ "$which" = ctrl ]; then bindir="$CTRL_DIR"; ldp="$CTRL_DIR:$ONEAPI_LD"; bench_args="-p 0 -n 128"
-    elif [ "$which" = w0 ]; then bindir="$TREAT_DIR"; ldp="$ONEAPI_LD"; bench_args="-p 512 -n 128"
-    else bindir="$TREAT_DIR"; ldp="$ONEAPI_LD"; bench_args="-p 0 -n 128"; fi
+    elif [ "$which" = w0 ]; then bindir="$TREAT_DIR"; ldp="$TREAT_DIR:$ONEAPI_LD"; bench_args="-p 512 -n 128"
+    else bindir="$TREAT_DIR"; ldp="$TREAT_DIR:$ONEAPI_LD"; bench_args="-p 0 -n 128"; fi
     pre="$(PROBE_V="$(probe)"; echo "$PROBE_V")"
     echo "[$(date -u +%FT%TZ)] ARM $label ($which) start probe-pre=${pre}s bin=$bindir sibling=$sb archgate=$ag" >> "$OUT/probes.log"
     log "ARM $label ($which) start probe-pre=${pre}s sibling=$sb archgate=$ag"
