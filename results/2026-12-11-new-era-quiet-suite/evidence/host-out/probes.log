@@ -1,0 +1,22 @@
+[2026-12-11T06:21:56Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:22:56Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:23:56Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:24:56Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:25:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:26:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:27:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:28:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:29:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:30:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:31:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:32:57Z] phase-M wait: sibling=yes(56732_bash_-c) archgate=no
+[2026-12-11T06:34:03Z] hunt-probe 5.28s class=QUIET sibling=no archgate=no (consec=1 dips=1/1)
+[2026-12-11T06:35:03Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=1)
+[2026-12-11T06:36:03Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=2)
+[2026-12-11T06:37:03Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=3)
+[2026-12-11T06:38:03Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=4)
+[2026-12-11T06:39:03Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=5)
+[2026-12-11T06:40:04Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=6)
+[2026-12-11T06:41:04Z] hunt-sibling active (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — wait-cycle (no probe; sib_waits=7)
+[2026-12-11T06:42:09Z] hunt-probe 5.34s class=QUIET sibling=no archgate=no (consec=1 dips=2/2)
+[2026-12-11T06:43:15Z] hunt-probe 5.48s class=QUIET sibling=no archgate=no (consec=2 dips=3/3)

@@ -1,0 +1,8 @@
+arm,avg_W_card,avg_W_pkg,backend,energy_J_card,energy_J_pkg,exit,fa,model,ngl,params,rt,size,tag,test,tok_per_J_pkg,tps,tps_dev,wall_s,window_s
+ctx2k,50.01,33.65,sycl,3565.1,2398.6,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,newera,pp2048,,739.38,1.0,71,71.3
+ctx2k,50.01,33.65,sycl,3565.1,2398.6,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,newera,tg512,1.322,44.48,0.07,71,71.3
+energy_tg_only,48.19,32.56,sycl,2956.7,1998.0,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,newera,tg512,1.352,44.02,0.56,62,61.4
+fa_on,34.56,22.52,sycl,1186.9,773.6,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,newera,pp512,,731.53,4.55,35,34.3
+fa_on,34.56,22.52,sycl,1186.9,773.6,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,SYCL,21.78 GiB,newera,tg128,1.997,44.97,0.17,35,34.3
+fa_on,38.92,26.4,vulkan,1315.0,892.1,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,newera,pp512,,627.31,3.47,35,33.8
+fa_on,38.92,26.4,vulkan,1315.0,892.1,0,1,qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw,99,56.38 B,Vulkan,21.78 GiB,newera,tg128,1.529,40.37,0.05,35,33.8

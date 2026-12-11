@@ -1,0 +1,37 @@
+new-era-quiet-suite start 2026-12-11T06:21:55Z
+mission: TRUE-QUIET acquisition + stamp the STOCK-stack QUIET-band table (two-tier re-baseline completion; results/2026-12-11-new-era-baseline README §5.4)
+era boundary: 2026-12-11 ~01:25:14Z host reboot + KVM affinity restructure (3/4 host cores exclusively this VM; 1 shared) — absolutes NOT comparable to old-era; 05:2xZ neighbor-VM suspension => idle floor BELOW the 6.2s QUIET bar (parent probes 5.37/5.39/5.80; F1-r2 arm probes 5.29-5.58)
+rules: D1 pre-registration (results/2026-12-11-new-era-quiet-suite/README.md §0) — QUIET=2-consec own probes <=6.2s + sibling-clear-at-both-points (interruption resets); POST class decides; no relaxed-tier fallback
+caps (D1.4): Phase M mesh-wait <=90min (no probe) | Phase H hunt <=90min (D14 dip-hunt) | else DEFER rc=2; no window-shopping (ONE campaign)
+mesh: sibling=[s]parse_fa_batch|[l]lama-server|[l]lama-bench|[f]ep2_e2e|[f]ep2_knob|[k]nob_ab (D1.2 addendum: driver-script-name match, not dir substring — avoids idle-r4-launcher false-positive) ; archgate gate-procs + ~/.archgate/run.* fresh<10min ; overlap RECORDED not auto-voiding
+knob (D1.6): GGML_SYCL_FEP2=0 (stock-class, exported inside launcher)
+BIN_SYCL=~/llama.cpp_mainline/build-sycl/bin  BIN_VK=~/llama.cpp_mainline/build-vulkan/bin  MODEL=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+arms (D1.5): w0_fa_on(sycl,fa_on,-p512-n128=W0 control) ctx2k(sycl) energy_tg(sycl,energy_tg_only) vk_fa_on(vulkan,fa_on=incumbent) ; REPS=3 ARM_TIMEOUT=600s
+provenance shas (D1.6): bench=52d955d2 lib=78dd0353 vulkan=361a6579
+sibling state at start: yes(56732_bash_-c) ; archgate: no
+ 06:21:55 up  4:57,  4 users,  load average: 1.98, 1.88, 1.52
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  372G  108G  78% /
+[2026-12-11T06:21:55Z] provenance preflight (D1.6): verifying binary shas vs recorded prefixes ...
+[2026-12-11T06:21:55Z]   ok sycl llama-bench sha=52d955d2 (matches 52d955d2…)
+[2026-12-11T06:21:56Z]   ok sycl libggml-sycl sha=78dd0353 (matches 78dd0353…)
+[2026-12-11T06:21:56Z]   ok vulkan llama-bench sha=361a6579 (matches 361a6579…)
+[2026-12-11T06:21:56Z] provenance ok — no rebuild needed (D1.6)
+[2026-12-11T06:21:56Z] Phase M: mesh-wait (bound 90min, poll 60s, NO probe) — waiting for sibling+archgate clear ...
+[2026-12-11T06:33:57Z] Phase M: mesh CLEAR at 2026-12-11T06:33:57Z (sibling=no archgate=no) — proceeding to hunt
+[2026-12-11T06:33:57Z] Phase H: hunt (bound 90min, poll 60s) — D14 sibling-gated dip-hunt for a TRUE-QUIET window ...
+[2026-12-11T06:35:03Z] sibling interruption (yes(59262_bash_~/arc-infer-fep2/fep2_e2e_r4.sh)) — consecutive count reset (1->0)
+[2026-12-11T06:43:15Z] TRUE-QUIET window ACQUIRED (2-consecutive <=6.2s overlap-free + sibling clear at both points + final re-check clear; dips=3/3 sib_waits=7) at 2026-12-11T06:43:15Z
+dip-hunt: probes=3 dips=3 sib_waits=7 acquired 2026-12-11T06:43:15Z
+[2026-12-11T06:43:15Z] smoke preflight: trivial REAL kernel (llama-bench -p 0 -n 8 -r 1, cap 240s) — wedged-device history ...
+[2026-12-11T06:43:39Z] smoke ok (rc=0)
+[2026-12-11T06:43:44Z] ARM w0_fa_on (sycl/fa_on) start: probe-pre=5.29s class=QUIET sibling=no archgate=no knob_FEP2=0
+[2026-12-11T06:44:25Z] ARM w0_fa_on done rc=0 probe-post=5.27s class-post=QUIET tg128=44.97 pp512=731.53 pp2048=NA tg512=NA sibling=no/no archgate=no/no
+[2026-12-11T06:44:25Z] W0 anchor 44.97 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-11T06:44:31Z] ARM ctx2k (sycl/ctx2k) start: probe-pre=5.59s class=QUIET sibling=no archgate=no knob_FEP2=0
+[2026-12-11T06:45:49Z] ARM ctx2k done rc=0 probe-post=5.47s class-post=QUIET tg128=NA pp512=NA pp2048=739.38 tg512=44.48 sibling=no/no archgate=no/no
+[2026-12-11T06:45:55Z] ARM energy_tg (sycl/energy_tg_only) start: probe-pre=5.63s class=QUIET sibling=no archgate=no knob_FEP2=0
+[2026-12-11T06:47:03Z] ARM energy_tg done rc=0 probe-post=5.71s class-post=QUIET tg128=NA pp512=NA pp2048=NA tg512=44.02 sibling=no/no archgate=no/no
+[2026-12-11T06:47:09Z] ARM vk_fa_on (vulkan/fa_on) start: probe-pre=6.46s class=MARGINAL sibling=no archgate=no knob_FEP2=0
+[2026-12-11T06:47:51Z] ARM vk_fa_on done rc=0 probe-post=5.53s class-post=QUIET tg128=40.37 pp512=627.31 pp2048=NA tg512=NA sibling=no/no archgate=no/no
+[2026-12-11T06:47:56Z] campaign done: 4 arms recorded, 4 QUIET-class (POST stamps); final probe 5.36s class=QUIET — raw logs in ~/arc-infer-baseline/new-era-quiet-20261211
+[2026-12-11T06:47:56Z] NOTE: band membership decided by per-arm POST class stamps (arm_index.csv); violators recorded not laundered; tok/J computed post-hoc from *.energy.csv (D1.8 convention)
