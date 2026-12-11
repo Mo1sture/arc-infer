@@ -1042,6 +1042,45 @@ in-repo.
   heartbeat re-armed. Host verified idle at resume (21:16Z: load 0.07, no
   llama/bench processes, df 109G free, no open PRs, 0 stranded branches —
   all local branches 0-unique vs master).
+- **2026-12-11 (00:3xZ) — SUBAGENT CAP raised 1 -> 2 (user directive);
+  MTP-posture memo dispatched as lane 2**: user raised the concurrency cap
+  from one to two children. Lane 2 = MTP serving-posture data memo
+  (confirmatory — posture user-ratified in the 16:1xZ interview): host-free
+  doc lane (RPi-local only; all source data are merged records:
+  campaign-allover legB1/B2, kernel-mtpdv −4.4% prior, SERVING.md §6.1),
+  branch docs/mtp-posture-memo, worktree ~/arc-infer-wt/mtp-memo,
+  owns ONLY results/mtp-posture-memo/** and does NOT append PLAN.md (parent
+  appends the decision entry at merge — avoids EOF collision with the F-EP2
+  lane's S2 entry). F-EP2-impl keeps sole host-GPU ownership (at dispatch of
+  this entry: S2 E2E r2 probe-gated wait after r1 VOIDED-honestly by its own
+  R5 drift gate — window degraded mid-campaign, drift 24.8% > 10%). Remaining
+  queue GPU lanes (W4/W5 sparse-FA impl) stay serialized behind F-EP2-impl
+  landing. Heartbeat sleepers stopped per user directive (~23:35Z) —
+  completion-message-driven only; watchdog cron remains armed as the
+  session-death backstop.
+- **2026-12-11 (00:5xZ) — MTP serving-posture memo LANDED (PR #70): posture
+  CONFIRMED from merged records; 3 discrepancies reported, D-1 substantive**:
+  lane 2 (dispatched 00:33Z, host-free doc lane under the cap-raise)
+  consolidated the confirmatory record results/mtp-posture-memo/README.md:
+  OFF-by-default confirmed on BOTH pillars — throughput (verdict-grade
+  negatives on two independent builds/windows: item-3-era −4.4%, all-on
+  legB1 −4.7% / legB2 −11.5%, direction-robust across all campaign runs
+  incl. deferred) and determinism (SERVING.md §6.1 contract: MTP-off the
+  only stable cell); opt-in latency mode supported within its stamped
+  envelope (47.1-47.3 t/s @ 0.775-0.788 acceptance, 12-09 quiet). Open
+  items O-1..O-4 recorded (protocol-specificity; B>1 non-determinism class
+  incl. one labeled in-flight F-EP2 pointer; latency-mode semantics/UX;
+  measurement gaps G-a..G-f). Discrepancies D-1..D-3 reported-not-picked:
+  **D-1 = tok/J ordering inversion between eras** (item-3's fused>stock-MTP
+  energy framing does not reproduce in the all-on record ~7.5h later;
+  whole-window-mean estimator + missing decode-phase bracketing = leading
+  confounders) — recorded gate: a bracketed re-measure must precede any
+  shipping MTP energy claim (joins the future measurement queue; not
+  blocking). D-2 = source-dir name drift (12-10 vs 12-09 quiet-campaign),
+  provenance-only. D-3 = QUANT-CO-DESIGN.md §6-7 carries pre-revision MTP
+  economics (flagged not edited — era-stamped docs). Queue state: memo
+  item DONE; next = F-EP2-impl landing (S2 E2E r2 probe-gated at writing),
+  then W4/W5 sparse-FA impl.
 - **2026-12-11 (01:1xZ) — F-EP2-impl lane COMPLETE: S0 R1 SHIP + S1
   bitwise-exact production patch + gate matrix green + S2 E2E NEGATIVE-CLOSE
   (honest record)**: the F-EP2-A codebook-dot lane (spec =
