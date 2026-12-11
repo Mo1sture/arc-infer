@@ -1,0 +1,14 @@
+[2026-12-11T09:10:37Z] W4 WI-1/WI-2 session start. BIN_W4=~/llama.cpp_mainline/build-sycl/bin BIN_OPT=~/llama.cpp_mainline/build-optime/bin cells=np2_8k np4_8k np2_32k
+[2026-12-11T09:11:38Z] phase 1: WI-2(a) firing census np2@8k (W4 build, DEBUG=1, -n 16)
+[2026-12-11T09:12:42Z] phase 1 DONE: ns_lines=150 total=190 ovf=0 -> ~/arc-infer-w4/w12-session/firing_census_np2_8k/firing_summary.txt
+[2026-12-11T09:12:42Z] phase 2: arm opt_np2_8k_w4 (W4+optime, SPARSE_FA=1 T=1, -n 20) — serialized-drain scale
+[2026-12-11T09:13:48Z] phase 2: opt_np2_8k_w4 DONE optime_lines=143302 probes=5.37/5.67
+[2026-12-11T09:13:49Z] phase 2: cross-check arm opt_np2_8k_dense_xcheck (W4+optime build, SPARSE_FA=0 — dense baseline equivalence)
+[2026-12-11T09:14:55Z] phase 2: opt_np2_8k_dense_xcheck DONE optime_lines=143302
+[2026-12-11T09:14:56Z] phase 2: arm opt_np4_8k_w4 (W4+optime, SPARSE_FA=1 T=1, -n 20) — serialized-drain scale
+[2026-12-11T09:16:28Z] phase 2: opt_np4_8k_w4 DONE optime_lines=249123 probes=5.29/5.30
+[2026-12-11T09:16:29Z] phase 2: cross-check arm opt_np4_8k_dense_xcheck (W4+optime build, SPARSE_FA=0 — dense baseline equivalence)
+[2026-12-11T09:18:00Z] phase 2: opt_np4_8k_dense_xcheck DONE optime_lines=249123
+[2026-12-11T09:18:01Z] phase 2: arm opt_np2_32k_w4 (W4+optime, SPARSE_FA=1 T=1, -n 20) — serialized-drain scale
+[2026-12-11T09:20:29Z] phase 2: opt_np2_32k_w4 DONE optime_lines=397149 probes=5.37/5.28
+[2026-12-11T09:20:30Z] WI-1/WI-2 session COMPLETE — verdicts computed off-tree (aggregate.txt per arm + opt_index.csv)

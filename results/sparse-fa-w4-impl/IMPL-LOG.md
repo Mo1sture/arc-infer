@@ -223,3 +223,40 @@ distinct from sibling lanes' D-logs (cited ones carry their record path).
   -> 6.26 (08:58) -> 7.06/7.42 (09:07) — DEGRADING (MARGINAL band). The
   hunter will acquire QUIET only if the window recovers; else STABLE
   report-only at deadline or DEFER rc=3 (all pre-registered, all valid).
+  UPDATE: the session arms then read 5.28-5.67s (QUIET) through 09:20 — the
+  09:07 dip was stochastic/transient; the window is HOLDING.
+
+## D5 — 2026-12-11T09:2xZ WI-2(a) PASS + WI-2(b) op-level positive at 32k (no F-EP2 inversion) + WI-1 ceiling landed; campaign launching
+
+- Session complete 09:10:37-09:20:30Z (all arms rc=0, QUIET probes, no
+  siblings). Full verdict tables in README §WI-1/WI-2(a)/(b); evidence
+  raw/w12-session/ (host full logs cited by path).
+- **WI-2(a) PASS — the structural win**: 150 [FA-SPARSE] ns=2 lines (~every
+  (1,ns)-composition concurrent step x 10 QSA layers) vs the 40-line
+  solo-tail-only OFF pattern (6.25% -> ~100% of the dominant class); per-stream
+  finite [2048,2050]/[2049,2049] IN BAND; n_kv_max=2051 (the source-verified
+  hint semantics confirmed in production); n_kv_g=2560; 0 overflow; ns=1
+  solo-tail format unchanged. The firing empirically verifies the K/V/mask
+  shape contract (the WI-0(c) cover's detection path, exercised cleanly).
+- **WI-2(b) op-level positive at 32k**: FA_KV ms/step np2@32k 12.558 -> 4.517
+  (**-64.0% — the gathered path WINS IN-GRAPH; the F-EP2 inversion did NOT
+  occur at the op level**); np4@8k 6.631 -> 6.698 (+0.6% NEUTRAL); np2@8k
+  3.545 -> 4.348 (+22.6% LOSS — the C0-pattern overhead-exposed-at-marginal-
+  saving cell the design predicted, R-W3). Binary equivalence verified
+  (W4-build dense xcheck vs WI-0 stock: +0.2%/+0.4% — the 32k win is ~160x
+  the equivalence band). FA ops/step stays 10 on the W4 arms (the gather runs
+  inside the FA op dispatch — the no-graph-change contract, production-
+  verified). Thin-sample caveat stamped (decode_conc n=16/7/4 at census
+  scale; the -64% is beyond plausible variance at n=4).
+- **WI-1 ceiling landed (ceiling framing only)**: np2@32k ~8.0 ms/step saving
+  (~8% of the serialized step budget); E2E translation explicitly NOT assumed
+  — WI-2(c) decides the product number.
+- **WI-2(c) campaign LAUNCHING** (~09:25Z, OUT=~/arc-infer-w4/w2-campaign,
+  frozen rules: probe-gated QUIET<=6.2 x2 @120s, 120-min box -> STABLE<=12s
+  report-only or DEFER rc=3; C3 C4 C1 C2 order; A-B-A OFF=SPARSE_FA0+T0 vs
+  ON=SPARSE_FA1+T1; W0-class tg-control anchor preflight; all-arms-QUIET
+  stricter rule + replacement-sample protocol; AGGREGATE abort floor 5 t/s;
+  C3 on_b2 determinism piggyback; n_predict=128 serving-lane-comparable).
+  The window read QUIET through the session — acquisition is plausible; if
+  the neighbor-VM suspension lifts mid-campaign, the per-arm stamps catch it
+  and the verdict demotes/DEFERs per the frozen rules.

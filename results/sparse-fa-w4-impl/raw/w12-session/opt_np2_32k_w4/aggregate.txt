@@ -1,0 +1,36 @@
+# w4_op_aggregate(v2) arm=opt_np2_32k_w4 n_slots=2 optime_lines=397148
+# anchors(output.weight)=39
+# intervals: total=38 decode_conc(T=2)=4 decode_solo(T=1)=16 prefill_other=18 noFA=0
+# QSA layer set: [3, 7, 11, 15, 19, 23, 27, 31, 35, 39]
+# [decode_conc] steady-state median of 4 intervals (T=2): total=97.328 ms/step => 48.664 ms/tok (serialized scale)
+#   OTHER   :   60.009 ms/step (61.66%)   30.005 ms/tok  calls~2108
+#   MOE     :   28.502 ms/step (29.29%)   14.251 ms/tok  calls~280
+#   FA_KV   :    4.517 ms/step ( 4.64%)    2.258 ms/tok  calls~10
+#   INDEXER :    4.300 ms/step ( 4.42%)    2.150 ms/tok  calls~70
+#   FA_KV share=4.64% (all-layer; the QSA subset is the exploitable class)
+# [decode_solo] steady-state median of 16 intervals (T=2): total=64.050 ms/step => 32.025 ms/tok (serialized scale)
+#   OTHER   :   47.352 ms/step (73.93%)   23.676 ms/tok  calls~1819
+#   MOE     :   11.070 ms/step (17.28%)    5.535 ms/tok  calls~240
+#   FA_KV   :    3.399 ms/step ( 5.31%)    1.700 ms/tok  calls~10
+#   INDEXER :    2.228 ms/step ( 3.48%)    1.114 ms/tok  calls~70
+#   FA_KV share=5.31% (all-layer; the QSA subset is the exploitable class)
+# QSA-FA split (decode_conc, adjacency heuristic): QSA FA 40/40 calls, 14.22/14.22 ms (100.0% of FA time)
+# TOP_K_MASK lines: 1680  (WI-0a: selection op dispatch census)
+#   distinct dnne shapes: [(256, 2, 1, 1), (512, 512, 1, 1), (1024, 512, 1, 1), (1536, 512, 1, 1), (1792, 512, 1, 1), (2048, 512, 1, 1), (2304, 512, 1, 1), (2560, 512, 1, 1)]...
+#   dnne shapes with ne[1]=T>1 (selection at T>1): [(256, 2, 1, 1), (512, 512, 1, 1), (1024, 512, 1, 1), (1536, 512, 1, 1), (1792, 512, 1, 1), (2048, 512, 1, 1), (2304, 512, 1, 1), (2560, 512, 1, 1)]
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=3762
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=35
+# FLASH_ATTN_EXT lines: 1680  (WI-0c: Q-shape census)
+#   Q s0ne=(256, 1, 16, 1) x160
+#   Q s0ne=(256, 1, 16, 2) x190
+#   Q s0ne=(256, 2, 16, 1) x20
+#   Q s0ne=(256, 3, 16, 1) x10
+#   Q s0ne=(256, 4, 16, 2) x10
+#   Q s0ne=(256, 71, 16, 2) x10
+#   Q s0ne=(256, 256, 16, 2) x40
+#   Q s0ne=(256, 370, 16, 1) x10
+#   Q s0ne=(256, 386, 16, 1) x10
+#   Q s0ne=(256, 504, 16, 1) x10
+# concurrent-decode Q shapes (total tokens==T=2): [(256, 1, 16, 2), (256, 2, 16, 1)]
+#   (1,ns) stream-split class (design §2.1 — W4 fires): [(256, 1, 16, 2)]
+#   (T,1) single-stream class (T-gate stays DENSE — scope note): [(256, 2, 16, 1)]

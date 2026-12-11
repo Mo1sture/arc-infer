@@ -122,6 +122,67 @@ GO (share >= 6.25% at the strongest feasible cell: np4@8k 6.50%, np2@32k
 implementation matches the (1,ns) dominant class — its stream-gate relaxation
 fires exactly on the production shape).
 
+## WI-1 / WI-2(a) / WI-2(b) verdicts — session 09:10-09:20Z (OUT host ~/arc-infer-w4/w12-session, repo raw/w12-session/)
+
+W4 build: build-sycl server sha ee3cc12620d96091, lib b8c25ded0222efca (tree
+b2f3b8b0d + optime no-op + W4 patches; both libs string-verified to carry
+GGML_SYCL_SPARSE_FA_T). W4+optime build: server f7eff6453b2556c2 (unchanged —
+only the lib relinked), lib 4b8d5af5393fb819. All arms rc=0, probes QUIET
+(5.28-5.67s), no siblings.
+
+### WI-2(a) firing census — PASS (the structural win, demonstrated)
+
+np2@8k server arm (SPARSE_FA=1 T=1 DEBUG=1, n_predict=16):
+- **[FA-SPARSE] ns=2 lines: 150** (~15 concurrent steps x 10 QSA layers — the
+  path fires on essentially EVERY (1,ns)-composition concurrent step) vs the
+  40-line solo-tail-only pattern of the OFF census (serving D4: firing
+  fraction 6.25% -> ~100% of the dominant composition class).
+- ns=1 solo-tail lines: 40 (the unchanged backward-compat path, format
+  identical — the W1 parsers keep working).
+- **Per-stream finite values IN BAND**: `finite=[2048,2050]` / `[2049,2049]`
+  per stream (the design's [~2048, 2051] expectation); **n_kv_max=2051** (the
+  source-verified n_sel hint semantics, confirmed in production); n_kv_g=2560;
+  **overflow events: 0** (the W3 clamp/guard contract holds per stream).
+- The firing also empirically verifies the K/V/mask shape contract: the gate
+  accepted the production (1,ns) shape and the per-stream counts are sane — a
+  shape mismatch would have shown as gate rejection (0 ns= lines) or anomalous
+  counts (the WI-0(c) cover's detection path, exercised cleanly).
+
+### WI-2(b) in-graph optime A/B + WI-1 ceiling — the gathered path WINS IN-GRAPH at 32k (no F-EP2 inversion at the op level); 8k is the loss/marginal cell as designed
+
+FA_KV-class ms/step (decode_conc steady-state medians; serialized-drain scale
+— the FA windows include the gather machinery on the W4 arms since the gather
+runs inside the FA op's dispatch — no new graph nodes: `calls~10` FA ops/step
+on the W4 arms, the no-graph-change contract verified in production):
+
+| cell | dense (WI-0 stock) | dense (W4 xcheck) | W4 gathered | W4 vs dense |
+|---|---|---|---|---|
+| np2@8k | 3.545 | 3.553 (+0.2% equiv) | 4.348 | **+22.6% (LOSS)** |
+| np4@8k | 6.631 | 6.656 (+0.4% equiv) | 6.698 | +0.6% (NEUTRAL) |
+| np2@32k | 12.558 | — (no 32k xcheck) | 4.517 | **-64.0% (WIN)** |
+
+- **Binary equivalence verified**: the W4 build's dense path (SPARSE_FA=0)
+  matches the WI-0 stock baselines to +0.2%/+0.4% — the cross-binary 32k
+  comparison is valid (the −64% is ~160x the equivalence band).
+- **The F-EP2 inversion did NOT occur at 32k**: the gathered path's in-graph
+  FA time (gather machinery included) is 64% BELOW dense at np2@32k — the op
+  level converts. At np2@8k the gather overhead EXCEEDS the traffic saving
+  (+22.6%) — the C0 −6.2% pattern the design predicted for the marginal cell
+  (R-W3: "per-stream overhead eats the prize at 8k-class cells" — measured).
+- **WI-1 ceiling framing (NOT product numbers)**: the per-cell op-level
+  deltas are the ceiling — np2@32k ~8.0 ms/step saving on a ~97-103 ms
+  serialized step budget (~8%); the E2E translation (host-side effects,
+  sampling, the other 88-96% of the step budget) is the WI-2(c) campaign's
+  verdict-grade question, explicitly not assumed here.
+- Context-count caveat stamped: decode_conc interval samples are thin at the
+  W4 arms (16/7/4 — n_predict=20 census scale); the 32k win (−64%) is far
+  beyond any plausible variance at n=4; the 8k loss (+22.6%, n=16) and the
+  neutral (+0.6%, n=7) are consistent with the design's band analysis.
+
+**Gate status: WI-2(a) PASS + WI-2(b) op-level positive at 32k-class.** The
+product verdict (verdict-grade E2E) is WI-2(c) — the campaign launches next
+(probe-gated; the window read QUIET 5.28-5.37s through the session).
+
 ## The design of record (cited, never re-derived)
 
 `results/sparse-fa-w4-design/README.md` §1-§8. Strategy A (the primary route):

@@ -1,0 +1,33 @@
+{
+ "label": "opt_np2_32k_w4",
+ "n": 2,
+ "n_predict": 20,
+ "wall_s": 107.84,
+ "sum_walls_s": 213.76,
+ "concurrency_ratio": 1.982,
+ "agg_tps": 8.511,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796980713.755,
+   "t1": 1796980819.678,
+   "wall_s": 105.92,
+   "prompt_n": 32701,
+   "predicted_n": 20,
+   "predicted_per_second": 0.39971433468379974,
+   "tokens_sha": "4fbcf92260434ef0"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1796980713.755,
+   "t1": 1796980821.594,
+   "wall_s": 107.84,
+   "prompt_n": 32701,
+   "predicted_n": 20,
+   "predicted_per_second": 8.110805556670199,
+   "tokens_sha": "4fbcf92260434ef0"
+  }
+ ]
+}
