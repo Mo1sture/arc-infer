@@ -504,3 +504,58 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   r2's MARGINAL arms (00:43-00:47Z) = contention suspect for the user's
   r2 window judgment; three-way attribution (sibling/archgate/neighbor) is
   chartered to the baseline lane, which is running.
+
+### D13 — F1-RETRY pre-registration (user green-lit ~04:1xZ; BEFORE any data) — 2026-12-11
+
+- **Charter**: PLAN.md 03:5xZ entry + RESULTS.md §7 adoption-hold semantics —
+  the verdict-grade same-binary knob A/B that D12 chartered but the window
+  states blocked (F1-r3 UNRESOLVED rc=3: the window oscillated around the
+  6.2s bar). The adoption hold releases ONLY on a verdict-grade F1 positive
+  in a sustained quiet window (§7: parent/user decides the default flip —
+  this lane reports, does not decide). Charter evidence: the baseline lane
+  (PR #72, results/2026-12-11-new-era-baseline/) characterized the new-era
+  idle band as BOUNDED 5.53-7.46s with ZERO plateaus (honest idle floor
+  6.5-7.5s = host-neighbor/KVM residual tax +0.8-1.2s above the old 6.2s
+  bar); dips DO occur and DO sustain multi-arm runs (3 dips in 23 wait-
+  probes ≈ 46 min; F1-r3's own 4 QUIET arms at 5.62-5.71s). The bar STAYS
+  at 6.2s (cross-era comparability); acquisition is now DIP-HUNTING; the
+  clean pair +3.3% (n=1) finally gets its verdict-grade test.
+- **Instruments unaffected by the §7 adoption amendment** (default 1→0, host
+  tree fep2-codebook-dot amended 5b2666507 → b2f3b8b0d): explicit env states
+  dominate the default; both knob states bitwise-verified (S3 80/80); NO
+  rebuild — the existing build-sycl binaries remain valid (verified 03:12Z:
+  tree at b2f3b8b0d, branch fep2-codebook-dot, 0 llama/bench procs, probe
+  7.68s = idle-floor band).
+- **Rules (D12 carried + charter deltas)**:
+  * Campaign: `scripts/fep2_knob_ab.sh` D13 form — 3 interleaved pairs
+    (k1/k0 ×3), r=3, per-arm probe pre+post, OUT=`~/arc-infer-fep2/f1-retry/`
+    (NEW subdir; r3 evidence never clobbered — OUT-override convention).
+  * Acquisition (DIP-HUNTING): 2 consecutive probes ≤6.2s as always;
+    bounded wait horizon **90 min**. RATIONALE (pre-registered): baseline
+    observed 3 dips/46 min => dip recurrence ~1/15 min; a verdict-grade run
+    needs a dip sustaining ~8-10 min (6 arms × 60-75s + probes + up to 6
+    per-violator re-runs); 90 min = the top of the dispatch's defensible
+    60-90 band — maximizes the chance of catching a sustaining dip while
+    staying bounded. NO window-shopping beyond this one campaign; no dip
+    sustained within the horizon => honest DEFER rc=2.
+  * VERDICT-GRADE-F1 iff EVERY arm probe-post ≤6.2s (zero MARGINAL) AND the
+    knob1−knob0 delta direction is consistent across all 3 pairs; else
+    UNRESOLVED rc=3 (D12 semantics).
+  * DELTA from D12 (recorded): re-run budget = max 1 PER VIOLATOR (charter
+    wording; D12 was max-1 total) — each violating arm gets its own single
+    re-run (label -b2, pre-registered replacement, both samples on record,
+    violator list snapshotted before re-runs append — no chaining).
+  * NEW — **archgate co-tenant watch** (dispatch requirement; archgate
+    RE-EMERGED post-reboot — baseline forensics 02:50Z saw run.1005720 +
+    newer run.* dirs; detection template = the baseline's watcher log +
+    forensics file): before each arm + during waits, check (a) gate procs
+    (make/bash/curl .prot bracket patterns), (b) ~/.archgate/run.* dir mtimes
+    (fresh ≤10 min = active; older = residual). Stamp EVERY arm
+    `archgate_active=yes/no` + detection evidence. Overlap does NOT auto-void
+    an arm (the per-arm QUIET bar decides) — it must be VISIBLE (contamination
+    attribution stays possible).
+- **Verdict implications (report, don't decide)**: verdict-grade F1 POSITIVE
+  unlocks the adoption decision per §7 (parent/user flips the default);
+  NEGATIVE/UNRESOLVED/DEFER keeps the hold (recorded honestly either way).
+- Evidence conventions: D12 (host tree kept; committed evidence copy;
+  cleanup recipe recorded).
