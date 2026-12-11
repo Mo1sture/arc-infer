@@ -554,6 +554,22 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
     `archgate_active=yes/no` + detection evidence. Overlap does NOT auto-void
     an arm (the per-arm QUIET bar decides) — it must be VISIBLE (contamination
     attribution stays possible).
+    **(CORRECTED 2026-12-11 03:19Z — parent host check, read-only: the
+    "archgate RE-EMERGED post-reboot" premise was a BASELINE-WATCHER MISFLAG.
+    Evidence: run.1005720/'s contents (bash.prot, curl.prot, dump.rdb) are ALL
+    DATED DEC 8 07:28-29 — a 3-day-old directory, not a new run; the newest
+    actual run dir is run.3705891 @ 01:21Z tonight (pre-reboot); ZERO run dirs
+    post-reboot; zero gate processes; zero live ssh sessions. The chunker
+    workstream independently confirmed zero chunker-family activity (their
+    suspension holds). CONSEQUENCES: the watch is KEPT as cheap empirical
+    insurance — it is mtime-freshness-based, so it correctly stamps
+    archgate=no on the Dec-8 residual dirs (this lane's live watcher output:
+    archgate=no at 03:21-03:25Z — cited as the post-correction empirical
+    layer); a NEW run.<pid> dir with a tonight/post-reboot timestamp WOULD be
+    stamped as a genuine re-emergence (that would be real). The baseline
+    record's 00:44:40Z r2 co-tenancy finding STANDS (dir-mtime based,
+    independent of the misflag). Bounded amend-in-place per the W2/graph-claim
+    precedent — annotate, never rewrite.)**
 - **Verdict implications (report, don't decide)**: verdict-grade F1 POSITIVE
   unlocks the adoption decision per §7 (parent/user flips the default);
   NEGATIVE/UNRESOLVED/DEFER keeps the hold (recorded honestly either way).
