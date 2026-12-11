@@ -279,6 +279,13 @@ decides; both branches are pre-registered.
   ~00:25Z inside bound. **Position-parity observation**: all 5 this-run spin
   positions EVEN (+ historical w12; only w1 odd) — 6/7 even, upstream-note
   material, not actionable here (parity-skip would halve coverage).
+- **SPIN-SKIP #6 — corpus window 43 (17:35:03Z), leg 6 → leg 7**: evidence
+  `evidence/spin-skip-window43.md`. First-observation eligibility (9.0-min
+  detection latency, best of run) → D5e `crash-relaunch 1/2 from at_36
+  (C1=72704, k=8) → LEG 7 --chunk 44` (verified 39-chunk geometry). Projection
+  152,576 = **89.76%**; mid-run bank 72,704 tokens (42.8%) at 17:35Z. Tally
+  6/21 = 29%; ETA ~00:25Z (2.3h margin). **Parity observation RETIRED** (w43
+  odd — small-sample artifact; no action was ever taken on it).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
