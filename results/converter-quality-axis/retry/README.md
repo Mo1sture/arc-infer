@@ -401,3 +401,21 @@ decides; both branches are pre-registered.
   Dl state = model load; rc=127 count in the new log: 0; df=48G.
 - Projection unchanged: completion ~00:30-01:30Z inside the 02:44Z bound;
   bound-stop remains the honest backstop at whatever coverage is reached.
+
+### Progress stamp — 2026-12-11 23:56Z (post-restart accumulation)
+
+- Bank: at_59, C1 = 119,808 = **70.5%** of 169,984 (started this leg
+  sequence at at_42/50.0%).
+- Windows processed since the 19:48Z build-cpu resume + 20:17Z build-sycl
+  restart: w53,55,56,58,60,61,62,63,64,65,66,68,69,70,71,72,73 = 17.
+- Spin-skips since restart: w54, w57, w59, w67 = 4 (evidence files each;
+  rate 4/21 = 19% — in line with the 29% historical rate).
+- Leg-37/38/39 sequence healthy: workers active 10-14% per 20s sample,
+  main 24-31% (spin signature = main ≥78% pinned + workers frozen + no
+  progress ≥8 min — detected and killed per D5e-amendment-v2 each time).
+- Host notes: 9 GB RAM box — slow windows (10-15 min) track page-cache
+  state (main-thread D-state during compute = I/O wait); load ~2.4 on
+  3 vCPUs is this lane (board otherwise clear post-restart).
+- Projection: remaining w74..w82 = 9 windows; at the observed rate ≈
+  7-8 processed → final ≈ 77-79% coverage by ~02:00Z, inside the
+  unamended 02:44Z bound; bound-stop at ≥50% remains verdict-eligible.
