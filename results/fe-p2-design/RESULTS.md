@@ -325,8 +325,11 @@ co-tenant watch per the D13 rules).
 **RESULT: DEFERRED (rc=2) — honest pre-registered close. The adoption hold
 STANDS (§7 semantics: DEFER keeps the hold).** The 90-min horizon was
 consumed in full: **81 wait-probes, 0 dips** — no reading ≤6.2s (floor
-7.06-8.53s = the bounded new-era idle band the baseline lane characterized;
-the host was in a no-dip state throughout the hunt; contrast: the baseline
+6.95-8.58s across 63 archgate-absent probes, above the baseline lane's
+5.53-7.46s idle band — the retry window ran busier; co-tenant-present
+probes 7.22-10.77s incl. one DEGRADED at 03:48:48Z; parent
+merge-verification recompute corrected the initial 7.06-8.53s prose; the
+host was in a no-dip state throughout the hunt; contrast: the baseline
 lane saw 3 dips in 23 wait-probes — dips are stochastic). NO arms ran
 (acquisition never fired; arm_index.csv header-only by design). DEFER
 stamped 04:48:27Z per D13. Deadline met exactly as pre-registered — no

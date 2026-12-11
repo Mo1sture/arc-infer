@@ -578,9 +578,15 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
 - **F1-RETRY RESULT (2026-12-11 03:16-04:48Z): DEFERRED rc=2 — honest
   pre-registered close; the adoption hold STANDS (§7)**. The 90-min
   dip-hunting horizon was consumed in full: **81 wait-probes, 0 dips** (no
-  reading ≤6.2s — floor 7.06-8.53s, the bounded new-era idle band the
-  baseline lane characterized; the host was in a no-dip state throughout the
-  hunt). DEFER stamped 04:48:27Z per D13: "no sustaining dip within the
+  reading ≤6.2s — floor 6.95-8.58s across the 63 archgate-absent
+  wait-probes, above the baseline lane's 5.53-7.46s idle band (the retry
+  window ran busier — co-tenant activity was observed in-window); co-tenant-
+  present probes (n=18) spanned 7.22-10.77s incl. one DEGRADED at
+  03:48:48Z inside run.3801355's window. Parent merge-verification 05:0xZ:
+  prose range corrected from the initial 7.06-8.53s claim to the exact
+  committed-raw values; operative facts (81 probes, 0 dips, deadline
+  arithmetic, stamps) verified exact. The host was in a no-dip state
+  throughout the hunt). DEFER stamped 04:48:27Z per D13: "no sustaining dip within the
   90min horizon; probes=81 dips=0". NO arms ran (acquisition never fired —
   arm_index.csv is header-only, by design). Contrast: the baseline lane saw
   3 dips in 23 wait-probes (its window) — dips are stochastic; this hunt
@@ -597,7 +603,9 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   yes(fresh_run_dirs) -> no -> yes -> no); per the D13 rule the stamps are
   VISIBLE insurance — the per-arm QUIET bar decides (no arms ran, so no arm
   was affected). The gate jobs did not move the sha-probe floor materially
-  (probes stayed 7.0-8.5s throughout).
+  (absent-co-tenant probes 6.95-8.58s; co-tenant-present probes elevated to
+  7.22-10.77s incl. one DEGRADED — visible and stamped, no dip prospects
+  created or destroyed in either regime; parent merge-verification recompute).
 - **Verdict implications (report, don't decide — §7)**: DEFER keeps the
   adoption hold (default stays OFF, host tree b2f3b8b0d). The hold releases
   only on a verdict-grade F1/E2E positive in a sustained quiet window —

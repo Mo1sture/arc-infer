@@ -1253,9 +1253,11 @@ in-repo.
   (NEW: gate-proc + ~/.archgate/run.* fresh-mtime checks, stamp every arm
   archgate_active=yes/no + evidence — visible insurance, not auto-voiding).
   **RESULT: DEFERRED rc=2 — the 90-min horizon was consumed in full: 81
-  wait-probes, 0 dips** (floor 7.06-8.53s = the bounded new-era idle band
-  the baseline lane characterized; the host was in a no-dip state throughout;
-  contrast the baseline's 3 dips/23 probes — dips are stochastic). NO arms
+  wait-probes, 0 dips** (floor 6.95-8.58s across 63 archgate-absent probes,
+  above the baseline's 5.53-7.46s band — the retry window ran busier;
+  co-tenant-present 7.22-10.77s incl. one DEGRADED 03:48:48Z; parent
+  merge-verification corrected the initial 7.06-8.53s prose; no-dip state
+  throughout; contrast the baseline's 3 dips/23 probes — dips are stochastic). NO arms
   ran (acquisition never fired; arm_index.csv header-only by design).
   Deadline met exactly as pre-registered — no window-shopping (one campaign,
   bounded horizon, honest DEFER; the D12 rc=2 semantics carried). **adoption
