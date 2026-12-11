@@ -295,3 +295,33 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   pass when the check path is stable.
 - Chain run-2 relaunched (fresh log; run-1 archived `verify-chain-run1.log`):
   S1-S4 re-run + S5 TBO post + S6 PPL pending.
+
+### S1 chain run-2 COMPLETE + S2 E2E r1 VOID (D10) — 2026-12-11 00:1xZ
+
+- **Chain run-2 COMPLETE (CHAIN DONE 23:52:01Z)**: S1/S2 harness VERDICT PASS
+  (both knobs), S3 bitwise 3-way PASS 80/80, S4a-0 selection 402 lines,
+  S4a G1 BLOCKED-DEVICE-LOST (warn+continue as designed), S4b PASS within
+  band, S5 TBO FAIL-line parity PASS (OK 3670=3670), S6 PPL PASS (rel 0.0003
+  vs tol 0.02). Evidence: `evidence/s1-gates/` (chain logs run1+run2, compare
+  logs, faillines, census summary, harness logs, device-lost excerpts).
+- **§5.3.5 census PASS**: `GGML_SCHED_DEBUG=2 --verbose` (the --verbose
+  requirement recorded: GGML_LOG_DEBUG gate, common.cpp:2332 — without it the
+  sched dump prints 0 lines): 1200 MUL_MAT_ID lines, ffn_moe_gate/up/down
+  (66M IQ2_XXS / 74M IQ2_XS expert tensors) -> **SYCL0**, BOTH knob states,
+  build 5b2666507. The dispatch-eligibility lesson gate: path TAKEN + rate
+  MEASURED (the E2E carries the rate).
+- **D10 (S2 E2E r1 VOID — gate fired correctly)**: campaign r1
+  (`evidence/e2e-r1-void/`, host `~/arc-infer-fep2/e2e-r1-void/`) acquired a
+  QUIET window (probes 6.15/5.62s consecutive) but the window DEGRADED
+  mid-campaign (per-arm probe-post: 5.70 -> 7.79 -> 6.28 -> 6.85 -> **10.41
+  (DEGRADED)** -> 6.16). ctrl-3 ran under contention (tg 30.67 vs 39.6/39.8
+  for the other controls) => control drift **24.8% > 10% => NOT-VERDICT-GRADE**
+  (pre-registered R5 fired as designed — no post-hoc arm surgery; the
+  per-arm class-post stamps + probes carry the honest record). W0 anchor
+  37.28 t/s (above the 34.9 floor, below the 42-44 healthy class — this
+  machine-state's absolute rate ran low; same-window RATIOS remain the
+  claim, per the measurement discipline). Directional-only (NOT verdict):
+  treat_mean 38.01 vs ctrl_mean 36.67 = +3.6% (noise-dominated; treat arms
+  33.84/40.88/39.31). tok/J recorded per the energy convention (1.688-2.215
+  tok/J across arms; W_pkg 17.9-21.1 W). r2 relaunched fresh (OUT
+  `~/arc-infer-fep2/e2e`, probe-gated wait phase; rc=2 DEFERRED valid).

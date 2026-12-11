@@ -178,9 +178,22 @@ real-format synthetic logs before launch).
      tg128, gate verdict, tok/J, evidence tree) or the DEFERRED stamp + retry
      note. Filled by the lane before the PR opens. -->
 
-PENDING — campaign in the probe-gated wait phase at the time of writing
-(box contended: wait-probes 6.5-11.1s; deadline fallback = STABLE band ≤12.0s
-honestly stamped, or rc=2 DEFERRED).
+**r1 (2026-12-11 00:0xZ): VOID — gate fired as designed (D10).** QUIET window
+acquired (probes 6.15/5.62s consecutive) but the window degraded mid-campaign
+(per-arm probe-post 5.70 -> 7.79 -> 6.28 -> 6.85 -> **10.41 DEGRADED** ->
+6.16); ctrl-3 ran under contention (tg 30.67 vs 39.60/39.75 other controls)
+=> control drift **24.8% > 10% => NOT-VERDICT-GRADE**. No post-hoc arm
+surgery (pre-registered R5); per-arm class stamps carry the honest record.
+W0 anchor 37.28 t/s (above the 34.9 floor, below the 42-44 healthy class —
+this machine-state's absolute rate ran low; same-window RATIOS remain the
+claim). Directional-only (NOT verdict): treat_mean 38.01 vs ctrl_mean 36.67
+= +3.6% (noise-dominated). tok/J 1.688-2.215 (W_pkg 17.9-21.1 W). Evidence:
+`evidence/e2e-r1-void/` (progress/probes/arm_index/stack; host raw tree
+`~/arc-infer-fep2/e2e-r1-void/`).
+
+**r2: PENDING** — relaunched fresh (probe-gated wait phase, honest window
+stamp; rc=2 DEFERRED is a valid recorded outcome — retry on a later quiet
+window per the design §8).
 
 ## 6. Follow-ups (recorded, not chased — deferrals by policy)
 

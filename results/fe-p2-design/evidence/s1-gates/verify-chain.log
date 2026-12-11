@@ -1,0 +1,59 @@
+chain start 2026-12-10T23:34:59Z; waiting for build-fep2.done (10s poll, 6h cap)
+build RC=0 detected at 2026-12-10T23:34:59Z; pin=b12992-11-g5b2666507 head=5b2666507
+=== S1 post-dump knob=1 start 2026-12-10T23:35:01Z
+S1 rc=0 at 2026-12-10T23:36:00Z  VERDICT: == VERDICT: PASS ==
+=== S2 post-dump knob=0 start 2026-12-10T23:36:00Z
+S2 rc=0 at 2026-12-10T23:37:02Z  VERDICT: == VERDICT: PASS ==
+=== S3 bitwise 3-way compare start 2026-12-10T23:37:02Z
+S3 rc=0 at 2026-12-10T23:37:02Z
+files=80 sets={ pre:80, post_fep2on:80, post_fep2off:80 }
+== bitwise 3-way gate (pre == post_fep2on == post_fep2off): PASS
+   (the F-EP2 codebook dot is value-preserving by §5.2 => identical; knob-0
+    is the untouched legacy path => identical; a non-bitwise result = epilogue
+    drift = FAIL, not a tolerance question — R6)
+=== S4 MTP-DV sync gate start 2026-12-10T23:37:02Z
+S4a-0 selection proof: rc=0 proof-lines=402 at 2026-12-10T23:38:19Z
+./fep2_verify_chain.sh: line 118: 899967 Aborted                    (core dumped) timeout 600 "$MTPDV" > "$LOGD/post-mtpdv-g1-run$i.log" 2>&1
+S4a G1 attempt1 rc=134 at 2026-12-10T23:38:29Z
+./fep2_verify_chain.sh: line 118: 900005 Aborted                    (core dumped) timeout 600 "$MTPDV" > "$LOGD/post-mtpdv-g1-run$i.log" 2>&1
+S4a G1 attempt2 rc=134 at 2026-12-10T23:38:39Z
+S4a G1 gate state: BLOCKED-DEVICE-LOST
+S4a NOTE: G1 semantic gate BLOCKED by the item-3-documented environmental
+    device-lost class (4/4 identical failures on post-patch AND pre-patch
+    ctrl libs — patch-independent; dmesg xe timed-out job + coredump).
+    Sync claim carries on: selection proof (fused dispatches B>1, 402
+    lines) + S3 transitivity (shared helper == B=1 dot, bitwise-verified ==
+    pre-patch) + 4b noise-floor band. Retry G1 on a later pass.
+S4b dv1 post-dump rc=0 at 2026-12-10T23:39:57Z
+S4b dv0 post-dump rc=0 at 2026-12-10T23:41:24Z
+S4 rc=0 at 2026-12-10T23:41:26Z
+  MISMATCH fused_down_iq2xs_B3_inst04.bin
+  MISMATCH fused_down_iq2xs_B3_inst05.bin
+  MISMATCH fused_down_iq2xs_B3_inst06.bin
+  MISMATCH fused_down_iq2xs_B3_inst07.bin
+== MTP-DV sync dump comparison: PASS (within intrinsic noise band)
+   semantic gate = 4a G1 in-process (fused == B1-MMVQ same run); this comparison
+   is noise-floor-calibrated because the B>1 fused path is intrinsically
+   run-to-run non-deterministic (fp accumulation order — IMPL-LOG D9)
+=== S5 TBO post-filtered start 2026-12-10T23:41:26Z
+S5 rc=0 at 2026-12-10T23:51:18Z (exit code; FAIL-line diff vs pre below)
+S5 FAIL-line parity: PASS (identical FAIL classes pre vs post)
+S5 OK counts: pre=3670 post=3670
+=== S6 PPL start 2026-12-10T23:51:18Z
+S6 ppl rc=0 at 2026-12-10T23:52:00Z
+S6 compare rc=0 at 2026-12-10T23:52:01Z
+# engine_slice_compare — PASS
+
+- schema: 1.0
+- host: ubuntuai  date_utc: 2026-12-10T23:52:00Z
+- kernel: 7.0.0-48-generic
+- llama.cpp: b12992-11-g5b2666507
+- compute-runtime: 26.40.40196.15-1~26.04~ppa1
+
+PPL vs reference: a=~/arc-infer-fep2/ppl/ppl.json (1.1033) b=~/arc-infer-engine-slice/records/ppl_sycl.json (1.1030) rel=0.0003 tol=0.02 -> PASS
+
+| check | status | detail |
+|---|---|---|
+| ppl_delta | PASS | PPL a=1.1033 b=1.1030 rel_delta=0.0003 tol=0.02 `{"ppl_a": 1.1033, "ppl_b": 1.103, "rel_delta": 0.00027, "tol": 0.02}` |
+| per_chunk_delta | PASS | 2 shared chunks, worst rel delta 0.0004 at chunk 1 (tol 0.02) `{"worst_rel_delta": 0.00036, "worst_chunk": 1}` |
+CHAIN DONE 2026-12-10T23:52:01Z

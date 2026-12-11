@@ -1,0 +1,5 @@
+files=80 sets={ pre:80, post_fep2on:80, post_fep2off:80 }
+== bitwise 3-way gate (pre == post_fep2on == post_fep2off): PASS
+   (the F-EP2 codebook dot is value-preserving by §5.2 => identical; knob-0
+    is the untouched legacy path => identical; a non-bitwise result = epilogue
+    drift = FAIL, not a tolerance question — R6)
