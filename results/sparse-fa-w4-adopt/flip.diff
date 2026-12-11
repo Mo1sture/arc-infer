@@ -1,0 +1,32 @@
+--- a/ggml-sycl.cpp
++++ b/ggml-sycl.cpp
+@@ -162,7 +162,7 @@
+ int g_ggml_sycl_get_mem_api = MEMORY_API_TYPE_LEVEL_ZERO;
+ int g_ggml_sycl_enable_sparse_fa = 0;
+ int g_ggml_sycl_debug_sparse_fa = 0;
+-int g_ggml_sycl_sparse_fa_t = 0;  // W4: GGML_SYCL_SPARSE_FA_T multi-stream (ns>1) decode shape; default OFF (WI-4 adoption hold)
++int g_ggml_sycl_sparse_fa_t = 1;  // W4: GGML_SYCL_SPARSE_FA_T multi-stream (ns>1) decode shape; default ON (W4 adoption 2026-12-11, PLAN.md user decision; #82 verdict-grade positive)
+ int g_ggml_sycl_sparse_fa_margin = 256;
+ int g_ggml_sycl_topk_mask = 1;  // GGML_SYCL_TOP_K_MASK=0 forces the fallback mask chain (A/B knob; GGML_ROUTER_FUSED pattern)
+ int g_ggml_sycl_graph_eviction_timeout = 10;
+@@ -501,7 +501,7 @@
+ 
+         g_ggml_sycl_enable_sparse_fa = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA", 0);
+         g_ggml_sycl_debug_sparse_fa = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_DEBUG", 0);
+-        g_ggml_sycl_sparse_fa_t = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_T", 0);
++        g_ggml_sycl_sparse_fa_t = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_T", 1);
+         g_ggml_sycl_sparse_fa_margin = ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_MARGIN", 256);
+         g_ggml_sycl_topk_mask = ggml_sycl_get_env("GGML_SYCL_TOP_K_MASK", 1);
+ 
+
+--- a/fattn-sparse.cpp
++++ b/fattn-sparse.cpp
+@@ -12,7 +12,7 @@
+ extern int g_ggml_sycl_enable_sparse_fa;
+ extern int g_ggml_sycl_debug_sparse_fa;
+ extern int g_ggml_sycl_sparse_fa_margin;
+-extern int g_ggml_sycl_sparse_fa_t;   // W4: multi-stream (ns>1) decode shape; default OFF (WI-4 adoption hold)
++extern int g_ggml_sycl_sparse_fa_t;   // W4: multi-stream (ns>1) decode shape; default ON (W4 adoption 2026-12-11)
+ 
+ static int sparse_fa_enabled(void) {
+     return g_ggml_sycl_enable_sparse_fa;

@@ -1645,3 +1645,45 @@ in-repo.
   loop (verify→merge→dispatch) keeps moving if this session goes idle/dies —
   the parent stays the active manager while alive; the watchdog is the SPOF net.
   Unaffected: the imatrix quality-axis lane continues (closes its own verdict).
+- **2026-12-11 (19:2xZ) — W4 ADOPTION lane checkpoint: flip+build LANDED;
+  verification BLOCKED on a host GPU wedge (device recovery needed); PR open,
+  NOT merged** (results/sparse-fa-w4-adopt/). Executing interview decision
+  (1) of the 14:5xZ entry: GGML_SYCL_SPARSE_FA_T default flipped OFF->ON in
+  the host tree (ggml-sycl.cpp:165 static-init + :504 env-fallback — one
+  logical change, 3-line diff incl. the fattn-sparse.cpp:15 comment;
+  flip.diff in the record) + incremental rebuild RC=0 18:42:21Z
+  (libggml-sycl.so b8c25ded0222efca -> dcaecbeed63b0361; the flip is IN THE
+  LIB — the server exe sha is unchanged by design, the #82 lane tracked
+  server+lib shas separately for this reason; knob-string census run on the
+  LIB = the right file, an exe-only grep would be the recorded false-negative
+  class). **THE WEDGE**: the first GPU workload after ~8.5h guest-GPU idle,
+  under tri-contention (imatrix + fep2-r5 build + this build), hit a GT0
+  stall — dmesg 18:46:55Z "Unexpected engine class" WARN then 18:47:17Z
+  "Timedout job: seqno=188258 ... NOT STARTED / in no process [-1]" +
+  "*ERROR* CRITICAL: Xe has declared device 0000:01:00.0 as wedged" DURING
+  the verification campaign's P0 load_model (BEFORE any FA dispatch — the
+  flip is mechanistically innocent; the identical binary lineage ran clean
+  this morning 09:00-10:10Z; trigger-context correlation recorded, causation
+  not claimable from inside the guest; raw/wedge-dmesg.txt). **The recovery
+  deadlock**: the D-state server (402415, SIGKILL-pending, unkillable) holds
+  the device fd; the fep2-r5 lane's and this lane's unbind attempts are
+  mutually stuck behind it (hung-task: "sh:408287 blocked on a mutex likely
+  owned by tee:408113"); guest-side levers exhausted (SIGKILL useless on
+  D-state; FLR documented-insufficient for this class, 2026-12-08 precedent;
+  reboot -ff precedent-WEDGED in the faulted-kernel incident). **RECOMMENDED
+  recovery: host-side QEMU power cycle / VM restart** (the 2026-12-08
+  precedent's only successful recovery), then rebind-check
+  (`ls /sys/bus/pci/drivers/xe/` shows 0000:01:00.0) + trivial-kernel
+  preflight + ONE-COMMAND campaign re-run (the pre-registered verification
+  plan is UNCHANGED — 32k census / 2k inert / determinism identity / ns=1
+  compat; the script now carries a wedge guard: D-state+frozen-log fail-fast
+  rc=4 campaign abort instead of burning 9 arms' waits on a dead device).
+  **Sibling notes**: the imatrix lane STOPPED between 18:54-19:05Z (NOT
+  killed by this lane — its PIDs were never in the kill set; state.json
+  done:False, last checkpoint .at_42 18:25Z, child relaunched 18:57Z, NO
+  OOM lines in dmesg — attribution open, memory pressure plausible on the
+  9G host; resume lever --in-file recorded in the quality-axis record);
+  the fep2-r5 recovery chain is stuck (theirs to reap; build was CPU-only,
+  ccache-warm). The behavior win itself is already verdict-grade-measured
+  (#82: +13.44/+18.75% @32k) — this lane confirms the FLIPPED DEFAULT's
+  behavior, and that confirmation is the one open item.
