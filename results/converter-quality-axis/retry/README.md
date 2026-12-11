@@ -291,6 +291,12 @@ decides; both branches are pre-registered.
   `crash-relaunch 1/2 from at_41 (C1=82944, k=5) → LEG 8 --chunk 50` (verified
   33-chunk geometry). Bank 82,944 (48.8%); projection 150,528 = **88.55%**;
   tally 7/24 = 29%; ETA ~00:20Z.
+- **SPIN-SKIP #8 — corpus window 51 (18:37:18Z), leg 8 → leg 9**: addendum to
+  `evidence/spin-skip-window49.md`. Ineligible-observation + eligibility polls
+  (18:27/18:34) → kill → D5e `crash-relaunch 1/2 from at_42 (C1=84992, k=1) →
+  LEG 9 --chunk 52` (verified 31-chunk geometry). Bank **50.0%** (halfway);
+  projection 148,480 = **87.35%**; tally 8/27 = 30%; spacing tightened to ~2
+  windows — ETA ~00:20-01:10Z band, outer bound arbitrates honestly if worse.
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
