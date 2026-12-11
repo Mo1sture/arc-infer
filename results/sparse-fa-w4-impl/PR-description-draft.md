@@ -1,6 +1,6 @@
 # PR description draft — sparse-fa/w4-impl (open on lane landing; parent verifies+merges)
 
-**Title**: sparse-fa-w4-impl: W4-class T>1-capable (multi-stream) sparse-FA selection+gather IMPLEMENTATION — Strategy A landed, WI-0 GO, WI-2(a) structural win demonstrated, WI-2(b) op-level 32k win (no F-EP2 inversion), WI-2(c) E2E verdict-grade [PENDING/LANDED — final number], WI-3 [PENDING], WI-4 adoption hold (default OFF)
+**Title**: sparse-fa-w4-impl: W4-class T>1-capable (multi-stream) sparse-FA selection+gather IMPLEMENTATION — Strategy A landed, WI-0 GO, WI-2(a) structural win (firing 6.25% -> ~100% of (1,ns) concurrent steps), WI-2(b) op-level -64% at 32k (no F-EP2 inversion), WI-2(c) VERDICT-GRADE E2E POSITIVE (C3 +13.44% / C4 +18.75% at 32k; 8k neutral), WI-3 determinism [verdict on landing], WI-4 adoption hold (default OFF)
 
 ## What this is
 
@@ -42,9 +42,9 @@ each stage's verdict committed before the next.
 | WI-1 lab microbench | ceiling landed | in-graph optime A/B = the ceiling instrument (consolidated with WI-2b, recorded): np2@32k ~8 ms/step saving (~8% ceiling) |
 | WI-2(a) firing census | **PASS** | 150 ns=2 firing lines vs 40 solo-tail-only (6.25% -> ~100% of the dominant class); per-stream finite [2048,2050] in band; 0 overflow; ns=1 format unchanged |
 | WI-2(b) in-graph optime | **op-level positive at 32k** | FA 12.558->4.517 ms/step = **-64% at np2@32k (no F-EP2 inversion)**; np4@8k neutral; np2@8k +22.6% loss (the design's marginal-cell prediction); binary equivalence +0.2/+0.4% verified |
-| WI-2(c) E2E A/B verdict-grade | [PENDING — campaign running; fill on landing] | [cells/deltas/grades + the workstream rollup] |
-| WI-3 determinism | [PENDING] | on-vs-on identity + on-vs-off match rate + ns=1 regression |
-| WI-4 adoption hold | default OFF (in effect) | the knob ships OFF; flip only on a sustained verdict-grade WI-2(c) positive |
+| WI-2(c) E2E A/B verdict-grade | **VERDICT-GRADE POSITIVE** | C3 (np2@32k) **+13.44%** / C4 (np4@32k) **+18.75%**; C1/C2 (8k) NEUTRAL (-3.07/-0.74, inside the frozen 5% band); all 13 arms QUIET, control 44.63 HEALTHY, drift <=1.3%, tokens_sha identical across every arm; cross-lane attribution vs the serving lane's inert-path cells (+0.67/+0.77) |
+| WI-3 determinism | [PENDING — session running] | on-vs-on identity (campaign piggyback already holds: C3 on_b == on_b2 sha identical) + dedicated np2@8k sessions + on-vs-off match rate + ns=1 regression |
+| WI-4 adoption hold | default OFF (in effect) | the knob ships OFF; flip only on a sustained verdict-grade WI-2(c) positive + the user/parent adoption decision |
 
 ## Conversion-band statement (the honest product framing — F-EP2 lesson)
 
