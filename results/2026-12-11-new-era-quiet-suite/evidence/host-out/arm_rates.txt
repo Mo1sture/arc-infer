@@ -1,0 +1,4 @@
+w0_fa_on 44.97 731.53 NA NA
+ctx2k NA NA 739.38 44.48
+energy_tg NA NA NA 44.02
+vk_fa_on 40.37 627.31 NA NA
