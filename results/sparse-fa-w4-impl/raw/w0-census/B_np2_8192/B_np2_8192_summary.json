@@ -1,0 +1,33 @@
+{
+ "label": "B_np2_8192",
+ "n": 2,
+ "n_predict": 24,
+ "wall_s": 26.87,
+ "sum_walls_s": 52.85,
+ "concurrency_ratio": 1.967,
+ "agg_tps": 9.953,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796979030.886,
+   "t1": 1796979057.751,
+   "wall_s": 26.86,
+   "prompt_n": 8067,
+   "predicted_n": 24,
+   "predicted_per_second": 7.1517057129069,
+   "tokens_sha": "4cb4ed38c77fbd8c"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1796979030.887,
+   "t1": 1796979056.87,
+   "wall_s": 25.98,
+   "prompt_n": 8067,
+   "predicted_n": 24,
+   "predicted_per_second": 2.8016544378510826,
+   "tokens_sha": "4cb4ed38c77fbd8c"
+  }
+ ]
+}

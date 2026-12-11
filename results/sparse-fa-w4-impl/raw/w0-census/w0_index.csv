@@ -1,0 +1,7 @@
+label,phase,np,ctx_slot,n_predict,rc_load,rc_client,sched_node_lines,tok_mask_node_lines,fa_node_lines,dumps,fa_sparse_lines,n_ctx_slot,concurrency_ratio,probe_pre,probe_post,probes_class,sibling
+A_np1_8k,A,1,8192,16,0,0,0,0,0,0,150,8192,1.0,5.40,5.31,QUIET/QUIET,no
+A_np2_8k,A,2,8192,16,0,0,0,0,0,0,40,8192,1.968,5.37,5.38,QUIET/QUIET,no
+A_np4_8k,A,4,8192,16,0,0,0,0,0,0,40,8192,3.938,5.40,5.36,QUIET/QUIET,no
+B_np2_8192,B,2,8192,24,0,0,optime_lines=153018,n_ctx_slot=8192,ratio=1.967,probes=5.39/5.47,sib=no
+B_np4_8192,B,4,8192,24,0,0,optime_lines=258999,n_ctx_slot=8192,ratio=3.918,probes=5.37/5.36,sib=no
+B_np2_32768,B,2,32768,24,0,0,optime_lines=407025,n_ctx_slot=32768,ratio=1.982,probes=5.34/5.38,sib=no

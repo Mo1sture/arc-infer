@@ -1,0 +1,5 @@
+=== w4_w0_census stamp host=ubuntuai date=2026-12-11T08:45:50Z
+tree_head=b2f3b8b0da1f8fc454f5bc6e8776c447f14053f0 branch=fep2-codebook-dot
+tree_dirty= M ggml/src/ggml-sycl/ggml-sycl.cpp;?? out.txt;
+server_sha=f7eff6453b2556c2 model_sha=514843cfeff9b3d6
+kernel=7.0.0-48-generic note=census binaries=build-optime (stock+optime no-op patch); build-sycl binaries STALE vs b2f3b8b0d (not used)

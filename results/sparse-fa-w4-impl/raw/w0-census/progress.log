@@ -1,0 +1,17 @@
+[2026-12-11T08:45:50Z] WI-0 census start. BIN_DIR=~/llama.cpp_mainline/build-optime/bin model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf port=8201
+[2026-12-11T08:46:49Z] phase A: arm A_np1_8k (-np 1 -c 8192 SCHED_DEBUG=2 SPARSE_FA=1 DEBUG=1 -n 16)
+[2026-12-11T08:47:38Z] phase A: A_np1_8k DONE node_lines=0 tkm=0 fa=0 dumps=0 fa_sparse=150 n_ctx_slot=8192 ratio=1.0 probes=5.40/5.31
+[2026-12-11T08:47:38Z] phase A: arm A_np2_8k (-np 2 -c 16384 SCHED_DEBUG=2 SPARSE_FA=1 DEBUG=1 -n 16)
+[2026-12-11T08:48:38Z] phase A: A_np2_8k DONE node_lines=0 tkm=0 fa=0 dumps=0 fa_sparse=40 n_ctx_slot=8192 ratio=1.968 probes=5.37/5.38
+[2026-12-11T08:48:38Z] phase A: arm A_np4_8k (-np 4 -c 32768 SCHED_DEBUG=2 SPARSE_FA=1 DEBUG=1 -n 16)
+[2026-12-11T08:50:00Z] phase A: A_np4_8k DONE node_lines=0 tkm=0 fa=0 dumps=0 fa_sparse=40 n_ctx_slot=8192 ratio=3.938 probes=5.40/5.36
+[2026-12-11T08:50:00Z] phase B: arm B_np2_8192 (-np 2 -c 16384 OPTIME=1 SPARSE_FA=0 -n 24) — serialized-drain scale
+[2026-12-11T08:51:05Z] phase B: B_np2_8192 DONE optime_lines=153018 n_ctx_slot=8192 ratio=1.967 probes=5.39/5.47
+[2026-12-11T08:51:06Z] phase B: B_np2_8192 aggregated -> ~/arc-infer-w4/w0-census3/B_np2_8192/aggregate.txt
+[2026-12-11T08:51:06Z] phase B: arm B_np4_8192 (-np 4 -c 32768 OPTIME=1 SPARSE_FA=0 -n 24) — serialized-drain scale
+[2026-12-11T08:52:37Z] phase B: B_np4_8192 DONE optime_lines=258999 n_ctx_slot=8192 ratio=3.918 probes=5.37/5.36
+[2026-12-11T08:52:38Z] phase B: B_np4_8192 aggregated -> ~/arc-infer-w4/w0-census3/B_np4_8192/aggregate.txt
+[2026-12-11T08:52:38Z] phase B: arm B_np2_32768 (-np 2 -c 65536 OPTIME=1 SPARSE_FA=0 -n 24) — serialized-drain scale
+[2026-12-11T08:55:07Z] phase B: B_np2_32768 DONE optime_lines=407025 n_ctx_slot=32768 ratio=1.982 probes=5.34/5.38
+[2026-12-11T08:55:09Z] phase B: B_np2_32768 aggregated -> ~/arc-infer-w4/w0-census3/B_np2_32768/aggregate.txt
+[2026-12-11T08:55:09Z] phase B: arm B_np4_32768 (-np 4 -c 131072 OPTIME=1 SPARSE_FA=0 -n 24) — serialized-drain scale

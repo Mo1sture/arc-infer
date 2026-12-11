@@ -1,0 +1,12 @@
+# w4_op_aggregate arm=B_np4_8192 n_slots=4 optime_lines=209402
+# anchors(output.weight)=41
+# intervals: total=40 decode=0 prefill=0 noFA=40
+NO-DECODE-INTERVALS
+# QSA layer set (from indexer chain src0 names): []
+# WARN: no indexer-chain layers detected — QSA split unavailable (check src0 name schema in this run; first run = schema discovery)
+# TOP_K_MASK lines: 1080  (WI-0a: selection op dispatch census)
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=6014
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=31
+#   sample s0ne=(256, 1, 1, 1) dnne=(256, 2, 1, 1) us=29
+#   distinct dnne shapes: [(256, 2, 1, 1), (512, 512, 1, 1), (1024, 512, 1, 1), (1536, 512, 1, 1), (1792, 512, 1, 1), (2048, 512, 1, 1), (2304, 511, 1, 1), (2304, 512, 1, 1)]...
+# FLASH_ATTN_EXT lines: 0
