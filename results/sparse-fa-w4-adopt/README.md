@@ -54,6 +54,20 @@ llama-server llama-bench`, detached + timeout-wrapped, TMPDIR=~/build-tmp,
 setvars wrapped in set +u/-u. Pre-flip binary state: server ee3cc12620d96091
 (= the #82 W4 build, mtime 2026-12-11 09:04Z). Post-flip sha: TBD (grows).
 
+**Flip applied 2026-12-11T18:3xZ** (host tree, verified post-edit):
+ggml-sycl.cpp:165 `int g_ggml_sycl_sparse_fa_t = 1;` (was `= 0;`) +
+:504 `ggml_sycl_get_env("GGML_SYCL_SPARSE_FA_T", 1)` (was `0`) — both
+default-encoding sites flipped (one logical change); fattn-sparse.cpp:15
+extern comment updated (cosmetic). Exact 3-line diff: `flip.diff`. Pre-flip
+copies kept host-side (~/arc-infer-w4-adopt/pre-flip/) for diff provenance.
+
+**Build launched 2026-12-11T18:38:17Z** detached (setsid nohup, ssh
+timeout-25-wrapped; build PID 395915 -> cmake 396434, icpx-via-ccache
+396506): tree b2f3b8b0d + working patches, pre_server_sha=ee3cc12620d96091,
+df 50G free pre-build. Co-tenancy: imatrix CPU lane live (llama-imatrix
+PID 385632 -ngl 0, -t 3; load ~2.0/3 pinned cores) — build shares CPU,
+GPU untouched until the verification bursts; build time patient-stamped.
+
 ## Verification plan (PRE-REGISTERED — frozen before data)
 
 Instrument: build-sycl llama-server (flipped default) + the #82 lane's
