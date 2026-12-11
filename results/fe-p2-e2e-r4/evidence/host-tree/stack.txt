@@ -1,0 +1,10 @@
+host=ubuntuai date_utc=2026-12-11T06:34:23Z tree-pin=b12992-11-gb2f3b8b0d tree-head=b2f3b8b0d tree-branch=fep2-codebook-dot compute-runtime=1.34.0-1~26.04~ppa1
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf reps=3 mirrors=2 ctrl=~/arc-infer-fep2/control treat=~/llama.cpp_mainline/build-sycl/bin power=1 (/sys/class/drm/card1/device/hwmon/hwmon0)
+gates: controls>=15 t/s AND drift<=10% => VERDICT-GRADE; QUIET<=6.2s x2 (QUIET-ONLY acquisition, no STABLE tier per D15); all-arms-QUIET band R3_TIGHT=1
+r4 params: WAIT_MINUTES=90 POLL_S=60 ARM_TIMEOUT=300 SIB_ARM_WAIT=300 PREFLIGHT_SIB_WAIT=180
+knob policy: treat/w0 GGML_SYCL_FEP2=1 (explicit, dominates compiled default per RESULTS.md §7 — built lib = 5b2666507 form, compiled default 1); ctrl = pre-patch lib (no knob reader, env inert)
+era: NEW ERA (2026-12-11 ~01:25:14Z reboot + affinity restructure); floor amended 05:4xZ (neighbor-VM tax suspended; floor BELOW the 6.2s bar); same-window ratios are the claim
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/control/llama-bench
+78dd03530f546b4f0b75a77b94bf9562f5f4d7535a3c8f347f0651ca79ea8315  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1
+3d22ddd2fe95bc9288085d37dcd5eb4d10ec2e792b29889f06c30c0db50f7416  ~/arc-infer-fep2/control/libggml-sycl.so.1

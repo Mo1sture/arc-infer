@@ -1,0 +1,24 @@
+[2026-12-11T06:34:24Z] === fep2_e2e_r4 start (D15; stack: ~/arc-infer-fep2/e2e-r4/stack.txt)
+[2026-12-11T06:34:24Z] preflight: sibling-gated (bounded 180s), then trivial kernel (llama-bench -p 0 -n 8 -r 1, treat config + GGML_SYCL_FEP2=*** 240s cap; fail => rc=4 DEVICE-SUSPECT)
+[2026-12-11T06:34:49Z] preflight OK (rc=0) — trivial kernel ran on the treat config; device healthy; entering wait phase
+[2026-12-11T06:34:49Z] wait-phase: QUIET-only — 2 consecutive <= 6.2s + sibling clear at both points (poll 60s), hunt cap 90 min => deadline 2026-12-11T08:04:49Z, else DEFER rc=2 (no STABLE tier per D15)
+[2026-12-11T06:34:54Z] wait-probe 5.30s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-11T06:35:59Z] wait-probe 5.42s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-11T06:36:00Z] CLEAN OPPORTUNITY acquired (2-consecutive <=6.2s + sibling clear; dips=2/2 sib_waits=0) — launching r4 campaign (archgate=no)
+[2026-12-11T06:36:00Z] dip-hunt: probes=2 dips=2 sib_waits=0 acquired 2026-12-11T06:36:00Z
+[2026-12-11T06:36:05Z] ARM w0-ctrl (w0) start probe-pre=5.39s sibling=no archgate=no
+[2026-12-11T06:36:48Z] ARM w0-ctrl end rc=0 probe-post=5.37s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.12
+[2026-12-11T06:36:48Z] W0 anchor: 44.12 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-11T06:36:54Z] ARM ctrl-1 (ctrl) start probe-pre=5.45s sibling=no archgate=no
+[2026-12-11T06:37:38Z] ARM ctrl-1 end rc=0 probe-post=5.47s class-post=QUIET sibling=no/no archgate=no/no tg128 |         40.01
+[2026-12-11T06:37:43Z] ARM treat-1 (treat) start probe-pre=5.59s sibling=no archgate=no
+[2026-12-11T06:38:26Z] ARM treat-1 end rc=0 probe-post=5.39s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.59
+[2026-12-11T06:38:32Z] ARM ctrl-2 (ctrl) start probe-pre=5.59s sibling=no archgate=no
+[2026-12-11T06:39:13Z] ARM ctrl-2 end rc=0 probe-post=5.33s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.86
+[2026-12-11T06:39:18Z] ARM treat-2 (treat) start probe-pre=5.56s sibling=no archgate=no
+[2026-12-11T06:40:00Z] ARM treat-2 end rc=0 probe-post=5.34s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.00
+[2026-12-11T06:40:06Z] ARM ctrl-3 (ctrl) start probe-pre=5.97s sibling=no archgate=no
+[2026-12-11T06:40:47Z] ARM ctrl-3 end rc=0 probe-post=5.51s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.37
+[2026-12-11T06:40:53Z] ARM treat-3 (treat) start probe-pre=5.78s sibling=no archgate=no
+[2026-12-11T06:41:34Z] ARM treat-3 end rc=0 probe-post=5.56s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.65
+arm_band_check: OK (every final arm QUIET)

@@ -1,0 +1,28 @@
+[2026-12-11T06:08:20Z] wrapper start: waiting for sibling clear (bound 180min, poll 60s), then exec pre-registered r4 driver (OUT=~/arc-infer-fep2/e2e-r4)
+[2026-12-11T06:08:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:09:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:10:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:11:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:12:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:13:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:14:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:15:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:16:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:17:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:18:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:19:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:20:20Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:21:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:22:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:23:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:24:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:25:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:26:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:27:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:28:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:29:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:30:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:31:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:32:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:33:21Z] sibling active: 56732_bash_-c — waiting
+[2026-12-11T06:34:21Z] sibling CLEAR — execing r4 driver (driver runs its D15 rules unchanged: preflight + sibling-gated QUIET-only hunt + gates)

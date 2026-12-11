@@ -208,3 +208,88 @@ quality-axis precedent).
   verdict ~07:10-07:50Z — inside the secured window (~13:30-15:30Z). Wrapper
   live-state verified 06:08:48Z: monitor "sibling active: 56732 — waiting";
   driver OUT not yet created (correct).
+
+### D16 — R4 CAMPAIGN RESULT: VERDICT-GRADE, RATIO +4.0% (POSITIVE) — 2026-12-11 06:34-06:42Z
+
+**THE F-EP2 E2E PRODUCT NUMBER AT VERDICT-GRADE: +4.0% tg128 (treat/post-patch
+FASTER), on a genuine QUIET window, all-arms-QUIET (zero MARGINAL), zero
+sibling/archgate overlap, no re-runs needed. rc=0.** First verdict-grade E2E
+number of the F-EP2 campaign history (r1 VOID D10 / r2 −5.9% report-only D12 /
+r3 rc=3 D12 — both prior "verdict-grade" attempts failed window discipline).
+
+- **Launch**: wrapper waited out the W4/W5 sibling campaign (26 min: 26
+  "sibling active" wait lines 06:08:20-06:33:21Z in wrapper-logs/
+  e2e-r4-wrapper.log; their campaign completed 06:33:22Z probe-post-campaign
+  5.62s QUIET), then "sibling CLEAR — execing r4 driver" 06:34:21Z. Preflight
+  passed (smoke.log; trivial kernel rc=0 — the preflight's success criterion).
+- **Acquisition 06:36:00Z: CLEAN OPPORTUNITY** — wait-probe 5.42s class=QUIET,
+  dips=2/2 (BOTH wait-probes ≤6.2), sibling clear at both points + final
+  re-check, sib_waits=0, archgate=no. Fired at the FIRST clean pair (window
+  live; zero sibling waits in my wait phase — the serialization happened in
+  the wrapper, by design).
+- **Campaign 06:36:05-06:41:34Z (5.5 min), 7 arms all rc=0** (committed raw
+  evidence/host-tree/; tg values re-extracted from the arm LOGS at record time
+  — labels verified, not just arithmetic):
+
+  | arm | tg128 | probe pre/post | class-post | sibling | archgate |
+  |---|---|---|---|---|---|
+  | w0-ctrl | **44.12** | 5.39/5.37 | QUIET | no/no | no/no |
+  | ctrl-1 | 40.01 | 5.45/5.47 | QUIET | no/no | no/no |
+  | treat-1 | 43.59 | 5.59/5.39 | QUIET | no/no | no/no |
+  | ctrl-2 | 42.86 | 5.59/5.33 | QUIET | no/no | no/no |
+  | treat-2 | 44.00 | 5.56/5.34 | QUIET | no/no | no/no |
+  | ctrl-3 | 43.37 | 5.97/5.51 | QUIET | no/no | no/no |
+  | treat-3 | 43.65 | 5.78/5.56 | QUIET | no/no | no/no |
+
+  EVERY probe (pre AND post) ≤6.2s — the tightened D12 all-arms-QUIET
+  discipline satisfied on the first pass; the re-run budget went UNUSED
+  (band check OK, no -b2 rows). W0 anchor 44.12 = TOP of the healthy QUIET
+  class 42-44 — window quality confirmed by the anchor, not just the sha
+  probe (the r1 lesson's GPU-contention blind spot is covered).
+- **Gate arithmetic (independently recomputed from committed raw logs —
+  exact match)**: controls [40.01, 42.86, 43.37] mean_control=42.08,
+  drift=7.98% ≤10% ✓, min control 40.01 ≥15 ✓; treats [43.59, 44.00, 43.65]
+  treat_mean=43.75; **ratio=+3.96% → +4.0% => VERDICT-GRADE (positive)**.
+- **tok/J (energy2 pkg rail, whole-window-mean convention)**: ctrl
+  1.935/2.132/2.127, treat 2.137/2.163/2.086, w0 2.076 (W_pkg 20.1-21.3 W,
+  W_card 30.9-32.9 W) — treat mean 2.129 vs ctrl mean 2.065 = +3.1% energy
+  efficiency, consistent with +4.0% speed at comparable power (F-EP1
+  precedent: tok/J moved with t/s).
+- **Stamps**: window_class.txt=QUIET (acquisition; per-arm class-post stamps
+  are the campaign truth — consistent: all QUIET). sibling=no/no +
+  archgate=no/no on ALL 7 arms (the W4/W5 campaign ended BEFORE my
+  acquisition — zero overlap; the three-lane mesh serialized cleanly via the
+  wrapper). e2e.done=0.
+- **ctrl-1 note (NO surgery — the r1 lesson)**: ctrl-1 (40.01) sits 2.85-3.36
+  t/s below the other controls; its probes were QUIET (5.45/5.47), stamps
+  clean, wall 38s normal. It is within the pre-registered gate (drift 8.0%
+  ≤10%) — gates fire, no post-hoc arm surgery; the number stands as measured.
+  Treat arms are tightly clustered (43.59-44.00, 0.93% spread); the ctrl
+  spread (3.36 t/s) is what the drift gate measured and passed.
+- **Sign history closure**: r2 −5.9% (report-only, three MARGINAL arms) and
+  r3 +6.5% directional (rc=3, all-MARGINAL window) were opposite signs =
+  noise-domination confirmation (D12 close). r4 is the FIRST verdict-grade
+  measurement — positive, +4.0%, clean window, clean stamps.
+- **Sibling context (cite; their records own the details)**: F1-retry-r2
+  (same-binary knob A/B) landed VERDICT-GRADE rc=0 at 05:52:03Z, direction
+  knob0-faster (clean pairs −0.51/−0.45 t/s ≈ −1%; pair-3 outlier −7.33 with
+  k1-p3 MARGINAL probe-pre 6.98). The cross-binary E2E (+4.0%) vs same-binary
+  knob (~−1% clean pairs) sign tension is D11's attribution caveat live
+  (cross-binary carries rebuild effects within a few %); r4 is the product
+  number, F1 the attribution instrument — BOTH halves now on record.
+- **Verdict implications (REPORT, don't decide — §7)**: the adoption hold
+  releases "only on a verdict-grade F1/E2E positive in a sustained quiet
+  window". The E2E half is now a verdict-grade POSITIVE (+4.0%) in a
+  sustained QUIET window (acquisition + all 7 arms QUIET over 5.5 min, W0 top
+  class); the F1 half is verdict-grade NEGATIVE (knob0-faster). Mixed
+  evidence — the adoption decision is the parent/user's with both records in
+  hand. This lane reports; it does not decide.
+- **Host end-state**: driver + wrapper exited cleanly (verified 06:46-06:47Z:
+  no fep2_e2e_r4 / lane llama-bench procs; a transient -n 512 bench seen at
+  06:46Z was another lane's, gone by 06:47Z). df 108G free (unchanged).
+  Evidence: host tree ~/arc-infer-fep2/e2e-r4/ (22 files, kept) + committed
+  copy evidence/host-tree/ + evidence/wrapper-logs/ (wrapper monitor +
+  launch log — the gate/tok-J stdout lives in the launch log because the
+  wrapper exec'd the driver). Cleanup recipe: delete the host tree +
+  logs/e2e-r4-wrapper*.log after sha-recording (all small; the committed copy
+  IS the record — quality-axis precedent).

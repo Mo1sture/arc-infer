@@ -1,0 +1,4 @@
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/control/llama-bench
+78dd03530f546b4f0b75a77b94bf9562f5f4d7535a3c8f347f0651ca79ea8315  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1
+3d22ddd2fe95bc9288085d37dcd5eb4d10ec2e792b29889f06c30c0db50f7416  ~/arc-infer-fep2/control/libggml-sycl.so.1
