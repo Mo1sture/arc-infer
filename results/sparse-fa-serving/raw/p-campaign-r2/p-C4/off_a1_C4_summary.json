@@ -1,0 +1,55 @@
+{
+ "label": "off_a1_C4",
+ "n": 4,
+ "n_predict": 128,
+ "wall_s": 206.96,
+ "sum_walls_s": 821.6,
+ "concurrency_ratio": 3.97,
+ "agg_tps": 17.132,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1796969876.09,
+   "t1": 1796970081.052,
+   "wall_s": 204.96,
+   "prompt_n": 32592,
+   "predicted_n": 128,
+   "predicted_per_second": 1.2558020030180383,
+   "tokens_sha": "e5f40967a8ea44f6"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1796969876.09,
+   "t1": 1796970083.054,
+   "wall_s": 206.96,
+   "prompt_n": 32592,
+   "predicted_n": 128,
+   "predicted_per_second": 12.568419954652745,
+   "tokens_sha": "e5f40967a8ea44f6"
+  },
+  {
+   "slot": 2,
+   "rc": 0,
+   "t0": 1796969876.09,
+   "t1": 1796970081.938,
+   "wall_s": 205.85,
+   "prompt_n": 32592,
+   "predicted_n": 128,
+   "predicted_per_second": 2.460936317672697,
+   "tokens_sha": "e5f40967a8ea44f6"
+  },
+  {
+   "slot": 3,
+   "rc": 0,
+   "t0": 1796969876.091,
+   "t1": 1796970079.913,
+   "wall_s": 203.82,
+   "prompt_n": 32592,
+   "predicted_n": 128,
+   "predicted_per_second": 0.846688454782903,
+   "tokens_sha": "e5f40967a8ea44f6"
+  }
+ ]
+}

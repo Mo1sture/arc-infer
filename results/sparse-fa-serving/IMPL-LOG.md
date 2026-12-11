@@ -333,3 +333,48 @@ regime with the path on.
   C2-C4/C1 (run-2 window) — both QUIET new-regime windows; cross-window
   comparison is same-era/same-class valid (D5 regime applies to both), noted
   per-cell in the final verdict table.
+
+## D9 — 2026-12-11T06:33Z CAMPAIGN COMPLETE — final grid, W4 gate quadruple-backed
+
+Run-2 completed **abort=0** at 06:33:17Z (campaign.done; whole grid inside ONE
+QUIET window, probes 5.27-5.83 every arm; no orphaned procs; post-probe 5.62
+QUIET). Final cell_index.csv + verdict.txt + per-arm dirs → raw/p-campaign-r2/.
+
+**Final grid (all VERDICT-GRADE; frozen D1/D7 rules):**
+
+| cell | geometry | verdict | delta | drift | window | provenance |
+|---|---|---|---|---|---|---|
+| C0 | 1×8k single | RESOLVABLE-LOSS | −6.2% | 1.96% | QUIET | run-1 (D6) |
+| C2 | 4×8k batch | NEUTRAL | −1.11% | 0.52% | QUIET | run-2 (D8) |
+| C3 | 2×32k batch | NEUTRAL | +0.67% | 0.58% | QUIET | run-2 |
+| C4 | 4×32k batch | NEUTRAL | +0.77% | 0.20% | QUIET | run-2 |
+| C1 | 2×8k batch | NEUTRAL | −3.12% | 0.46% | QUIET | run-2 |
+
+- **Every batch geometry is NEUTRAL** (scatter ±3.2% around zero, all inside
+  the frozen 5% band, drift <0.6%): the census H1-BULK-INERT structural
+  finding is confirmed empirically across 2×8k / 4×8k / 2×32k / 4×32k. The
+  C4 stretch cell (4×32k, 128k-token KV, max concurrency) ran without OOM
+  under concurrent load (pitcheck calibration had gated it FEASIBLE; per-slot
+  variance 0.85-12.6 but agg 17.1 > 5 passes the corrected aggregate rule).
+- **C1's −3.12% is the largest in-band delta** — stable A arms (drift 0.46%),
+  so a possible small loss at 2×8k that does NOT clear the pre-registered
+  resolvable threshold (|delta| ≥ 5% ∧ > 2×drift) and is not corroborated by
+  the other batch cells. Recorded honestly (README plain-English + table), not
+  hidden, not laundered into a "loss" verdict — the frozen band says NEUTRAL.
+- **tokens_sha IDENTICAL across every arm of every cell AND across C0**
+  (e5f40967a8ea44f6) ⇒ W3 determinism holds in the batch regime with the path
+  on, at every geometry. A strong correctness side-evidence.
+- **Batch-serving capacity finding stands** (D8): 4×8k agg ~36.5 > single
+  33.6 (+8.6% aggregate from batching, orthogonal to sparse FA). C3/C4 (32k
+  ctx) agg ~17-20 (32k KV reads + 64-128k prefill cost more per stream).
+- **W4 gate: RE-OPEN (revised scope), QUADRUPLE evidence-backed** — census
+  mechanism (H1-BULK-INERT) + 4 verdict-grade NEUTRAL perf cells. The verdict
+  parser's gate line: "perf half: 4 verdict-grade cells". The gate no longer
+  rests on any single input.
+- **Deliverable status**: (a) batch-serving measurement = DONE (structural
+  census + 4-cell verdict-grade A/B, all NEUTRAL); (b) W4 re-open gate =
+  DONE (RE-OPEN revised scope, evidence-backed); (c) W5 assessment = DONE
+  (W5-ASSESSMENT.md, citations + batch-regime scope note); (d) plan +
+  pre-registration = DONE (PLAN.md D1, frozen, survived two honest
+  amendments D4a/D7). The "unmeasured long-context prize" is measured: it
+  does not exist with the current T==1-gated op contract.

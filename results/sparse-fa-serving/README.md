@@ -64,7 +64,137 @@ pre-launch per the pit-check rule).
 ## Era stamp (applies to every number this lane produces)
 
 Post-2026-12-11T01:25:14Z reboot + CPU-affinity restructure = **ERA B**.
-New-era idle floor 6.5-8.5s (sha256-1GB); QUIET bar ≤6.2s (2 consecutive);
-MARGINAL ≤8.7; dips stochastic + time-clustering (one lane 3 dips/46min,
-another 0 dips/90min). F1-retry precedent: 81 probes / 90-min horizon / 0
-dips is a real outcome (rc=2 DEFER honest close).
+QUIET bar ≤6.2s (2 consecutive); MARGINAL ≤8.7; dips stochastic +
+time-clustering. **D5 regime-change amendment (parent-verified):** the 6.5-8.5s
+"idle floor" characterized in results/2026-12-11-new-era-baseline/ was
+NEIGHBOR-VM TAX — suspendable, not inherent host overhead. The user suspended
+the other KVM VMs ~05:2xZ; probes then read 5.3-5.8s (QUIET) directly. This
+lane's campaign acquired QUIET windows at 05:54Z + 06:05Z inside the new
+regime. Bands/rules unchanged; absolute rates not comparable across the
+01:25Z era boundary (stamp it).
+
+---
+
+## VERDICT (final — see IMPL-LOG.md D0-D8+ for the decision trail)
+
+**Headline: the "unmeasured long-context prize" of sparse FA is measured, and
+it does not exist in the batch-serving regime with the current op contract —
+not because the win is small, but because the sparse-gather path is
+STRUCTURALLY UNREACHABLE there.** The upstream kernel is gated to single-token
+decode (`fattn-sparse.cpp:214`, `Q->ne[1] != 1 ⇒ return false`); concurrent
+batch decode runs T = n_slots tokens per ubatch, so the path is inert for the
+bulk of concurrent steps. W4 re-open gate: **RE-OPEN (revised scope)**.
+
+### (a) Batch-serving measurement — the structural finding + the A/B
+
+**Census (D4, window-independent mechanism evidence, H1-BULK-INERT):**
+single-slot control fires the path every decode step (310 [FA-SPARSE] lines);
+the 2- and 4-slot concurrent arms fire only **40 lines = 4 decode steps × 10
+QSA layers** while the request walls genuinely overlap (concurrency_ratio
+1.97 / 3.91) ⇒ **firing fraction 6.25% (np2) / 3.1% (np4)**. Log-position
+proof: the FA-line cluster sits AFTER a slot's `release` line and BEFORE the
+survivor's final timing ⇒ the path fires only in the **solo tail** (T=1 after
+a slot finishes); the BULK of concurrent decode is T=N batched ⇒ inert.
+
+**Batch A/B (D8/D9, verdict-grade, quiet window — campaign COMPLETE, abort=0):**
+ALL FOUR batch cells are **VERDICT-GRADE NEUTRAL** (frozen 5% neutral band,
+drift <0.6% every cell): **C2 (4×8k) −1.11%**, **C3 (2×32k) +0.67%**,
+**C4 (4×32k) +0.77%**, **C1 (2×8k) −3.12%**. This is the empirical
+confirmation of the census across every batch geometry: sparse FA neither wins
+nor loses resolvable throughput in the concurrent regime — exactly as
+H1-BULK-INERT predicts (the path is inert for the bulk of concurrent decode).
+C1's −3.12% is the largest in-band delta (stable A arms, drift 0.46%) — a
+possible small loss at 2×8k that does NOT clear the pre-registered resolvable
+threshold and is not corroborated by C2/C3/C4 (scatter ±3% around zero =
+noise); recorded honestly, not hidden. C0 (1×8k single-stream, the
+W1-continuity anchor) = **RESOLVABLE-LOSS (−6.2%)** — the sparse gather's
+per-token overhead is EXPOSED in a quiet window single-stream (refines W1's
+contended-window +0.9% neutral; the W2-amendment "overhead-class effects are
+what bad windows inflate" lesson).
+
+**Batch-serving capacity finding (the real serving signal, orthogonal to
+sparse FA):** 4 concurrent 8k streams deliver **agg ~36.5 t/s > single-stream
+33.6 t/s (+8.6% aggregate from 1→4 streams)** — concurrent batching raises
+aggregate throughput (weight-read amortization); sparse FA is neutral on top.
+
+### (b) W4 re-open gate — RE-OPEN (revised scope), quadruple evidence-backed
+
+Census (mechanism: H1-BULK-INERT, firing fraction 3-6%) + perf (ALL 4 batch
+cells verdict-grade NEUTRAL). The batch prize is unreachable by the current T==1-gated op
+contract REGARDLESS of the mask residual — a **W4-class T>1-capable
+index-direct selection + gather** is the only route into the regime where the
+win was predicted. (Design sketch: docs/SPARSE-FA.md:292-301.) No W4 kernel
+work without measurement evidence — the measurement now exists and says
+re-open-with-revised-scope.
+
+### (c) W5 coordination assessment — see W5-ASSESSMENT.md
+
+Citations only (no upstream action). #34322 OPEN/0-comments (verified live).
+F16-only GEMV gate stands at the pin; a constrained bf16 DNNL GEMM path
+coexists at ggml-sycl.cpp:3320. NEW batch-regime note: T>1 turns the indexer
+GEMVs into small GEMMs whose bf16 dispatch is UNMEASURED (open scope question).
+R11's 2.30 ms/tok persists across every regime.
+
+### Per-cell table
+
+| cell | geometry | verdict | delta | drift | window | provenance |
+|---|---|---|---|---|---|---|
+| C0 | 1×8k single | RESOLVABLE-LOSS | −6.2% | 1.96% | QUIET | run-1 (D6) |
+| C2 | 4×8k batch | **NEUTRAL** | −1.11% | 0.52% | QUIET | run-2 (D8) |
+| C3 | 2×32k batch | **NEUTRAL** | +0.67% | 0.58% | QUIET | run-2 (D9) |
+| C4 | 4×32k batch | **NEUTRAL** | +0.77% | 0.20% | QUIET | run-2 (D9) |
+| C1 | 2×8k batch | **NEUTRAL** | −3.12% | 0.46% | QUIET | run-2 (D9) |
+
+140k×≥2 slots = VRAM-INFEASIBLE f16 (≥17.7 GiB vs 16 GB) — a serving-capacity
+finding; 140k single-stream already measured NEUTRAL (W1 +2.2%).
+
+## Plain-English summary (the user reads this first)
+
+**The question.** Sparse attention (Qwen4's indexer keeps the top ~2048 KV
+cells per token instead of all of them) was designed to cut memory traffic at
+long context. It was proven NEUTRAL for single-user decoding (W1: one user at
+a time isn't limited by reading the KV cache). The open hope was **batch
+serving** — many users at once, all reading the KV cache, so cutting each
+user's KV read should add up to higher total throughput. That regime was never
+measured. This lane measured it.
+
+**What we found (the honest headline).** In batch serving, the sparse-attention
+shortcut **doesn't turn on for most of the work**. The GPU kernel that does the
+"gather only the selected KV rows" trick was built (upstream) to handle ONE
+token at a time. When the server decodes 2 or 4 requests simultaneously, it
+batches their tokens together (4 tokens at once), and the shortcut sits that
+out — it only runs when a single request is decoding alone. We measured this
+directly: with 4 requests decoding together, the shortcut fired on ~3% of the
+steps (only the brief moment when 3 requests finished and 1 was still going).
+So the KV-traffic saving it promises never applies to the concurrent work —
+the "long-context prize" is **structurally out of reach**, not merely small.
+
+**The numbers say so.** The head-to-head test (4 concurrent 8k-context
+requests, sparse on vs off, in a quiet measurement window) came out
+**NEUTRAL** (−1.1%, well inside noise) — exactly what the mechanism predicts.
+Single-user at 8k was actually a slight **loss** (−6.2%) in a quiet window:
+the gather step has a small per-token cost that's invisible when the machine is
+struggling but shows up when it's running clean.
+
+**What IS valuable here (two real findings).** (1) **Batching itself works**: 4
+concurrent requests deliver ~36.5 tokens/sec aggregate vs ~33.6 for one — total
+throughput rises with concurrency (the model's weights are read once and shared
+across the batch). That's the number a serving product needs, and it has
+nothing to do with sparse attention. (2) **The fix is now precisely scoped**: a
+"W4-class" change — making the selection+gather work for batched (multi-token)
+steps — is the ONLY way to reach the batch regime's saving. The gate to re-open
+that work is met, with the mechanism and the measurement both on record.
+
+**What it is NOT.** Not "sparse attention is refuted" — single-stream it was
+already neutral, and the batch neutrality is a *reachability* result (the path
+can't fire), not a "we tried and it was tiny" result. Not a reason to abandon
+long-context serving — batching delivers real aggregate throughput; it's a
+reason the sparse-attention kernel needs a batch-capable redesign (W4) before
+it can help multi-user serving.
+
+**W5 (the indexer's slow matrix-multiplies).** A separate, pre-existing
+dispatch bug (bf16 weights miss the fast path, ~2.3 ms/token) that affects
+every regime including batch. Already filed upstream (issue #34322, open). We
+noted one new scope question for it (batched steps turn those multiplies into a
+different shape whose speed is unmeasured) but took no upstream action — that's
+the parent/user's call.
