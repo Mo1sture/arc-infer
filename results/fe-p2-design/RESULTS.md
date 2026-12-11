@@ -169,6 +169,12 @@ expression is byte-identical to the legacy dots.
 
 ## 5. S2 — E2E verdict-grade tg128 A-B-A (FINAL STAMP)
 
+**ERA BOUNDARY (user infra update ~01:3xZ 2026-12-11, IMPL-LOG D12)**: 3 of 4
+KVM-host cores re-pinned exclusively to this VM — machine state differs from
+every prior era; absolute rates (t/s, tok/J, W0 anchors) are NOT comparable
+across the boundary; same-window ratios remain the claim (bands/rules
+unchanged, not retuned; only this lane's stamps are authoritative for r3/F1).
+
 Driver: `scripts/fep2_e2e_ab.sh` (probe-gated wait phase — sparse_fa_w2_amend
 pattern; A-B-A + W0-class window anchor; gates: controls ≥15 t/s + drift
 ≤10% => VERDICT-GRADE; window class stamped honestly; rc=2 DEFERRED valid;
@@ -192,7 +198,14 @@ claim). Directional-only (NOT verdict): treat_mean 38.01 vs ctrl_mean 36.67
 `evidence/e2e-r1-void/` (progress/probes/arm_index/stack; host raw tree
 `~/arc-infer-fep2/e2e-r1-void/`).
 
-**r2 (2026-12-11 00:4xZ): VERDICT-GRADE — ratio −5.9% (NEGATIVE).** QUIET
+**r2 (2026-12-11 00:4xZ): VERDICT-GRADE — ratio −5.9% (NEGATIVE).**
+**USER JUDGMENT (2026-12-11 01:2xZ, IMPL-LOG D12): r2 window judged NOT
+TRULY QUIET — three per-arm MARGINAL stamps (probe-post 6.2-6.9s) make the
+−5.9% verdict-grade suspect despite passing the pre-registered gates. r2 is
+DOWNGRADED TO REPORT-ONLY pending r3** (remeasure with tightened per-arm QUIET
+discipline dispatched — §5 r3 + F1 below). The gate arithmetic stands as
+written; the downgrade is a measurement-discipline judgment recorded in place,
+not a rewrite. QUIET
 window acquired (wait-probes 5.66-6.15s consecutive; per-arm probe-post
 5.58-6.86s, no DEGRADED arm). Arms: W0 37.34 / **ctrl 40.07, 40.64, 40.05
 (drift 1.5%)** / treat 38.89, 35.40, 39.31 => **gate VERDICT-GRADE, ratio

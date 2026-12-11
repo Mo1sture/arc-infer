@@ -83,6 +83,8 @@ cr="$(dpkg-query -W -f='${Version}' libze1 2>/dev/null || echo unknown)"
 } > "$OUT/stack.txt"
 sha256sum "$TREAT_DIR/llama-bench" "$CTRL_DIR/llama-bench" 2>/dev/null | tee "$OUT/bin_sha256.txt" > "$OUT/stack.txt"
 log "=== fep2_e2e_ab start (stack: $OUT/stack.txt)"
+# arm_index.csv header (R3 tightened band check parses it — D12)
+echo "label,which,rc,ts,probe_pre,probe_post,wall_s" > "$OUT/arm_index.csv"
 
 SAMPLER_PID=""
 sampler_start() { # <label>
@@ -188,12 +190,49 @@ if [ "$MIRRORS" = 2 ]; then
   run_arm treat-3 treat
 fi
 
+# --- R3 tightened per-arm QUIET discipline (pre-registered IMPL-LOG D12) ---
+# verdict-grade requires EVERY arm (W0 + ctrl + treat) probe-post <= QUIET_PROBE.
+# Violating arm -> re-run ONCE (max 2 total; the re-run REPLACES the original
+# for gate computation — pre-registered replacement, both samples on record,
+# NOT arm surgery). Re-run also violating OR window lost -> violation stands ->
+# the gate stamps NOT-VERDICT-GRADE-ARM-BAND with rc=3 (DEFER semantics).
+RERUNS=0
+if [ "${R3_TIGHT:-1}" = 1 ]; then
+  viol_list=$(awk -F, 'NR>1 && ($6+0) > '"$QUIET_PROBE"' {print $1}' "$OUT/arm_index.csv" 2>/dev/null | tr '\n' ' ')
+  for v in $viol_list; do
+    if [ "$RERUNS" -ge 2 ]; then log "ARM-BAND: re-run budget exhausted — violation stands: $v"; continue; fi
+    RERUNS=$((RERUNS+1))
+    which_v=$(awk -F, -v L="$v" '$1==L {print $2}' "$OUT/arm_index.csv" | head -1)
+    post_v=$(awk -F, -v L="$v" '$1==L {print $6}' "$OUT/arm_index.csv" | head -1)
+    log "ARM-BAND violation: $v probe-post=${post_v}s > ${QUIET_PROBE}s — re-running ONCE ($which_v, label ${v}-b2; pre-registered replacement)"
+    run_arm "${v}-b2" "$which_v"
+  done
+fi
+
 # --- gate check (tolerant parse; fep1_perf_ab.sh:52 dry-run convention) ---
-echo "=== abort-gate check (controls < ${GATE_TPS} t/s or drift > 10% => not verdict-grade)"
+echo "=== abort-gate check (controls < ${GATE_TPS} t/s or drift > 10% => not verdict-grade; R3: + every-arm QUIET band)"
+# R3 band check (pre-registered D12): final set = -b2 rows REPLACE their bases
+# (pre-registered replacement); violation = a final arm's probe_post > band
+# (the E2E arm_index.csv is 7-col: label,which,rc,ts,probe_pre,probe_post,wall_s
+# — class is DERIVED from the numeric probe value; F1's CSV carries class/tg
+# columns and its own verdict logic lives in fep2_knob_ab.sh).
+band_viol=$(awk -F, -v B="$QUIET_PROBE" 'NR>1 { lab=$1; if (lab ~ /-b2$/) { base=lab; sub(/-b2$/,"",base); final[base]=$6+0 } else if (!(lab in final)) final[lab]=$6+0 } END { for (l in final) if (final[l]+0 > B+0) printf "%s(%s) ", l, final[l] }' "$OUT/arm_index.csv" 2>/dev/null)
+echo "arm_band_check: ${band_viol:-OK (every final arm QUIET)}" | tee -a "$OUT/progress.log"
 tg_of() { grep -oE 'tg128[ ]*\|[ ]*[0-9]+\.?[0-9]*' "$1" 2>/dev/null | head -1 | grep -oE '[0-9]+\.?[0-9]*$'; }
+# replacement-aware arrays: a base arm whose -b2 re-run exists is EXCLUDED (the
+# re-run file matches the same glob and carries the pre-registered replacement)
+replaced=$(awk -F, 'NR>1 && $1 ~ /-b2$/ { sub(/-b2$/,"",$1); print $1 }' "$OUT/arm_index.csv" 2>/dev/null)
 ctrls=(); treats=()
-for f in "$OUT"/ctrl-*.log; do    v="$(tg_of "$f")"; [ -n "$v" ] && ctrls+=("$v"); done
-for f in "$OUT"/treat-*.log; do   v="$(tg_of "$f")"; [ -n "$v" ] && treats+=("$v"); done
+for f in "$OUT"/ctrl-*.log; do
+  b=$(basename "$f" .log)
+  echo "$replaced" | grep -qx "$b" && continue
+  v="$(tg_of "$f")"; [ -n "$v" ] && ctrls+=("$v")
+done
+for f in "$OUT"/treat-*.log; do
+  b=$(basename "$f" .log)
+  echo "$replaced" | grep -qx "$b" && continue
+  v="$(tg_of "$f")"; [ -n "$v" ] && treats+=("$v")
+done
 echo "controls: ${ctrls[*]:-MISSING}  treat: ${treats[*]:-MISSING}  window_class=$WINDOW_CLASS  w0=${W0_TG:-NA}"
 if [ "${#ctrls[@]}" -eq 0 ] || [ "${#treats[@]}" -eq 0 ]; then
   echo "MISSING arm data — gate cannot evaluate"
@@ -250,6 +289,12 @@ PYEOF
 fi
 
 echo "=== window-class-final: $WINDOW_CLASS (stamped at acquisition; per-arm class-post in probes.log)"
+echo "=== arm_band_check (R3 D12): ${band_viol:-OK — every final arm QUIET}"
 echo "=== raw logs + energy CSVs: $OUT  (arm_index.csv carries rc/probes/wall per arm)"
+if [ -n "$band_viol" ]; then
+  echo "NOT-VERDICT-GRADE-ARM-BAND (rc=3 DEFER semantics — D12: an arm exceeded the QUIET band and the pre-registered re-run did not clear it)"
+  echo 3 > "$OUT/e2e.done"
+  exit 3
+fi
 echo 0 > "$OUT/e2e.done"
 echo "DONE"

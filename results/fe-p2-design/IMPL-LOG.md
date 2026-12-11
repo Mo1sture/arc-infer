@@ -367,3 +367,56 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   head fe-p2/impl-fep2a @ 4f93cbf+; 73 files; parent verifies + merges — the
   lane does not merge). Branch state = the deliverable: pushed, coherent,
   self-describing (this log + RESULTS.md + the evidence trees).
+
+### D12 — user judgment on r2 + remeasure dispatch (PRE-REGISTERED BEFORE DATA) — 2026-12-11 01:2xZ
+
+- **User judgment**: the r2 window was judged NOT TRULY QUIET — three per-arm
+  MARGINAL stamps (probe-post 6.2-6.9s) made the −5.9% verdict-grade suspect
+  despite passing the pre-registered gates. **r2 is downgraded to REPORT-ONLY
+  pending r3** — the gate arithmetic stands as written (controls 40.07/40.64/
+  40.05 drift 1.5% ≥15 ≤10%); the downgrade is a measurement-discipline
+  judgment, recorded in place (RESULTS.md §5 annotated, never rewritten).
+  Parent probes 01:26-01:29Z: 5.72/5.99/5.95s — 3 consecutive ≤6.2 = a QUIET
+  window live at dispatch. Lane re-verifies with its OWN probes (stamps, not
+  the parent's) before launch.
+- **Remeasure dispatched, tightened discipline, PRE-REGISTERED before any
+  data arrives** (the R1-R12 ceremony):
+  - **F1 FIRST** — verdict-grade SAME-BINARY knob A/B (`scripts/fep2_knob_ab.sh`
+    r3 form): one binary (post-patch 5b2666507), `GGML_SYCL_FEP2=1` vs `=0`,
+    interleaved 3 pairs (6 arms), r=3, per-arm probe pre+post. Acquisition =
+    2 consecutive ≤6.2s (QUIET), deadline 20 min else DEFER rc=2.
+    **VERDICT-GRADE-F1 iff** every arm probe-post ≤6.2s (zero MARGINAL
+    tolerated) AND the knob1−knob0 delta direction is consistent across all 3
+    pairs. Violating arm → re-run ONCE (its own probe gates the re-run); else
+    UNRESOLVED honest stamp. Isolates the dot's runtime effect from the
+    cross-binary rebuild confound (D11).
+  - **THEN E2E r3** (`scripts/fep2_e2e_ab.sh` tightened): acquisition unchanged
+    (2 consecutive ≤6.2s; WAIT_MINUTES=45 for this campaign). Verdict-grade
+    ADDITIONALLY requires **EVERY arm (W0 + all ctrl/treat, per-arm probe-post)
+    ≤6.2s — zero MARGINAL arms in a verdict**. An arm exceeding the band →
+    re-run that arm ONCE (both samples on record; the re-run REPLACES the
+    original for gate computation — pre-registered replacement, not surgery;
+    max 2 re-runs total); re-run also violating OR window lost at re-run →
+    ARM-BAND violation stands → gate stamps NOT-VERDICT-GRADE-ARM-BAND with
+    rc=3 (DEFER semantics). Existing gates (controls ≥15 t/s, drift ≤10%)
+    unchanged. ARM_TIMEOUT=300 for this campaign. The r1 VOID pattern is the
+    precedent: gates fire, no arm surgery, no post-hoc stamping.
+  - **Time-box + defer**: bounded deadlines (acquisition 45 min; arms ≤300s;
+    ≤2 re-runs); window lost mid-campaign or never re-acquired → best-STABLE
+    honest stamp or DEFERRED rc — recorded, not chased. **This is the ONE
+    pre-registered remeasure campaign** (no window-shopping beyond it).
+- Lane remains sole host-GPU owner (cap=2, no sibling lanes). Host end-state
+  hygiene as before (no orphaned procs, evidence kept, cleanup recipe
+  recorded, df checked).
+- **ERA BOUNDARY note (user infra update ~01:3xZ 2026-12-11, exact time
+  unrecorded)**: the user restructured KVM-host CPU allocation — 3 of 4 host
+  cores are now affinity-pinned EXCLUSIVELY to this VM (5.45 guest); 1 core
+  remains assigned to other VMs. The host is still shared but the VM now has
+  dedicated cores. Probe bands and the pre-registered rules are UNCHANGED;
+  machine state differs from every prior era => absolute rates (t/s, tok/J,
+  W0 anchors) are NOT comparable across the boundary — same-window ratios
+  remain the claim, exactly as before. The parent's 01:26-01:29Z probes
+  (5.72/5.99/5.95) may straddle the boundary — only THIS lane's stamps are
+  authoritative for F1/r3. The restructure makes the all-arms-QUIET
+  discipline MORE attainable (the user's intent) — do NOT loosen it; stamp
+  what is measured, honestly. No gate/band/rule retuning mid-campaign.
