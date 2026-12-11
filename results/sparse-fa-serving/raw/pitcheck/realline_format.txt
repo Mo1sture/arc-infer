@@ -1,0 +1,2 @@
+0.41.198.399 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16640, kv_unified = 'true'
+0.45.657.386 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16640, kv_unified = 'true'

@@ -1,0 +1,8 @@
+preflight rc=0
+w2_census_spot: TOP_K_MASK mentions=1 on-SYCL0=0
+0 (expect >0; W2 e2e precedent: 10/dump on SYCL0)
+  C0: expected=INCOMPLETE got=INCOMPLETE OK
+  C1: expected=NEUTRAL got=NEUTRAL OK
+  census: expected=H1-INERT got=H1-INERT OK
+  W4-gate: expected='RE-OPEN (revised scope)' got=True OK
+DRY-RUN VERDICT: PASS

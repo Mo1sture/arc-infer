@@ -1,0 +1,40 @@
+  GGML_SYCL_TOP_K_MASK: 1
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-3' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-7' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-11' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-15' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-19' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-23' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-27' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-31' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-35' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-39' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-3' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-7' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-11' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-15' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-19' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-23' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-27' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-31' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-35' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                          leaf_9' [i32, ne = {     4,   128,     1,     1 }] is used by node 'indexer_sel-39' (TOP_K_MASK)
+node #499 (TOP_K_MASK):        indexer_sel-3 (   0K) [SYCL0         ] use=1,c=1:             node_488 (   0K) [SYCL0         ]      indexer_top_k-3 (   0K) [SYCL0         ]      indexer_score-3 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #993 (TOP_K_MASK):        indexer_sel-7 (   0K) [SYCL0         ] use=1,c=1:             node_982 (   0K) [SYCL0         ]      indexer_top_k-7 (   0K) [SYCL0         ]      indexer_score-7 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #1487 (TOP_K_MASK):       indexer_sel-11 (   0K) [SYCL0         ] use=1,c=1:            node_1476 (   0K) [SYCL0         ]     indexer_top_k-11 (   0K) [SYCL0         ]     indexer_score-11 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #1981 (TOP_K_MASK):       indexer_sel-15 (   0K) [SYCL0         ] use=1,c=1:            node_1970 (   0K) [SYCL0         ]     indexer_top_k-15 (   0K) [SYCL0         ]     indexer_score-15 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #2475 (TOP_K_MASK):       indexer_sel-19 (   0K) [SYCL0         ] use=1,c=1:            node_2464 (   0K) [SYCL0         ]     indexer_top_k-19 (   0K) [SYCL0         ]     indexer_score-19 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #2969 (TOP_K_MASK):       indexer_sel-23 (   0K) [SYCL0         ] use=1,c=1:            node_2958 (   0K) [SYCL0         ]     indexer_top_k-23 (   0K) [SYCL0         ]     indexer_score-23 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #3463 (TOP_K_MASK):       indexer_sel-27 (   0K) [SYCL0         ] use=1,c=1:            node_3452 (   0K) [SYCL0         ]     indexer_top_k-27 (   0K) [SYCL0         ]     indexer_score-27 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #3957 (TOP_K_MASK):       indexer_sel-31 (   0K) [SYCL0         ] use=1,c=1:            node_3946 (   0K) [SYCL0         ]     indexer_top_k-31 (   0K) [SYCL0         ]     indexer_score-31 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #4451 (TOP_K_MASK):       indexer_sel-35 (   0K) [SYCL0         ] use=1,c=1:            node_4440 (   0K) [SYCL0         ]     indexer_top_k-35 (   0K) [SYCL0         ]     indexer_score-35 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+node #4945 (TOP_K_MASK):       indexer_sel-39 (   0K) [SYCL0         ] use=1,c=1:            node_4934 (   0K) [SYCL0         ]     indexer_top_k-39 (   0K) [SYCL0         ]     indexer_score-39 (   0K) [SYCL0         ]       SYCL0#leaf_9#0 (   2K) [ NULL         ]      SYCL0#leaf_11#0 (   0K) [ NULL         ]
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-3' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-7' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-11' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-15' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-19' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-23' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-27' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-31' (TOP_K_MASK)
+llama_graph_n_input_tensors: input tensor '                         leaf_11' [i32, ne = {     3,     1,     1,     1 }] is used by node 'indexer_sel-35' (TOP_K_MASK)

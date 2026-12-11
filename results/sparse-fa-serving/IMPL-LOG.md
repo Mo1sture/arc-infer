@@ -61,3 +61,39 @@ load-bearing pre-registrations:
   only), no llama procs, df 108G free, probe 6.02 s @ 05:14Z (quiet edge),
   archgate run.3865448 @ 04:56Z = newest (post-suspension controller;
   co-tenant watch stamped per arm, not auto-voiding).
+
+## D3 — 2026-12-11T05:33Z PITCHECK COMPLETE (all green; evidence raw/pitcheck/)
+
+- **Preflight rc=0** (trivial SYCL kernel ran — device healthy, host-ops
+  rule satisfied; B50 enumerated, driver 1.18.40196+15, 17095M gmem).
+- **Geometry calibration: 5/5 match** (`calibration.csv`): stamped
+  `n_ctx_slot` == target for np∈{1,2,4} × ctx∈{8k,32k}; **`-c` semantics =
+  TOTAL split across slots** (n_ctx_slot = -c/-np) ⇒ campaign `-c = N×target`
+  confirmed correct; `kv_unified='false'` on all geometries (default).
+  **C4 (4×32k, -c 131072) loads without OOM ⇒ stretch cell FEASIBLE**
+  (KV ≈3.2 GiB + body 10.78 GiB fits 16 GB). Server loads ~40 s (page-cache
+  warm) — per-cell outer bounds comfortable.
+- **W2 tree-sanity on this build**: knob env dump `GGML_SYCL_TOP_K_MASK: 1`
+  (default ON); `-v` census re-run: 511 TOP_K_MASK mentions / 190 SYCL0
+  lines / resolve line **"fused top-k mask enabled"** (fused emission
+  survives ⇒ W2 kernel active; `w2_census_spot_v.excerpt.txt` — the 9.6M
+  full log stays on host, excerpt committed). tg8 spot rate **42.54 t/s**
+  (healthy/quiet class).
+- **Build-version stamp finding**: bench reports `build: 5b2666507 (13003)`
+  = the PRE-flip working tree (F-EP2 default-ON state); the 1-line default
+  flip commit b2f3b8b0d was never rebuilt — exactly the provenance gap D1 §0
+  pre-registered around. **Moot by the explicit `GGML_SYCL_FEP2=0` env on
+  every arm** (env-dominance policy confirmed necessary, not cosmetic);
+  env captures verify per arm.
+- **Parser dry-run PASS on host** (fixture mode; same EXPECTED-vs-GOT checks
+  as the RPi dry-run — both parsers incl. the inline census heredoc).
+- **archgate baseline: active=no** (newest run.3865448 @ 04:56Z, stale >10
+  min; no gate procs) — stamped, watch continues per arm.
+- **Window note (recorded, not acted on)**: probes 5.30-5.57 s throughout
+  pitcheck = QUIET band; tg8 42.54 healthy class. The box is quiet NOW. The
+  campaign still runs its own pre-registered probe-gated hunt (acquisition
+  stamps must come from the campaign's probe sequence; no window-shopping —
+  D1 frozen rules).
+- Real-server-log line format confirmed from W1-era logs
+  (`realline_format.txt`: "initializing, n_slots = %d, n_ctx_slot = %d,
+  kv_unified = '%s'") — the per-arm n_ctx_slot grep pattern is valid.

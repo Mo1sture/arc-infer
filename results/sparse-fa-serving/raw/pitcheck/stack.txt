@@ -1,0 +1,7 @@
+=== sparse_fa_batch_serving stamp phase=pitcheck host=ubuntuai date=2026-12-11T05:25:27Z
+tree_head=b2f3b8b0da1f8fc454f5bc6e8776c447f14053f0 branch=fep2-codebook-dot
+kernel=7.0.0-48-generic compute-runtime=1.34.0-1~26.04~ppa1
+model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+server_sha=ee3cc12620d96091 lib_sha=78dd03530f546b4f
+port=8198 power=1 (/sys/class/drm/card1/device/hwmon/hwmon0) wait_minutes=120 poll_s=120 quiet_probe=6.2 stable_probe=8.7
+fep2_policy=GGML_SYCL_FEP2=0 explicit on every arm (D1 §0; env dominance, F1-retry D13 precedent)
