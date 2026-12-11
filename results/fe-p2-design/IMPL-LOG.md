@@ -615,3 +615,48 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   header-only; launch log). Cleanup recipe: host `~/arc-infer-fep2/f1-retry/`
   + `~/arc-infer-fep2/logs/f1-retry-launch.log` kept (small; delete after
   sha-recording per the quality-axis precedent).
+
+### D14 — F1-retry-r2 PRE-REGISTRATION (opportunity dispatch ~05:3xZ; BEFORE any data) — 2026-12-11
+
+- **Context (regime change)**: the user SUSPENDED the other KVM VMs (~05:2xZ)
+  — the baseline's 6.5-8.5s "idle floor" was NEIGHBOR-VM tax, suspendable,
+  not inherent KVM overhead. Parent idle probes 05:33-05:35Z: 5.37/5.39/5.80
+  (3 consecutive ≤6.2 = QUIET by the band). The D13 hunt (03:16-04:48Z) saw
+  0 dips because that regime was busier; the floor is now BELOW the bar —
+  but the window is OPPORTUNISTIC (the suspension may be lifted).
+- **Rules (D12/D13 UNCHANGED + r2 layers)**: D13-form instrument (3
+  interleaved pairs r=3, per-arm probes pre+post, max-1 re-run per violator
+  with -b2 replacement + snapshot, VERDICT-GRADE-F1 iff all-arms-QUIET +
+  direction-consistent, else UNRESOLVED rc=3 / DEFER rc=2; 6.2s bar KEPT).
+  NEW layers:
+  * **SIBLING PROTOCOL (D14)**: the W4/W5 batch-serving lane is ACTIVE
+    (sparse_fa_batch_serving.sh; may run llama-server/llama-bench arms for
+    hours). Before every acquisition attempt + every arm launch: ps-check
+    [s]parse_fa_batch|[l]lama-server|[l]lama-bench — if active, wait and
+    retry. Stamp EVERY arm (and every wait-probe) sibling_active=yes/no +
+    evidence (parallel to the archgate stamps; arm_index.csv gains a sibling
+    column). Overlap is recorded, NOT auto-voiding — the 6.2 bar + class
+    stamps decide (as D13 archgate). Acquisition = my own 2-consecutive
+    ≤6.2 WITH sibling clear at both points (a sibling interruption RESETS
+    the consecutive count — a clean opportunity requires a clean pair); a
+    final sibling re-check gates the launch itself.
+  * **OPPORTUNISTIC TIME-BOX (D14)**: bounded hunt cap **50 min** (mid of
+    the dispatch's defensible 45-60 band). Rationale: suspension transience
+    — the window is live NOW and may be lifted any moment; the cap bounds
+    the hunt if the sibling lane or the window state blocks a clean
+    opportunity; acquisition fires at the FIRST clean opportunity (no
+    window-shopping). No clean opportunity within the cap => honest DEFER
+    (the hunt evidence is the record).
+  * Observed at dispatch (05:41Z, lane's own stamps): sibling census ACTIVE
+    (sparse_fa_batch_serving.sh census, pids 48001/50310, load 2.42) + lane
+    probes 6.68/6.65/7.60 MARGINAL — NO clean opportunity at dispatch; the
+    hunt waits for one (sibling clear + 2-consecutive ≤6.2). The suspension
+    is still in effect per the dispatch (the floor-drop is real but the
+    sibling lane's own activity is the current contention source).
+- Verdict implications (report, don't decide — §7): verdict-grade F1 POSITIVE
+  releases the adoption hold (parent/user decides the default flip);
+  NEGATIVE/UNRESOLVED/DEFER keeps the hold, recorded honestly.
+- OUT=~/arc-infer-fep2/f1-retry-r2/ (NEW subdir; r3 + f1-retry evidence never
+  clobbered — OUT-override convention). Work-style mandate: skeleton commit
+  first, records grow in many small commits (pushed commits are recoverable,
+  lost sessions are not).
