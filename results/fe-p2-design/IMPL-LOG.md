@@ -325,3 +325,41 @@ These bind the lane. Any deviation is recorded here with rationale at decision t
   33.84/40.88/39.31). tok/J recorded per the energy convention (1.688-2.215
   tok/J across arms; W_pkg 17.9-21.1 W). r2 relaunched fresh (OUT
   `~/arc-infer-fep2/e2e`, probe-gated wait phase; rc=2 DEFERRED valid).
+
+### D11 — S2 E2E r2 verdict + attribution (FINAL) — 2026-12-11 01:1xZ
+
+- **r2 campaign** (`evidence/e2e-r2/`, host `~/arc-infer-fep2/e2e/`): QUIET
+  window acquired (wait-probes 5.66-6.15s consecutive; per-arm probe-post
+  5.58-6.86s, no DEGRADED arm). Arms: W0 37.34 / ctrl 40.07, 40.64, 40.05
+  (drift **1.5%** — tight) / treat 38.89, 35.40, 39.31. **Gate (pre-registered
+  R5): VERDICT-GRADE — ratio −5.9%** (treat_mean 37.87 vs ctrl_mean 40.25).
+  treat-2 (35.40, tok/J 1.753 vs 1.94-2.26 others) is the dragging outlier —
+  NO post-hoc arm surgery (the r1 lesson); the gate-verified number stands:
+  **the E2E A-B-A did NOT demonstrate a composite speedup — it measured
+  negative on a verdict-grade window.** Absolute rates ran low machine-state
+  (W0 37.3 vs the 42-44 healthy class — same-window ratios remain the claim).
+- **Attribution (the sharp question — is the −5.9% the dot's arithmetic?):**
+  the same-binary knob A/B (the knob's designed purpose; `scripts/fep2_knob_ab.sh`)
+  could NOT resolve it in the available window states: the clean committed run
+  (probe 8.78->10.02s DEGRADED, `evidence/e2e-r2/knob-ab.log`) is UNRESOLVED
+  (knob=1: 17.52/13.73 vs knob=0: 17.68/13.79 — the arms track each other 1:1,
+  window noise dominates); an earlier truncated lane-terminal attempt
+  (18.58/18.59 vs 17.31, ~+7% for fep2) suggested the dot is not slower, but
+  is not a clean instrument. Binary-level effects (the header patch forces a
+  whole-library rebuild; cross-binary A/B on a shared host) are within a few %
+  and can dominate. => **the −5.9% is NOT attributable to the dot's
+  arithmetic with the instruments available here**; follow-up F1 = a
+  verdict-grade same-binary knob A/B in a quiet window (~10 min when the
+  window allows — the machine is user-active; no window-shopping beyond the
+  two pre-registered campaigns).
+- **What holds regardless**: bitwise-exact (S3 80/80 three-way), the full S1
+  gate matrix green, census proves the path TAKEN, the lab verdict R1 SHIP
+  stands (+42-49% lab gate), and `GGML_SYCL_FEP2=0` is the instant rollback.
+  The lab->production conversion question is answered honestly: **not
+  demonstrated E2E on this machine state** (F-EP1 precedent converted ~50% of
+  lab projection; here the verdict-grade measurement is negative and the
+  attribution instrument is window-blocked).
+- Host end-state: dumps kept as evidence (880 gate dumps + 1600 determinism
+  files + e2e-r1-void/e2e trees; <100M total; cleanup recipe = delete after
+  sha-recording, quality-axis precedent). No orphaned processes; df recorded
+  in the PR report.

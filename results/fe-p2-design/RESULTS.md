@@ -15,10 +15,11 @@ Status legend (kernel-expert-path convention): MEASURED = tool-backed number
 with a committed evidence file · DERIVED = arithmetic from MEASURED inputs ·
 UNMEASURED/DEFERRED = marked as such, never papered over.
 
-> **STATE: S0+S1 COMPLETE — gates green (bitwise 3-way PASS 80/80, TBO
-> parity, PPL PASS, census PASS); S2 E2E in the probe-gated wait phase at the
-> time of writing (box contended; rc=2 DEFERRED is a valid recorded outcome —
-> §5 carries the final stamp).**
+> **STATE: COMPLETE (2026-12-11) — S0 R1 SHIP verdict + S1 bitwise-exact
+> patch + full gate matrix green; S2 E2E NEGATIVE-CLOSE (honest): r1 void
+> (drift gate fired as designed), r2 verdict-grade −5.9% (no composite
+> speedup demonstrated on this machine state; attribution window-blocked —
+> follow-up F1). §5 carries the final stamp; §6 the recorded follow-ups.**
 
 ---
 
@@ -191,12 +192,45 @@ claim). Directional-only (NOT verdict): treat_mean 38.01 vs ctrl_mean 36.67
 `evidence/e2e-r1-void/` (progress/probes/arm_index/stack; host raw tree
 `~/arc-infer-fep2/e2e-r1-void/`).
 
-**r2: PENDING** — relaunched fresh (probe-gated wait phase, honest window
-stamp; rc=2 DEFERRED is a valid recorded outcome — retry on a later quiet
-window per the design §8).
+**r2 (2026-12-11 00:4xZ): VERDICT-GRADE — ratio −5.9% (NEGATIVE).** QUIET
+window acquired (wait-probes 5.66-6.15s consecutive; per-arm probe-post
+5.58-6.86s, no DEGRADED arm). Arms: W0 37.34 / **ctrl 40.07, 40.64, 40.05
+(drift 1.5%)** / treat 38.89, 35.40, 39.31 => **gate VERDICT-GRADE, ratio
+−5.9%** (treat_mean 37.87 vs ctrl_mean 40.25). treat-2 (35.40; tok/J 1.753 vs
+1.94-2.26 others) drags the mean — NO post-hoc arm surgery (the r1 lesson);
+the gate-verified number stands: **the E2E A-B-A did NOT demonstrate a
+composite speedup — it measured negative on a verdict-grade window.** Absolute
+rates ran low machine-state (W0 37.3 vs the 42-44 healthy class; same-window
+ratios remain the claim). tok/J 1.684-2.258 (W_pkg 17.7-22.2 W). Evidence:
+`evidence/e2e-r2/` (progress/probes/arm_index/stack/gate block + knob-ab.log;
+host raw trees `~/arc-infer-fep2/e2e{,-r1-void}/`).
+
+**Attribution (D11)**: the −5.9% is NOT attributable to the dot's arithmetic
+with the instruments available here — the same-binary knob A/B
+(`scripts/fep2_knob_ab.sh`) is UNRESOLVED in the contended window states
+(clean run probe 8.78-10.02s: knob=1 17.52/13.73 vs knob=0 17.68/13.79 —
+arms track 1:1; an earlier truncated attempt suggested ~+7% for fep2 but is
+not a clean instrument), and cross-binary A/B on a shared host carries
+binary-rebuild effects within a few % (the header patch forces a
+whole-library rebuild). Follow-up F1: a verdict-grade same-binary knob A/B in
+a quiet window (~10 min when the window allows; no window-shopping beyond the
+two pre-registered campaigns).
+
+**Net S2 verdict: NEGATIVE-CLOSE (honest)** — the lab verdict (R1 SHIP,
++42-49%) and the bitwise/S1 gates stand; the lab->production conversion is
+**not demonstrated E2E on this machine state** (F-EP1 precedent converted
+~50% of lab projection; here the verdict-grade measurement is negative and
+the attribution instrument is window-blocked). `GGML_SYCL_FEP2=0` is the
+instant rollback; adoption is the parent/user's informed by this record.
 
 ## 6. Follow-ups (recorded, not chased — deferrals by policy)
 
+0. **F1 — verdict-grade same-binary knob A/B in a quiet window** (the sharp
+   attribution instrument, ~10 min when the window allows): isolates the dot's
+   E2E effect from binary-rebuild noise (the r2 −5.9% is NOT attributable to
+   the dot with the window states available; D11). The machine is user-active
+   — run it when a genuine quiet window appears; no window-shopping beyond the
+   two pre-registered campaigns.
 1. **G1 semantic gate retry** (MTP-DV fused-vs-B1 NMSE≤1e-08): blocked by the
    environmental device-lost class on the check path (4/4, patch-independent)
    — retry on a later pass when the check path is stable (the `--no-check`

@@ -1,0 +1,66 @@
+[2026-12-11T00:12:17Z] === fep2_e2e_ab start (stack: ~/arc-infer-fep2/e2e/stack.txt)
+[2026-12-11T00:12:17Z] wait-phase: quiet <= 6.2s x2 consecutive (poll 120s), deadline 2026-12-11T01:42:17Z, stable-hunt +15min, gate 15 t/s
+[2026-12-11T00:12:24Z] wait-probe: 6.42s
+[2026-12-11T00:12:24Z] wait-probe 6.42s class=MARGINAL (consec_quiet=0)
+[2026-12-11T00:14:30Z] wait-probe: 6.53s
+[2026-12-11T00:14:30Z] wait-probe 6.53s class=MARGINAL (consec_quiet=0)
+[2026-12-11T00:16:37Z] wait-probe: 6.51s
+[2026-12-11T00:16:37Z] wait-probe 6.51s class=MARGINAL (consec_quiet=0)
+[2026-12-11T00:18:43Z] wait-probe: 5.99s
+[2026-12-11T00:18:43Z] wait-probe 5.99s class=QUIET (consec_quiet=0)
+[2026-12-11T00:20:50Z] wait-probe: 6.72s
+[2026-12-11T00:20:50Z] wait-probe 6.72s class=MARGINAL (consec_quiet=1)
+[2026-12-11T00:22:55Z] wait-probe: 5.66s
+[2026-12-11T00:22:55Z] wait-probe 5.66s class=QUIET (consec_quiet=0)
+[2026-12-11T00:25:02Z] wait-probe: 6.28s
+[2026-12-11T00:25:02Z] wait-probe 6.28s class=MARGINAL (consec_quiet=1)
+[2026-12-11T00:27:08Z] wait-probe: 5.90s
+[2026-12-11T00:27:08Z] wait-probe 5.90s class=QUIET (consec_quiet=0)
+[2026-12-11T00:29:14Z] wait-probe: 6.58s
+[2026-12-11T00:29:14Z] wait-probe 6.58s class=MARGINAL (consec_quiet=1)
+[2026-12-11T00:31:20Z] wait-probe: 6.03s
+[2026-12-11T00:31:20Z] wait-probe 6.03s class=QUIET (consec_quiet=0)
+[2026-12-11T00:33:27Z] wait-probe: 6.23s
+[2026-12-11T00:33:27Z] wait-probe 6.23s class=MARGINAL (consec_quiet=1)
+[2026-12-11T00:35:33Z] wait-probe: 6.30s
+[2026-12-11T00:35:33Z] wait-probe 6.30s class=MARGINAL (consec_quiet=0)
+[2026-12-11T00:37:39Z] wait-probe: 6.07s
+[2026-12-11T00:37:39Z] wait-probe 6.07s class=QUIET (consec_quiet=0)
+[2026-12-11T00:39:45Z] wait-probe: 6.15s
+[2026-12-11T00:39:45Z] wait-probe 6.15s class=QUIET (consec_quiet=1)
+[2026-12-11T00:39:45Z] QUIET WINDOW DETECTED (2 consecutive <= 6.2s) — launching campaign
+[2026-12-11T00:39:51Z] ARM w0-ctrl (w0) start probe-pre=5.70s
+    rc=0 wall_s=40 end=2026-12-11T00:40:38Z probe-post=6.46s class-post=MARGINAL  tg128 |         37.34
+[2026-12-11T00:40:38Z] ARM w0-ctrl end rc=0 probe-post=6.46s class-post=MARGINAL tg128 |         37.34
+[2026-12-11T00:40:38Z] W0 anchor: 37.34 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-11T00:40:44Z] ARM ctrl-1 (ctrl) start probe-pre=6.54s
+    rc=0 wall_s=47 end=2026-12-11T00:41:36Z probe-post=5.77s class-post=QUIET  tg128 |         40.07
+[2026-12-11T00:41:36Z] ARM ctrl-1 end rc=0 probe-post=5.77s class-post=QUIET tg128 |         40.07
+[2026-12-11T00:41:43Z] ARM treat-1 (treat) start probe-pre=6.26s
+    rc=0 wall_s=45 end=2026-12-11T00:42:34Z probe-post=5.84s class-post=QUIET  tg128 |         38.89
+[2026-12-11T00:42:34Z] ARM treat-1 end rc=0 probe-post=5.84s class-post=QUIET tg128 |         38.89
+[2026-12-11T00:42:40Z] ARM ctrl-2 (ctrl) start probe-pre=5.96s
+    rc=0 wall_s=44 end=2026-12-11T00:43:31Z probe-post=6.86s class-post=MARGINAL  tg128 |         40.64
+[2026-12-11T00:43:31Z] ARM ctrl-2 end rc=0 probe-post=6.86s class-post=MARGINAL tg128 |         40.64
+[2026-12-11T00:43:38Z] ARM treat-2 (treat) start probe-pre=6.58s
+    rc=0 wall_s=47 end=2026-12-11T00:44:32Z probe-post=6.56s class-post=MARGINAL  tg128 |         35.40
+[2026-12-11T00:44:32Z] ARM treat-2 end rc=0 probe-post=6.56s class-post=MARGINAL tg128 |         35.40
+[2026-12-11T00:44:39Z] ARM ctrl-3 (ctrl) start probe-pre=6.71s
+    rc=0 wall_s=51 end=2026-12-11T00:45:36Z probe-post=6.21s class-post=MARGINAL  tg128 |         40.05
+[2026-12-11T00:45:36Z] ARM ctrl-3 end rc=0 probe-post=6.21s class-post=MARGINAL tg128 |         40.05
+[2026-12-11T00:45:43Z] ARM treat-3 (treat) start probe-pre=6.24s
+    rc=0 wall_s=47 end=2026-12-11T00:46:36Z probe-post=5.58s class-post=QUIET  tg128 |         39.31
+[2026-12-11T00:46:36Z] ARM treat-3 end rc=0 probe-post=5.58s class-post=QUIET tg128 |         39.31
+=== abort-gate check (controls < 15 t/s or drift > 10% => not verdict-grade)
+controls: 40.07 40.64 40.05  treat: 38.89 35.40 39.31  window_class=QUIET  w0=37.34
+mean_control=40.25 controls=[40.07, 40.64, 40.05] drift=1.5% treat_mean=37.87 ratio=-5.9% window_class=QUIET => VERDICT-GRADE (gates: controls>=15 t/s, drift<=10%)
+ctrl-1: samples=43 wall_s=45.2 W_pkg=19.92 W_card=30.17 tps=40.07 tok/J(pkg)=2.012
+ctrl-2: samples=42 wall_s=43.6 W_pkg=20.96 W_card=31.36 tps=40.64 tok/J(pkg)=1.939
+ctrl-3: samples=48 wall_s=51.2 W_pkg=17.73 W_card=27.20 tps=40.05 tok/J(pkg)=2.258
+treat-1: samples=43 wall_s=44.9 W_pkg=19.61 W_card=29.66 tps=38.89 tok/J(pkg)=1.983
+treat-2: samples=44 wall_s=46.3 W_pkg=20.19 W_card=30.35 tps=35.4 tok/J(pkg)=1.753
+treat-3: samples=44 wall_s=47.1 W_pkg=19.23 W_card=29.14 tps=39.31 tok/J(pkg)=2.045
+w0-ctrl: samples=39 wall_s=39.9 W_pkg=22.17 W_card=33.33 tps=37.34 tok/J(pkg)=1.684
+=== window-class-final: QUIET (stamped at acquisition; per-arm class-post in probes.log)
+=== raw logs + energy CSVs: ~/arc-infer-fep2/e2e  (arm_index.csv carries rc/probes/wall per arm)
+DONE

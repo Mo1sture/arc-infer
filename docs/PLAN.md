@@ -1042,3 +1042,59 @@ in-repo.
   heartbeat re-armed. Host verified idle at resume (21:16Z: load 0.07, no
   llama/bench processes, df 109G free, no open PRs, 0 stranded branches —
   all local branches 0-unique vs master).
+- **2026-12-11 (01:1xZ) — F-EP2-impl lane COMPLETE: S0 R1 SHIP + S1
+  bitwise-exact production patch + gate matrix green + S2 E2E NEGATIVE-CLOSE
+  (honest record)**: the F-EP2-A codebook-dot lane (spec =
+  results/fe-p2-design/README.md §7-8, design of record PR #62) delivered its
+  full stage contract on branch fe-p2/impl-fep2a (host tree branch
+  fep2-codebook-dot @ 5b2666507, series engine-patches-fep2/0001-*.patch,
+  apply via git am OR scripts/fep2_apply_patch.py — 8 anchored edits,
+  count-asserted, dry-run-verified). **S0**: probe-stamped 2-pass lab A/B —
+  **R1 SHIP gate MET**: v1b (packed vec<int16> MAC + in-kernel sign spread)
+  +49.2/+48.4% (gate), +47.7/+48.4% (up), +42.0/+42.9% (down) over the
+  V0-replica, all 3 shapes both passes, QUIET window (probes 5.27-5.37s, 194
+  CHECK/0 FAIL, V0 drift 0.0-1.2%) — the packed-MAC-exists case confirmed
+  empirically; negative recorded (v1e table-swap SLOWER than spread+packed —
+  op-budget ordering lost to latency; the static ISA dump blocked on the host
+  toolchain, recorded). **S1**: minimal patch (vecdotq.hpp helpers + *_fep2
+  dot twins, legacy dots untouched = knob-0 path; mmvq.cpp adapters +
+  launch-site branches; mtp-dv.cpp B>1 sync to the SAME shared helpers §4.4.1;
+  common.hpp GGML_SYCL_FEP2 knob default ON = instant rollback; no CMake
+  change, no new table). **Gates (all recorded, evidence/s1-gates/)**:
+  bitwise 3-way **PASS 80/80** (pre == knob1 == knob0, sha256/file — the core
+  contract), op harness VERDICT PASS both knobs, MTP-DV selection proof 402
+  lines, MTP-DV dump comparison within the intrinsic noise band + **D9**
+  (measured mid-lane: the B>1 fused path is intrinsically run-to-run
+  non-deterministic, 240-320/400 files between ANY two same-binary runs — the
+  cross-run bitwise gate was ill-defined, redesigned BEFORE any verdict use),
+  MTP-DV G1 semantic gate **BLOCKED-environmental** (item-3-documented
+  device-lost class, measured 4/4 identical on BOTH pre- AND post-patch libs
+  => patch-independent; dmesg xe timed-out job + coredump; device recovered
+  every time), TBO FAIL-line parity PASS (OK 3670=3670), PPL PASS (rel 0.0003
+  vs tol 0.02), §5.3.5 census PASS (GGML_SCHED_DEBUG=2 --verbose — the
+  --verbose requirement recorded, common.cpp:2332: 1200 MUL_MAT_ID expert-node
+  lines -> SYCL0, BOTH knobs, patched binary — path TAKEN, rate MEASURED).
+  **S2 E2E (honest negative-close)**: r1 **void** — window degraded
+  mid-campaign, ctrl-3 contended arm 30.67 => drift 24.8% > 10%, the
+  pre-registered gate fired as designed (no post-hoc surgery; D10); r2
+  **VERDICT-GRADE** (QUIET window, ctrl drift 1.5%: 40.07/40.64/40.05) —
+  **ratio −5.9%** (treat 38.89/35.40/39.31; treat-2 outlier drags, no arm
+  surgery) => **the E2E A-B-A did NOT demonstrate a composite speedup on this
+  machine state** (W0 37.3 — absolute rates ran low machine-state;
+  same-window ratios are the claim). **Attribution (D11)**: the −5.9% is NOT
+  attributable to the dot's arithmetic with the instruments available — the
+  same-binary knob A/B (scripts/fep2_knob_ab.sh) is UNRESOLVED in the
+  contended window states (clean run: arms track 1:1; an earlier truncated
+  attempt suggested ~+7% for fep2 but is not a clean instrument) and
+  cross-binary A/B on a shared host carries rebuild effects within a few % —
+  follow-up **F1** = verdict-grade same-binary knob A/B in a quiet window.
+  Net: lab verdict + bitwise + gates stand; lab->production conversion
+  **not demonstrated E2E** (F-EP1 precedent ~50%; here negative + attribution
+  window-blocked); GGML_SYCL_FEP2=0 = instant rollback; adoption is the
+  parent/user's, informed by results/fe-p2-design/RESULTS.md (the verdict
+  record) + IMPL-LOG.md (rules R1-R12, decisions D1-D11, incidents). Host
+  end-state: 108G free, load 0.13, 0 orphaned lane procs, evidence trees
+  kept (~/arc-infer-fep2 916M; cleanup recipe = delete-after-sha per
+  quality-axis precedent). PR opened (parent verifies + merges; lane does not
+  merge). Post-landing queue unchanged: MTP-posture memo -> W4/W5 sparse FA
+  -> quality-axis checkpoint-retry.
