@@ -229,6 +229,20 @@ decides; both branches are pre-registered.
 - Tail watcher live 12:48:00Z (chain_t2r_tail.sh pid 123207: waits
   imatrix_resume.done → quantize → S5 — the post-imatrix chain is
   session-loss-proof).
+- **SPIN-SKIP EVENT — window 16 (13:51:40Z), leg 1 → leg 2**: the third observed
+  pathology position. Full evidence + timeline + intervention rationale:
+  `evidence/spin-skip-window16.md`. Summary: 41 min on window 16 (6.3× class),
+  main R/wchan=0 at 80-81% of one core + all workers futex-frozen (+0/+0 ticks);
+  the orchestrator's own detector logged 3 samples and MISSED on the registered
+  83% rate margin (2407-2430 vs 2490-2492 — documented); manual explicit-PID
+  kill (TERM ignored — class behavior) → the pre-registered D5e crash path
+  executed the restart 100% mechanically: `crash-relaunch 1/2 from at_14
+  (C1=27,648, k=4) → LEG 2 --chunk 17` (verified: removing-17-chunks/34816-tokens
+  + computing-over-66-chunks lines). Window 16 = full spin-SKIP (0% — zero
+  disk-visible tokens; not a seam). Coverage projection: 162,816 tokens =
+  **95.78% of corpus** if leg 2 completes clean. Pathology tally: 3 of ~17
+  positions ≈ 18% stochastic recurrence (window 12 passed clean at 384.20 s
+  this run — positions are not deterministically hostile).
 - final census / coverage ledger: TBD
 - blk.40 verification outcome: TBD
 - gates: TBD
