@@ -120,6 +120,30 @@ PARTIAL-CLOSE; Δ' > +8.0% CLOSED-STRUCTURAL. Δ' := (PPL_tier − PPL_UD)/PPL_U
   iq3_s lookup path; the stop-class keep-alive held it running throughout).
 - VRAM fit: part-1 15.18 GiB — same borderline as T3 (exceeds NEO usable 15.09; tight vs LZ).
 
+## Product recommendation (the product-selection output — mission clause 4)
+
+VRAM fit = part-1 (the offloaded body) vs B50 usable VRAM (15.09-15.93 GiB; the PLE part-2
+stays on CPU per the `-ot per_layer_token_embd=CPU` protocol). Quality = Δ' vs the same-window
+UD control (D8 bands). **No tier beats UD** (all Δ' > 0) — the ladder trades size/VRAM for
+quality; Q3_K is the near-parity point.
+
+| pick | tier | part-1 | PPL / Δ' | verdict | VRAM fit | role |
+|---|---|---|---|---|---|---|
+| **quality pick** | T4 Q3_K | 15.18 GiB | 1.1148 / **+1.10%** | **CLOSED-YES** | borderline (exceeds NEO 15.09; tight vs LZ w/ KV — host fallback for full offload, decodable) | best near-parity quality that nearly fits B50 |
+| **VRAM-fit pick** | T2R IQ2_XXS | ~10.7 GiB | 1.2424 / +12.55% | CLOSED-STRUCTURAL | **fits** (only tier with comfortable full-offload margin) | VRAM-constrained / full-offload deployment |
+| **best quality (pending)** | T5 Q4_K | ~20 GiB | pending | pending | host fallback (~20 > usable) — decode-only | top of the ladder if it delivers |
+| runner-up | T3 IQ3_S | 15.18 GiB | 1.1381 / +3.25% | PARTIAL-CLOSE | borderline | same footprint as Q3_K, worse quality |
+
+**The headline (measured): Q3_K (+1.10%) materially beats IQ3_S (+3.25%) at the SAME 3.4375 bpw** —
+for a ~15.2 GiB part-1, the k-quant scheme is the quality pick over the iq3_s lookup quant. That
+iq-quant-vs-k-quant contrast is the product-selection finding the ladder was built to resolve.
+
+**Decision:** for B50 (16 GB) prioritising quality, **Q3_K (T4)** — near-parity (+1.10%, the only
+parity-gate PASS), 15.18 GiB part-1 (borderline VRAM — decodable with host fallback for the KV
+cache). For hard VRAM-fit (full offload, comfortable margin), **IQ2_XXS (T2R)** at +12.55%. T5
+(Q4_K) completes the top of the ladder (pending — decode-only, host fallback).
+
+
 
 
 ### Lane-start stamps
