@@ -1931,3 +1931,26 @@ in-repo.
   8k x8/x4 (the np8 cells that fit). Branch w4/remaining-cells (worktree
   ~/arc-infer-wt/w4-remaining), record results/w4-remaining-cells/.
   QUIET-window A/B, honest stamps. PR opened, NOT self-merged.
+- **2026-12-12 (21:0xZ) — FUSION STAGE 1 lane LANDED — GATE-FAIL (honest)**:
+  PR #96 merged (4c9fa9a) — shexp router gate row + indexer q/k merge landed
+  correctly (knobs GGML_SHEXP_FUSED / GGML_INDEXER_QK default ON, =0
+  reproduces production). C7 definitive QUIET A/B: +0.2% aggregate < +3% gate
+  — the fusion lever is EXHAUSTED at QUIET (the ~13us launch tax is hidden
+  there). But: stage1 tg128 window-stable (42.66-43.43, spread <=1.2%) vs
+  base 28.9-43.2 swing — fusion cuts host-dispatch sensitivity;
+  contention-dependent win (+2.6 to +19.4% when the host is busy). Op-level
+  correctness PASS both backends (test re-verified parent-side: 40 instances,
+  0 id mismatches, weights 2.98e-8, gate 0.0); E2E greedy identical. The
+  persistent-kernel prototype (GO) decides the path — stage 3 active. Record:
+  results/fusion-stage1/.
+- **2026-12-12 (21:0xZ) — PERSISTENT-KERNEL ENGINE CORE lane dispatched**
+  (stage 3 — the north star, GO confirmed by #94): the per-layer persistent
+  decode core (the prototype's 1.81x/1.83x in-graph result scaled to the
+  production decode graph). Branch kernel/persistent-engine-core (worktree
+  ~/arc-infer-wt/persistent-engine-core), record
+  results/persistent-engine-core/. Build on the prototype (kernel-lab
+  persistent_proto: resident work-group-loop kernels + device-side atomic
+  work queues); integrate into the production decode path (the llama.cpp
+  graph API — per-layer persistent kernels). Batch-first via MTP draft-verify
+  (stage 2 sibling). Verdict-grade quiet A/B vs the per-call path. PR opened,
+  NOT self-merged.
