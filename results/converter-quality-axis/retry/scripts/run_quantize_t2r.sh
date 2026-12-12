@@ -38,7 +38,7 @@ dfree() { df -BG --output=avail / | tail -1 | tr -dc '0-9'; }
         types_parity_t2fix.txt|types_parity.txt) ;;
         *) echo "Q0 FAIL: types_decision.txt missing/invalid (need census-decided type file, D10)"; exit 1 ;;
     esac
-    TYPES_FILE="$CONV/$TF"
+    TYPES_FILE="$CONV/t2/$TF"   # fix 2026-12-12 01:2xZ: type files live in $CONV/t2/ (first real tail fire failed on the missing /t2 segment — census decision itself was correct)
     [ -f "$TYPES_FILE" ] || { echo "Q0 FAIL: type file $TYPES_FILE missing"; exit 1; }
     echo "[$(stamp)] D10 type-file decision: $TF ($(grep -c . "$TYPES_FILE") lines)"
     # coverage sidecar (recorded): what the orchestrator measured
