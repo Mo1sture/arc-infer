@@ -1917,3 +1917,17 @@ in-repo.
   Verdict-grade quiet A/B; composite MTP economics OPEN (-4.4/-11.5% vs
   no-MTP stock) — the fused DV must clear the no-MTP baseline. PR opened,
   NOT self-merged.
+- **2026-12-12 (20:3xZ) — PERSISTENT-KERNEL PROTOTYPE lane LANDED — GO**: PR
+  #94 merged (00c1412) — stage-3 de-risk verdict GO: combined in-graph wall
+  1.81x/1.83x (two mirrored passes, DEGRADED window, drift-gated) >= 1.5x
+  bar. Router role +212% tax shape -> 7.1x/6.6x (30 -> 196 GB/s); expert
+  role 1.49x (occupancy recovery, 78 -> 116 GB/s); persistent router 2.9x
+  faster than the fusion-only path. F-EP2 inversion class did NOT occur (both
+  roles hold in-graph). Stage 3: ACTIVE — the persistent kernel is the north
+  star. Record: results/persistent-kernel-proto/.
+- **2026-12-12 (20:3xZ) — W4 REMAINING CELLS lane dispatched** (finishes the
+  W4 frontier from #91): verdict-grade A/B on the servable cells #91 mapped
+  but didn't measure — 140k x1 (single-stream headline, F140_1 feasible) +
+  8k x8/x4 (the np8 cells that fit). Branch w4/remaining-cells (worktree
+  ~/arc-infer-wt/w4-remaining), record results/w4-remaining-cells/.
+  QUIET-window A/B, honest stamps. PR opened, NOT self-merged.
