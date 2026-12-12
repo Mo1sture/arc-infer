@@ -29,10 +29,14 @@ import sys
 import statistics
 from collections import defaultdict
 
-# v2 line regex: s1/t1 optional; s0/s1 tolerant of spaces (non-greedy to next field)
+# v2 line regex: s1/t1 + s2..s9 fields optional; s0/s1 tolerant of spaces
+# (non-greedy to the next field); the extra-src blob is captured whole and
+# parsed as (idx, name, type) pairs (names may carry spaces).
 LINE_RE = re.compile(
-    r"\[SYCL\]\[OPTIME\] op=(\S+) s0=(.+?) t=(\S+)(?: s1=(\S+) t1=(\S+))?"
+    r"\[SYCL\]\[OPTIME\] op=(\S+) s0=(.+?) t=(\S+)"
+    r"((?: s\d+=(.+?) t\d+=(\S+))*)"
     r" s0ne=([\d,]+) dnne=([\d,]+) us=(-?\d+)")
+EXTRA_RE = re.compile(r" s(\d+)=(.+?) t\1=(\S+)")
 
 ROLE_GROUPS = [
     ("experts(iq3/2)",      r"blk\.\*\.(ffn_(gate|up|down)_exps|ffn_gate_exps)",  432.0,  None,   "VAL iq3 432 MiB/tok exact; UD iq2 bytes~ (bpp-ratio)"),
@@ -93,7 +97,7 @@ def pctl(sorted_vals, p):
 
 
 def parse_log(path):
-    rows = []  # (op, role_s0, role_s1, s0raw, type, dst_ne1, us)
+    rows = []  # (op, role_s0, role_s1, extra_weight_roles, s0raw, type, dst_ne1, us)
     n_lines = 0
     with open(path, errors="replace") as f:
         for line in f:
@@ -103,25 +107,34 @@ def parse_log(path):
             m = LINE_RE.search(line)
             if not m:
                 continue
-            op, s0, typ, s1, t1, s0ne, dnne, us = m.groups()
-            s0c, s1c = clean(s0), clean(s1 or "")
+            op, s0, typ, blob, _r1, _r2, s0ne, dnne, us = m.groups()
+            pairs = EXTRA_RE.findall(blob)  # [(idx, name, type), ...] for s1..s9
+            s1c = s1t = ""
+            extra_w = []
+            for idx, nm, tp in pairs:
+                nmc = clean(nm)
+                if idx == "1":
+                    s1c, s1t = nmc, tp
+                elif is_weight_name(nmc):
+                    extra_w.append((normalize(nmc), tp))
+            s0c = clean(s0)
             dst_ne1 = int(dnne.split(",")[1]) if "," in dnne else -1
             rows.append((op, normalize(s0c), normalize(s1c) if s1c else None,
-                         s0c, typ, dst_ne1, int(us)))
+                         extra_w, s0c, typ, dst_ne1, int(us)))
     return rows, n_lines
 
 
 def analyze(path, label, n_tok, decode_only=False):
     rows, n_lines = parse_log(path)
     if decode_only:
-        rows = [r for r in rows if r[5] == 1]
+        rows = [r for r in rows if r[6] == 1]
     if not rows:
         print(f"{label}: NO OPTIME LINES in {path}")
         return None
-    total_us = sum(r[6] for r in rows)
+    total_us = sum(r[7] for r in rows)
     stats = defaultdict(lambda: {"calls": 0, "us": [], "types": set(), "ops": set(),
                                  "tok_sums": [], "is_s1": False})
-    for op, role0, role1, s0raw, typ, _, us in rows:
+    for op, role0, role1, extra_w, s0raw, typ, _, us in rows:
         if not role0:
             continue  # nameless intermediates (" (reshaped)"-only names)
         st = stats[role0]
@@ -129,23 +142,18 @@ def analyze(path, label, n_tok, decode_only=False):
         st["us"].append(us)
         st["types"].add(typ)
         st["ops"].add(op)
-        if role1 and role1 != role0 and is_weight_name(role1):
-            st1 = stats[role1]
+        # s1 weight (if any) + extra-src weights (s2..s9): attribute the op
+        # time to each weight role it consumes (MUL_MAT src1 = activation ->
+        # filtered by is_weight_name).
+        for role_w, typ_w in ([(role1, typ)] if role1 and is_weight_name(role1) else []) + extra_w:
+            if role_w == role0:
+                continue
+            st1 = stats[role_w]
             st1["calls"] += 1
             st1["us"].append(us)
-            st1["types"].add(typ if False else "")  # placeholder; fixed below
+            st1["types"].add(typ_w)
             st1["ops"].add(op)
             st1["is_s1"] = True
-    # fix s1 types: use the t1 field — re-parse to collect weight types
-    wtypes = defaultdict(set)
-    with open(path, errors="replace") as f:
-        for line in f:
-            m = LINE_RE.search(line)
-            if m and m.group(4) and m.group(5):
-                wtypes[normalize(clean(m.group(4)))].add(m.group(5))
-    for role, st in stats.items():
-        if st["is_s1"] and role in wtypes:
-            st["types"] = wtypes[role]
 
     # token split on the output.weight anchor (as the 2026-12-08 aggregator)
     from collections import Counter as _Counter
@@ -174,10 +182,13 @@ def analyze(path, label, n_tok, decode_only=False):
             groups[-1] = groups[-1] + tail
         for grp in groups:
             per_role = defaultdict(int)
-            for op, role0, role1, _, _, _, us in grp:
+            for op, role0, role1, extra_w, _, _, _, us in grp:
                 per_role[role0] += us
                 if role1 and role1 != role0 and is_weight_name(role1):
                     per_role[role1] += us
+                for role_w, _ in extra_w:
+                    if role_w != role0:
+                        per_role[role_w] += us
             for role, s in per_role.items():
                 if role in stats:
                     stats[role]["tok_sums"].append(s)

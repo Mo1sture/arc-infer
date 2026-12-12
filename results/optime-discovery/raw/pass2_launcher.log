@@ -1,0 +1,49 @@
++ OUT=~/arc-infer-optime-discovery/run2
++ mkdir -p ~/arc-infer-optime-discovery/run2
++ cd ~/llama.cpp_mainline
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
+++ date -Is
+++ cut -c1-16
+++ sha256sum build-sycl/bin/libggml-sycl.so.1.2.0
++ echo 'START 2026-12-12T16:42:11+00:00 pass=2 bin=build-sycl-s1 lib=09adec0347b65c8b'
+START 2026-12-12T16:42:11+00:00 pass=2 bin=build-sycl-s1 lib=09adec0347b65c8b
++ echo SIBLING_PS:
+SIBLING_PS:
++ ps aux
++ grep -E '[q]uality|[i]matrix|[l]lama|[n]inja|[c]c1plus|[i]cp[cx]|[s]ha256|[k]nob|[f]ep2|[s]parse'
++ grep -v grep
+ubuntuai  320494 99.8  0.0  17652  7752 ?        R    16:41   1:06 sha256sum ~/models/converter/t2r/split/Qwen4-35B-A3B-CONV-T2R-IQ2_XXS-00001-of-00002.gguf ~/models/converter/t2r/split/Qwen4-35B-A3B-CONV-T2R-IQ2_XXS-00002-of-00002.gguf ~/models/converter/t2/split/Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00001-of-00002.gguf ~/models/converter/t2/split/Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf
++ echo 'PRE_PROBE (sha256-1GB x3, QUIET<=6.2s):'
+PRE_PROBE (sha256-1GB x3, QUIET<=6.2s):
++ for i in 1 2 3
++ tail -1
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+9.67
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+9.42
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+9.34
++ GGML_SYCL_OPTIME=1
++ ./build-sycl/bin/llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -r 1 -ngl 99 -fa 1 -p 0 -n 128
++ RC=0
+++ date -Is
++ echo 'RC=0 END 2026-12-12T16:43:43+00:00'
+RC=0 END 2026-12-12T16:43:43+00:00
++ echo POST_PROBE:
+POST_PROBE:
++ for i in 1 2
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+8.73
++ for i in 1 2
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+8.69
++ touch ~/arc-infer-optime-discovery/run2/RUN_DONE
++ exit 0

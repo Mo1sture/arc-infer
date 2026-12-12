@@ -302,6 +302,115 @@ RULES = [
         "source": "results/optime-discovery/ (graph-head observation, pass-1); "
                   "kernel-lab 2026-12-07 (host gather)",
     },
+    # -----------------------------------------------------------------------
+    # 2026-12-12 optime-discovery lane, part 2: MTP-head (blk.40 + nextn,
+    # --spec-type draft-mtp server run, MTP window DEGRADED/MARGINAL 9.0-11.2s,
+    # sibling_active=no) + s1-attributed + norm host-side classes. Per-call
+    # medians are the robust metric for the MTP graph (batched draft-verify +
+    # prefill; token-split falls back). Exact-byte GB/s convention as above.
+    # -----------------------------------------------------------------------
+    {
+        "id": "mtp_attn_q4_k_FAST",
+        "match": {"name": r"attn_(q|k|v|output)\.weight$", "types": ["Q4_K"]},
+        "verdict": "FAST",
+        "evidence": "MTP-head (blk.40) q4_K attn projections, draft-mtp server run "
+                    "(2026-12-12, n=156 steps): attn_q [2048x8192] 115 us/call "
+                    "(82.1 GB/s exact), attn_output [4096x2048] 88 us (53.6), "
+                    "attn_k [2048x512] 44 us (13.4, floor-bound), attn_v 53 us "
+                    "(11.1, floor-bound) — healthy, no dispatch gap.",
+        "source": "results/optime-discovery/ raw/agg_MTP.csv (MTP window)",
+    },
+    {
+        "id": "mtp_experts_q4_k_FAST",
+        "match": {"name": r"ffn_(gate|up|down)_exps\.weight$", "types": ["Q4_K"]},
+        "verdict": "FAST",
+        "evidence": "MTP-head q4_K routed experts (top-8 of 256, MUL_MAT_ID), "
+                    "draft-mtp run: gate [2048x512x256] 110 us/call (43.0 GB/s "
+                    "top-8 bytes), up 86 us (52.3), down [512x2048x256] 78 us "
+                    "(57.7) — healthy.",
+        "source": "results/optime-discovery/ raw/agg_MTP.csv (MTP window)",
+    },
+    {
+        "id": "mtp_shexp_q4_k_FAST",
+        "match": {"name": r"ffn_(gate|down)_shexp\.weight$", "types": ["Q4_K"]},
+        "verdict": "FAST",
+        "evidence": "MTP-head q4_K shared experts: gate [2048x512] 65 us/call "
+                    "(9.1 GB/s, small-N floor-bound), down [512x2048] 63 us "
+                    "(75.0 GB/s) — healthy. (up_shexp Q4_K: not independently "
+                    "dispatched — see ffn_up_shexp rule.)",
+        "source": "results/optime-discovery/ raw/agg_MTP.csv (MTP window)",
+    },
+    {
+        "id": "mtp_hc_inject_q4_k_FAST",
+        "match": {"name": r"hc_(attn|ffn)_down_inject\.weight$", "types": ["Q4_K"]},
+        "verdict": "FAST",
+        "evidence": "MTP-head q4_K hc down-inject [8192x260]: attn 61 us/call "
+                    "(154.8 GB/s exact), ffn 61 us (154.8) — healthy.",
+        "source": "results/optime-discovery/ raw/agg_MTP.csv (MTP window)",
+    },
+    {
+        "id": "nextn_q4_k_FAST",
+        "match": {"name": r"nextn\.(eh_proj|hc_head_up|hc_head_down)\.weight$",
+                  "types": ["Q4_K"]},
+        "verdict": "FAST",
+        "evidence": "MTP-head nextn projections, draft-mtp run: eh_proj "
+                    "[4096x2048] 104 us/call (362.7 GB/s exact — large-K GEMV at "
+                    "efficiency), hc_head_up [256x8192] 54 us (175.0), hc_head_down "
+                    "[8192x256] 76 us (124.2) — healthy; n=156/103 steps.",
+        "source": "results/optime-discovery/ raw/agg_MTP.csv (MTP window)",
+    },
+    {
+        "id": "norm_f32_HOST_SIDE_FAST",
+        "match": {"name": r"(attn_(q|k)_norm|hc_(attn|ffn)_norm|indexer\.(q|k)_norm|"
+                          r"ple_norm_(conv|key|query)|ssm_norm|output_hc_norm|"
+                          r"nextn\.(enorm|hnorm|hc_head_norm))\.weight$|ssm_a$"},
+        "verdict": "FAST",
+        "evidence": "F32 norm/bias weights (0.1-32 KB) are applied via CPU-assigned "
+                    "small MULs OUTSIDE the SYCL graph: the weight tensors never "
+                    "appear as a src of any SYCL node in the plain decode graph "
+                    "(pass-3 log, 0 hits; build_norm = weightless ggml_rms_norm + "
+                    "weight mul, scheduler keeps the small f32 weights host-side). "
+                    "The SYCL-visible part is the weightless RMS_NORM (floor-bound, "
+                    "~44-73 us first-call / steady floor). Exception measured: "
+                    "ssm_a runs as a SYCL MUL (28 us/call, floor-bound) in the MTP "
+                    "server graph. No device dispatch gap for the weight itself.",
+        "source": "results/optime-discovery/ (pass-3 + MTP logs, s2-s9 src census); "
+                  "llama-graph.h build_norm (rms_norm + weight mul)",
+    },
+    {
+        "id": "ssm_conv1d_f32_SSM_CONV_FAST",
+        "match": {"name": r"ssm_conv1d\.weight$", "types": ["F32"]},
+        "verdict": "FAST",
+        "evidence": "ssm_conv1d F32 [4x8192] dispatches inside the fused SSM_CONV "
+                    "op (s1-attributed, pass-3): 20 us/call median x 30.23 calls/tok "
+                    "= 0.641 ms/tok — at the drain floor, healthy. The GEMV-class "
+                    "dispatch for this type/shape remains unmeasured separately "
+                    "(the tiny-K bf16 GAP class is ple_conv1d's, not this one's).",
+        "source": "results/optime-discovery/ raw/agg_UD2.csv (s1 row, P3 window)",
+    },
+    {
+        "id": "ssm_dt_bias_f32_FAST",
+        "match": {"name": r"ssm_dt\.bias$", "types": ["F32"]},
+        "verdict": "FAST",
+        "evidence": "ssm_dt.bias F32 [32] dispatches as a SYCL ADD (s1-attributed, "
+                    "pass-3): 19 us/call median x 30.23 = 0.601 ms/tok — at the "
+                    "drain floor, healthy; the only norm/bias weight that reaches "
+                    "the SYCL graph as a src in the plain decode graph.",
+        "source": "results/optime-discovery/ raw/agg_UD2.csv (s1 row, P3 window)",
+    },
+    {
+        "id": "ffn_up_shexp_NOT_INDEPENDENTLY_DISPATCHED",
+        "match": {"name": r"ffn_up_shexp\.weight$", "types": ["Q8_0", "Q4_K"]},
+        "verdict": "FAST",
+        "evidence": "ffn_up_shexp is NEVER referenced as a src of any SYCL node in "
+                    "either graph (plain pass-3: 0 hits; draft-mtp: 0 hits) — the "
+                    "shared-expert up path is fused into the shexp FFN chain "
+                    "(build_ffn LLM_FFN_PAR; gate_shexp + down_shexp dispatch "
+                    "standalone and measure healthy 29.3/36.7 GB/s Q8_0, 9.1/75.0 "
+                    "Q4_K). No standalone GEMV dispatch, no gap.",
+        "source": "results/optime-discovery/ (src census, both logs); "
+                  "qwen4exp.cpp build_ffn shared-expert path",
+    },
 ]
 
 # Annotations (data): extra context attached to role rows regardless of verdict.
