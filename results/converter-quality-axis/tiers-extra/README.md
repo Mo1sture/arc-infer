@@ -60,6 +60,7 @@ per the mission clause (1)).
 | part-2 sha verification (PLE decomposition finding) | 16:58 | 17:01 | 3.1m | **T2R part-2 == T2 part-2 == e953faa416f83bf116557c58… — BYTE-IDENTICAL** (the shared ple-quant reuse policy proven on the T2R artifact; the merged-ledger class e953faa4…d27f confirmed) |
 | T3 IQ3_S chain (run_tier.sh TIER=iq3s) | 17:27 | | pid 333532 launched; C0 pass (bank sha a32f5728… verified, typefile 31 lines, ple-quant present); C1 body convert running (911 tensors / 38.2G) |
 | **host restart (abrupt)** | ~17:30 | ~17:42 | guest down ~12m | previous-boot journal ends 17:30:03 with NO shutdown sequence — hypervisor-level reset or panic-without-flush (same class as the 2026-12-11 20:11Z incident; cause unverified from inside). T3 C1 killed mid-write (partial 8,728,346,624 B, no markers); host back 17:42Z, chain RESTARTED 17:46Z (the marker contract made recovery exact: C1 re-runs over the partial — no state lost; dfwatch relaunched with it) |
+| T3 restart + fd-255 re-read class | 17:46 | 18:10 | 24m | C1 convert completed (38,219,227,456 B — tier-1 size class) but the python convert closed bash's script fd → **bash re-read the script from the top → stuck in the dfwatch loop** (the fd-255 class). Fix: resume guards on every stage (marker-skippable) + loop marker-gate + C1 skip-first ordering (the disk guard must not abort a durable convert). Chain recovered 18:10Z: C1 SKIP (body-q8 durable), C1v pass (911 tensors), **Q1 IQ3_S quantize running 18:10Z** (pid 7191) |
 | T4 Q3_K chain | | | | |
 | T5 Q4_K chain | | | | |
 
