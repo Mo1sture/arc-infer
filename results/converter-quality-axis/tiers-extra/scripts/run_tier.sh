@@ -29,13 +29,20 @@ stamp() { date -u +%FT%TZ; }
 dfree() { df -BG --output=avail / | tail -1 | tr -dc '0-9'; }
 
 # dfwatch (60s trajectory through the whole chain; the t2 pattern)
-(
-    while [ ! -f "$T/chain.done" ] && [ ! -f "$T/chain.fail" ]; do
-        echo "[$(stamp)] tier=$TIER df=$(dfree)G swapfree_kb=$(awk '/SwapFree/{print $2}' /proc/meminfo) load=$(cut -d' ' -f1-3 /proc/loadavg) body_q8=$(stat -c %s "$T/body-q8.gguf" 2>/dev/null || echo 0) body_quant=$(stat -c %s "$Q/body-quant.gguf" 2>/dev/null || echo 0)" >> "$OUT/logs/watch_${TIER}.log"
-        sleep 60
-    done
-) &
-WATCH=$!
+# Guard: a script re-read (the fd-255-closed class observed 2026-12-12) must not
+# stick the main script in the loop or start a second one — marker makes it skip-able.
+if [ ! -f "$T/.watch_started" ]; then
+    touch "$T/.watch_started"
+    (
+        while [ ! -f "$T/chain.done" ] && [ ! -f "$T/chain.fail" ]; do
+            echo "[$(stamp)] tier=$TIER df=$(dfree)G swapfree_kb=$(awk '/SwapFree/{print $2}' /proc/meminfo) load=$(cut -d' ' -f1-3 /proc/loadavg) body_q8=$(stat -c %s "$T/body-q8.gguf" 2>/dev/null || echo 0) body_quant=$(stat -c %s "$Q/body-quant.gguf" 2>/dev/null || echo 0)" >> "$OUT/logs/watch_${TIER}.log"
+            sleep 60
+        done
+    ) &
+    WATCH=$!
+else
+    WATCH=""
+fi
 
 echo "[$(stamp)] TIER=$TIER chain start (class=$CLASS prefix=$PREFIX) df=$(dfree)G" > "$T/chain.log"
 
@@ -61,6 +68,11 @@ echo "[$(stamp)] TIER=$TIER chain start (class=$CLASS prefix=$PREFIX) df=$(dfree
 } >> "$T/chain.log" 2>&1 || { echo fail > "$T/chain.fail"; kill "$WATCH" 2>/dev/null; exit 1; }
 
 # ---- C1: body convert (--no-ple --outtype q8_0) ----------------------------------------
+# Resume guard FIRST (a completed body-q8 at the tier-1 size class needs no disk headroom):
+# the 2026-12-12 re-read class made the first attempt's convert durable; skip it.
+if [ -f "$T/body-q8.gguf" ] && [ "$(stat -c %s "$T/body-q8.gguf")" -ge 38000000000 ] && [ "$(stat -c %s "$T/body-q8.gguf")" -le 38400000000 ]; then
+    echo "[$(stamp)] C1 SKIP: body-q8.gguf present at the size class ($(stat -c %s "$T/body-q8.gguf") B in [38.0e9,38.4e9]) — convert durable across the restart" >> "$T/chain.log"
+else
 FREE=$(dfree)
 if [ "$FREE" -lt 46 ]; then
     echo "[$(stamp)] C1 ABORT: ${FREE}G < 46G (38.2G output + 8G margin)" >> "$T/chain.log"
@@ -76,7 +88,9 @@ echo "[$(stamp)] C1 rc=$RC wall_s=$((T1-T0)) df=$(dfree)G" >> "$T/chain.log"
 if [ $RC -ne 0 ] || [ ! -f "$T/body-q8.gguf" ]; then
     echo fail > "$T/chain.fail"; kill "$WATCH" 2>/dev/null; exit 1
 fi
+fi
 # C1v: size + tensor-count verify (the tier-1 determinism class: 38,219,227,456 B / 911 tensors)
+if [ ! -f "$T/c1.done" ]; then
 SZ=$(stat -c %s "$T/body-q8.gguf")
 python3 "$CONV/gguf_model_info.py" "$T/body-q8.gguf" > "$T/c1v.log" 2>&1
 {
@@ -85,8 +99,10 @@ python3 "$CONV/gguf_model_info.py" "$T/body-q8.gguf" > "$T/c1v.log" 2>&1
 [ "$SZ" -ge 38000000000 ] && [ "$SZ" -le 38400000000 ] || { echo "[$(stamp)] C1v SIZE FAIL" >> "$T/chain.log"; echo fail > "$T/chain.fail"; kill "$WATCH" 2>/dev/null; exit 1; }
 grep -q "tensors: 911" "$T/c1v.log" || { echo "[$(stamp)] C1v TENSOR-COUNT FAIL (expect 911)" >> "$T/chain.log"; echo fail > "$T/chain.fail"; kill "$WATCH" 2>/dev/null; exit 1; }
 echo done > "$T/c1.done"
+fi
 
 # ---- Q1: body quantize (tier type file + bank + allow-requantize) ------------------------
+if [ ! -f "$T/q1.done" ]; then
 FREE=$(dfree)
 if [ "$FREE" -lt $((OEST + 8)) ]; then
     echo "[$(stamp)] Q1 ABORT: ${FREE}G < $((OEST + 8))G (output ~${OEST}G + 8G margin)" >> "$T/chain.log"
@@ -113,14 +129,18 @@ fi
 python3 "$CONV/gguf_model_info.py" "$Q/body-quant.gguf" > "$T/q1v.log" 2>&1
 grep -q "tensors: 911" "$T/q1v.log" || { echo "[$(stamp)] Q1v FAIL (expect 911)" >> "$T/chain.log"; echo fail > "$T/chain.fail"; kill "$WATCH" 2>/dev/null; exit 1; }
 echo done > "$T/q1.done"
+fi
 
 # ---- Q2: delete body-q8 (the tier-1 Q2 step — frees 38.2G before the emit) ---------------
+if [ ! -f "$T/q2.done" ]; then
 SZ=$(stat -c %s "$T/body-q8.gguf" 2>/dev/null || echo 0)
 rm -f "$T/body-q8.gguf"
 echo "[$(stamp)] Q2: deleted body-q8.gguf (${SZ} B transient); df=$(dfree)G" >> "$T/chain.log"
 echo done > "$T/q2.done"
+fi
 
 # ---- Q3: emit pair (body-quant + shared ple-quant) -----------------------------------------
+if [ ! -f "$T/q3.done" ]; then
 FREE=$(dfree)
 if [ "$FREE" -lt 26 ]; then
     echo "[$(stamp)] Q3 ABORT: ${FREE}G < 26G (pair ~${OEST}+10.7G + 6G margin)" >> "$T/chain.log"
@@ -139,8 +159,10 @@ fi
     sha256sum "$SPLIT"/$PREFIX-*.gguf | cut -c1-24,65-200
 } >> "$T/chain.log" 2>&1
 echo done > "$T/q3.done"
+fi
 
 # ---- Q4: S4 gates (gate#1 validate + gate#2 vet; tools staged with data/ siblings) ----------
+if [ ! -f "$T/q4.done" ]; then
 {
     echo "[$(stamp)] Q4 start: gates"
     python3 "$OUT/tools/gguf_validate.py" "$SPLIT" --json --type-sizes "$OUT/tools/data/ggml_type_sizes.json" > "$GATES/gate1_validate.json" 2>> "$T/chain.log"
@@ -154,6 +176,7 @@ echo done > "$T/q3.done"
     python3 -c "import json; d=json.load(open('$GATES/gate2_vet.json')); s=d.get('summary',d); print('gate2:', {k:s[k] for k in s if 'gap' in str(k).lower() or 'count' in str(k).lower() or 'verdict' in str(k).lower()})" 2>/dev/null || true
 } >> "$T/chain.log" 2>&1
 if [ "$V_RC" -eq 0 ] && [ "$G_RC" -eq 0 ]; then echo done > "$T/q4.done"; else echo fail > "$T/q4.fail"; fi
+fi
 echo done > "$T/chain.done"
 kill "$WATCH" 2>/dev/null
 echo "[$(stamp)] TIER=$TIER CHAIN DONE df=$(dfree)G" >> "$T/chain.log"
