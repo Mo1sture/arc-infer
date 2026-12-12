@@ -122,6 +122,28 @@ prior CSV before launch — gate-discipline rule). Lab-level product = GB/s +
 ./build/gemv_bench --device level_zero:gpu:0 --shape expert_gate_iq2xxs --reps-ms 400
 ```
 
+## Persistent-kernel prototype (stage-3 de-risk, 2026-12-12)
+
+`src/persistent_proto.cpp` — the minimal persistent-kernel A/B for
+docs/ARCHITECTURAL-RETHINK-20261212.md §5: routed-expert gather (264 MiB/tok,
+41L × gate/up IQ2_XXS + down IQ2_XS top-8) + router chain ([2048,256] f32,
+the +212% tax shape), per-call launch vs resident work-group-loop kernel with
+a device-side atomic work queue. Rep = one token's role; the combined arm
+(per-layer interleaved router+expert, 363 vs 2 launches) is the in-graph
+verdict metric. Correctness gates: E bitwise vs per-call; R vs router_ref
+golden (ids exact, ≤3.43e-4). Verdict: **GO** — combined 1.81×/1.83× (two
+mirrored passes) ≥ 1.5× bar; router role 7.1×/6.6× (30 → 196 GB/s); expert
+role 1.49× (occupancy recovery). Record: `../results/persistent-kernel-proto/`.
+
+```bash
+~/kernel-lab/scripts/persistent_ab.sh          # probe-gated 2-pass A/B (repo scripts/)
+~/kernel-lab/build/persistent_proto --device level_zero:gpu:0 --list
+~/kernel-lab/build/persistent_proto --device level_zero:gpu:0 --reps-ms 400 --csv out.csv
+```
+
+CSV rows use the `CSVPRE,` prefix (schema: arm,selector,device,reps,
+launches/rep,kind,med,mean,sd,p5,p95,wall,weight_bytes,gbps).
+
 ## Layout
 
 ```
@@ -130,6 +152,7 @@ kernel-lab/
   README.md             this file
   src/gemv_bench.cpp    harness: kernels, timing, checks, probes, main
   src/router_fusion.cpp router-chain fusion prototype (split-emul vs fused arms)
+  src/persistent_proto.cpp persistent-kernel prototype (stage-3 de-risk A/B)
   src/router_ref.h      router chain reference semantics (host+device safe)
   src/quant_common.h    GGML block layouts + fp16 codec + dequant math (device-safe)
   src/quant_tables.inc  IQ2 grid/sign tables (verbatim from ggml-common.h)
