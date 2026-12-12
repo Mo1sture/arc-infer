@@ -1,0 +1,73 @@
+=== W4-EXT campaign verdict (pre-registered gates, PREREG.md §5) ===
+control anchor tg128=44.72 rc=0.0 probes 5.38/5.31
+gate(iii) control healthy (>=34.9): PASS
+window_class_trigger=QUIET
+cells parsed: ['C_cont', 'C_ext1', 'C_int', 'C_stack4', 'C_stack8']; marker rows: 0
+
+--- cell C_cont ---
+census gates: treat=FIRED(ns150>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=19.613 on_b=21.907 off_a2=19.635 -> mean_A=19.624 drift=0.11% delta=+11.63%
+  per-slot: a1=2.59/17.03 b=19.27/2.64 a2=17.05/2.58 | concurrency b=1.99
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.53/QUIET) QUIET(5.29/QUIET) QUIET(5.35/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf', 'on_b2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.048', '0.048', '0.048']
+  VERDICT: VERDICT-GRADE-POSITIVE delta +11.63% (>= +5.0%)
+
+--- cell C_ext1 ---
+census gates: treat=FIRED(ns150>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=15.386 on_b=20.718 off_a2=15.344 -> mean_A=15.365 drift=0.27% delta=+34.84%
+  per-slot: a1=1.07/14.32 b=19.63/1.09 a2=1.07/14.28 | concurrency b=1.994
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.35/QUIET) QUIET(5.34/QUIET) QUIET(5.35/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.021', '0.021', '0.021']
+  VERDICT: VERDICT-GRADE-POSITIVE delta +34.84% (>= +5.0%)
+
+--- cell C_int ---
+census gates: treat=FIRED(ns150>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=13.225 on_b=20.309 off_a2=13.171 -> mean_A=13.198 drift=0.41% delta=+53.88%
+  per-slot: a1=0.61/12.62 b=19.69/0.62 a2=0.61/12.56 | concurrency b=1.995
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.50/QUIET) QUIET(5.49/QUIET) QUIET(5.45/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.012', '0.012', '0.012']
+  VERDICT: VERDICT-GRADE-POSITIVE delta +53.88% (>= +5.0%)
+
+--- cell C_stack4 ---
+census gates: treat=FIRED(ns100>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=36.007 on_b=35.896 off_a2=35.904 -> mean_A=35.956 drift=0.29% delta=-0.17%
+  per-slot: a1=5.55/10.83/3.73/15.90 b=5.52/15.84/3.72/10.81 a2=15.82/10.82/5.54/3.72 | concurrency b=3.946
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.46/QUIET) QUIET(5.26/QUIET) QUIET(5.32/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.186', '0.184', '0.182']
+  VERDICT: VERDICT-GRADE-NEUTRAL delta -0.17% (inside +/-5.0% band)
+
+--- cell C_stack8 ---
+census gates: treat=INERT(ns0>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=35.683 on_b=35.902 off_a2=35.581 -> mean_A=35.632 drift=0.29% delta=+0.76%
+  per-slot: a1=5.10/2.74/2.22/1.60/10.99/3.57/1.86/7.61 b=5.12/11.11/2.22/7.67/1.86/2.75/1.60/3.58 a2=3.56/7.60/1.60/5.09/2.21/10.94/1.85/2.73 | concurrency b=7.901
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.28/QUIET) QUIET(5.37/QUIET) QUIET(5.34/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: FAIL
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.205', '0.207', '0.203']
+  VERDICT: REPORT-ONLY/DEFER (census) — delta +0.76% reported, NOT verdict-grade
+
+=== SUMMARY ===
+C_cont: VERDICT-GRADE-POSITIVE
+C_ext1: VERDICT-GRADE-POSITIVE
+C_int: VERDICT-GRADE-POSITIVE
+C_stack4: VERDICT-GRADE-NEUTRAL
+C_stack8: REPORT-ONLY/DEFER
+partial=False rc_semantics: 0=ran 2=preflight-fail 3=DEFER 4=WEDGE
