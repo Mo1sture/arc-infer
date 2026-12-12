@@ -1,0 +1,18 @@
+new-era baseline start 2026-12-12T19:08:04Z
+era boundary: 2026-12-11 ~01:25:14Z host reboot + KVM affinity restructure (3/4 host cores exclusively this VM; 1 shared) — absolutes NOT comparable to old-era records; same-window ratios are the claim
+driver: scripts/newera_baseline.sh (adapted from 454b228) OUT=~/arc-infer-baseline/host-tuning-20261212 RB=~/arc-infer-baseline/run_baseline.sh
+bands: QUIET<=6.2s (2 consec, overlap-free, sibling absent) | STABLE<=12.0s deadline fallback sibling absent | CO<=8.7s deadline fallback sibling idle-loop | else DEFER rc=2
+suite: SYCL fa_on+energy_tg_only, Vulkan fa_on (REPS=3 v3 default; ARM_TIMEOUT=600s); smoke preflight -n 8 first
+ 19:08:04 up  1:25,  3 users,  load average: 0.35, 0.21, 0.47
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  449G   31G  94% /
+sibling state at start: lane=no work=no
+[2026-12-12T19:10:11Z] QUIET window acquired (2 consec <=6.2s overlap-free, sibling absent) — launching suite
+[2026-12-12T19:10:11Z] smoke preflight (llama-bench -p 0 -n 8 -r 1, cap 240s)...
+[2026-12-12T19:10:41Z] smoke ok (rc=0)
+[2026-12-12T19:10:47Z] ARM sycl/fa_on start: probe-pre=5.79s class=QUIET sibling_lane=no (work pre/post=no/no)
+[2026-12-12T19:11:33Z] ARM sycl/fa_on done rc=0 probe-post=5.90s
+[2026-12-12T19:11:39Z] ARM sycl/energy_tg_only start: probe-pre=5.85s class=QUIET sibling_lane=no (work pre/post=no/no)
+[2026-12-12T19:12:50Z] ARM sycl/energy_tg_only done rc=0 probe-post=5.84s
+[2026-12-12T19:12:56Z] ARM vulkan/fa_on start: probe-pre=5.88s class=QUIET sibling_lane=no (work pre/post=no/no)
+[2026-12-12T19:13:37Z] ARM vulkan/fa_on done rc=0 probe-post=5.96s
+[2026-12-12T19:13:43Z] campaign done (tier=QUIET suite_aborted=0; final probe 5.87s class=QUIET) — raw logs in ~/arc-infer-baseline/host-tuning-20261212

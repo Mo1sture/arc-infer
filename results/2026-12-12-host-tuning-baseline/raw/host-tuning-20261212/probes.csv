@@ -1,0 +1,10 @@
+epoch,ts_iso,probe_s,class,sibling_lane_pre,sibling_work_pre,sibling_work_post,sibling_lane_post,context
+1797102490,2026-12-12T19:08:10Z,5.81,QUIET,no,no,no,no,wait
+1797102611,2026-12-12T19:10:11Z,5.77,QUIET,no,no,no,no,wait
+1797102647,2026-12-12T19:10:47Z,5.79,QUIET,no,no,no,no,arm-pre:sycl/fa_on
+1797102693,2026-12-12T19:11:33Z,5.90,QUIET,no,no,no,no,arm-post:sycl/fa_on
+1797102699,2026-12-12T19:11:39Z,5.85,QUIET,no,no,no,no,arm-pre:sycl/energy_tg_only
+1797102770,2026-12-12T19:12:50Z,5.84,QUIET,no,no,no,no,arm-post:sycl/energy_tg_only
+1797102775,2026-12-12T19:12:55Z,5.88,QUIET,no,no,no,no,arm-pre:vulkan/fa_on
+1797102817,2026-12-12T19:13:37Z,5.96,QUIET,no,no,no,no,arm-post:vulkan/fa_on
+1797102823,2026-12-12T19:13:43Z,5.87,QUIET,no,no,no,no,final

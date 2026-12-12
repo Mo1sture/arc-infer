@@ -1,0 +1,3 @@
+2026-12-12T19:11:27Z,sycl,newera,fa_on,-ngl 99 -fa 1 -p 512 -n 128,b12992-11-gb2f3b8b0d,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=39
+2026-12-12T19:12:44Z,sycl,newera,energy_tg_only,-ngl 99 -fa 1 -p 0 -n 512,b12992-11-gb2f3b8b0d,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=64
+2026-12-12T19:13:31Z,vulkan,newera,fa_on,-ngl 99 -fa 1 -p 512 -n 128,b12992-11-gb2f3b8b0d,26.40.40196.15-1~26.04~ppa1,1.34.0-1~26.04~ppa1,rc=0,wall_s=35
