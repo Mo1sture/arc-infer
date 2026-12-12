@@ -44,8 +44,13 @@ default behaves as #82 predicted.
 
 ## Launch (record stub — grows)
 
-- **Launched** 2026-12-12T03:5xZ (detached, setsid nohup, ssh timeout-25-wrapped).
-  Host-dispatch command recorded in the watchdog action log 21:50Z tick.
+- **Launched 2026-12-12T03:50:12Z** (detached, setsid nohup, ssh timeout-25-wrapped;
+  launch ssh rc=124 = expected session-timeout, job detached verified in a
+  separate ssh call: script PID 241653, setsid chain to ppid 1). Host-dispatch
+  command recorded in the watchdog action log 21:50Z tick.
+- Stack stamp (host `$OUT/stack.txt`): tree b2f3b8b0d (dirty=3 = the kept W4/
+  optime working patches), server_sha ee3cc12620d96091 (= the #82 W4 build),
+  bench_sha 52d955d26c0418cd, port 8205.
 - Pre-flight re-verified by this lane 2026-12-12T03:49Z: host script
   `w4_adopt_verify.sh` md5 `3eefaf313017eec85d0967f2a7bbc1f4` (byte-identical
   to master), client md5 `3738aaeb4f1e0fccd496ea67641eb00c`, OUT default
