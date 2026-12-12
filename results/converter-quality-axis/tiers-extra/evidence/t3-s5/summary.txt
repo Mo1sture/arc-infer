@@ -1,0 +1,5 @@
+== S5 summary 2026-12-12T20:41:56Z window_class=quiet tier=iq3s ==
+ppl_iq3s: ppl=1.1381 raw='1.1381 0.0322 None'
+ppl_ud: ppl=1.1023 raw='1.1023 0.02414 None'
+compare: FAIL 1.1381 1.1023 0.03248
+reference deltas: UD control band 1.1028-1.1039 (#86 reproduction); T2R +12.55%; tier-1 +12.2%

@@ -1,0 +1,30 @@
+{
+ "iq3s": {
+  "class": "IQ3_S",
+  "lines": 31,
+  "swapped": 3,
+  "sha256": "f713b0d1440215878fd862fc53e2a123ca3c79ed778bb30ca72439eacb6775f3",
+  "blk40_override": false
+ },
+ "q3k": {
+  "class": "Q3_K",
+  "lines": 31,
+  "swapped": 3,
+  "sha256": "c4d306ba6eec456d2e22d602a4349fce8fa05d7b48e72e4fee16254de162f1ac",
+  "blk40_override": false
+ },
+ "q4k": {
+  "class": "Q4_K",
+  "lines": 31,
+  "swapped": 3,
+  "sha256": "87428e8b97e679fda0a7874b775e56525efbfd309ffa62e57933219b0ed032ee",
+  "blk40_override": false
+ },
+ "iq3xxs": {
+  "class": "IQ3_XXS",
+  "lines": 34,
+  "swapped": 3,
+  "sha256": "e977ce65792a0bc75515ebed60db4a0c90a3ce68568375a5be81d8b4a7e5c8ea",
+  "blk40_override": true
+ }
+}
