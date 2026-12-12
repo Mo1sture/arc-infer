@@ -1899,3 +1899,21 @@ in-repo.
   promote persistent kernel to north star; else fusion-only path (anchor
   ~45-55). Carry the F-EP2 lesson (in-graph context, not just isolated).
   ~1-2 days. PR opened, NOT self-merged.
+- **2026-12-12 (20:2xZ) — QUALITY-AXIS EXTRA TIERS lane LANDED**: PR #95
+  merged (edcf9d8) — per-tier PPL ladder + product recommendation. T3 IQ3_S
+  PARTIAL-CLOSE (+3.25%); T4 Q3_K CLOSED-YES (+1.10%, parity PASS — best
+  tier); T5 Q4_K CLOSED-YES (+1.98%, DOMINATED by Q3_K); T6 closed by the
+  pre-registered 22:30Z rule. Headline: the ladder is NOT monotonic in bpw —
+  Q3_K (3.4375 bpw) is the sweet spot; Q4_K dominated (worse + bigger).
+  Product rec: quality pick T4 Q3_K; VRAM-fit pick T2R IQ2_XXS (+12.55%);
+  no tier beats UD. UD control reproduced #86 (±0.024); fixture suite 46/46
+  re-verified parent-side. Follow-up noted (not forced): clean QUIET-band
+  re-run of the optime 31 device-measured classes.
+- **2026-12-12 (20:2xZ) — MTP FUSED DRAFT-VERIFY lane dispatched** (the
+  memo's stage 2 — the batch-first driver): fused multi-token draft-verify
+  (4.3-4.7x/token amortization at B=4-8 measured; 62.4% stock acceptance)
+  turned positive end-to-end. Branch mtp/fused-draft-verify (worktree
+  ~/arc-infer-wt/mtp-fused-dv), record results/mtp-fused-dv/.
+  Verdict-grade quiet A/B; composite MTP economics OPEN (-4.4/-11.5% vs
+  no-MTP stock) — the fused DV must clear the no-MTP baseline. PR opened,
+  NOT self-merged.
