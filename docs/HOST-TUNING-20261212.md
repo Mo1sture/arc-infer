@@ -88,6 +88,37 @@ VM 105 scope = /sys/fs/cgroup/qemu.slice/105.scope — verification pending
 (cpu.max/cpu.weight/cpuset.cpus + parent qemu.slice/cpu.max + `qm config 105`
 affinity/cpuunits/cores).
 
+**POWER FIX detail (2026-12-12, public documentation).** Board = ASRock N100M
+(docs/HOST.md, user-identified). Mechanism: PL1 (Long Duration Power Limit) =
+the sustained package-power budget; when sustained load exceeds it the CPU
+ratio is lowered "after a period of time" (ASRock's exact words) — that period
+= TAU (Long Duration Maintained). The recorded oscillation fingerprint (acquires
+QUIET, decays to MARGINAL within minutes) is the burst-then-throttle signature
+on a 6W-spec part. Intel public spec: N100 TDP 6W, base 800MHz, turbo 3.4GHz
+single-core; all-core turbo ratios 29x = ~2.9GHz (HWiNFO). ASRock factory
+unlock on the sibling N100DC-ITX: PL1 ≈ 10W / PL2 15-25W (bgreview/HKEPC);
+elefacts forum: N100M PL1 "likely 10W" (ASRock-team estimate, unconfirmed).
+BIOS route (ASRock "Intel N100 Series — Software/BIOS Setup Guide" §3.3):
+**OC Tweaker → CPU Configuration → Long Duration Power Limit (PL1) / Long
+Duration Maintained (TAU) / Short Duration Power Limit (PL2)**; also Boot
+Performance Mode → Turbo Performance. Caveat: the N100DC-ITX owner (kodinerds)
+reported PL1/PL2 NOT adjustable on his BIOS version (TAU only) — check whether
+the fields are writable on our N100M's BIOS version; if locked, use the Linux
+route. Linux route (Proxmox host, no BIOS edit; powercap-utils):
+`powercap-info -p intel-rapl` → read Constraint 0 (long_term) power_limit_uw +
+time_window; if writable: `powercap-set -p intel-rapl -z 0 -c 0 -l 12000000`
+(12W — rovingclimber's Proxmox-verified value: sustained freq 1.2→2.9GHz, 7z
+2600→11000 MIPS) + persist via crontab `@reboot /usr/bin/powercap-set -p
+intel-rapl -z 0 -c 0 -l 12000000`. wiedehopf's N100 testing: 15W = "a pretty
+reasonable number... the default for most N100 mini PCs" (his table: 10W→15W
+≈ +44% stockfish multi; don't go below 14W for efficiency). THERMAL CAVEAT:
+passive cooling handled sustained 10W on the N100DC-ITX (81°C heatsink / 95°C
+max core over 30-min Cinebench — elefacts); check chassis airflow before 12-15W.
+VERIFICATION: host MHz watch under sustained 3-core load (decay = PL1 throttle
+confirmed) → apply fix → `powercap-info` shows the new limit + MHz holds →
+guest probe battery QUIET-holds (the running watch). Container note: raising
+PL1 also mitigates the core-0 shared-budget effect on the trio's frequency.
+
 ### 3. cgroup quota verify (trivial, check-only)
 
 Confirm the VM's cgroup has no `cpu.max` below 3 cores (the real>>user throttle
