@@ -1,0 +1,1 @@
+6b15f4643ecea10e2ee73fcf8902dafce8a1e4d9245786ebac36e63ebeaaa5b0  ~/models/converter/tiers-extra/q4k/split/Qwen4-35B-A3B-CONV-T5-Q4_K-00001-of-00002.gguf

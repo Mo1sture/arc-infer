@@ -64,7 +64,9 @@ per the mission clause (1)).
 | T3 Q1 quantize + the stop class | 18:10 | 20:26 | | quantize 7191 orphaned at 18:10:25Z (the launch put `timeout 25` on the SCRIPT instead of the ssh call — the script took the SIGTERM; the quantize survived, PPID 1). **The quantize then stopped twice on its own (T state, do_signal_stop — 18:20Z + 18:38Z; SIGCONT resumes it — 145-171% CPU while running)**; parent quiet-probe window (12 QUIET probes) held it STOPPED 18:39-19:33Z per parent directive. Resumed 19:33Z → **DONE 20:26Z: body-quant 16,296,632,544 B (15.18 GiB IQ3_S — the ~14.98 GiB estimate within 1.3%)**. Q1v pass (911 tensors) → q1.done; chain relaunched 20:29Z (resume guards skipped C1/C1v/Q1) → Q2/Q3/Q4 → **CHAIN DONE 20:32Z** |
 | T3 S5 (PPL + UD control) | 20:33 | 20:42 | 9m | **DONE — IQ3_S PPL 1.1381 ± 0.0322, Δ' +3.25% → PARTIAL-CLOSE**; UD control 1.1023 ± 0.02414 (rerun 1.1024 — reproducible; quiet window 5.31s). part-2 sha e953faa4…d27f (PLE class confirmed). See Per-tier results |
 | T4 Q3_K chain | 20:47 | 21:37 | 50m | C1 abort 20:47Z (df 30G < 46G guard) → **lever L3 exercised**: deleted t2/split (21G — the superseded T2 pair, part-1 11G + part-2 11.5G, merged into master, the 12.3%-coverage run replaced by T2R) + T3 body-quant (16.3G intermediate — the pair is the artifact) → df 30→66G. Relaunched 20:49Z — C1 convert (~13 min) → **stop class recurred** (convert T-stopped at 10.3G; SIGCONT resumed) → detached **keep-alive** SIGCONTs the chain group every 20s. Q1 Q3_K quantize **~23 min** (16.3G at ~0.7G/min — k-quant ~3-4x faster than the iq3_s lookup path) → **CHAIN DONE 21:27:37Z** (part-2 sha e953faa4…d27f — FOURTH tier PLE class confirmed; gates 19/0/0 + GAP:0) → S5 21:28-21:37 → **Q3_K PPL 1.1148 ± 0.0278, Δ' +1.10% → CLOSED-YES (compare PASS)** — see Per-tier results |
-| T5 Q4_K chain | 21:39 | | First launch 21:39Z failed (nested `timeout ssh ssh &` didn't start the script — q4k empty); relaunched direct 21:40Z (script 69095). C1 body convert (~13 min) → **c1.done 21:56Z** → Q1 Q4_K quantize running (78169, keep-alive group -69095). Q4_K pace **~0.24G/min** (4.5 bpw — slower than Q3_K's 0.7G/min; the k-quant 4-bit path). **D-state observed 22:35Z** (quantize Dl — disk-I/O wait — contention with the sibling's gdb at 98% CPU, load 4.42 — bursty pace, still progressing). **Mesh: sibling_active=yes** (sibling gdb -batch active). 10.6G/20.5G (52%) at 22:35Z → done ~23:10-23:15Z |
+| T5 Q4_K chain | 21:39 | 23:16 | ~97m | First launch 21:39Z failed (nested `timeout ssh ssh &` didn't start the script — q4k empty); relaunched direct 21:40Z (script 69095). C1 body convert → **c1.done 21:56Z** → Q1 Q4_K quantize (78169, keep-alive group -69095) — **stop class recurred** (T-stopped ~22:49; keep-alive re-established; D-state I/O contention with the sibling's gdb stretched the wall) — pace ~0.26G/min (4.5 bpw — slower than Q3_K's 3-bit) → **quantize DONE 23:13Z: body-quant 20,681,777,376 B (19.26 GiB Q4_K — the ~19.07 GiB estimate within 1%)** → Q2/Q3/Q4 → **CHAIN DONE 23:16:01Z** (part-1 sha 6b15f464…aaa5b0; part-2 sha e953faa4…d27f — FIFTH tier PLE class; gates 19/0/0 + GAP:0) |
+| T5 S5 (PPL + UD control) | 23:18 | 23:26 | 8m | **DONE — Q4_K PPL 1.1259 ± 0.0301, Δ' +1.98% → CLOSED-YES (compare PASS)**; UD control 1.104 ± 0.02472 (quiet window 6.16s). **Q4_K is DOMINATED by Q3_K** (worse + bigger). See Per-tier results |
+| T6 IQ3_XXS | — | — | — | **CLOSES by the pre-registered 22:30Z rule** (T5 finished 23:26Z > 22:30Z) — IQ3_XXS (3.0625 bpw) remains the envelope class; the T2R (+12.55%) → T3 (+3.25%) gap stays unmeasured. Honest close |
 
 ## Per-tier results (the product-selection ladder)
 
@@ -77,7 +79,8 @@ PARTIAL-CLOSE; Δ' > +8.0% CLOSED-STRUCTURAL. Δ' := (PPL_tier − PPL_UD)/PPL_U
 |---|---|---|---|---|---|---|---|---|
 | T3 | IQ3_S | 15.18 (16,296,632,608 B) | 25.91 | **1.1381 ± 0.0322** | 1.1023 ± 0.02414 (rerun 1.1024 ± 0.02417 — reproducible) | **+3.25%** | **PARTIAL-CLOSE** | quiet (5.31s probe) |
 | T4 | Q3_K | 15.18 (16,296,632,544 B) | 25.91 | **1.1148 ± 0.0278** | 1.1027 ± 0.02412 | **+1.10%** | **CLOSED-YES** (compare PASS) | quiet (6.07s probe) |
-| T5 | Q4_K | | | | | | | |
+| T5 | Q4_K | 19.26 (20,681,777,440 B) | 29.99 | **1.1259 ± 0.0301** | 1.104 ± 0.02472 | **+1.98%** | **CLOSED-YES** (compare PASS) | quiet (6.16s probe) |
+| T6 | IQ3_XXS | — | — | — | — | — | **closes — 22:30Z rule** | — |
 | (refs) T2R | IQ2_XXS | ~10.7 | ~21.4 | 1.2424 ± 0.04942 | 1.1039 ± 0.02467 | +12.55% | CLOSED-STRUCTURAL | merged |
 | (refs) tier-1 | Q2_K | | | 1.2379 ± 0.04587 | — | +12.2% | (no-imatrix) | cross-window |
 | (refs) UD | IQ2_XXS full | 21.78 | — | 1.1039 ± 0.02467 | — | — | — | merged |
@@ -120,6 +123,25 @@ PARTIAL-CLOSE; Δ' > +8.0% CLOSED-STRUCTURAL. Δ' := (PPL_tier − PPL_UD)/PPL_U
   iq3_s lookup path; the stop-class keep-alive held it running throughout).
 - VRAM fit: part-1 15.18 GiB — same borderline as T3 (exceeds NEO usable 15.09; tight vs LZ).
 
+### T5 Q4_K — notes
+
+- **Q4_K is dominated by Q3_K** (the key product-selection finding): worse quality (+1.98% vs
+  +1.10%) AND a bigger footprint (19.26 vs 15.18 GiB part-1) — the 4.5-bpw class buys nothing
+  here; the ladder is NOT monotonic in bpw. Q3_K (3.4375 bpw) is the sweet spot.
+- part-1 sha 6b15f4643ecea10e2ee73fcf8902dafce8a1e4d9245786ebac36e63ebeaaa5b0 (20,681,777,440 B —
+  19.26 GiB — matches the ~19.07 GiB estimate within 1%); part-2 sha e953faa4…d27f (the merged
+  class exactly — PLE decomposition confirmed on a FIFTH tier: T2R==T2==T3==T4==T5).
+- Gates: gate#1 validate **19/0/0 (valid: true)**; gate#2 vet **GAP: 0, GAP-RISK: 0** (same
+  k-quant dispatch classification as Q3_K — LATENCY-BOUND 4 / FAST 4 / FAST-VERIFIED 0 /
+  UNMEASURED 41).
+- compare **PASS** (rel_delta 0.01984 < tol 0.02 — barely; the cross-artifact Δ' +1.98% is the
+  quality finding).
+- Quantize wall: ~75 min compute (20.68G Q4_K at ~0.26G/min — the k-quant 4-bit path is slower
+  than Q3_K's 3-bit; the recurring stop class + the D-state I/O contention with the sibling's gdb
+  stretched the wall — the keep-alive + the resume guards held it).
+- VRAM fit: part-1 19.26 GiB — exceeds usable VRAM (host-memory fallback — decode-only tier).
+- blk.40 experts fell back to the default path (no imatrix — the validity-floor class, as in #86).
+
 ## Product recommendation (the product-selection output — mission clause 4)
 
 VRAM fit = part-1 (the offloaded body) vs B50 usable VRAM (15.09-15.93 GiB; the PLE part-2
@@ -131,17 +153,22 @@ quality; Q3_K is the near-parity point.
 |---|---|---|---|---|---|---|
 | **quality pick** | T4 Q3_K | 15.18 GiB | 1.1148 / **+1.10%** | **CLOSED-YES** | borderline (exceeds NEO 15.09; tight vs LZ w/ KV — host fallback for full offload, decodable) | best near-parity quality that nearly fits B50 |
 | **VRAM-fit pick** | T2R IQ2_XXS | ~10.7 GiB | 1.2424 / +12.55% | CLOSED-STRUCTURAL | **fits** (only tier with comfortable full-offload margin) | VRAM-constrained / full-offload deployment |
-| **best quality (pending)** | T5 Q4_K | ~20 GiB | pending | pending | host fallback (~20 > usable) — decode-only | top of the ladder if it delivers |
+| **dominated** | T5 Q4_K | 19.26 GiB | 1.1259 / +1.98% | CLOSED-YES | host fallback (~19 > usable) — decode-only | **worse than Q3_K AND bigger — dominated (no reason to pick over Q3_K)** |
 | runner-up | T3 IQ3_S | 15.18 GiB | 1.1381 / +3.25% | PARTIAL-CLOSE | borderline | same footprint as Q3_K, worse quality |
 
-**The headline (measured): Q3_K (+1.10%) materially beats IQ3_S (+3.25%) at the SAME 3.4375 bpw** —
-for a ~15.2 GiB part-1, the k-quant scheme is the quality pick over the iq3_s lookup quant. That
-iq-quant-vs-k-quant contrast is the product-selection finding the ladder was built to resolve.
+**The headline (measured): the ladder is NOT monotonic in bpw — Q3_K (+1.10%) beats BOTH IQ3_S
+(+3.25%, same 3.4375 bpw) AND Q4_K (+1.98%, a HIGHER 4.5 bpw).** Two findings: (1) the iq-quant
+vs k-quant contrast — k-quant's k-block scheme + imatrix lands closer to parity than the iq3_s
+lookup quant at identical footprint; (2) **Q4_K is dominated by Q3_K** — worse quality (+1.98% vs
++1.10%) AND a bigger footprint (19.26 vs 15.18 GiB part-1) — so the 4.5-bpw class buys nothing
+here; Q3_K (3.4375 bpw) is the sweet spot. That is the product-selection finding the ladder was
+built to resolve.
 
-**Decision:** for B50 (16 GB) prioritising quality, **Q3_K (T4)** — near-parity (+1.10%, the only
-parity-gate PASS), 15.18 GiB part-1 (borderline VRAM — decodable with host fallback for the KV
-cache). For hard VRAM-fit (full offload, comfortable margin), **IQ2_XXS (T2R)** at +12.55%. T5
-(Q4_K) completes the top of the ladder (pending — decode-only, host fallback).
+**Decision:** for B50 (16 GB) prioritising quality, **Q3_K (T4)** — the best tier (+1.10%, the
+lowest Δ', a parity-gate PASS), 15.18 GiB part-1 (borderline VRAM — decodable with host fallback
+for the KV cache). **Q4_K (T5) is dominated** (worse + bigger — skip it). For hard VRAM-fit (full
+offload, comfortable margin), **IQ2_XXS (T2R)** at +12.55%. **No tier beats UD** — Q3_K is the
+near-parity point (+1.10%).
 
 
 
