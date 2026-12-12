@@ -1,0 +1,4 @@
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/r5-build/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/control/llama-bench
+6122ad92d493865b8b9711101aa9aa4f408bb1ee6e9ce37c051f8faf3f4399f0  ~/arc-infer-fep2/r5-build/bin/libggml-sycl.so.1
+3d22ddd2fe95bc9288085d37dcd5eb4d10ec2e792b29889f06c30c0db50f7416  ~/arc-infer-fep2/control/libggml-sycl.so.1

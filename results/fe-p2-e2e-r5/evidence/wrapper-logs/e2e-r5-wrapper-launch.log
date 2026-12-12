@@ -1,0 +1,69 @@
+[2026-12-12T02:54:58Z] wrapper start: waiting for sibling clear x3 AND GPU node /dev/dri/renderD128 present (bound 720min, poll 60s), then exec pre-registered r5 driver (OUT=~/arc-infer-fep2/e2e-r5)
+[2026-12-12T02:54:58Z] sibling clear + GPU node present — reading 1/3 (need 3 consecutive; stability vs imatrix segment restarts)
+[2026-12-12T02:55:58Z] sibling clear + GPU node present — reading 2/3 (need 3 consecutive; stability vs imatrix segment restarts)
+[2026-12-12T02:56:58Z] sibling clear + GPU node present — reading 3/3 (need 3 consecutive; stability vs imatrix segment restarts)
+[2026-12-12T02:56:58Z] sibling CLEAR x3 + GPU ok + build artifacts present — execing r5 driver (driver runs its D17 rules unchanged: preflight + sibling-gated QUIET-only hunt + gates + flip-gate)
+[2026-12-12T02:57:00Z] === fep2_e2e_r5 start (D17; stack: ~/arc-infer-fep2/e2e-r5/stack.txt)
+[2026-12-12T02:57:00Z] preflight: sibling-gated (bounded 180s), then trivial kernel (llama-bench -p 0 -n 8 -r 1, treat config + GGML_SYCL_FEP2=*** 240s cap; fail => rc=4 DEVICE-SUSPECT)
+[2026-12-12T02:57:25Z] preflight OK (rc=0) — trivial kernel ran on the treat config; device healthy; entering wait phase
+[2026-12-12T02:57:25Z] wait-phase: QUIET-only — 2 consecutive <= 6.2s + sibling clear at both points (poll 60s), hunt cap 180 min => deadline 2026-12-12T05:57:25Z, else DEFER rc=2 (no STABLE tier per D15)
+[2026-12-12T02:57:30Z] wait-probe 5.28s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-12T02:58:35Z] wait-probe 5.33s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-12T02:58:35Z] CLEAN OPPORTUNITY acquired (2-consecutive <=6.2s + sibling clear; dips=2/2 sib_waits=0) — launching r5 campaign (archgate=no)
+[2026-12-12T02:58:35Z] dip-hunt: probes=2 dips=2 sib_waits=0 acquired 2026-12-12T02:58:35Z
+[2026-12-12T02:58:41Z] ARM w0-ctrl (w0) start probe-pre=5.36s sibling=no archgate=no
+    rc=0 wall_s=37 end=2026-12-12T02:59:24Z probe-post=5.46s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.13
+[2026-12-12T02:59:24Z] ARM w0-ctrl end rc=0 probe-post=5.46s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.13
+[2026-12-12T02:59:24Z] W0 anchor: 44.13 t/s tg128 (healthy quiet class 42-44, floor >=34.9)
+[2026-12-12T02:59:29Z] ARM ctrl-1 (ctrl) start probe-pre=5.34s sibling=no archgate=no
+    rc=0 wall_s=33 end=2026-12-12T03:00:08Z probe-post=5.42s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.74
+[2026-12-12T03:00:08Z] ARM ctrl-1 end rc=0 probe-post=5.42s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.74
+[2026-12-12T03:00:14Z] ARM treat-1 (treat) start probe-pre=5.58s sibling=no archgate=no
+    rc=0 wall_s=34 end=2026-12-12T03:00:53Z probe-post=5.49s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.17
+[2026-12-12T03:00:53Z] ARM treat-1 end rc=0 probe-post=5.49s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.17
+[2026-12-12T03:00:59Z] ARM ctrl-2 (ctrl) start probe-pre=5.58s sibling=no archgate=no
+    rc=0 wall_s=36 end=2026-12-12T03:01:40Z probe-post=5.29s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.50
+[2026-12-12T03:01:40Z] ARM ctrl-2 end rc=0 probe-post=5.29s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.50
+[2026-12-12T03:01:45Z] ARM treat-2 (treat) start probe-pre=5.43s sibling=no archgate=no
+    rc=0 wall_s=35 end=2026-12-12T03:02:25Z probe-post=5.26s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.95
+[2026-12-12T03:02:25Z] ARM treat-2 end rc=0 probe-post=5.26s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.95
+[2026-12-12T03:02:31Z] ARM ctrl-3 (ctrl) start probe-pre=5.43s sibling=no archgate=no
+    rc=0 wall_s=34 end=2026-12-12T03:03:11Z probe-post=5.77s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.84
+[2026-12-12T03:03:11Z] ARM ctrl-3 end rc=0 probe-post=5.77s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.84
+[2026-12-12T03:03:17Z] ARM treat-3 (treat) start probe-pre=5.58s sibling=no archgate=no
+    rc=0 wall_s=37 end=2026-12-12T03:03:59Z probe-post=5.45s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.27
+[2026-12-12T03:03:59Z] ARM treat-3 end rc=0 probe-post=5.45s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.27
+[2026-12-12T03:04:05Z] ARM ctrl-4 (ctrl) start probe-pre=5.50s sibling=no archgate=no
+    rc=0 wall_s=34 end=2026-12-12T03:04:45Z probe-post=5.50s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.29
+[2026-12-12T03:04:45Z] ARM ctrl-4 end rc=0 probe-post=5.50s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.29
+[2026-12-12T03:04:51Z] ARM treat-4 (treat) start probe-pre=5.60s sibling=no archgate=no
+    rc=0 wall_s=34 end=2026-12-12T03:05:30Z probe-post=5.53s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.26
+[2026-12-12T03:05:30Z] ARM treat-4 end rc=0 probe-post=5.53s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.26
+[2026-12-12T03:05:36Z] ARM ctrl-5 (ctrl) start probe-pre=5.57s sibling=no archgate=no
+    rc=0 wall_s=36 end=2026-12-12T03:06:17Z probe-post=5.42s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.34
+[2026-12-12T03:06:17Z] ARM ctrl-5 end rc=0 probe-post=5.42s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.34
+[2026-12-12T03:06:23Z] ARM treat-5 (treat) start probe-pre=5.47s sibling=no archgate=no
+    rc=0 wall_s=34 end=2026-12-12T03:07:02Z probe-post=5.30s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.25
+[2026-12-12T03:07:02Z] ARM treat-5 end rc=0 probe-post=5.30s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.25
+=== abort-gate check (controls < 15 t/s or drift > 10% => not verdict-grade; R3: + every-arm QUIET band; D17: + flip-gate sensitivity)
+arm_band_check: OK (every final arm QUIET)
+controls: 43.74 43.50 42.84 44.29 42.34  treat: 43.17 43.95 43.27 43.26 43.25  window_class=QUIET  w0=44.13
+mean_control=43.34 controls=[43.74, 43.5, 42.84, 44.29, 42.34] drift=4.5% treat_mean=43.38 ratio=+0.1% window_class=QUIET => VERDICT-GRADE (gates: controls>=15 t/s, drift<=10%)
+sensitivity ctrl-exclusion: drop-ctrl5:-0.49% drop-ctrl3:-0.20% drop-ctrl2:+0.18% drop-ctrl1:+0.32% drop-ctrl4:+0.64%
+sensitivity treat-exclusion (diagnostic): drop-treat2:-0.24% drop-treat3:+0.15% drop-treat4:+0.16% drop-treat5:+0.16% drop-treat1:+0.21%
+FLIP-GATE: ratio +0.09% >= +3.0% FAIL; robust min-ctrl-exclusion -0.49% >= +3.0% FAIL; verdict-grade PASS; w0-anchor PASS => STAYS-OFF (~neutral/negative) (report-only; parent/user decides)
+ctrl-1: samples=32 wall_s=33.0 W_pkg=21.54 W_card=32.40 tps=43.74 tok/J(pkg)=2.031
+ctrl-2: samples=33 wall_s=34.6 W_pkg=21.02 W_card=31.69 tps=43.5 tok/J(pkg)=2.070
+ctrl-3: samples=33 wall_s=34.1 W_pkg=21.27 W_card=32.04 tps=42.84 tok/J(pkg)=2.014
+ctrl-4: samples=33 wall_s=34.4 W_pkg=20.91 W_card=31.48 tps=44.29 tok/J(pkg)=2.119
+ctrl-5: samples=34 wall_s=35.4 W_pkg=21.68 W_card=32.46 tps=42.34 tok/J(pkg)=1.953
+treat-1: samples=32 wall_s=33.0 W_pkg=22.33 W_card=33.40 tps=43.17 tok/J(pkg)=1.933
+treat-2: samples=33 wall_s=33.9 W_pkg=21.77 W_card=32.67 tps=43.95 tok/J(pkg)=2.019
+treat-3: samples=34 wall_s=35.8 W_pkg=21.38 W_card=31.95 tps=43.27 tok/J(pkg)=2.024
+treat-4: samples=33 wall_s=33.8 W_pkg=21.80 W_card=32.64 tps=43.26 tok/J(pkg)=1.985
+treat-5: samples=33 wall_s=34.0 W_pkg=21.25 W_card=32.02 tps=43.25 tok/J(pkg)=2.036
+w0-ctrl: samples=36 wall_s=37.0 W_pkg=21.78 W_card=32.89 tps=44.13 tok/J(pkg)=2.026
+=== window-class-final: QUIET (stamped at acquisition; per-arm class-post in probes.log)
+=== arm_band_check (R3 D12): OK — every final arm QUIET
+=== raw logs + energy CSVs: ~/arc-infer-fep2/e2e-r5  (arm_index.csv carries rc/probes/wall/sibling/archgate per arm)
+DONE

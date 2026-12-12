@@ -1,0 +1,12 @@
+host=ubuntuai date_utc=2026-12-12T02:56:59Z tree-pin=b12992-11-gb2f3b8b0d tree-head=b2f3b8b0d tree-branch=fep2-codebook-dot compute-runtime=1.34.0-1~26.04~ppa1
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf reps=3 n_ctrl=5 n_treat=5 ctrl=~/arc-infer-fep2/control treat=~/arc-infer-fep2/r5-build/bin power=1 (/sys/class/drm/card1/device/hwmon/hwmon0)
+gates: controls>=15 t/s AND drift<=10% => VERDICT-GRADE; QUIET<=6.2s x2 (QUIET-ONLY acquisition, no STABLE tier per D15/D17); all-arms-QUIET band R3_TIGHT=1
+flip gate (D17, report-only): RECOMMEND-FLIP-ON iff VERDICT-GRADE AND ratio>=+3.0% AND min one-at-a-time ctrl-exclusion >=+3.0%; w0<34.9 => REPORT-ONLY cap
+r5 params: WAIT_MINUTES=180 POLL_S=60 ARM_TIMEOUT=300 SIB_ARM_WAIT=300 PREFLIGHT_SIB_WAIT=180
+knob policy: treat/w0 GGML_SYCL_FEP2=1 (explicit, dominates compiled default — built lib = b2f3b8b0d clean rebuild, compiled default 0); ctrl = pre-patch lib (no knob reader, env inert)
+provenance: treat lib = CLEAN REBUILD from b2f3b8b0d (isolated r5-src worktree; r4's 78dd0353 superseded by the 09:04Z dirty-tree W4-era rebuild — D17 delta #4); ctrl lib 3d22ddd2 + bench 52d955d2 verified live pre-launch
+era: NEW ERA (2026-12-11 ~01:25:14Z reboot + affinity restructure); floor amended 05:4xZ (neighbor-VM tax suspended; floor BELOW the 6.2s bar); same-window ratios are the claim
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/r5-build/bin/llama-bench
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/arc-infer-fep2/control/llama-bench
+6122ad92d493865b8b9711101aa9aa4f408bb1ee6e9ce37c051f8faf3f4399f0  ~/arc-infer-fep2/r5-build/bin/libggml-sycl.so.1
+3d22ddd2fe95bc9288085d37dcd5eb4d10ec2e792b29889f06c30c0db50f7416  ~/arc-infer-fep2/control/libggml-sycl.so.1

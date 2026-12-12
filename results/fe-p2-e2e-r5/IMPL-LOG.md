@@ -523,3 +523,36 @@ sibling state: imatrix only (orchestrator 117933 + segment 394529).
   launder. Final host-state verification 21:25:39Z: wrapper 48625 alive,
   orchestrator 5060 alive (1:08), e2e-r5 OUT empty (0 files — not fired,
   correct), r5-build bench sha 52d955d2 intact, r5-build.done=0.
+
+### D17 addendum 8 — CAMPAIGN LANDED + verdict hop (2026-12-12 03:07Z; hop performed by the watchdog backstop — this lane's session ended by design 21:25Z, parent pre-authorized "either may, re-check state first")
+
+- **Attempt-1 DEFERRED rc=3** 01:51:54Z: the wrapper fired 01:16:23Z into a
+  genuine QUIET window, but the imatrix quantize restart 01:24:51Z overlapped
+  treat-4/ctrl-5/treat-5 (honest DEGRADED/MARGINAL stamps, sibling=yes/yes) and
+  both pre-registered violator re-runs (treat-4-b2/ctrl-5-b2) re-ran DEGRADED
+  against the still-busy quantize -> budget exhausted -> rc=3 never-launder.
+  Evidence archived on host ~/arc-infer-fep2/e2e-r5-attempt1-defer-rc3/
+  (preserved not clobbered; cited in RESULTS.md §2 as campaign history).
+- **Attempt-2** (parent relaunched 02:54:58Z per the addendum-4 recipe once the
+  imatrix lane was COMPLETE; wrapper fired the driver 02:57:00Z; QUIET-only
+  acquisition 02:58:35Z — probes 5.28/5.33s, dips=2/2, sibling clear) completed
+  **rc=0 03:07:02Z**: all 11 arms rc=0 + QUIET (every probe 5.26-5.77s;
+  sibling/archgate no/no on EVERY arm; no -b2 re-runs), W0 anchor 44.13 healthy,
+  window_class=QUIET, e2e.done=0.
+- **Verdict** (recomputed from the committed arm logs AND cross-checked against
+  the driver's own gate print in evidence/wrapper-logs/e2e-r5-wrapper-launch.log
+  — EXACT match): mean_control 43.342 / treat_mean 43.380 / **ratio +0.09%** /
+  drift 4.50% => **VERDICT-GRADE**; one-at-a-time ctrl-exclusion sensitivity
+  −0.49%..+0.64% (min −0.49%) => **FLIP-GATE STAYS-OFF**. F-EP2 remains OFF;
+  the §7 close is CONFIRMED by this robust 5+5 instrument; r4's +4.0% is
+  resolved as single-low-control-carried fragility (sans its ctrl-1: +1.5%).
+  tok/J energy-neutral within scatter (ctrl 2.037 vs treat 1.999; class 1.89-2.10).
+- **Hop contents (this commit)**: evidence/host-tree/ (30 files) +
+  evidence/wrapper-logs/ (launch + monitor logs) + RESULTS.md (full record,
+  plain-English summary, recomputed arithmetic) + README status/verdict update;
+  amends PR #85 per the addendum-6 recipe (the lane does not merge — the parent
+  protocol / watchdog backstop verifies+merges). The addendum-6 HOST cleanup
+  recipe stands for post-merge (host tree kept small per the r4 precedent;
+  r5-src worktree + r5-build removal after provenance re-verification).
+- Host end-state at hop time: driver + wrapper exited cleanly (0 orphan procs
+  verified 03:1xZ); df 62G free.

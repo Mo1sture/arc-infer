@@ -1,4 +1,4 @@
-# F-EP2 E2E r5 — verdict-grade re-run with 5 control replicates (STATUS: PRE-REGISTERED, awaiting window)
+# F-EP2 E2E r5 — verdict-grade re-run with 5 control replicates (STATUS: COMPLETE 2026-12-12 03:07Z — VERDICT-GRADE NEUTRAL +0.09% tg128, FLIP-GATE STAYS-OFF, §7 close confirmed; see RESULTS.md)
 
 Mission (PLAN.md USER INTERVIEW 2026-12-11 14:5xZ decision (2)): resolve the
 r4 ctrl-1 sensitivity (the +4.0% verdict-grade positive was single-low-control-
@@ -26,6 +26,14 @@ reports the number; parent/user decides the flip.
   host-tree copy land here at campaign end).
 
 ## Verdict
+
+**LANDED (2026-12-12 03:07Z) — attempt-2 rc=0: VERDICT-GRADE NEUTRAL. ratio
++0.09% (treat 43.380 vs ctrl 43.342), drift 4.50%, all 11 arms QUIET, W0 44.13
+healthy, robust to every ctrl-exclusion (min −0.49%) => FLIP-GATE STAYS-OFF;
+F-EP2 remains OFF, §7 close CONFIRMED. Full record + arithmetic: RESULTS.md;
+raw evidence: evidence/host-tree/ + evidence/wrapper-logs/. Attempt-1 rc=3
+DEFER archived on host (e2e-r5-attempt1-defer-rc3/, cited in RESULTS.md §2).
+The PENDING blocks below are the pre-land timeline.**
 
 **PENDING — WAITING (2026-12-11 20:2xZ)**: UPDATE — the host was power-cycled
 ~20:11Z (recovery (A) executed above the lane); GPU RECOVERED and verified
