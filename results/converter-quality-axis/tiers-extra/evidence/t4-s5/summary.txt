@@ -1,0 +1,5 @@
+== S5 summary 2026-12-12T21:37:42Z window_class=quiet tier=q3k ==
+ppl_q3k: ppl=1.1148 raw='1.1148 0.0278 None'
+ppl_ud: ppl=1.1027 raw='1.1027 0.02412 None'
+compare: PASS 1.1148 1.1027 0.01097
+reference deltas: UD control band 1.1028-1.1039 (#86 reproduction); T2R +12.55%; tier-1 +12.2%

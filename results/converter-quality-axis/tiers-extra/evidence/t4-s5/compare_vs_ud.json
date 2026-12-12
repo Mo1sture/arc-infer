@@ -1,0 +1,39 @@
+{
+  "record_type": "engine_slice_compare",
+  "schema_version": "1.0",
+  "status": "FAIL",
+  "stamp": {
+    "host": "ubuntuai",
+    "date_utc": "2026-12-12T21:37:41Z",
+    "kernel": "7.0.0-48-generic",
+    "llama_cpp_pin": "b12992-12-gf6661b76a",
+    "compute_runtime": "26.40.40196.15-1~26.04~ppa1",
+    "extra": {
+      "a": "~/models/converter/tiers-extra/q3k/s5/ppl_q3k.json",
+      "b": "~/models/converter/tiers-extra/q3k/s5/ppl_ud.json"
+    }
+  },
+  "checks": [
+    {
+      "name": "ppl_delta",
+      "status": "PASS",
+      "detail": "PPL a=1.1148 b=1.1027 rel_delta=0.0110 tol=0.02",
+      "numbers": {
+        "ppl_a": 1.1148,
+        "ppl_b": 1.1027,
+        "rel_delta": 0.01097,
+        "tol": 0.02
+      }
+    },
+    {
+      "name": "per_chunk_delta",
+      "status": "FAIL",
+      "detail": "2 shared chunks, worst rel delta 0.0248 at chunk 1 (tol 0.02)",
+      "numbers": {
+        "worst_rel_delta": 0.02483,
+        "worst_chunk": 1
+      }
+    }
+  ],
+  "detail": "PPL vs reference: a=~/models/converter/tiers-extra/q3k/s5/ppl_q3k.json (1.1148) b=~/models/converter/tiers-extra/q3k/s5/ppl_ud.json (1.1027) rel=0.0110 tol=0.02 -> PASS"
+}
