@@ -63,9 +63,32 @@ default behaves as #82 predicted.
 
 ## Results (grows)
 
-TBD — per-arm PASS/FAIL vs pre-registered expectations, census firing numbers,
-determinism identity, on-vs-off, ns=1 compat + T-knob independence, overall
-confirmation verdict.
+### Per-arm progress (stamped as they land)
+
+| arm | started (UTC) | rc_load | rc_client | census (fa_total/ns1/ns2) | probes pre/post (s) | sha (first slot) | gate vs pre-registered |
+|---|---|---|---|---|---|---|---|
+| P0 | 03:50:12 | 0 | 0 | 0/0/0 (n/a — 512-tok prompt below floor) | 5.29/5.31 QUIET | 68d335bb90f8120d | **PASS** (rc=0 + completion) |
+| A1 32k census | 03:51:51 | 0 | 0 | **300/0/150** | 5.24/5.36 QUIET | 4f1439e9a8220728 | **PASS** (ns2=150 >= 100; = the ~150 WI-2(a) pattern: ~15 concurrent steps x 10 QSA layers) |
+| A2 2k census | 03:54:06 | 0 | 0 | **0/0/0** | 5.34/5.38 QUIET | 4f1439e9a8220728 | **PASS** (fa_total==0 — floor rejects at 2k, INERT confirmed) |
+| A3 8k census | 03:54:53 | — | — | — | — | — | running |
+
+Observations (recorded, not gate-bearing):
+- P0 rc=0/0 with probes 5.29/5.31s: the wedge did NOT recur — the device is
+  healthy and the WEDGE GUARD never fired (attempt-1's failure mode absent).
+- A1 ns2=150 with ns1=0: the census fires ONLY on the multi-stream (ns=2)
+  path at 32k — exactly the #82 WI-2(a) structural win (firing 6.25%→~100%
+  of concurrent steps) reproduced under the FLIPPED DEFAULT with the T env
+  UNSET. fa_total=300 = 2 slots x 150 ns2 lines.
+- A1 and A2 report the SAME tokens_sha (4f1439e9a8220728): NOT a bug — the
+  prompt builder truncates both prompts at the same repetition phase of
+  BASE_TEXT (verified: both prompt.txt tails are byte-identical, ending
+  "...instead of streaming the whole cache."), so the two arms share prompt
+  tails and greedy temp-0 decoding produces identical 16-token continuations
+  despite the 32k-vs-2k context difference. Within-arm slot0==slot1 sha also
+  holds (batch-slot determinism). Not gate-bearing; the determinism gates are
+  A4==A5 and A7==A8.
+- Probes 5.24-5.38s across all arms = QUIET class throughout (mechanism
+  checks are window-independent regardless; stamped honestly).
 
 ## Evidence hop (grows)
 
