@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gguf_validate as gv  # noqa: E402  (GGUF parsing + set discovery)
 
 PLE_NAME = gv.PLE_NAME
-TOOL_VERSION = "vet_dispatch_coverage.py v1.0 (2026-12-08)"
+TOOL_VERSION = "vet_dispatch_coverage.py v1.1 (2026-12-12)"
 
 # ---------------------------------------------------------------------------
 # Rate-matrix provenance (the dataset backing the default rules). Recorded so
@@ -195,6 +195,113 @@ RULES = [
         "source": "QUANT-CO-DESIGN.md §5 row hc_up; FINDINGS.md secondary #4; "
                   "VAL-DECODE-PATHOLOGY.md Round 3 diff",
     },
+    # -----------------------------------------------------------------------
+    # 2026-12-12 optime-discovery lane: rules from the new per-op rows
+    # (results/optime-discovery/, P1 window 2026-12-12T16:21-16:23Z, build-sycl
+    # f38354fdd13ecff1, pre-probe DEGRADED 8.9-10.8s / post MARGINAL 6.9s,
+    # sibling_active=no). GB/s = EXACT GGUF bytes (dims x type-table bpp) x
+    # calls/tok over the per-token median — the 2026-12-08 group-budget GB/s
+    # under-reported (attn_q old 19.47 vs exact-byte 144.8). Per-call medians
+    # carry the serialized-drain floor (~20-80 us common-mode).
+    # -----------------------------------------------------------------------
+    {
+        "id": "attn_qkv_q6_k_FAST",
+        "match": {"name": r"attn_(q|k|v|output)\.weight$", "types": ["Q6_K"]},
+        "verdict": "FAST",
+        "evidence": "UD q6_K attn projections, exact-byte rates (pass-1, 2026-12-12): "
+                    "attn_q [2048x8192] 144.8 GB/s (96 us/call x 10.08), attn_output "
+                    "[4096x2048] 115.2 GB/s (59 us), attn_k [2048x512] 32.5 GB/s "
+                    "(26 us), attn_v [2048x512] 29.6 GB/s (27 us) — the small-N k/v "
+                    "sit at the drain floor (healthy, floor-bound); no dispatch gap.",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window); "
+                  "scripts/data/ggml_type_sizes.json exact bytes",
+    },
+    {
+        "id": "ssm_out_q6_k_FAST",
+        "match": {"name": r"ssm_out\.weight$", "types": ["Q6_K"]},
+        "verdict": "FAST",
+        "evidence": "UD ssm_out q6_K [4096x2048] x 30.23 calls/tok: 115.4 GB/s exact "
+                    "bytes (60 us/call, 1.802 ms/tok) — healthy GEMV rate, no gap.",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window)",
+    },
+    {
+        "id": "ssm_beta_alpha_q8_LATENCY_BOUND",
+        "match": {"name": r"ssm_beta_alpha\.weight$", "types": ["Q8_0"]},
+        "verdict": "LATENCY-BOUND",
+        "evidence": "UD ssm_beta_alpha q8_0 [2048x64] small-N: 5.9 GB/s exact bytes "
+                    "(24 us/call x 30.23 = 0.719 ms/tok) — call-count/latency bound; "
+                    "the 2026-12-08 bf16 spike-tail class is q8_0 in UD now, and the "
+                    "q8_0 form is latency-bound rather than spike-tailed.",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window); "
+                  "FINDINGS.md secondary #1 (bf16 era)",
+    },
+    {
+        "id": "shexp_q8_FAST",
+        "match": {"name": r"ffn_(gate|down)_shexp\.weight$", "types": ["Q8_0"]},
+        "verdict": "FAST",
+        "evidence": "UD shared-expert q8_0 GEMVs, exact-byte rates: ffn_down_shexp "
+                    "[512x2048] 36.7 GB/s (30 us/call), ffn_gate_shexp [2048x512] "
+                    "29.3 GB/s (38 us) x 40.31 calls/tok each — per-call at the drain "
+                    "floor, healthy; no dispatch gap. (ffn_up_shexp Q8_0: not "
+                    "independently dispatched in the production graph — fused path; "
+                    "see record.)",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window)",
+    },
+    {
+        "id": "hc_inject_q8_FAST",
+        "match": {"name": r"hc_(attn|ffn)_down_inject\.weight$", "types": ["Q8_0"]},
+        "verdict": "FAST",
+        "evidence": "UD hc down-inject q8_0 [8192x260] x 40.31 calls/tok: 59.5 / "
+                    "60.4 GB/s exact bytes (38 us/call, 1.53/1.51 ms/tok) — healthy.",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window)",
+    },
+    {
+        "id": "indexer_bf16_smalln_LATENCY_BOUND",
+        "match": {"name": r"indexer\.(q|k)_proj\.weight$", "types": ["BF16"]},
+        "verdict": "LATENCY-BOUND",
+        "evidence": "UD indexer bf16 projections: q_proj [2048x512] 43.4 GB/s "
+                    "(48 us/call) vs k_proj [2048x128] 11.0 GB/s (48 us) — FLAT "
+                    "per-call latency across N=128->512 = pure latency/call-count "
+                    "bound, NOT a format gap (bf16 is healthy at large shape: "
+                    "ple_key [2048x8192] = 173.8 GB/s).",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window)",
+    },
+    {
+        "id": "ple_key_bf16_FAST",
+        "match": {"name": r"ple_key\.weight$", "types": ["BF16"]},
+        "verdict": "FAST",
+        "evidence": "UD ple_key bf16 [2048x8192] x 1.01 calls/tok: 173.8 GB/s exact "
+                    "bytes (195 us/call) — bf16 healthy at large shape, consistent "
+                    "with the ple_value [2048,2048] bf16 control (the GAP class is "
+                    "the tiny-K [4,1,8192] shape, not bf16).",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window); "
+                  "FINDINGS.md ple evidence",
+    },
+    {
+        "id": "output_hc_q8_FAST",
+        "match": {"name": r"^output_hc_(up|down)\.weight$", "types": ["Q8_0"]},
+        "verdict": "FAST",
+        "evidence": "Final hyper-connection q8_0 projections: output_hc_up [256x8192] "
+                    "66.2 GB/s (34 us), output_hc_down [8192x256] 60.8 GB/s (37 us), "
+                    "1.01 calls/tok each, 0.034/0.037 ms/tok totals — healthy, "
+                    "trivial cost.",
+        "source": "results/optime-discovery/ raw/agg_UD_pass1_s0.csv (P1 window)",
+    },
+    {
+        "id": "gather_iq4_HOST_SIDE_FAST",
+        "match": {"name": r"^(token_embd|per_layer_token_embd)\.weight$",
+                  "types": ["IQ4_NL"]},
+        "verdict": "FAST",
+        "evidence": "Embedding/PLE gather roles are HOST-side row gathers outside "
+                    "SYCL dispatch scope: the production decode graph head is "
+                    "REPEAT(model.input_embed) f32 (no SYCL GET_ROWS node references "
+                    "token_embd/per_layer_token_embd — pass-1 log 2026-12-12); "
+                    "kernel-lab 2026-12-07 measured the PLE host-lazy gather at "
+                    "~1152 B/token (negligible traffic). No dispatch gap; the SYCL "
+                    "floor does not apply.",
+        "source": "results/optime-discovery/ (graph-head observation, pass-1); "
+                  "kernel-lab 2026-12-07 (host gather)",
+    },
 ]
 
 # Annotations (data): extra context attached to role rows regardless of verdict.
@@ -215,6 +322,25 @@ ANNOTATIONS = [
     {"match": {"name": r"^blk\.40\."},
      "note": "blk.40 = 41st block = idle MTP head block in UD (block_count=41, "
              "nextn_predict_layers=1); absent from steady-state production timing."},
+    # 2026-12-12 optime-discovery re-stamps (P1 window, build-sycl f38354fdd13ecff1)
+    {"match": {"name": r"hc_(attn|ffn)_up\.weight$"},
+     "note": "2026-12-12 re-stamp (optime-discovery, P1 DEGRADED/MARGINAL window): "
+             "hc q4_K now 1.815/1.819 ms/tok (26.2/26.1 GB/s exact bytes, 45 us/call "
+             "x 80.6) vs the 2026-12-08 anomaly-era 9.1-10.5 ms/tok — the DMMV "
+             "inversion vs q8_0-plain narrowed to ~1.1-1.4x; LATENCY-BOUND class "
+             "holds (per-call latency/call-count bound)."},
+    {"match": {"name": r"ffn_gate_inp(_shexp)?\.weight$"},
+     "note": "2026-12-12: the MAIN router now dispatches as ROUTER_FUSED (engine "
+             "fused-router op) — per-block hc_mixed rows ~77 us/call x 40.3 = "
+             "~3.1 ms/tok combined, no standalone ffn_gate_inp F32 GEMV in the "
+             "production graph; the shexp router STILL dispatches standalone "
+             "(37 us/call x 40.3 = 1.43 ms/tok). The LATENCY-BOUND class reading "
+             "is mitigated by fusion for the main router."},
+    {"match": {"name": r"ffn_(gate|up|down)_exps\.weight$"},
+     "note": "2026-12-12 re-stamp (host recovered vs the 2026-12-08 anomaly): "
+             "expert group gate 2.91 / up 2.52 / down 2.92 ms/tok (old 6.67/4.36/"
+             "4.42); type sets iq2_s/iq2_xs/iq2_xxs (gate/up) + iq2_s/iq2_xs/"
+             "iq3_xxs (down); byte-proportional, FAST-VERIFIED class unchanged."},
 ]
 
 VERDICT_ORDER = ["GAP", "GAP-RISK", "LATENCY-BOUND", "FAST", "FAST-VERIFIED", "UNMEASURED"]
