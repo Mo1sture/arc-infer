@@ -36,3 +36,13 @@ target_compile_options(mtp_dv_fused PRIVATE -fsycl -O3)
 target_link_options(mtp_dv_fused PRIVATE -fsycl)
 target_compile_definitions(mtp_dv_fused PRIVATE
   MTPDV_COMPILER_VER="${CMAKE_CXX_COMPILER_VERSION}")
+
+# Persistent-kernel prototype (stage-3 de-risk, 2026-12-12;
+# docs/ARCHITECTURAL-RETHINK-20261212.md §5): routed-expert gather +
+# router chain, per-call launch vs resident work-group-loop kernel with a
+# device-side work queue. Pre-registered go/no-go: >= 1.5x same-window wall.
+add_executable(persistent_proto src/persistent_proto.cpp)
+target_compile_options(persistent_proto PRIVATE -fsycl -O3)
+target_link_options(persistent_proto PRIVATE -fsycl)
+target_compile_definitions(persistent_proto PRIVATE
+  PP_COMPILER_VER="${CMAKE_CXX_COMPILER_VERSION}")

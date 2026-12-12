@@ -1,0 +1,7 @@
+CSVPRE,R_percall,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,164,240,dev,2746.67,2824.2,315.62,2412.4,3467.71,2851.3,84213760,30.6603
+CSVPRE,R_persistent,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,771,1,dev,430.416,433.701,53.8993,425.938,435.937,431.125,84213760,195.657
+CSVPRE,R_percall_fused2k,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,259,80,dev,1248.86,1248.84,1.56157,1246.35,1251.25,1256.21,84213760,67.4328
+CSVPRE,E_percall,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,110,123,dev,3539.58,3539.6,2.54822,3536.67,3541.77,3552.96,276758528,78.1896
+CSVPRE,E_persistent,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,184,1,dev,2386.56,2498,848.078,2296.35,2418.65,2377.24,276758528,115.965
+CSVPRE,C_percall,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,68,363,dev,4951.35,5046.11,522.346,4946.98,4956.04,5085.21,360972288,72.9038
+CSVPRE,C_persistent,level_zero:gpu:0,Intel(R) Arc(TM) Pro B50 Graphics,154,2,dev,2795.52,2778.52,60.6656,2612.5,2825.73,2779.87,360972288,129.125

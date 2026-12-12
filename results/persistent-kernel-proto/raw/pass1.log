@@ -1,0 +1,32 @@
+== persistent_proto (arc-infer kernel lab — stage-3 de-risk) ==
+selector=level_zero:gpu:0 device="Intel(R) Arc(TM) Pro B50 Graphics" driver=1.18.40196+15 cu=128 max_wg=1024
+build: icx=2026.1.1 Dec 12 2026 20:44:16 | reps_ms=400 | workgroups/launch=128
+scope: E=expert gather 41L x {gate/up IQ2_XXS [2048,512] x8, down IQ2_XS [512,2048] x8} top-8/256 B=1 (263.9 MiB/tok) | R=router chain [2048,256] f32 x40 inst (+212% tax shape)
+pre-registered go/no-go: persistent >= 1.5x per-call same-window wall (combined in-graph)
+data gen: 5.8 s (expert weights 8.25 GiB total, 263.9 MiB/tok streamed | router 80.3 MiB)
+
+== CORRECTNESS ==
+R split_emul  vs golden : ids mismatches=0  weights max_abs=1.34e-07  gate max_abs=1.19e-07
+  inst0 golden ids=[134 202 192 50 111 186 126 157] w=[0.2097 0.1521 0.1299 0.1055] gate=0.637388
+  inst0 split  ids=[134 202 192 50 111 186 126 157] w=[0.2097 0.1521 0.1299 0.1055] gate=0.637388
+R persistent  vs golden : ids mismatches=0  weights max_abs=1.34e-07  gate max_abs=2.38e-07
+R persistent  vs split  : ids mismatches=0  weights max_abs=0.00e+00  gate max_abs=2.38e-07
+E persistent  vs per-call: bitwise PASS (mismatches=0 max_abs=0.00e+00 of 1007616 outputs)
+ALL CORRECTNESS PASS
+
+== TIMING (same-window arms; rep = one token's role) ==
+R_percall          reps=164   launches/rep=240  dev  med=  2806.98us mean=  3043.57 sd=  833.50 p5=  2584.38 p95=  4421.25 wall=  3071.01us     30.0 GB/s  wbytes=80.3MiB  ms/tok(wall)=3.071
+R_persistent       reps=759   launches/rep=1    dev  med=   430.10us mean=   433.52 sd=   54.20 p5=   425.73 p95=   436.04 wall=   430.79us    195.8 GB/s  wbytes=80.3MiB  ms/tok(wall)=0.431
+R_percall_fused2k  reps=238   launches/rep=80   dev  med=  1248.54us mean=  1248.68 sd=    1.58 p5=  1246.46 p95=  1251.25 wall=  1254.86us     67.4 GB/s  wbytes=80.3MiB  ms/tok(wall)=1.255
+E_percall          reps=109   launches/rep=123  dev  med=  3539.48us mean=  3539.51 sd=    1.82 p5=  3537.19 p95=  3542.08 wall=  3552.20us     78.2 GB/s  wbytes=263.9MiB  ms/tok(wall)=3.552
+E_persistent       reps=184   launches/rep=1    dev  med=  2386.98us mean=  2505.72 sd=  912.34 p5=  2286.25 p95=  2412.81 wall=  2377.52us    115.9 GB/s  wbytes=263.9MiB  ms/tok(wall)=2.378
+C_percall          reps=69    launches/rep=363  dev  med=  4952.60us mean=  4964.88 sd=   58.96 p5=  4947.60 p95=  4956.98 wall=  5009.39us     72.9 GB/s  wbytes=344.2MiB  ms/tok(wall)=5.009
+C_persistent       reps=153   launches/rep=2    dev  med=  2788.75us mean=  2771.51 sd=   62.56 p5=  2593.75 p95=  2813.54 wall=  2772.85us    129.4 GB/s  wbytes=344.2MiB  ms/tok(wall)=2.773
+
+== SUMMARY (wall = host submit+wait loop; rep = one token's role) ==
+R router  : per-call 3.071 ms/tok  persistent 0.431 ms/tok  ratio=7.13x
+R fused2k : per-call 1.255 ms/tok (fusion-only context)
+E expert  : per-call 3.552 ms/tok  persistent 2.378 ms/tok  ratio=1.49x
+C combined: per-call 5.009 ms/tok  persistent 2.773 ms/tok  ratio=1.81x  <-- VERDICT METRIC
+
+VERDICT (pre-registered, combined in-graph wall >= 1.5x): GO — promote persistent kernel (stage 3 active) (1.81x)
