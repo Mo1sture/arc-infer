@@ -1,0 +1,4 @@
+arm,np,ctxarg,prompt_n,n_predict,sparse_env,t_env,debug,rc_load,rc_client,probe_pre,probe_post,pre_class,post_class,sibling,tokens_sha,fa_total,fa_ns1,fa_ns2,finite_uniq,nkvmax_uniq,overflow_lines
+P0_preflight,1,8192,512,8,unset,default,1,0,0,5.58,5.37,QUIET,QUIET,250195,252606,68d335bb90f8120d,0,0,0,"",,0
+Z1_zerocfg32k,2,65536,32736,16,unset,default,1,0,0,6.06,5.34,QUIET,QUIET,250195,253029,4f1439e9a8220728,300,0,150,"finite=[2048,2050];finite=[2049,2049];finite=[2050,2048];finite=[2051,2051];",n_kv_max=2051;,0
+Z2_off32k,2,65536,32736,16,0,default,1,0,0,5.27,5.46,QUIET,QUIET,250195,253888,4f1439e9a8220728,0,0,0,"",,0

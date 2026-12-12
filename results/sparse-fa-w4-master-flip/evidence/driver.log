@@ -1,0 +1,10 @@
+[2026-12-12T07:59:42Z] STAGE 1: snapshot pre-flip state
+[2026-12-12T07:59:42Z] STAGE 2: apply the 2-line master flip (static-init :163 + env-fallback :502)
+[2026-12-12T07:59:42Z] FLIP_RC=0
+[2026-12-12T07:59:42Z] STAGE 3: delta diff vs pre-flip snapshot
+[2026-12-12T07:59:42Z] DIFF_RC=1 (1 = differences present, expected)
+[2026-12-12T07:59:42Z] STAGE 4: incremental rebuild (llama-server + llama-bench)
+[2026-12-12T08:01:14Z] BUILD_RC=0
+[2026-12-12T08:01:15Z] STAGE 5: zero-config behavior verification (P0 + Z1 fires + Z2 silent)
+[2026-12-12T08:07:36Z] VERIFY_RC=1
+[2026-12-12T08:07:36Z] FLIP_VERIFY_DONE flip=0 build=0 verify=1

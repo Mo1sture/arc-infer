@@ -1,0 +1,8 @@
+=== w4-master-flip verification stamp host=ubuntuai date=2026-12-12T08:01:15Z
+tree_head=b2f3b8b0d tree_branch=fep2-codebook-dot tree_dirty=3
+server_sha=ee3cc12620d96091 bench_sha=52d955d26c0418cd
+lib_sha=f38354fdd13ecff1
+model_sha=514843cfeff9b3d6 port=8206
+knob_strings_exe=0
+knob_strings_lib=8
+siblings_at_start=[250195,252326,252588]
