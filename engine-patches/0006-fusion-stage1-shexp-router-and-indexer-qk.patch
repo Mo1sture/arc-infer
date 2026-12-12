@@ -1,0 +1,666 @@
+From 99b82319004cee84b675a574152ff776c0906b12 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sat, 12 Dec 2026 23:25:14 +0000
+Subject: [PATCH] fusion stage 1: shexp router gate row + indexer q/k merge
+
+shexp router: GGML_OP_ROUTER_FUSED extended with an optional shared-expert
+gate row -- src[3] wsh (ffn_gate_inp_shexp f32 [2048]), src[4] gate leaf
+(f32 [1,T], producer-less, written IN-PLACE) = sigmoid(wsh . x). Arithmetic
+= lab router_fusion.cpp fused_1wg phases B/C/E verbatim (slice-0 threads,
+8-element partial dots; thread-RN ascending reduce; thread-0 sigmoid);
+CPU reference = chain_ref golden (double-accum + sigmoid_ref). Removes the
+standalone shexp GEMV + sigmoid UNARY dispatches (~38+22 us x 40.3/tok).
+Knob: GGML_SHEXP_FUSED=0 forces the eager gate.
+
+indexer q/k: post-load merged weight blk.N.indexer.qk_proj [2048, 640] bf16
+(byte-concat of q_proj then k_proj; new post_load_tensors hook after
+load_all_data + hadamard, create_post_load_tensor helper -- hadamard ctx/
+buffer precedent) -- one MUL_MAT replaces the two latency-bound GEMVs
+(46+51 us x 10.08 calls/tok); the graph view-splits the f32 output (q as a
+strided 3D view into rms_norm -- the wq-full precedent; k as a strided view
+into the kpool concat). Knob: GGML_INDEXER_QK=0 forces the two-GEMV path.
+
+Op test (engine-patches/test_router_fused.cpp): gate row SYCL max_abs
+1.8e-7 / CPU 0.0 vs the chain_ref golden (40 instances, ids exact, weights
+1.0e-7 / 3.0e-8). A/B: arc-infer results/fusion-stage1/README.md.
+---
+ ggml/include/ggml.h                 |  9 ++-
+ ggml/src/ggml-cpu/ggml-cpu.cpp      |  7 ++-
+ ggml/src/ggml-cpu/ops.cpp           | 18 ++++++
+ ggml/src/ggml-sycl/ggml-sycl.cpp    |  4 +-
+ ggml/src/ggml-sycl/router-fused.cpp | 60 +++++++++++++++++---
+ ggml/src/ggml.c                     | 21 ++++++-
+ src/llama-context.cpp               | 13 +++++
+ src/llama-cparams.h                 |  2 +
+ src/llama-graph.cpp                 | 29 ++++++++--
+ src/llama-graph.h                   |  8 ++-
+ src/llama-model.cpp                 | 29 ++++++++++
+ src/llama-model.h                   | 10 ++++
+ src/models/models.h                 |  1 +
+ src/models/qwen4exp.cpp             | 86 +++++++++++++++++++++++++----
+ 14 files changed, 266 insertions(+), 31 deletions(-)
+
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index 9bcfb2c9e..c24388de3 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -2607,6 +2607,11 @@ extern "C" {
+     //   logits[e, t] = sum_k w[k, e]*x[k, t];  probs = softmax(logits) (scale=1, max_bias=0);
+     //   ids = top-k of probs per token (value DESC, index ASC tie-break);
+     //   weights[r, t] = probs[ids[r], t] / max(sum_r probs[ids[r], t], 6.103515625e-5)
++    // Optional shared-expert gate row (fusion stage 1): wsh [K] f32 (1D contiguous,
++    //   the ffn_gate_inp_shexp weight) and gate [1, T] f32 — a producer-less leaf
++    //   written IN-PLACE by the op with sigmoid(dot(wsh, x)) (double-accum golden,
++    //   router_ref.h chain_ref). The pair is all-or-nothing (both null = no gate
++    //   row); it replaces the eager SIGMOID(MUL_MAT(wsh, x)) chain.
+     // v1 production contract (pinned shapes; asserted): K == 2048, N == 256, topk == 8, T == 1.
+     // Semantics golden: kernel-lab/src/router_ref.h chain_ref (double-accum GEMV).
+     //
+@@ -2614,7 +2619,9 @@ extern "C" {
+             struct ggml_context * ctx,
+             struct ggml_tensor  * x,
+             struct ggml_tensor  * w,
+-            struct ggml_tensor  * ids);
++            struct ggml_tensor  * ids,
++            struct ggml_tensor  * wsh,
++            struct ggml_tensor  * gate);
+ 
+     // custom operators
+ 
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.cpp b/ggml/src/ggml-cpu/ggml-cpu.cpp
+index e365baa49..68bf8e335 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.cpp
++++ b/ggml/src/ggml-cpu/ggml-cpu.cpp
+@@ -573,11 +573,14 @@ static bool ggml_backend_cpu_device_supports_op(ggml_backend_dev_t dev, const st
+             }
+             return true;
+         case GGML_OP_ROUTER_FUSED:
+-            // x/w f32, in-place ids i32, dst weights f32 (router_fused contract)
++            // x/w f32, in-place ids i32, dst weights f32 (router_fused contract);
++            // optional gate row: wsh f32 [2048] + in-place gate leaf f32 (fusion stage 1)
+             return op->src[0] && op->src[0]->type == GGML_TYPE_F32 &&
+                    op->src[1] && op->src[1]->type == GGML_TYPE_F32 &&
+                    op->src[2] && op->src[2]->type == GGML_TYPE_I32 &&
+-                   op->type == GGML_TYPE_F32;
++                   op->type == GGML_TYPE_F32 &&
++                   (op->src[3] == nullptr || (op->src[3]->type == GGML_TYPE_F32 && op->src[3]->ne[0] == 2048)) &&
++                   (op->src[4] == nullptr || op->src[4]->type == GGML_TYPE_F32);
+         default:
+             return true;
+     }
+diff --git a/ggml/src/ggml-cpu/ops.cpp b/ggml/src/ggml-cpu/ops.cpp
+index c54a7fda7..004953735 100644
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -11989,6 +11989,13 @@ static void ggml_compute_forward_router_fused_f32(
+     GGML_ASSERT(K == 2048 && N == 256 && topk == 8 && T == 1);
+     GGML_ASSERT(ids_tensor->ne[0] == topk && ids_tensor->ne[1] == T);
+ 
++    // fusion stage 1: optional shared-expert gate row (wsh src[3] + in-place gate leaf src[4])
++    if (dst->src[3] != nullptr) {
++        GGML_ASSERT(dst->src[3]->type == GGML_TYPE_F32 && dst->src[3]->ne[0] == K);
++        GGML_ASSERT(dst->src[4] != nullptr && dst->src[4]->type == GGML_TYPE_F32);
++        GGML_ASSERT(dst->src[4]->ne[0] == 1 && dst->src[4]->ne[1] == T);
++    }
++
+     const float * xd = (const float *) x->data;
+     const float * wd = (const float *) w->data; // MUL_MAT layout: expert e row = wd[e*K .. e*K+K)
+     float * wdst     = (float *) dst->data;
+@@ -12044,6 +12051,17 @@ static void ggml_compute_forward_router_fused_f32(
+     for (int64_t r = 0; r < topk; ++r) s += wsel[r];
+     float denom = (float) s > wsum_eps ? (float) s : wsum_eps;
+     for (int64_t r = 0; r < topk; ++r) wdst[r] = wsel[r] / denom;
++
++    // shared-expert gate (fusion stage 1): chain_ref golden — double-accum dot + sigmoid
++    if (dst->src[3] != nullptr) {
++        const float * wsh = (const float *) dst->src[3]->data;
++        double acc = 0.0;
++        for (int64_t k = 0; k < K; ++k) {
++            acc += (double) wsh[k] * (double) xd[k];
++        }
++        float * gate = (float *) dst->src[4]->data;
++        gate[0] = 1.0f / (1.0f + std::exp(-(float) acc));
++    }
+ }
+ 
+ void ggml_compute_forward_router_fused(
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index 69d56ac7e..b9eb52f05 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -7713,7 +7713,9 @@ static bool do_ggml_backend_sycl_device_supports_op(ggml_backend_dev_t dev, cons
+                    op->type == GGML_TYPE_F32 &&
+                    op->src[0]->ne[0] == 2048 && op->src[0]->ne[1] == 1 &&
+                    op->src[1]->ne[0] == 2048 && op->src[1]->ne[1] == 256 &&
+-                   op->src[2]->ne[0] == 8    && op->src[2]->ne[1] == 1;
++                   op->src[2]->ne[0] == 8    && op->src[2]->ne[1] == 1 &&
++                   (op->src[3] == nullptr || (op->src[3]->type == GGML_TYPE_F32 && op->src[3]->ne[0] == 2048)) &&
++                   (op->src[4] == nullptr || op->src[4]->type == GGML_TYPE_F32);
+         case GGML_OP_LIGHTNING_INDEXER:
+             return op->src[0]->type == GGML_TYPE_F32 &&
+                 (op->src[1]->type == GGML_TYPE_F16 || op->src[1]->type == GGML_TYPE_F32 ||
+diff --git a/ggml/src/ggml-sycl/router-fused.cpp b/ggml/src/ggml-sycl/router-fused.cpp
+index e5dda3750..8ae22863f 100644
+--- a/ggml/src/ggml-sycl/router-fused.cpp
++++ b/ggml/src/ggml-sycl/router-fused.cpp
+@@ -11,9 +11,12 @@
+ // (results/2026-12-08-kernel-fusion/) pins ids-exact + weights max_abs <=1e-7.
+ //
+ // v1 scope: production shapes only (K=2048, N=256, topk=8, T=1 — asserted by
+-// the ggml_router_fused ctor and re-checked here). No shared-expert gate row
+-// yet (the lab fused the shexp dot as row RN; production shexp stays eager —
+-// follow-up). Single launch, single workgroup = minimum dispatch tax,
++// the ggml_router_fused ctor and re-checked here). Fusion stage 1: the
++// shared-expert gate row is fused too (lab fused_1wg phase B/C/E ported
++// verbatim: slice-0 threads do 8-element partial dots of wsh, thread RN
++// reduces them ascending, thread 0 writes sigmoid into the in-place gate
++// leaf) — the eager SIGMOID(MUL_MAT(wsh, x)) chain is gone when the op
++// emits. Single launch, single workgroup = minimum dispatch tax,
+ // single-CU bandwidth bound (the documented fused_1wg trade-off).
+ //
+ // Local-memory idiom follows the pinned tree (ggml-sycl.cpp softmax:3043+):
+@@ -33,14 +36,18 @@ static constexpr int rf_ksplit     = rf_n_embd / rf_slices;       // 512
+ static constexpr float rf_wsum_eps = 6.103515625e-5f; // 2^-14 clamp floor (llama-graph.cpp)
+ 
+ static void router_fused_f32_sycl(
+-        const float * x, const float * w, int32_t * ids, float * weights,
+-        queue_ptr stream) {
++        const float * x, const float * w, const float * wsh, int32_t * ids,
++        float * weights, float * gate, queue_ptr stream) {
+     stream->submit([&](sycl::handler & cgh) {
+         sycl::local_accessor<float, 1> lpart  (sycl::range<1>(rf_wg_size), cgh);
+         sycl::local_accessor<float, 1> llogits(sycl::range<1>(rf_n_experts), cgh);
+         sycl::local_accessor<float, 1> lprobs (sycl::range<1>(rf_n_experts), cgh);
+         sycl::local_accessor<float, 1> lred   (sycl::range<1>(rf_n_experts), cgh);
+         sycl::local_accessor<float, 1> lsel   (sycl::range<1>(rf_topk), cgh);
++        // fusion stage 1 (shared-expert gate row; lab fused_1wg phase B/C/E):
++        // lsh = per-thread partial dots of wsh, lshlogit = the reduced logit
++        sycl::local_accessor<float, 1> lsh     (sycl::range<1>(rf_n_experts), cgh);
++        sycl::local_accessor<float, 1> lshlogit(sycl::range<1>(1), cgh);
+ 
+         cgh.parallel_for(
+             sycl::nd_range<1>(sycl::range<1>(rf_wg_size), sycl::range<1>(rf_wg_size)),
+@@ -65,13 +72,29 @@ static void router_fused_f32_sycl(
+                     for (int k = rf_ksplit & ~3; k < rf_ksplit; ++k) a0 += row[k] * xs[k];
+                     lpart[tid] = (a0 + a1) + (a2 + a3);
+                 }
++
++                // phase B: shared-expert partial dot (fusion stage 1; lab
++                // fused_1wg order verbatim: slice-0 threads, 8 contiguous
++                // elements each, single-chain float accum)
++                if (wsh != nullptr && tid < rf_n_experts) {
++                    float acc = 0.f;
++                    for (int k = tid * (rf_n_embd / rf_n_experts); k < (tid + 1) * (rf_n_embd / rf_n_experts); ++k) {
++                        acc += wsh[k] * x[k];
++                    }
++                    lsh[tid] = acc;
++                }
+                 sycl::group_barrier(it.get_group());
+ 
+-                // phase C: reduce partials -> logits (ascending slice order)
++                // phase C: reduce partials -> logits (ascending slice order);
++                // shexp logit by thread RN (lab fused_1wg: ascending 256-partial sum)
+                 if (tid < rf_n_experts) {
+                     float sm = 0.f;
+                     for (int i = 0; i < rf_slices; ++i) sm += lpart[i * rf_n_experts + tid];
+                     llogits[tid] = sm;
++                } else if (wsh != nullptr && tid == rf_n_experts) {
++                    float sm = 0.f;
++                    for (int i = 0; i < rf_n_experts; ++i) sm += lsh[i];
++                    lshlogit[0] = sm;
+                 }
+                 sycl::group_barrier(it.get_group());
+ 
+@@ -115,17 +138,24 @@ static void router_fused_f32_sycl(
+                     for (int r = 0; r < rf_topk; ++r) sm += lsel[r];
+                     const float denom = sm > rf_wsum_eps ? sm : rf_wsum_eps;
+                     for (int r = 0; r < rf_topk; ++r) weights[r] = lsel[r] / denom;
++                    // shared-expert gate (lab fused_1wg verbatim): sigmoid of the
++                    // reduced shexp logit — replaces SIGMOID(MUL_MAT(wsh, x))
++                    if (gate != nullptr) {
++                        gate[0] = 1.0f / (1.0f + sycl::exp(-lshlogit[0]));
++                    }
+                 }
+             });
+     });
+ }
+ 
+ void ggml_sycl_op_router_fused(ggml_backend_sycl_context & ctx, ggml_tensor * dst) {
+-    scope_op_debug_print scope_dbg_print(__func__, dst, /*num_src=*/3);
++    scope_op_debug_print scope_dbg_print(__func__, dst, /*num_src=*/5);
+ 
+     const ggml_tensor * x    = dst->src[0];
+     const ggml_tensor * w    = dst->src[1];
+-    ggml_tensor * ids_tensor = dst->src[2]; // written IN-PLACE by the kernel
++    ggml_tensor * ids_tensor = dst->src[2];  // written IN-PLACE by the kernel
++    const ggml_tensor * wsh  = dst->src[3];  // nullable shared-expert gate weight (fusion stage 1)
++    ggml_tensor * gate_tensor = dst->src[4]; // nullable in-place gate leaf
+ 
+     GGML_ASSERT(x->type == GGML_TYPE_F32);
+     GGML_ASSERT(w->type == GGML_TYPE_F32);
+@@ -145,10 +175,22 @@ void ggml_sycl_op_router_fused(ggml_backend_sycl_context & ctx, ggml_tensor * ds
+     GGML_ASSERT(ggml_is_contiguous(w));
+     GGML_ASSERT(ggml_is_contiguous(ids_tensor));
+ 
++    // fusion stage 1: gate row contract (all-or-nothing pair)
++    if (wsh != nullptr) {
++        GGML_ASSERT(wsh->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(wsh));
++        GGML_ASSERT(wsh->ne[0] == K && wsh->ne[1] == 1 && wsh->ne[2] == 1 && wsh->ne[3] == 1);
++        GGML_ASSERT(gate_tensor != nullptr && gate_tensor->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(gate_tensor));
++        GGML_ASSERT(gate_tensor->ne[0] == 1 && gate_tensor->ne[1] == T && gate_tensor->ne[2] == 1 && gate_tensor->ne[3] == 1);
++    }
++
+     queue_ptr stream = ctx.stream();
+     ggml_sycl_set_device(ctx.device);
+ 
+     router_fused_f32_sycl(
+             (const float *) x->data, (const float *) w->data,
+-            (int32_t *) ids_tensor->data, (float *) dst->data, stream);
++            wsh != nullptr ? (const float *) wsh->data : nullptr,
++            (int32_t *) ids_tensor->data, (float *) dst->data,
++            gate_tensor != nullptr ? (float *) gate_tensor->data : nullptr, stream);
+ }
+\ No newline at end of file
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index b7bbb7aa6..54ff98e15 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -6884,7 +6884,9 @@ struct ggml_tensor * ggml_router_fused(
+         struct ggml_context * ctx,
+         struct ggml_tensor  * x,
+         struct ggml_tensor  * w,
+-        struct ggml_tensor  * ids) {
++        struct ggml_tensor  * ids,
++        struct ggml_tensor  * wsh,
++        struct ggml_tensor  * gate) {
+     // fused MoE router chain (engine-op step B). Contract pins mirror
+     // src/llama-graph.cpp build_moe_ffn production path (clamp floor
+     // 6.103515625e-5 = 2^-14) and the kernel-lab golden (router_ref.h).
+@@ -6910,12 +6912,27 @@ struct ggml_tensor * ggml_router_fused(
+     GGML_ASSERT(ids->ne[0] == 8);
+     GGML_ASSERT(T == 1);
+ 
++    // optional shared-expert gate row (fusion stage 1): all-or-nothing pair
++    if (wsh != NULL) {
++        GGML_ASSERT(gate != NULL);
++        GGML_ASSERT(wsh->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(wsh));
++        GGML_ASSERT(wsh->ne[0] == K && wsh->ne[1] == 1 && wsh->ne[2] == 1 && wsh->ne[3] == 1);
++        GGML_ASSERT(gate->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(gate));
++        GGML_ASSERT(gate->ne[0] == 1 && gate->ne[1] == T && gate->ne[2] == 1 && gate->ne[3] == 1);
++    } else {
++        GGML_ASSERT(gate == NULL);
++    }
++
+     struct ggml_tensor * result = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, ids->ne[0], T);
+ 
+     result->op     = GGML_OP_ROUTER_FUSED;
+     result->src[0] = x;
+     result->src[1] = w;
+-    result->src[2] = ids; // written in place by the op (producer-less leaf; scheduler assigns via pass-4 "4.cur")
++    result->src[2] = ids;  // written in place by the op (producer-less leaf; scheduler assigns via pass-4 "4.cur")
++    result->src[3] = wsh;  // nullable shared-expert gate weight [K] f32 (fusion stage 1)
++    result->src[4] = gate; // nullable in-place gate leaf [1, T] f32 = sigmoid(wsh . x)
+ 
+     return result;
+ }
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 4234de379..03b8a9127 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -331,6 +331,19 @@ llama_context::llama_context(
+     }
+     cparams.auto_frouter = hparams.n_expert > 0 && hparams.n_expert_used() > 0;
+ 
++    // fusion stage 1: shared-expert gate row rides the fused router op (gated
++    // emission in build_moe_ffn); GGML_SHEXP_FUSED=0 keeps the eager gate for A/B.
++    cparams.fused_shexp_gate = true;
++    if (const char * env_shexp = getenv("GGML_SHEXP_FUSED")) {
++        cparams.fused_shexp_gate = atoi(env_shexp) != 0;
++    }
++    // fusion stage 1: indexer q/k merged GEMV (post_load_tensors builds the weight);
++    // GGML_INDEXER_QK=0 keeps the two-GEMV path for A/B.
++    cparams.fused_indexer_qk = true;
++    if (const char * env_indexer = getenv("GGML_INDEXER_QK")) {
++        cparams.fused_indexer_qk = atoi(env_indexer) != 0;
++    }
++
+     // with causal attention, the batch size is limited by the context size
+     cparams.n_batch = cparams.causal_attn ? std::min(cparams.n_ctx, params.n_batch) : params.n_batch;
+ 
+diff --git a/src/llama-cparams.h b/src/llama-cparams.h
+index 3fdff36e5..360382791 100644
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -48,6 +48,8 @@ struct llama_cparams {
+     bool auto_ftkm;
+     bool fused_router;       // fused MoE router chain op (engine-op step B; GGML_ROUTER_FUSED=0 forces eager)
+     bool auto_frouter;
++    bool fused_shexp_gate;   // shared-expert gate row fused into GGML_OP_ROUTER_FUSED (GGML_SHEXP_FUSED=0 forces the eager gate)
++    bool fused_indexer_qk;   // indexer q/k merged into one GEMV weight (GGML_INDEXER_QK=0 forces the two-GEMV path)
+     bool fused_kv_rows;      // unified cache: attend to the cells of each sequence only (ggml_flash_attn_ext_rows)
+     bool auto_fkvr;
+     bool no_perf;
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index c34b4e259..dc9c8ddd6 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2382,7 +2382,9 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+          ggml_tensor * gate_up_exps,
+          ggml_tensor * selected_experts_in,
+          ggml_tensor * post_exp_norm,
+-               float   post_exp_norm_eps) const {
++               float   post_exp_norm_eps,
++         ggml_tensor * gate_inp_shexp,
++         ggml_tensor ** shexp_gate_out) const {
+     return build_moe_ffn(
+         cur,
+         gate_inp,  /* gate_inp_b  */ nullptr,
+@@ -2402,7 +2404,9 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         /* gate_up_exps_b */ nullptr,
+         selected_experts_in,
+         post_exp_norm,
+-        post_exp_norm_eps
++        post_exp_norm_eps,
++        gate_inp_shexp,
++        shexp_gate_out
+     );
+ }
+ 
+@@ -2429,7 +2433,9 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+          ggml_tensor * gate_up_exps_b,
+          ggml_tensor * selected_experts_in,
+          ggml_tensor * post_exp_norm,
+-               float   post_exp_norm_eps) const {
++               float   post_exp_norm_eps,
++         ggml_tensor * gate_inp_shexp,
++         ggml_tensor ** shexp_gate_out) const {
+     const llm_arch arch = model.arch;
+     const int64_t n_embd   = cur->ne[0];
+     const int64_t n_tokens = cur->ne[1];
+@@ -2475,7 +2481,19 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         // chain's final RESHAPE output.
+         ggml_tensor * ids = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, n_expert_used, n_tokens);
+         cb(ids, "ffn_moe_topk", il);
+-        ggml_tensor * weights_raw = ggml_router_fused(ctx0, cur, gate_inp, ids);
++        // fusion stage 1: shared-expert gate row — the op writes sigmoid(shexp . x)
++        // into the gate leaf in place (producer-less leaf, like ids). GGML_SHEXP_FUSED=0
++        // or a contract miss keeps wsh/gate null; the caller then builds the eager gate.
++        ggml_tensor * shexp_gate = nullptr;
++        ggml_tensor * wsh = nullptr;
++        if (cparams.fused_shexp_gate && gate_inp_shexp != nullptr &&
++                gate_inp_shexp->type == GGML_TYPE_F32 && ggml_is_contiguous(gate_inp_shexp) &&
++                gate_inp_shexp->ne[0] == n_embd && gate_inp_shexp->ne[1] == 1) {
++            wsh = gate_inp_shexp;
++            shexp_gate = ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, 1, n_tokens);
++            cb(shexp_gate, "shared_expert_gate", il);
++        }
++        ggml_tensor * weights_raw = ggml_router_fused(ctx0, cur, gate_inp, ids, wsh, shexp_gate);
+         cb(weights_raw, "ffn_moe_weights_norm", il);
+         res->add_fused_node({LLM_FUSED_OP_ROUTER_FUSED, weights_raw, il});
+         if (w_scale != 0.0f && w_scale != 1.0f) {
+@@ -2484,6 +2502,9 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         }
+         selected_experts = ids;
+         weights = ggml_reshape_3d(ctx0, weights_raw, 1, n_expert_used, n_tokens);
++        if (shexp_gate_out != nullptr) {
++            *shexp_gate_out = shexp_gate;
++        }
+     } else {
+     // eager chain below: indentation intentionally unchanged (minimal diff)
+     ggml_tensor * logits = nullptr;
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+index ae554363e..77e0fd390 100644
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -1301,7 +1301,9 @@ struct llm_graph_context {
+              ggml_tensor * gate_up_exps = nullptr,
+              ggml_tensor * selected_experts_in = nullptr,
+              ggml_tensor * post_exp_norm = nullptr,
+-                   float   post_exp_norm_eps = 1e-5f) const;
++                   float   post_exp_norm_eps = 1e-5f,
++             ggml_tensor * gate_inp_shexp = nullptr,
++             ggml_tensor ** shexp_gate_out = nullptr) const;
+ 
+     ggml_tensor * build_moe_ffn(
+              ggml_tensor * cur,
+@@ -1326,7 +1328,9 @@ struct llm_graph_context {
+              ggml_tensor * gate_up_exps_b = nullptr,
+              ggml_tensor * selected_experts_in = nullptr,
+              ggml_tensor * post_exp_norm = nullptr,
+-                   float   post_exp_norm_eps = 1e-5f) const;
++                   float   post_exp_norm_eps = 1e-5f,
++             ggml_tensor * gate_inp_shexp = nullptr,
++             ggml_tensor ** shexp_gate_out = nullptr) const;
+ 
+     //
+     // inputs
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 4de6e71c1..afaef8237 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2166,9 +2166,38 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+ 
+     load_tensors_hadamard();
+ 
++    post_load_tensors();
++
+     return true;
+ }
+ 
++// fusion stage 1 (post-load merged weights): a fresh ctx + buffer kept alive by the
++// model; the caller sets the data (hadamard precedent: load_tensors_hadamard)
++ggml_tensor * llama_model_base::create_post_load_tensor(
++        const char * name, ggml_type type, int64_t ne0, int64_t ne1,
++        ggml_backend_buffer_type_t buft) {
++    ggml_init_params params = {
++        /*.mem_size   =*/ ggml_tensor_overhead(),
++        /*.mem_buffer =*/ NULL,
++        /*.no_alloc   =*/ true,
++    };
++    ggml_context_ptr ctx { ggml_init(params) };
++    if (!ctx) {
++        throw std::runtime_error("failed to create post-load tensor context");
++    }
++    ggml_tensor * t = ggml_new_tensor_2d(ctx.get(), type, ne0, ne1);
++    ggml_set_name(t, name);
++    ggml_backend_buffer_ptr buffer { ggml_backend_alloc_ctx_tensors_from_buft(ctx.get(), buft) };
++    if (!buffer) {
++        throw std::runtime_error(std::string("unable to allocate post-load tensor buffer for ") + name);
++    }
++    ggml_backend_buffer_set_usage(buffer.get(), GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
++    std::vector<ggml_backend_buffer_ptr> buffers;
++    buffers.emplace_back(std::move(buffer));
++    pimpl->ctxs_bufs.emplace_back(std::move(ctx), std::move(buffers));
++    return t;
++}
++
+ // read and check the prism.hadamard metadata, and record the folded weights (load_tensors_hadamard makes the tensors)
+ void llama_model_base::load_hparams_hadamard(llama_model_loader & ml) {
+     uint32_t hadamard_version = 0;
+diff --git a/src/llama-model.h b/src/llama-model.h
+index 768e513b6..69d291c65 100644
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -611,6 +611,7 @@ struct llama_layer {
+     // MSA
+     struct ggml_tensor * index_q_proj = nullptr;
+     struct ggml_tensor * index_k_proj = nullptr;
++    struct ggml_tensor * index_qk_proj = nullptr; // q|k merged GEMV weight (fusion stage 1; null = separate q/k)
+     struct ggml_tensor * index_q_norm = nullptr;
+     struct ggml_tensor * index_k_norm = nullptr;
+ 
+@@ -1082,6 +1083,10 @@ struct llama_model {
+     // optional, runs after the scale pass
+     virtual void post_arch_tensors(llama_model_loader &) {}
+ 
++    // optional, runs after load_all_data + hadamard folding (tensor data resident):
++    // build post-load tensors that merge/replace loaded ones (qwen4exp indexer qk merge)
++    virtual void post_load_tensors() {}
++
+ protected:
+     llama_model_params params;
+ 
+@@ -1139,6 +1144,11 @@ struct llama_model_base : public llama_model {
+     // helper: make the prism.hadamard rotation and sign tensors for the folded weights
+     void load_tensors_hadamard();
+ 
++    // helper: create a tensor after load_all_data (fresh ctx + buffer kept alive by
++    // the model, data set by the caller) — post-load merged weights (fusion stage 1)
++    ggml_tensor * create_post_load_tensor(const char * name, ggml_type type,
++                int64_t ne0, int64_t ne1, ggml_backend_buffer_type_t buft);
++
+     // helper: read the SWA pattern as one flag per layer, or as a period expanded by set_swa_pattern
+     void load_swa_pattern(llama_model_loader & ml, uint32_t n_pattern, bool dense_first = false);
+ 
+diff --git a/src/models/models.h b/src/models/models.h
+index ebb1f2113..3a9698b17 100644
+--- a/src/models/models.h
++++ b/src/models/models.h
+@@ -3145,6 +3145,7 @@ struct llama_model_qwen4exp : public llama_model_base {
+ 
+     void load_arch_hparams(llama_model_loader & ml) override;
+     void load_arch_tensors(llama_model_loader & ml) override;
++    void post_load_tensors() override;
+     uint32_t graph_nodes_per_tensor() const override { return 32; }
+ 
+     struct graph : public llm_build_delta_net_base {
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index e88a12ee9..c2c73d373 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -334,6 +334,39 @@ void llama_model_qwen4exp::load_arch_tensors(llama_model_loader & ml) {
+     }
+ }
+ 
++// fusion stage 1: merge the indexer q/k projections into one [n_embd, n_q + n_k] bf16
++// weight so the two latency-bound GEMVs (48 us flat each, optime census) become a
++// single dispatch. The merged layout is the byte-concatenation of the two sources
++// (both [n_embd, N] bf16, K-contiguous): q columns [0, n_q) then k columns [n_q,
++// n_q + n_k); the graph view-splits the GEMV output (build_qsa_sel). GGML_INDEXER_QK=0
++// keeps the two-GEMV path.
++void llama_model_qwen4exp::post_load_tensors() {
++    for (int il = 0; il < (int) hparams.n_layer_all; ++il) {
++        ggml_tensor * q = layers[il].index_q_proj;
++        ggml_tensor * k = layers[il].index_k_proj;
++        if (q == nullptr || k == nullptr) {
++            continue;
++        }
++        GGML_ASSERT(q->type == GGML_TYPE_BF16 && k->type == GGML_TYPE_BF16);
++        GGML_ASSERT(q->ne[0] == k->ne[0]); // n_embd
++        GGML_ASSERT(ggml_is_contiguous(q) && ggml_is_contiguous(k));
++        GGML_ASSERT(q->buffer != nullptr && k->buffer != nullptr);
++
++        char name[GGML_MAX_NAME];
++        snprintf(name, sizeof(name), "blk.%d.indexer.qk_proj.weight", il);
++        ggml_tensor * merged = create_post_load_tensor(
++                name, GGML_TYPE_BF16, q->ne[0], q->ne[1] + k->ne[1],
++                ggml_backend_buffer_get_type(q->buffer));
++        // host round-trip: q/k live in a device buffer (usm device pointers fault
++        // on a host memcpy), so move the bytes through the backend API
++        std::vector<uint8_t> tmp((size_t) ggml_nbytes(q) + (size_t) ggml_nbytes(k));
++        ggml_backend_tensor_get(q, tmp.data(), 0, ggml_nbytes(q));
++        ggml_backend_tensor_get(k, tmp.data() + ggml_nbytes(q), 0, ggml_nbytes(k));
++        ggml_backend_tensor_set(merged, tmp.data(), 0, tmp.size());
++        layers[il].index_qk_proj = merged;
++    }
++}
++
+ std::unique_ptr<llm_graph_context> llama_model_qwen4exp::build_arch_graph(const llm_graph_params & params) const {
+     if (params.gtype == LLM_GRAPH_TYPE_DECODER_MTP) {
+         return std::make_unique<graph_mtp>(params);
+@@ -835,8 +868,27 @@ ggml_tensor * llama_model_qwen4exp::graph::build_qsa_sel(
+     GGML_ASSERT(hparams.dsv4_compress_ratios[il] == kpool);
+ 
+     // cache rows store raw key | pooled key: pooling precedes norm and rotation, so the raw key gets neither
+-    ggml_tensor * k_raw = build_lora_mm(model.layers[il].index_k_proj, cur);
+-    cb(k_raw, "indexer_k_raw", il);
++    // fusion stage 1: the merged qk weight (post_load_tensors) turns the two
++    // latency-bound GEMVs into one dispatch; the output is view-split (q = rows
++    // [0, n_q), k = rows [n_q, n_q + n_k)) — the wq-full + view-split precedent
++    const bool qk_fused = cparams.fused_indexer_qk && model.layers[il].index_qk_proj != nullptr;
++    ggml_tensor * qk = nullptr;
++    ggml_tensor * k_raw = nullptr;
++    ggml_tensor * q = nullptr;
++    if (qk_fused) {
++        qk = build_lora_mm(model.layers[il].index_qk_proj, cur); // [(n_idx_h + 1)*idx_dim, n_tokens] f32
++        cb(qk, "indexer_qk", il);
++        k_raw = ggml_view_2d(ctx0, qk, idx_dim, n_tokens, qk->nb[1],
++                ggml_row_size(GGML_TYPE_F32, n_idx_h * idx_dim));
++        cb(k_raw, "indexer_k_raw", il);
++        q = ggml_view_3d(ctx0, qk, idx_dim, n_idx_h, n_tokens,
++                ggml_row_size(GGML_TYPE_F32, idx_dim), // heads are contiguous row blocks
++                qk->nb[1], 0);                         // token stride = the merged row stride
++        cb(q, "indexer_q_view", il);
++    } else {
++        k_raw = build_lora_mm(model.layers[il].index_k_proj, cur);
++        cb(k_raw, "indexer_k_raw", il);
++    }
+ 
+     ggml_tensor * pzero  = ggml_fill(ctx0, ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, idx_dim, n_tokens), 0.0f);
+     ggml_tensor * packed = ggml_reshape_3d(ctx0, ggml_concat(ctx0, k_raw, pzero, 0), 2*idx_dim, 1, n_tokens);
+@@ -870,8 +922,10 @@ ggml_tensor * llama_model_qwen4exp::graph::build_qsa_sel(
+     pooled = ggml_reshape_3d(ctx0, pooled, idx_dim, 1, n_pool);
+     cb(pooled, "indexer_k", il);
+ 
+-    ggml_tensor * q = build_lora_mm(model.layers[il].index_q_proj, cur);
+-    q = ggml_reshape_3d(ctx0, q, idx_dim, n_idx_h, n_tokens);
++    if (!qk_fused) {
++        q = build_lora_mm(model.layers[il].index_q_proj, cur);
++        q = ggml_reshape_3d(ctx0, q, idx_dim, n_idx_h, n_tokens);
++    }
+     q = build_norm(q, model.layers[il].index_q_norm, nullptr, LLM_NORM_RMS, il);
+     q = build_rope(q, inp_pos, il);
+     cb(q, "indexer_q", il);
+@@ -1236,6 +1290,10 @@ ggml_tensor * llama_model_qwen4exp::graph::build_layer_ffn(ggml_tensor * cur, co
+         return cur;
+     }
+ 
++    // fusion stage 1: the shared-expert gate rides the fused router op when it is
++    // emitted (the op writes sigmoid(shexp . x) into the gate leaf in place);
++    // shexp_gate stays null on the eager path and is built below, as before
++    ggml_tensor * shexp_gate = nullptr;
+     ggml_tensor * moe_out =
+         build_moe_ffn(cur,
+             model.layers[il].ffn_gate_inp,
+@@ -1247,7 +1305,10 @@ ggml_tensor * llama_model_qwen4exp::graph::build_layer_ffn(ggml_tensor * cur, co
+             LLM_FFN_SILU, true,
+             hparams.expert_weights_scale,
+             LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX, il,
+-            nullptr, model.layers[il].ffn_gate_up_exps);
++            nullptr, model.layers[il].ffn_gate_up_exps,
++            /*selected_experts_in=*/nullptr, /*post_exp_norm=*/nullptr, /*post_exp_norm_eps=*/1e-5f,
++            model.layers[il].ffn_up_shexp != nullptr ? model.layers[il].ffn_gate_inp_shexp : nullptr,
++            &shexp_gate);
+     cb(moe_out, "ffn_moe_out", il);
+ 
+     // shared experts, as in the Qwen3Next reference
+@@ -1261,12 +1322,17 @@ ggml_tensor * llama_model_qwen4exp::graph::build_layer_ffn(ggml_tensor * cur, co
+                 LLM_FFN_SILU, LLM_FFN_PAR, il);
+         cb(ffn_shexp, "ffn_shexp", il);
+ 
+-        // shared expert has its own sigmoided gate (ffn_gate_inp_shexp, one value per token)
+-        ggml_tensor * shared_gate = build_lora_mm(model.layers[il].ffn_gate_inp_shexp, cur);
+-        cb(shared_gate, "shared_expert_gate", il);
++        // shared expert has its own sigmoided gate (ffn_gate_inp_shexp, one value per
++        // token): the fused router op already wrote it (GGML_SHEXP_FUSED + contract
++        // pins) — else build it eagerly, exactly as before
++        ggml_tensor * shared_gate = shexp_gate;
++        if (shared_gate == nullptr) {
++            shared_gate = build_lora_mm(model.layers[il].ffn_gate_inp_shexp, cur);
++            cb(shared_gate, "shared_expert_gate", il);
+ 
+-        shared_gate = ggml_sigmoid(ctx0, shared_gate);
+-        cb(shared_gate, "shared_expert_gate_sigmoid", il);
++            shared_gate = ggml_sigmoid(ctx0, shared_gate);
++            cb(shared_gate, "shared_expert_gate_sigmoid", il);
++        }
+ 
+         ffn_shexp = ggml_mul(ctx0, ffn_shexp, shared_gate);
+         cb(ffn_shexp, "ffn_shexp_gated", il);
+-- 
+2.53.0
+

@@ -109,6 +109,30 @@ g++ -O2 -std=c++17 -I ~/llama.cpp_mainline/ggml/include \
 (router_ref.h is copied next to the test on the host; the lab copy stays the
 single golden — see kernel-lab/src/router_ref.h header comment.)
 
+## 0006 — fusion stage 1: shexp router gate row + indexer q/k merge
+
+`0006-fusion-stage1-shexp-router-and-indexer-qk.patch` (guest commit
+`99b823190` on branch `fusion/stage1`, base f6661b76a = W4 WIP flip on
+b2f3b8b0d). The two remaining measured latency-bound classes
+(docs/ARCHITECTURAL-RETHINK-20261212.md §4a):
+
+- **shexp router**: GGML_OP_ROUTER_FUSED grows an optional shared-expert
+  gate row — src[3] `wsh` (ffn_gate_inp_shexp, f32 [2048]) + src[4] `gate`
+  (f32 [1,T] producer-less leaf, written IN-PLACE with sigmoid(wsh·x)).
+  Arithmetic = lab `router_fusion.cpp` fused_1wg phases B/C/E ported
+  verbatim; CPU reference = chain_ref golden (double-accum). Kills the
+  standalone shexp GEMV + sigmoid UNARY dispatches (~38+22 µs × 40.3/tok).
+  Knob `GGML_SHEXP_FUSED=0` (eager gate).
+- **indexer q/k**: post-load merged weight `blk.N.indexer.qk_proj` [2048,640]
+  bf16 = byte-concat of q_proj then k_proj (new `post_load_tensors()` hook +
+  `create_post_load_tensor` helper, hadamard precedent); one MUL_MAT replaces
+  the two GEMVs (46+51 µs × 10.08/tok); graph view-splits the f32 output
+  (wq-full precedent). Knob `GGML_INDEXER_QK=0` (two-GEMV path).
+
+`test_router_fused.cpp` (this dir) extended with the gate row: SYCL max_abs
+1.788e-7 / CPU 0.0 vs golden (40 instances; ids exact; weights 1.043e-7 /
+2.980e-8) — PASS both backends. A/B: `results/fusion-stage1/README.md`.
+
 ## Validation status
 
 See `results/2026-12-09-engine-op/` (stamped record: build config, op-level
