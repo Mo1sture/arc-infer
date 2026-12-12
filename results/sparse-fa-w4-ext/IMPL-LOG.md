@@ -201,3 +201,34 @@
 - tok/J: C_stack8 0.203-0.207 (1024 tokens/arm; higher than the 64k cells'
   0.021 — smaller prefill per delivered token; basis stamped in D3).
 - C_stack4 (4k np4, -c 32768) STARTED 09:26:28Z (est 775s). Then C_int.
+
+## D8 — 2026-12-12T09:35Z — C_stack4 COMPLETE: -0.17% NEUTRAL + ns=4 FIRES (continuity with #82 C2); np8 probe staged
+
+- C_stack4 (8k np4) rate arms COMPLETE, ALL QUIET (5.26-5.71 — 5.71 <= 6.2
+  QUIET), sibling=no/no, rc 0/0, sha e1fa852d239a86bf 3/3:
+  - off_a1 36.007 / off_a2 35.904 -> mean_A 35.956, drift 0.29%
+  - on_b 35.896 -> delta **-0.17%** (neutral band)
+  - cen_treat **FIRED at ns=4** (100 lines >= 50 gate; fa_total=270) +
+    cen_ctrl SILENT => gates (i)-(v) ALL PASS => VERDICT-GRADE-NEUTRAL.
+- Cross-lane continuity: #82's C2 (np4@8k, explicit ON) measured -0.74%
+  NEUTRAL; this lane's zero-config C_stack4 measures -0.17% NEUTRAL — the
+  8k-np4 neutral class reproduces across builds/knob-plumbing.
+- Stacking ledger UPDATE (same-window directional): np4@8k OFF 35.956 vs
+  np8@8k OFF 35.632 (-0.9%) — capacity PLATEAUS (slightly degrades) from
+  np4 to np8 on this box; the +8.6% batch-capacity finding (single->4
+  streams) does NOT extend to 8 streams. The np8 stacking question's
+  product answer: servable (8k only), no throughput stacking beyond np4,
+  W4 rate-neutral at 8k.
+- Census-status table across cells (the firing x rate pattern):
+  np2@32k FIRED -> +11.63% | np2@64k FIRED -> +34.84% | np4@8k FIRED ->
+  -0.17% | np8@8k INERT-at-ns8 (partial fires) -> +0.76% — the rate win
+  tracks the KV-bound class (32k+ positive; 8k neutral = the gather-tax
+  crossover #82 predicted), NOT merely "fired or not".
+- FOLLOW-UP STAGED: scripts/w4ext_np8probe.sh (D7's named probe — np8@8k
+  zero-config DEBUG=1 n_predict=64, resolves "fires at ns=8" vs "never
+  reaches ns=8"; separate OUT-np8probe-1, cited not clobbered; hard-stop
+  guarded). Launches after the campaign completes (window permitting;
+  firing counts are window-independent — class stamped honestly).
+- C_int (96k np2, -c 196608, prompt 98176) STARTED 09:33:56Z (est 2415s,
+  remain 12365s) — the counter-hypothesis test (indexer cost growth vs KV
+  saving growth in the batch regime). Expected end ~10:14Z.
