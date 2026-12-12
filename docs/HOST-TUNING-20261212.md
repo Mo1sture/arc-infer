@@ -142,12 +142,21 @@ cpu1/2/3, ~131-134M each) — the kernel rejects smp_affinity writes for managed
 IRQs (they follow the driver's CPU mapping; check
 `cat /proc/irq/141/effective_affinity_list` to confirm). The systemd oneshot
 snippet's `2>/dev/null` skips the managed ones automatically (pins what is
-writable). DECISION: accept the managed queues for now and MEASURE — decode is
+writable. DECISION: accept the managed queues for now and MEASURE — decode is
 near IRQ-idle (the NVMe bursts are I/O spikes at model-load/write phases, not
 steady decode; the NIC was the steady steal and is now pinned). If the probe
 battery + persistence watch still show oscillation, next levers = reduce NVMe
 IO-queue count / re-probe the mapping. Co-tenant affinity check (100/112)
 still pending.**
+**VERIFIED 2026-12-12 (host `smp_affinity_list`): 128/138/139/140 = 0 (cpu0 ✓
+— NIC enp6s0 the 2.27B steady thief included); 141/142/143 = 1/2/3 (the
+managed NVMe IO queues, EPERM as predicted — they follow the driver's CPU
+mapping, not runtime-pinnable). Fix in effect as intended: steady IRQ theft
+eliminated; remaining trio IRQs = bursty disk completions (decode near
+I/O-idle; I/O-burst phases already I/O-bound). The systemd oneshot pins the
+writable set at boot (managed ones auto-skipped via 2>/dev/null). 30-min watch
+verdict pending: QUIET-hold in light phases = acceptance met; oscillation
+persists -> reduce NVMe IO-queues / PL1 MHz-watch test next.**
 **CO-TENANTS VERIFIED 2026-12-12: 100 truenas-core + 112 DebianDesktop BOTH
 affinity 0 / cores 1 — the layout is fully clean and exclusive (trio 1-3 =
 this VM only; core 0 = both co-tenants + host services + the IRQs pinned
