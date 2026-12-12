@@ -20,3 +20,25 @@
   decay; per-arm stamps are the campaign truth).
 - Skeleton commit: record dir + IMPL-LOG + frontier script + pre-registration
   docs to follow in small commits (work-style mandate).
+
+## D1 — 2026-12-12T08:2xZ — frontier sweep launched; campaign driver + parser built & dry-run-validated
+
+- Frontier sweep LAUNCHED detached 08:19:53Z (OUT host ~/arc-infer-w4-ext/OUT-frontier-1):
+  15 cells (P0 preflight + 14 grid cells, ascending total-KV order), zero-config
+  server env, load+health+mini-gen feasibility test per cell (the wedge-class
+  lesson: alive != executing). Stack stamped: tree b2f3b8b0d dirty=3 (the W4
+  working stack — undisturbed), server ee3cc12620d96091 / bench 52d955d26c0418 /
+  lib f38354fdd13ecff1 (the #90 flipped build — verified, NOT rebuilt).
+- First results: P0 FEASIBLE (rc 0/0, probes 5.36/5.44 QUIET, mini-gen 9.178
+  t/s agg — device executes kernels), F32_2 FEASIBLE (rc 0/0, probes 5.38/5.33).
+  Window QUIET throughout the sweep start (acquisition stamps != campaign
+  truth — per-arm stamps continue).
+- Campaign driver + verdict parser BUILT and dry-run-validated BEFORE launch:
+  the parser reproduces #82's C3 arithmetic EXACTLY (+13.44% from their raw
+  committed numbers) and handles the violator/replacement + TIME-DROP marker
+  classes correctly on synthetic rows. Position-based parsing (the #89/#90
+  schema quirk); leading-numeric tps extraction.
+- Cell selector written (w4ext_select.py — PIT-CHECK 1: selection recomputed
+  from frontier_index.csv by script, PREREG §3 priority P0-P4).
+- Commit discipline: skeleton (7a3ab28) -> campaign+parser -> this entry;
+  record grows in small commits from here.
