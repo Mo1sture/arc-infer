@@ -1,0 +1,3 @@
+ee3cc12620d96091a6041603b1b385daa3285bb2892f677827f5d896160da497  ~/llama.cpp_mainline/build-sycl/bin/llama-server
+52d955d26c0418cd72d385ff16eafb62f33cf7d8b3086ec0554bae140ffb6dfa  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+dcaecbeed63b036126d729d6cfaa1093be0ec58fff21c3c7740311b8c4a3091b  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so

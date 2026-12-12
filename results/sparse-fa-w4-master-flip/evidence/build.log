@@ -1,0 +1,41 @@
+[  1%] Built target cpp-httplib
+[  1%] Built target vendor-hash
+[  5%] Built target ggml-base
+[  5%] Provisioning UI assets
+[  5%] Built target llama-common-base
+-- UI: HF stamp matches 'ggml-org/llama-ui|b13003', skipping HF fetch
+[ 12%] Built target ggml-cpu
+-- UI: assets unchanged, skipping embedding
+[ 12%] Built target llama-ui-assets
+[ 14%] Building CXX object ggml/src/ggml-sycl/CMakeFiles/ggml-sycl.dir/ggml-sycl.cpp.o
+[ 14%] Built target llama-ui
+[ 14%] Linking CXX shared library ../../../bin/libggml-sycl.so
+[ 50%] Built target ggml-sycl
+[ 50%] Linking CXX shared library ../../bin/libggml.so
+[ 50%] Built target ggml
+[ 50%] Linking CXX shared library ../bin/libllama.so
+[ 66%] Built target llama
+[ 66%] Linking CXX shared library ../../bin/libmtmd.so
+[ 66%] Linking CXX shared library ../bin/libllama-common.so
+[ 71%] Built target mtmd
+[ 92%] Built target llama-common
+[ 98%] Built target server-context
+[ 98%] Linking CXX shared library ../../bin/libllama-server-impl.so
+[100%] Built target llama-server-impl
+[100%] Linking CXX executable ../../bin/llama-server
+[100%] Built target llama-server
+[  0%] Built target llama-common-base
+[  2%] Built target cpp-httplib
+[  4%] Built target ggml-base
+[ 12%] Built target ggml-cpu
+[ 55%] Built target ggml-sycl
+[ 55%] Linking CXX shared library ../../bin/libggml.so
+[ 55%] Built target ggml
+[ 55%] Linking CXX shared library ../bin/libllama.so
+[ 74%] Built target llama
+[ 74%] Linking CXX shared library ../bin/libllama-common.so
+[100%] Built target llama-common
+[100%] Linking CXX shared library ../../bin/libllama-bench-impl.so
+[100%] Built target llama-bench-impl
+[100%] Linking CXX executable ../../bin/llama-bench
+[100%] Built target llama-bench

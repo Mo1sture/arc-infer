@@ -1777,3 +1777,29 @@ in-repo.
   behavior-confirmed for shipping; the +13.44%/+18.75% @32k batch wins
   remain #82's verdict-grade measurement (this lane is mechanism
   confirmation, not a rate re-measurement).
+- **2026-12-12 (07:5xZ) — POST-BOUNDARY STEERING (user, clarify form): next
+  phase = OPTION 1 (W4 EXTENSION lane: 64k-140k batch + np8+/higher-
+  concurrency stacking); W4 MASTER-ENABLE RATIFIED YES — GGML_SYCL_SPARSE_FA
+  default OFF→ON (zero-config default-on)** (parent session; the 2026-12-12
+  milestone-boundary steering decision; milestone-state ranked options 2-5 not
+  selected — host-side tuning stays the user's standing KVM-host lever,
+  quality-axis tiers / optime rows / architectural rethink remain optional).
+  The master flip resolves the residual opt-in dependency surfaced at #84:
+  gate chain traced pre-landing (master = FIRING gate via sparse_fa_enabled(),
+  fattn-sparse.cpp:17-19/:472; T-knob = VARIANT selector, default ON since #84;
+  DEBUG diagnostic-only; full knob census = 4 knobs, no third default-off
+  gate); landed as PR #FILL — 2-line delta in ggml-sycl.cpp :163/:502 (tree
+  b2f3b8b0d working stack; lib dcaecbeed63b0361→f38354fdd13ecff1, exe shas
+  unchanged = shared-lib pattern; lib knob census 8 vs exe 0 = the recorded
+  false-negative class materialized) + zero-config behavior verification on the
+  flipped build: P0 healthy / Z1 FIRES (master+T unset → fa_total=300, ns2=150
+  = the #89 A1 value, ns1=0) / Z2 explicit-off SILENT (fa_total=0), Z1==Z2
+  tokens_sha match (on-vs-off consistency), all probes QUIET 5.27-6.06, gates
+  ALL PASS (re-evaluated after an embedded-parser crash — missing argv + the
+  #89 CSV sibling-column schema quirk recurring; position-based parser is the
+  fix, documented in record §5.1). #84's "serving sets the master" scope is
+  SUPERSEDED — zero-config is the shipping default; the speed claims remain
+  #82's verdict-grade numbers (this is configuration-scope adoption, no new
+  rate claims). W4-EXTENSION lane dispatches next (sole host-GPU owner;
+  verdict-grade quiet-window discipline; morning brief 05:50 PST = checkpoint
+  doc).

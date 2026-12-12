@@ -1,0 +1,33 @@
+{
+ "label": "Z2_off32k",
+ "n": 2,
+ "n_predict": 16,
+ "wall_s": 97.92,
+ "sum_walls_s": 194.69,
+ "concurrency_ratio": 1.988,
+ "agg_tps": 15.014,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797062751.039,
+   "t1": 1797062848.954,
+   "wall_s": 97.91,
+   "prompt_n": 32701,
+   "predicted_n": 16,
+   "predicted_per_second": 14.66408969730386,
+   "tokens_sha": "4f1439e9a8220728"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1797062751.04,
+   "t1": 1797062847.818,
+   "wall_s": 96.78,
+   "prompt_n": 32701,
+   "predicted_n": 16,
+   "predicted_per_second": 0.34993901262887905,
+   "tokens_sha": "4f1439e9a8220728"
+  }
+ ]
+}

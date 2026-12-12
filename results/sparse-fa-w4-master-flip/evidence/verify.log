@@ -1,0 +1,20 @@
+=== w4-master-flip verification stamp host=ubuntuai date=2026-12-12T08:01:15Z
+tree_head=b2f3b8b0d tree_branch=fep2-codebook-dot tree_dirty=3
+server_sha=ee3cc12620d96091 bench_sha=52d955d26c0418cd
+lib_sha=f38354fdd13ecff1
+model_sha=514843cfeff9b3d6 port=8206
+knob_strings_exe=0
+knob_strings_lib=8
+siblings_at_start=[250195,252326,252588]
+[2026-12-12T08:02:17Z] w4-master-flip verification start (server_sha=ee3cc12620d96091)
+[2026-12-12T08:02:17Z] ARM P0_preflight START (preflight/device-health: -np 1 -c 8192 prompt=512 n_predict=8 SPARSE_FA=unset T=default DEBUG=1) sibling=[250195,252606]
+[2026-12-12T08:03:01Z] ARM P0_preflight DONE rc_load=0 rc_client=0 sha=68d335bb90f8120d fa_total=0 ns1=0 ns2=0 probes=5.58/5.37 sibling=[250195,252606]
+[2026-12-12T08:03:01Z] ARM Z1_zerocfg32k START (zero-config census FIRES (gate: fa_total>0 AND fa_ns2>=100): -np 2 -c 65536 prompt=32736 n_predict=16 SPARSE_FA=unset T=default DEBUG=1) sibling=[250195,253029]
+[2026-12-12T08:05:20Z] ARM Z1_zerocfg32k DONE rc_load=0 rc_client=0 sha=4f1439e9a8220728 fa_total=300 ns1=0 ns2=150 probes=6.06/5.34 sibling=[250195,253029]
+[2026-12-12T08:05:20Z] ARM Z2_off32k START (explicit-off SILENT (gate: fa_total==0): -np 2 -c 65536 prompt=32736 n_predict=16 SPARSE_FA=0 T=default DEBUG=1) sibling=[250195,253888]
+[2026-12-12T08:07:36Z] ARM Z2_off32k DONE rc_load=0 rc_client=0 sha=4f1439e9a8220728 fa_total=0 ns1=0 ns2=0 probes=5.27/5.46 sibling=[250195,253888]
+[2026-12-12T08:07:36Z] w4-master-flip verification arms COMPLETE — evaluating gates
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+IndexError: list index out of range
+GATE_RC=1
