@@ -93,4 +93,12 @@ the ctx where the +8.6% finding was measured (4 streams agg ~36.5 > single
 never extrapolated: selected for the campaign IFF sweep-2 stamps them
 FEASIBLE (w4ext_select.py addendum rule).
 
-[SWEEP-2 RESULTS — appended on completion]
+**Sweep-2 MEASURED 2026-12-12T08:31-08:33Z (OUT-frontier-2, rc=0, evidence
+`raw/frontier-2/`)**: F08_8 (np8@8k) **FEASIBLE** (rc 0/0, mini-gen 99.88
+t/s agg executed — 8 concurrent slots at 8k/slot) and F08_4 (np4@8k)
+**FEASIBLE** (rc 0/0, mini-gen 81.033 t/s agg). Both at the proven-total
+class (65,536 / 32,768 tokens), zero-config env, sibling=[], probes QUIET.
+The np8+ stacking question IS answerable at the 8k class after all — the
+campaign selects C_stack8 + C_stack4 via the selector addendum rule
+(PIT-CHECK 1 output, stamped): `C_cont:2:32768 C_ext1:2:65536
+C_stack8:8:8192 C_stack4:4:8192 C_int:2:98304`.

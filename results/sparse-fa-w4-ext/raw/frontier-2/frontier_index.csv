@@ -1,0 +1,3 @@
+label,np,ctx_slot,ctxarg,rc_load,rc_mini,rc_health,n_ctx_slot,probe_pre,probe_post,pre_class,post_class,sibling,wall_load_s,mini_agg_tps,mini_sha,verdict,fail_tail,envknobs
+F08_8,8,8192,65536,0,0,0,8192,5.40,5.38,QUIET,QUIET,,30,99.88,68d335bb90f8120d,FEASIBLE,"","GGML_SYCL_FEP2=0;"
+F08_4,4,8192,32768,0,0,0,8192,5.39,5.28,QUIET,QUIET,,29,81.033,68d335bb90f8120d,FEASIBLE,"","GGML_SYCL_FEP2=0;"

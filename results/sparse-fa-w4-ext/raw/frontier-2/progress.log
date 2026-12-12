@@ -1,0 +1,6 @@
+[2026-12-12T08:31:30Z] W4-EXT frontier sweep start: cells=[F08_8:8:8192 F08_4:4:8192] deadline=2026-12-12T10:00:28Z
+[2026-12-12T08:31:30Z] CELL F08_8 START (frontier-feasibility: -np 8 -c 65536 [8192/slot]) sibling=[]
+[2026-12-12T08:32:20Z] CELL F08_8 DONE rc_load=0 rc_mini=0 verdict=FEASIBLE probes=5.40/5.38 wall=30s sibling=[]
+[2026-12-12T08:32:20Z] CELL F08_4 START (frontier-feasibility: -np 4 -c 32768 [8192/slot]) sibling=[]
+[2026-12-12T08:33:05Z] CELL F08_4 DONE rc_load=0 rc_mini=0 verdict=FEASIBLE probes=5.39/5.28 wall=29s sibling=[]
+[2026-12-12T08:33:05Z] FRONTIER SWEEP COMPLETE rc=0 (cells stamped in frontier_index.csv; UNTESTED = honest deadline partial)

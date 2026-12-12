@@ -42,3 +42,34 @@
   from frontier_index.csv by script, PREREG §3 priority P0-P4).
 - Commit discipline: skeleton (7a3ab28) -> campaign+parser -> this entry;
   record grows in small commits from here.
+
+## D2 — 2026-12-12T08:3xZ — frontier map COMPLETE (14/15 class-correct); campaign LAUNCHED
+
+- Sweep-1 COMPLETE 08:29:53Z rc=0 (all 15 cells stamped, zero UNTESTED).
+  Map of record: results/sparse-fa-w4-ext/FRONTIER-MAP.md + raw/frontier/.
+  Boundary measured between 196,608 (F96_2 FEASIBLE — the ONE prediction
+  uncertainty, resolved upward consistent with the LZ 17.1GB view) and
+  262,144 tokens (F32_8/F64_4 INFEASIBLE). 140k x 2 INFEASIBLE (the
+  headline batch cell closes honestly as not-servable at np2; 140k x 1
+  FEASIBLE — single-stream 140k remains servable, W1 continuity re-stamped
+  on the flipped build). All np8/np16 grid cells INFEASIBLE. Failure mode:
+  memory-fit class (failed to create context at load; tails stamped).
+  Window: 29/30 probes QUIET (one MARGINAL blip 6.49s on F140_2 pre —
+  stamped not laundered); sibling=[] every cell; zero-config env proof in
+  every envknobs column (GGML_SYCL_FEP2=0 only).
+- Sweep-2 addendum (stamped lane decision — the np8+ stacking question is
+  only answerable at the 8k class where the +8.6% finding lives): F08_8
+  (np8@8k) + F08_4 (np4@8k) BOTH FEASIBLE 08:33Z (mini-gen executed 99.88
+  / 81.033 t/s agg). Evidence raw/frontier-2/.
+- PIT-CHECK 1 (script-driven selection): w4ext_select.py over both frontier
+  dirs -> CELLS="C_cont:2:32768 C_ext1:2:65536 C_stack8:8:8192
+  C_stack4:4:8192 C_int:2:98304" (5 cells; addendum stamped in output).
+- CAMPAIGN LAUNCHED detached 08:33:44Z (OUT host ~/arc-infer-w4-ext/OUT-campaign-1,
+  log campaign-1.log): probe-gated hunt (2 consec <= 6.2s @120s cadence,
+  deadline 120min -> stable-fallback/DEFER rc=3; HARD_STOP 13:00Z), W0-class
+  tg128 control anchor first (healthy >= 34.9), then per-cell cen_treat/
+  cen_ctrl census arms + A-B-A rate arms (n_predict=128) + on_b2 piggyback
+  on C_cont + 1Hz power watcher (tok/J report-only) + violator re-run
+  protocol + AGGREGATE abort floor 5 + per-cell TIME-DROP rule.
+  Estimated ~1.6-1.8h of arms; expected completion ~10:2xZ.
+- Commits: frontier map + selector addendum rule (this entry follows).
