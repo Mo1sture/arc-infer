@@ -154,7 +154,7 @@ managed NVMe IO queues, EPERM as predicted — they follow the driver's CPU
 mapping, not runtime-pinnable). Fix in effect as intended: steady IRQ theft
 eliminated; remaining trio IRQs = bursty disk completions (decode near
 I/O-idle; I/O-burst phases already I/O-bound). The systemd oneshot pins the
-writable set at boot (managed ones auto-skipped via 2>/dev/null). 30-min watch
+writable set at boot (managed ones auto-skipped via 2>/dev/null). **PERSISTENCE DONE 2026-12-12 (user): irq-pin.service created + enabled — the pins survive reboots.** 30-min watch
 verdict pending: QUIET-hold in light phases = acceptance met; oscillation
 persists -> reduce NVMe IO-queues / PL1 MHz-watch test next.**
 **CO-TENANTS VERIFIED 2026-12-12: 100 truenas-core + 112 DebianDesktop BOTH
