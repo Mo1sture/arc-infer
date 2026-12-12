@@ -162,3 +162,42 @@
     on-mean) -> 20.718 = -6.5% — W4 ON cuts the ctx-doubling penalty ~3.3x.
 - C_stack8 (8k np8, -c 65536, prompt 8064) STARTED 09:15:17Z (est 1105s,
   remain 13483s). Then C_stack4, C_int. Expected campaign end ~10:1xZ.
+
+## D7 — 2026-12-12T09:27Z — C_stack8 COMPLETE: +0.76% NEUTRAL + the np8 MECHANISM finding (INERT at ns=8; partial batches fire)
+
+- C_stack8 (8k np8) rate arms COMPLETE, ALL QUIET (5.26-5.48), sibling=no/no,
+  rc 0/0, sha e1fa852d239a86bf 3/3:
+  - off_a1 35.683 / off_a2 35.581 -> mean_A 35.632, drift 0.29%
+  - on_b 35.902 -> delta **+0.76%** (inside the +/-5% neutral band)
+  - gates (i)(ii)(iii)(v) PASS; gate (iv) census: cen_ctrl SILENT but
+    cen_treat **INERT-at-ns8** => per PREREG §4 PIT-CHECK 3 the cell verdict
+    is capped MECHANISM-INERT (rate arms run + recorded — they did).
+- THE MECHANISM FINDING (np8 regime): cen_treat ns-histogram = ns=2 x40,
+  ns=3 x80, ns=4 x80, ns=5 x110, ns=6 x70, plus 40 scalar-format (no-ns)
+  lines; **ZERO ns=8 lines** (fa_total=420 = the histogram exactly). The
+  W4 path fired on PARTIAL batches (2-6 streams) but no full (1,8) step was
+  observed in the short census (n_predict=16).
+- SOURCE CHECK (read-only, tree b2f3b8b0d stack): sparse_fa_applicable
+  (fattn-sparse.cpp:380+) has **NO ns cap** — ns = K->ne[3] with a uniform
+  shape check (Q/V/mask ne[3]==ns) and the T-gate; the "implementation caps
+  ns" hypothesis is RULED OUT at source. Remaining hypotheses (recorded,
+  not resolved at this scale): (a) slot-trickle dynamics — the batch ramps
+  2->6 and the census ends before 7-8 slots overlap (the ramp pattern fits;
+  early slots finish their 16 tokens before late slots leave prefill);
+  (b) server-side batch formation / (T,1) mixed-composition dominance at
+  np8 (#82 WI-0(c) recorded the (T,1) secondary class at np2 — T-gate
+  rejects those to DENSE by design).
+- NAMED FOLLOW-UP (post-campaign, separate OUT, cited not clobbered): a
+  longer-census probe (np8@8k zero-config DEBUG=1 n_predict=64) to resolve
+  "fires at ns=8" vs "never reaches ns=8" — the firing question at full
+  np8 stays OPEN until that probe runs (the INERT gate result stands as
+  measured either way).
+- Stacking-ledger material (REPORT-ONLY directional): np8@8k OFF agg
+  35.6-35.7 vs #82's np4@8k serving-lane 4-stream agg ~36.5 (+8.6% class)
+  vs the C_stack4 same-window control (in flight) — capacity PLATEAUS
+  between np4 and np8 on this box (no further stacking to 8); the
+  per-slot distribution at np8 is heavily skewed (5.10/2.74/2.22/.../7.61
+  in off_a1) — the D7-lesson AGGREGATE basis is what kept the gates sane.
+- tok/J: C_stack8 0.203-0.207 (1024 tokens/arm; higher than the 64k cells'
+  0.021 — smaller prefill per delivered token; basis stamped in D3).
+- C_stack4 (4k np4, -c 32768) STARTED 09:26:28Z (est 775s). Then C_int.
