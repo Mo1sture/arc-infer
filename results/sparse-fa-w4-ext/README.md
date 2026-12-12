@@ -77,25 +77,103 @@ the one UNCERTAIN cell F96_2 measured FEASIBLE).
 - The np8+ stacking question relocated to the 8k class (where the +8.6%
   batch-capacity finding lives) — stamped addendum, sweep-2 FEASIBLE.
 
-### Campaign (IN FLIGHT — cells complete as stamped below)
+### Campaign — COMPLETE rc=0 (QUIET acquisition 08:36:56Z; all arms QUIET 5.26-5.71; zero violators/re-runs; sibling=no/no every arm; control 44.72 quiet-band)
 
-Window: QUIET acquisition 08:36:56Z (hunt probes 5.31/5.35); control anchor
-tg128 **44.72** (quiet-band 44.02-44.97, #79 — gate (iii) PASS). Per-arm
-class-POST stamps are the campaign truth; stamps in `raw/campaign/`.
+Evidence: `raw/campaign/` (host OUT-campaign-1, 23M). Gate arithmetic:
+`scripts/w4ext_verdict.py raw/campaign/` (position-based parser; dry-run-
+validated against #82's committed C3 numbers PRE-LAUNCH — it reproduces
++13.44% exactly from their raw values; its C_cont/C_ext1/C_int outputs
+match this record's hand arithmetic to the printed digit).
 
 | cell | geometry | arms (agg t/s) | drift | delta | verdict |
 |---|---|---|---|---|---|
 | C_cont | 32k x 2 | off 19.613/19.635, on 21.907/22.418 | 0.11% | +11.63% (+14.24% piggyback) | **VERDICT-GRADE-POSITIVE** (PIT-CHECK 2 PASS — reproduces #82 C3 +13.44% band; sha e1fa852d239a86bf 4/4 = #82 continuity) |
-| C_ext1 | 64k x 2 | off 15.386/15.344, on 20.718 | 0.27% | **+34.84%** | **VERDICT-GRADE-POSITIVE** (census FIRED ns2=150/300 + SILENT; ALL arms QUIET 5.28-5.35; sha e1fa852d239a86bf 3/3) — the win EXCEEDS #82's +13-18% @32k band, confirming the KV-share-grows-with-ctx hypothesis |
-| C_stack8 | 8k x 8 | off 35.683/35.581, on 35.902 | 0.29% | +0.76% | **NEUTRAL rate + MECHANISM-INERT-at-ns8** (census: 0 ns=8 lines — partial batches ns=2..6 fired 380 lines; no ns cap at source; firing-at-full-np8 OPEN pending the named follow-up probe; capacity plateaus np4->np8) |
-| C_stack4 | 8k x 4 | pending | — | — | pending |
-| C_int | 96k x 2 | pending | — | — | pending |
+| C_ext1 | 64k x 2 | off 15.386/15.344, on 20.718 | 0.27% | **+34.84%** | **VERDICT-GRADE-POSITIVE** (census FIRED ns2=150/300 + SILENT; sha 3/3) — the win EXCEEDS #82's +13-18% @32k band |
+| C_stack4 | 8k x 4 | off 36.007/35.904, on 35.896 | 0.29% | -0.17% | **VERDICT-GRADE-NEUTRAL** (ns=4 FIRES 100 lines; #82 C2 -0.74% continuity — the 8k gather-tax crossover reproduces) |
+| C_stack8 | 8k x 8 | off 35.683/35.581, on 35.902 | 0.29% | +0.76% | **NEUTRAL rate + MECHANISM-INERT-at-ns8** (0 ns=8 census lines; partial batches ns=2..6 fire 380 lines; no source cap; parser class REPORT-ONLY/DEFER(census) = the PREREG PIT-CHECK 3 MECHANISM-INERT cap; follow-up probe OUT-np8probe-1) |
+| C_int | 96k x 2 | off 13.225/13.171, on 20.309 | 0.41% | **+53.88%** | **VERDICT-GRADE-POSITIVE** (census FIRED+SILENT; sha 3/3) — the counter-hypothesis (indexer cost growth) did NOT cancel the win in the batch regime at 96k |
 
-Gate arithmetic: recomputable from `raw/campaign/cell_index.csv` +
-`control_index.csv` via `scripts/w4ext_verdict.py` (position-based parser;
-dry-run-validated against #82's committed C3 numbers pre-launch).
+**The win grows with context, verdict-grade, zero-config**: +11.63% @32k ->
++34.84% @64k -> +53.88% @96k (np2). Determinism: tokens_sha identity holds
+in EVERY cell (e1fa852d239a86bf on all rate arms — W3 identity + the #82
+cross-build sha continuity for this geometry); cen sha 4f1439e9a8220728 =
+#90's Z1/Z2 value on every cell's cen_treat.
 
-- Gate arithmetic: TBD (recomputable from committed raw logs)
+### Gate arithmetic (recomputable from committed evidence)
+
+Formula (pre-registered, PREREG §5): mean_A = (off_a1+off_a2)/2; drift =
+|off_a1-off_a2|/mean_A x 100; delta = (on_b-mean_A)/mean_A x 100. Inputs =
+`raw/campaign/cell_index.csv` fields (arm label = field 2, agg_tps = field
+11, post_class = field 16, sha = field 19, census = fields 23-25).
+
+| cell | off_a1 | on_b | off_a2 | mean_A | drift% | delta% | class (band +/-5%) |
+|---|---|---|---|---|---|---|---|
+| C_cont | 19.613 | 21.907 | 19.635 | 19.624 | 0.11 | +11.63 | POSITIVE |
+| C_ext1 | 15.386 | 20.718 | 15.344 | 15.365 | 0.27 | +34.84 | POSITIVE |
+| C_int | 13.225 | 20.309 | 13.171 | 13.198 | 0.41 | +53.88 | POSITIVE |
+| C_stack4 | 36.007 | 35.896 | 35.904 | 35.956 | 0.29 | -0.17 | NEUTRAL |
+| C_stack8 | 35.683 | 35.902 | 35.581 | 35.632 | 0.29 | +0.76 | NEUTRAL (+census cap) |
+
+Recompute: `python3 scripts/w4ext_verdict.py results/sparse-fa-w4-ext/raw/campaign`
+-> the SUMMARY block (C_cont/C_ext1/C_int POSITIVE, C_stack4 NEUTRAL,
+C_stack8 REPORT-ONLY/DEFER(census); partial=False). Control anchor:
+`raw/campaign/control_index.csv` (tg128 44.72, rc 0, probes 5.38/5.31 —
+quiet-band 44.02-44.97 per #79 => gate (iii) PASS, no cap).
+
+### Conversion band + stacking ledger (the honest statement)
+
+- **The extension hypothesis CONFIRMS, strongly**: the KV-bound-share
+  mechanism (#82 WI-0(b): FA_KV 4.00->6.50->12.19% growing with ns x C)
+  predicted the win grows with ctx; measured +11.63 -> +34.84 -> +53.88%
+  across 32k/64k/96k np2. The 96k number lands far above #82's +13-18%
+  @32k band the mission flagged as the possible upside. The counter-
+  hypothesis (W1: the indexer's full-cache scoring pass is not removed by
+  sparse FA) did NOT cancel the batch-regime win through 96k — at 96k the
+  KV saving still dominates (the batch regime multiplies the dense-FA
+  traffic the gather removes; W1's single-stream neutrality stands
+  unchanged and orthogonal).
+- **Product statements (same-window, np2)**: 64k-ON (20.718) > 32k-OFF
+  (19.624) by +5.6%; 96k-ON (20.309) > 32k-OFF by +3.5% — with W4 ON,
+  serving 64k/96k delivers MORE aggregate throughput than serving 32k
+  without it. Context-scaling penalty: OFF 32k->96k = -32.7%
+  (19.624->13.198); ON = -8.4% (22.16 on-mean -> 20.309) — W4 cuts the
+  ctx-scaling penalty ~3.9x.
+- **8k class**: neutral (np4 -0.17% FIRED / np8 +0.76%) — the gather-tax
+  crossover #82 predicted at short ctx, reproduced on the flipped build.
+  Firing is NOT the discriminator (np4 FIRES and is neutral; np8 partial-
+  fires and is neutral) — the KV-bound class is (32k+ wins, 8k neutral).
+- **np8+ stacking**: capacity PLATEAUS np4->np8 (same-window OFF 35.956 ->
+  35.632, -0.9%); the +8.6% batch-capacity finding (single->4 streams,
+  #77-era) does NOT extend to 8 streams. np8 is servable ONLY at 8k ctx
+  (frontier); at 8k it is rate-neutral with the ns=8 firing question OPEN
+  (named follow-up probe: OUT-np8probe-1, resolves "fires at ns=8" vs
+  "never reaches ns=8" — slot-trickle vs (T,1)-dominance hypotheses; no
+  implementation ns cap at source).
+- **140k batch**: NOT servable at np2 on 16 GB (frontier close — honest
+  negative; the kernel fires at 140k per W1, the device cannot hold two
+  140k caches). 140k remains single-stream-servable (F140_1 FEASIBLE);
+  the 140k-class rate question stays W1's answer (+2.2% single-stream,
+  inside drift — orthogonal lever).
+- **Exit anchor**: UNCHANGED (~45 t/s single-stream — W1: decode is not
+  KV-bound single-stream; this lane is orthogonal). The ledger this lane
+  ADDS to the anchor: the W4 batch-win component the anchor already
+  includes is now measured +11.63/+34.84/+53.88% at 32k/64k/96k np2
+  (zero-config shipping state) + the batch-capacity plateaus-np4 finding.
+  This lane cannot cross any exit bar alone (it extends a batch component;
+  single-stream is untouched) — stated per the conversion-band rule.
+- **No extrapolation beyond the frontier**: every number above is a
+  measured cell; the 96k->140k batch trend is NOT extrapolated (140k x 2
+  is not servable — the measured band ENDS at 96k).
+
+### What this lane cannot achieve alone
+
+- Single-stream rates (the ~45 t/s anchor) — orthogonal (W1 closed that
+  class: decode is not KV-bound single-stream).
+- Contexts beyond 96k in batch — the 16 GB frontier ends the servable
+  batch band at 96k x 2 (196,608 tokens); 140k batch needs more device
+  memory (or KV compression — an unmeasured option class, not this lane).
+- The np8 firing mechanism at full ns=8 — OPEN pending the named probe
+  (the campaign's short census could not resolve it; the probe is staged).
 
 ## Plain-English breakdown (two-audience rule — appended per stage)
 
@@ -142,3 +220,55 @@ census confirms the fast path fires on every batched step at this geometry
 **Why it matters.** This is the instrument-validation gate: everything
 measured at 64k/96k/8k-x8 in this campaign rides on the same plumbing, and
 it now provably reproduces the pre-flip measurement.
+
+### The extension campaign (64k/96k batch + np8 stacking) — plain English
+
+**The question.** Two follow-ups to #82's 32k win: (1) does the win grow
+or shrink at longer contexts (64k-140k) in batch serving? (2) can the
+batch-capacity trick (4 parallel streams beating one by +8.6%) be pushed
+to 8 streams?
+
+**What was ruled out.** Window contamination (QUIET acquisition 08:36:56Z;
+EVERY arm's post-probe QUIET 5.26-5.71s — zero MARGINAL, zero violators,
+zero re-runs; the control anchor 44.72 sat in the true-quiet band, so the
+machine was genuinely idle). Run-to-run drift (A-arm pairs 0.11-0.41% apart
+— the bar is 10%). A determinism fluke (the token hash is byte-identical
+across every arm of every cell — the speedup never changes the output
+stream). A knob-plumbing accident (the 32k continuity cell reproduced #82's
+answer first, before any new cell was trusted).
+
+**What the numbers say.** The win GROWS with context: +11.63% at 32k,
++34.84% at 64k, +53.88% at 96k (2 parallel streams, aggregate tokens/sec).
+This confirms the mechanism #82's census predicted — the attention-KV
+reading share of a batched step grows with context, and the gather shortcut
+removes more of it the longer the context gets. A practical way to see it:
+with the shortcut ON, serving 96k contexts delivers MORE throughput
+(20.3 t/s) than serving 32k contexts WITHOUT it (19.6 t/s) — the shortcut
+more than pays for the longer contexts. Turning it on also cuts the
+throughput penalty of scaling context 3x from -32.7% to -8.4%.
+
+At 8k contexts the shortcut is neutral (-0.17% at 4 streams, +0.76% at 8)
+— the gather overhead eats the saving when contexts are short, exactly the
+crossover #82 predicted. And 8-stream serving does NOT stack further:
+throughput plateaus (actually -0.9%) from 4 to 8 streams, so the +8.6%
+batch-capacity finding stops at 4.
+
+**The honest closes.** The mission's headline cell — 2 parallel 140k
+streams — turned out NOT servable on the 16 GB card: the frontier sweep
+(measured, not extrapolated) puts the servable budget between 196,608 and
+262,144 cached tokens, and 2x140k needs 286,720. The engine can serve 96k
+x 2, 64k x 2, 32k x 4, and 140k single-stream — that IS the product
+answer. One mechanism question stays open: at 8 streams, the fast path
+never logged a full 8-stream step (it fired on 2-6 stream batches) — the
+short census can't tell "the path is inert at 8 streams" from "8 streams
+never overlapped during the measurement window"; a follow-up probe
+(longer census) resolves it, and either way the 8-stream rate answer
+(neutral) stands.
+
+**Why it matters.** This is the largest measured win in the project's
+history (+53.88% batch aggregate at 96k), it ships zero-config (the #90
+default), and it converts the earlier "long-context batch prize" from a
+32k-class hypothesis into a measured 32k-96k band with a hard 16 GB
+boundary. The single-stream story is untouched (orthogonal — W1 closed
+that class), so the exit anchor stands; what grew is the serving-regime
+component the anchor already includes.

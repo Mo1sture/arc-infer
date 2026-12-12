@@ -232,3 +232,33 @@
 - C_int (96k np2, -c 196608, prompt 98176) STARTED 09:33:56Z (est 2415s,
   remain 12365s) — the counter-hypothesis test (indexer cost growth vs KV
   saving growth in the batch regime). Expected end ~10:14Z.
+
+## D9 — 2026-12-12T10:15Z — CAMPAIGN COMPLETE rc=0: C_int +53.88% — the win GROWS with ctx (the largest measured win in the project)
+
+- C_int (96k np2) COMPLETE, ALL QUIET (5.28-5.50), sibling=no/no, rc 0/0:
+  - off_a1 13.225 / off_a2 13.171 -> mean_A 13.198, drift 0.41%
+  - on_b 20.309 -> **delta +53.88%** (VERDICT-GRADE-POSITIVE; census
+    FIRED ns2=150/300 + SILENT; sha e1fa852d239a86bf 3/3)
+  - The counter-hypothesis (W1 indexer-cost class) did NOT cancel the
+    batch-regime win at 96k — the KV saving still dominates.
+- Campaign rollup (parser output = hand arithmetic, digit-exact):
+  C_cont +11.63% POSITIVE | C_ext1 +34.84% POSITIVE | C_int +53.88%
+  POSITIVE | C_stack4 -0.17% NEUTRAL (ns=4 FIRES) | C_stack8 +0.76%
+  NEUTRAL-rate + MECHANISM-INERT-at-ns8 (REPORT-ONLY/DEFER(census) class
+  = the PREREG PIT-CHECK 3 cap — the parser's reason string "census" is
+  the pre-registered gate-(iv) failure, annotated not rewritten).
+  Window QUIET throughout; zero violators/re-runs; rc=0 partial=0.
+- Product statements (same-window np2): 64k-ON 20.718 > 32k-OFF 19.624
+  (+5.6%); 96k-ON 20.309 > 32k-OFF (+3.5%); ctx-scaling penalty OFF
+  -32.7% (32k->96k) vs ON -8.4% (~3.9x cut). Stacking: capacity
+  plateaus np4->np8 (-0.9% same-window OFF). Frontier: 140k x 2 +
+  np8/np16 grid NOT servable (honest closes); 96k x 2 is the servable
+  batch ceiling on 16 GB.
+- Evidence copied to repo: raw/campaign/ (23M — full OUT tree incl.
+  per-arm server logs; the record's gate arithmetic recomputes from
+  cell_index.csv via w4ext_verdict.py, validated pre-launch against
+  #82's committed C3 numbers).
+- np8 follow-up probe LAUNCHED 10:14:30Z (OUT-np8probe-1, n_predict=64
+  longer census — resolves "fires at ns=8" vs "never reaches ns=8";
+  result appended as D10 on completion; the campaign verdicts do NOT
+  depend on it — the INERT gate result stands as measured).
