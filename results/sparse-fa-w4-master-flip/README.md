@@ -1,7 +1,7 @@
 # W4 master-enable flip — GGML_SYCL_SPARSE_FA default OFF→ON (zero-config default-on)
 
 Record: `results/sparse-fa-w4-master-flip/` (this directory)
-Branch/PR: `sparse-fa/w4-master-flip` → PR #FILL
+Branch/PR: `sparse-fa/w4-master-flip` → PR #90
 Date: 2026-12-12 07:59-08:09Z (parent session, post-milestone-boundary steering turn)
 
 ## 1. Decision + ratification (user, clarify form)

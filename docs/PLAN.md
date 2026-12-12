@@ -1788,7 +1788,7 @@ in-repo.
   gate chain traced pre-landing (master = FIRING gate via sparse_fa_enabled(),
   fattn-sparse.cpp:17-19/:472; T-knob = VARIANT selector, default ON since #84;
   DEBUG diagnostic-only; full knob census = 4 knobs, no third default-off
-  gate); landed as PR #FILL — 2-line delta in ggml-sycl.cpp :163/:502 (tree
+  gate); landed as PR #90 — 2-line delta in ggml-sycl.cpp :163/:502 (tree
   b2f3b8b0d working stack; lib dcaecbeed63b0361→f38354fdd13ecff1, exe shas
   unchanged = shared-lib pattern; lib knob census 8 vs exe 0 = the recorded
   false-negative class materialized) + zero-config behavior verification on the
