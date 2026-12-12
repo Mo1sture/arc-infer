@@ -52,8 +52,25 @@ per the mission clause (1)).
 
 | stage | start | end | wall | result |
 |---|---|---|---|---|
-| skeleton + plan pre-registration | 16:4x | | | TIER-PLAN.md committed BEFORE any conversion |
-| lane start (levers L1/L2 + ple-quant) | | | | |
+| skeleton + plan pre-registration | 16:4x | 16:48 | ~8m | TIER-PLAN.md committed d3aa927 BEFORE any conversion (mission clause 1) |
+| lane start: tools/typefiles/drivers deploy | 16:49 | 16:50 | ~1m | 14 files md5-verified both sides (the staged-copies lesson honored) |
+| ple chain (shared ple-quant once — D1) | 16:50 | | | run_ple.sh detached (pid 325122); ple-q8 21.8G writing; dfwatch live |
+| lever L1 (t2r full-quant delete — retry's own projected cleanup) | 16:55 | 16:58 | 3.3m | sha cdbf844c…/22,534,164,768 B recorded pre-delete; df 54→72G |
+| lever L2 (t2r imatrix snapshots .at_64..67) | 16:58 | 16:58 | <1m | deleted (final bank imatrix_t2r_final.gguf kept); df→73G |
+| part-2 sha verification (PLE decomposition finding) | 16:58 | 17:01 | 3.1m | **T2R part-2 == T2 part-2 == e953faa416f83bf116557c58… — BYTE-IDENTICAL** (the shared ple-quant reuse policy proven on the T2R artifact; the merged-ledger class e953faa4…d27f confirmed) |
 | T3 IQ3_S chain | | | | |
 | T4 Q3_K chain | | | | |
 | T5 Q4_K chain | | | | |
+
+### Lane-start stamps
+
+- **Mesh**: sibling_active=yes (optime-discovery build in progress — icpx on build-s1,
+  load 2-3 observed; my CPU load pushes its sha256 probes elevated per the brief —
+  recorded not voided). Zero GPU contact this lane.
+- **Disk trajectory**: 59G at lane start (sibling build eating) → 73G post-L1/L2 →
+  67-70G during the ple conversion (the ple-q8 21.8G write — the dfwatch trajectory
+  is the record's resource note).
+- **Bank sha**: imatrix_t2r_final.gguf re-verified at C0 per tier (expect a32f5728…).
+- **part-2 class**: e953faa416f83bf116557c58… (the shared ple-quant → every tier's
+  part-2; re-verified per emit).
+

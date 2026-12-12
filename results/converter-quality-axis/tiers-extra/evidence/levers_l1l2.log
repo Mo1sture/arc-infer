@@ -1,0 +1,15 @@
+[2026-12-12T16:55:04Z] lever L1: t2r/quant/full-quant.gguf (the retry ledger's projected post-S5 delete — never executed; T2R split pair is the artifact)
+[2026-12-12T16:55:04Z] df before: 54G
+[2026-12-12T16:58:22Z] full-quant sha256=cdbf844c3fe67209a53c1ff72e142424738c48921283da7f2f23a03d6714c57f size=22534164768 B (recorded pre-delete — the tier-1 lever precedent)
+[2026-12-12T16:58:22Z] L1 done: deleted; df=72G
+[2026-12-12T16:58:22Z] lever L2: t2r imatrix snapshots .at_64..at_67 (superseded by the final bank imatrix_t2r_final.gguf — kept)
+389437248 ~/models/converter/t2r/imatrix_t2r.gguf.at_64
+389437248 ~/models/converter/t2r/imatrix_t2r.gguf.at_65
+389437312 ~/models/converter/t2r/imatrix_t2r.gguf.at_66
+389437312 ~/models/converter/t2r/imatrix_t2r.gguf.at_67
+[2026-12-12T16:58:22Z] L2 done: deleted; df=73G
+[2026-12-12T16:58:22Z] part-2 sha verification (the PLE decomposition finding — byte-identity across converter tiers):
+e953faa416f83bf116557c58  ~/models/converter/t2r/split/Qwen4-35B-A3B-CONV-T2R-IQ2_XXS-00002-of-00002.gguf
+e953faa416f83bf116557c58  ~/models/converter/t2/split/Qwen4-35B-A3B-CONV-T2-IQ2_XXS-00002-of-00002.gguf
+[2026-12-12T17:01:28Z] expected class: e953faa4...d27f (merged ledger, tier-1 == T2 byte-identical)
+[2026-12-12T17:01:28Z] levers complete: df=70G
