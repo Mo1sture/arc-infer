@@ -118,6 +118,7 @@ VERIFICATION: host MHz watch under sustained 3-core load (decay = PL1 throttle
 confirmed) → apply fix → `powercap-info` shows the new limit + MHz holds →
 guest probe battery QUIET-holds (the running watch). Container note: raising
 PL1 also mitigates the core-0 shared-budget effect on the trio's frequency.
+**APPLIED 2026-12-12 (user, host): `powercap-set -p intel-rapl -z 0 -c 0 -l 12000000` SUCCEEDED — PL1 now 12W (powercap-info confirms power_limit_uw 12000000); the long_term constraint IS writable (no BIOS lock — the kodinerds locked-PL1 case does not apply to this N100M/BIOS version). Observed baseline: PL1 10W / TAU 27.98s / PL2 25W / peak 78W, core zone disabled. PERSIST: crontab `@reboot /usr/bin/powercap-set -p intel-rapl -z 0 -c 0 -l 12000000` (rovingclimber pattern) or a systemd oneshot (consistent with irq-pin.service). THERMAL WATCH: 12W exceeds the sibling board's passive-cooled 10W comfort (81-95°C over 30-min Cinebench) — monitor temps under sustained load; fall back to 10-11W or add airflow if thermal-limited. The 10W+28s-TAU pair was the burst-then-throttle signature matching the recorded oscillation fingerprint; 12W should make the 12-consecutive-QUIET bar reachable. If oscillation persists at 12W: 15W bump (wiedehopf "reasonable default") or the managed-NVMe-queue lever. Clean-read watcher re-arms after the host module compile completes.**
 
 ### 3. cgroup quota verify (trivial, check-only)
 
