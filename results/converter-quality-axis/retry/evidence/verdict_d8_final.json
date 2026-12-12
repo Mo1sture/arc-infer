@@ -1,0 +1,37 @@
+{
+  "ppl_t2r": 1.2424,
+  "ppl_t2r_unc": 0.04942,
+  "ppl_ud": 1.1039,
+  "ppl_ud_unc": 0.02467,
+  "delta_pct_samewindow": 12.55,
+  "compare_verdict": "FAIL",
+  "compare_rel_delta": 0.12546,
+  "ud_control_valid": true,
+  "ud_control_note": "1.1039 inside (1.1, 1.11) class",
+  "coverage_mode": "complete",
+  "coverage_C_final_tokens": 136192,
+  "coverage_pct_corpus": 80.12,
+  "walk_n": 0,
+  "legs": 40,
+  "blk40": false,
+  "type_file": "types_parity_t2fix.txt",
+  "band": "CLOSED-STRUCTURAL",
+  "t2r_chunks": { "1": 1.1863, "2": 1.2424 },
+  "ud_chunks": { "1": 1.1022, "2": 1.1039 },
+  "spread_reference": { "t2_12pct": 0.04, "tier1": 0.087, "ud": "0.0006-0.0011" },
+  "vs_anchors": {
+    "tier1_no_imatrix_pct": null,
+    "note": "tier-1 anchor is cross-window (+12.2% recorded); same-window anchors: merged T2 +12.76% (1.2448 vs 1.1039)",
+    "delta_change_vs_12pct_pp": -0.21
+  },
+  "_provenance": {
+    "run_utc": "2026-12-12T02:42:21Z (s5 arms) / verdict_calc run 2026-12-12T02:5xZ",
+    "toolchain": "stockpin tree 0570c9701 build-sycl (ALL final-chain stages; verified: driver default BIN, no T2R_BIN on tail5, q1.log/ps quantize path)",
+    "compare_json_stamp_bug": "compare_t2r_vs_ud.json stamp.llama_cpp_pin shows b12992-11-gb2f3b8b0d (mainline HEAD) — harness git-describe path bug, cosmetic; numbers are stockpin build-sycl (stamped correction class)",
+    "compare_verdict_FAIL_note": "harness generic 2% artifact-tolerance check, NOT the D8 band; D8 band = CLOSED-STRUCTURAL",
+    "window_class": "quiet",
+    "gates": "gate1 19/19 pass valid=True; gate2 PASS-CONDITIONAL GAP=0 GAP-RISK=0 (same tool+rates class as merged)",
+    "validity_floor": "blk40=false at 80.12% coverage (6.7x the 11.45% finding) -> census decision types_parity_t2fix.txt -> histogram Q2_K x3 (blk.40 expert tensors) = floor override applied in final artifact",
+    "delta_trajectory": "+12.2% tier-1 no-imatrix (cross-window) -> +12.76% merged 12.3%-coverage same-window -> +12.55% this retry 80.12% same-window = -0.21pp = noise -> coverage refuted as limiter; delta STRUCTURAL"
+  }
+}

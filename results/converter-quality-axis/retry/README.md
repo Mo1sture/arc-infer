@@ -419,3 +419,65 @@ decides; both branches are pre-registered.
 - Projection: remaining w74..w82 = 9 windows; at the observed rate ≈
   7-8 processed → final ≈ 77-79% coverage by ~02:00Z, inside the
   unamended 02:44Z bound; bound-stop at ≥50% remains verdict-eligible.
+
+### FINAL VERDICT — 2026-12-12 02:50Z: CLOSED-STRUCTURAL @ 80.12% coverage
+
+The question the merged record left open ("does the +12.2%-class converter
+quality delta close with higher-coverage imatrix?") is **answered: NO —
+closed as STRUCTURAL**, at 6.7× the coverage the merged verdict was scoped
+to. Full chain completed naturally (no bound-stop needed):
+
+- **Imatrix**: mode=complete 01:14:04Z, C_final=136,192 tokens = **80.12%**
+  of the corpus (natural completion, rc=0; both final windows clean).
+- **Requantize**: Q1 rc=0 02:37:31Z (wall 4360 s, output 22,534,164,768 B),
+  Q1v PASS 912 tensors; type file = census-decided `types_parity_t2fix.txt`
+  (D10); imatrix = `imatrix_t2r_final.gguf` (the 80.12% bank).
+- **Split**: `Qwen4-35B-A3B-CONV-T2R-IQ2_XXS-00001-of-00002.gguf`
+  (11,013,906,720 B) + `...-00002-of-00002.gguf` (11,520,258,240 B).
+- **Gates**: gate1 (gguf_validate) 19/19 pass, valid=True; gate2
+  (vet_dispatch_coverage, optime rates) **PASS-CONDITIONAL, GAP=0,
+  GAP-RISK=0** — same tool+rates class as the merged run.
+- **S5** (window_class=quiet, VRAM gate instant, both arms PASS
+  attempt-1): PPL T2R = **1.2424 ± 0.04942** vs UD control = **1.1039 ±
+  0.02467** → Δ' same-window = **+12.55%**. UD control matches the merged
+  same-window UD reference (1.1039) exactly — control class validated.
+- **D8 band verdict** (verdict_calc, pre-registered rules): Δ' > +8.0% and
+  coverage ≥ 50% → **CLOSED-STRUCTURAL** (coverage refuted as limiter).
+  Evidence: `evidence/verdict_d8_final.json`.
+- **Delta trajectory** (the closure argument): +12.2% (tier-1 no-imatrix,
+  cross-window) → +12.76% (merged, 12.3%/11.45% coverage, same-window) →
+  **+12.55%** (this retry, 80.12% coverage, same-window) = **−0.21 pp
+  change = noise**. 6.7× coverage moved the delta by less than its own
+  measurement noise → the delta is structural (type-selection / converter
+  artifact class), not an imatrix-coverage artifact. The merged verdict's
+  "NOT closed at 12.3%" is now closed: NOT closed BY coverage, at any
+  coverage the corpus can reach.
+- **Validity-floor verification at higher coverage** (mission requirement):
+  blk40=false in the 80.12% census → blk.40 experts STILL unrouted at 6.7×
+  the coverage where the floor was first found → census decision
+  `types_parity_t2fix.txt` → final-artifact histogram shows **Q2_K × 3**
+  (blk.40's expert tensors) = the floor override is applied and the finding
+  persists. The floor is a structural property of the corpus/routing, not a
+  coverage shortfall.
+- **Reading notes / corrections** (stamped, append-only):
+  - `compare_t2r_vs_ud.json` status "FAIL" = the harness's generic 2%
+    artifact-tolerance check — NOT the D8 band; do not misread.
+  - That JSON's stamp `llama_cpp_pin: b12992-11-gb2f3b8b0d` (mainline HEAD)
+    is a harness git-describe path bug (cosmetic): the entire final chain
+    ran **stockpin tree 0570c9701 build-sycl** (verified: driver default
+    BIN with no T2R_BIN on the tail env, quantize ps/q1.log paths). Numbers
+    unaffected; verdict fully comparable to the merged anchors.
+  - Bank provenance: the final bank (at_42..at_67) is 100% build-sycl
+    produced — the build-cpu fallback era (19:48-20:11Z) saved no windows
+    (w53 was mid-compute at the restart kill; leg 35 re-saved at_43 on
+    build-sycl at 20:22:51Z). D13 fully withdrawn; no toolchain-deviation
+    caveat applies to the verdict.
+- **Final spin tally**: 12 skips total (7 pre-incident: w16,18,24,30,34,43,
+  49; 5 post-restart: w54,57,59,67,80 — evidence file each). Post-restart
+  rate 5/28 = 18% (below the 29% historical). Stall guard: armed after the
+  incident, false-stopped once on the rc=127 operator error (documented),
+  then correctly inert through 40 healthy legs.
+- **Driver fix during finalization**: `run_quantize_t2r.sh` TYPES_FILE was
+  missing the `/t2` segment (first tail fire at 01:17Z failed on it — the
+  census decision itself was correct); fixed, re-fired 01:24:51Z, chain
+  completed unattended thereafter.
