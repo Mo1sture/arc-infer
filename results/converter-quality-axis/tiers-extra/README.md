@@ -63,7 +63,7 @@ per the mission clause (1)).
 | T3 restart + fd-255 re-read class | 17:46 | 18:10 | 24m | C1 convert completed (38,219,227,456 B — tier-1 size class) but the python convert closed bash's script fd → **bash re-read the script from the top → stuck in the dfwatch loop** (the fd-255 class). Fix: resume guards on every stage (marker-skippable) + loop marker-gate + C1 skip-first ordering (the disk guard must not abort a durable convert). Chain recovered 18:10Z: C1 SKIP (body-q8 durable), C1v pass (911 tensors), **Q1 IQ3_S quantize running 18:10Z** (pid 7191) |
 | T3 Q1 quantize + the stop class | 18:10 | 20:26 | | quantize 7191 orphaned at 18:10:25Z (the launch put `timeout 25` on the SCRIPT instead of the ssh call — the script took the SIGTERM; the quantize survived, PPID 1). **The quantize then stopped twice on its own (T state, do_signal_stop — 18:20Z + 18:38Z; SIGCONT resumes it — 145-171% CPU while running)**; parent quiet-probe window (12 QUIET probes) held it STOPPED 18:39-19:33Z per parent directive. Resumed 19:33Z → **DONE 20:26Z: body-quant 16,296,632,544 B (15.18 GiB IQ3_S — the ~14.98 GiB estimate within 1.3%)**. Q1v pass (911 tensors) → q1.done; chain relaunched 20:29Z (resume guards skipped C1/C1v/Q1) → Q2/Q3/Q4 → **CHAIN DONE 20:32Z** |
 | T3 S5 (PPL + UD control) | 20:33 | 20:42 | 9m | **DONE — IQ3_S PPL 1.1381 ± 0.0322, Δ' +3.25% → PARTIAL-CLOSE**; UD control 1.1023 ± 0.02414 (rerun 1.1024 — reproducible; quiet window 5.31s). part-2 sha e953faa4…d27f (PLE class confirmed). See Per-tier results |
-| T4 Q3_K chain | 20:47 | | C1 abort 20:47Z (df 30G < 46G guard) → **lever L3 exercised**: deleted t2/split (21G — the superseded T2 pair, part-1 11G + part-2 11.5G, merged into master, the 12.3%-coverage run replaced by T2R) + T3 body-quant (16.3G intermediate — the pair is the artifact) → df 30→66G. Relaunched 20:49Z — C1 convert running (911 tensors / 38.2G). **Stop class recurred** (convert T-stopped at 10.3G; SIGCONT resumed) → detached **keep-alive** SIGCONTs the chain process group (-41847) every 20s so the chain never stalls between polls |
+| T4 Q3_K chain | 20:47 | 21:37 | 50m | C1 abort 20:47Z (df 30G < 46G guard) → **lever L3 exercised**: deleted t2/split (21G — the superseded T2 pair, part-1 11G + part-2 11.5G, merged into master, the 12.3%-coverage run replaced by T2R) + T3 body-quant (16.3G intermediate — the pair is the artifact) → df 30→66G. Relaunched 20:49Z — C1 convert (~13 min) → **stop class recurred** (convert T-stopped at 10.3G; SIGCONT resumed) → detached **keep-alive** SIGCONTs the chain group every 20s. Q1 Q3_K quantize **~23 min** (16.3G at ~0.7G/min — k-quant ~3-4x faster than the iq3_s lookup path) → **CHAIN DONE 21:27:37Z** (part-2 sha e953faa4…d27f — FOURTH tier PLE class confirmed; gates 19/0/0 + GAP:0) → S5 21:28-21:37 → **Q3_K PPL 1.1148 ± 0.0278, Δ' +1.10% → CLOSED-YES (compare PASS)** — see Per-tier results |
 | T5 Q4_K chain | | | |
 
 ## Per-tier results (the product-selection ladder)
@@ -76,7 +76,7 @@ PARTIAL-CLOSE; Δ' > +8.0% CLOSED-STRUCTURAL. Δ' := (PPL_tier − PPL_UD)/PPL_U
 | tier | type | part-1 (GiB) | pair (GiB) | PPL ± unc | UD control (same window) | Δ' | verdict | window |
 |---|---|---|---|---|---|---|---|---|
 | T3 | IQ3_S | 15.18 (16,296,632,608 B) | 25.91 | **1.1381 ± 0.0322** | 1.1023 ± 0.02414 (rerun 1.1024 ± 0.02417 — reproducible) | **+3.25%** | **PARTIAL-CLOSE** | quiet (5.31s probe) |
-| T4 | Q3_K | | | | | | | |
+| T4 | Q3_K | 15.18 (16,296,632,544 B) | 25.91 | **1.1148 ± 0.0278** | 1.1027 ± 0.02412 | **+1.10%** | **CLOSED-YES** (compare PASS) | quiet (6.07s probe) |
 | T5 | Q4_K | | | | | | | |
 | (refs) T2R | IQ2_XXS | ~10.7 | ~21.4 | 1.2424 ± 0.04942 | 1.1039 ± 0.02467 | +12.55% | CLOSED-STRUCTURAL | merged |
 | (refs) tier-1 | Q2_K | | | 1.2379 ± 0.04587 | — | +12.2% | (no-imatrix) | cross-window |
@@ -99,6 +99,27 @@ PARTIAL-CLOSE; Δ' > +8.0% CLOSED-STRUCTURAL. Δ' := (PPL_tier − PPL_UD)/PPL_U
 - Quantize wall: ~82 min compute (15.18 GiB IQ3_S; the 8151s internal total includes the
   ~55 min parent quiet-probe hold). blk.40 experts fell back to the default path (no imatrix —
   the bank never routed blk.40; the validity-floor class, as in #86).
+
+### T4 Q3_K — notes
+
+- **The iq-quant vs k-quant contrast (the reason both 3.4375-bpw classes were in the ladder):
+  Q3_K (+1.10%) materially beats IQ3_S (+3.25%) at the SAME bpw** — k-quant's k-block scheme
+  + imatrix lands closer to parity than the iq3_s lookup quant at identical footprint. This is
+  the product-selection headline: for ~15.2 GiB part-1, **Q3_K is the quality pick** (CLOSED-YES,
+  near-parity), IQ3_S the runner-up (PARTIAL-CLOSE).
+- part-2 sha e953faa416f83bf116557c580ed165144d08ea0e5e4f29ba8468dbef99dbd27f — the merged
+  class EXACTLY (PLE decomposition confirmed on a FOURTH tier: T2R == T2 == T3 == T4).
+- part-1 16,296,632,544 B — byte-identical size to T3 IQ3_S (same 3.4375 bpw — the type-size
+  pin holds; the bodies differ only in the expert quant scheme).
+- Gates: gate#1 validate **19/0/0 (valid: true)**; gate#2 vet **GAP: 0, GAP-RISK: 0**
+  (LATENCY-BOUND 4 / FAST 4 / FAST-VERIFIED 0 / UNMEASURED 41 — the k-quant expert dispatch
+  classifies differently than iq3_s; informational for the quality axis).
+- compare **PASS** (rel_delta 0.01097 < tol 0.02) — the only tier to pass the same-artifact
+  parity gate outright; the cross-artifact Δ' +1.10% is the quality finding.
+- Quantize wall: ~23 min compute (16.3G Q3_K at ~0.7G/min — k-quant is ~3-4x faster than the
+  iq3_s lookup path; the stop-class keep-alive held it running throughout).
+- VRAM fit: part-1 15.18 GiB — same borderline as T3 (exceeds NEO usable 15.09; tight vs LZ).
+
 
 
 ### Lane-start stamps
