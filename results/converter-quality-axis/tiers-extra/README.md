@@ -182,6 +182,10 @@ near-parity point (+1.10%).
   67-70G during the ple conversion (the ple-q8 21.8G write — the dfwatch trajectory
   is the record's resource note).
 - **Bank sha**: imatrix_t2r_final.gguf re-verified at C0 per tier (expect a32f5728…).
-- **part-2 class**: e953faa416f83bf116557c58… (the shared ple-quant → every tier's
-  part-2; re-verified per emit).
+- **part-2 class**: e953faa416f83bf116557c58… (the shared ple-quant → every tier's part-2; re-verified per emit).
+- **Fixture suite**: `test_converter_stages.py` — **46 passed, 0 failed** (lane-side run, RPi
+  stdlib + gguf-py + fixture GGUFs + shard-header dump; the converter stages are unchanged by this
+  lane — the suite confirms the S1-S5 pipeline the tiers reused is intact). Parent re-runs post-merge.
+- **Lanes**: CPU-only throughout (the sibling optime-discovery lane owns the GPU; mesh stamped
+  sibling_active=yes while its gdb/build ran, no — idle). PPL arms `-ngl 0` CPU per protocol.
 
