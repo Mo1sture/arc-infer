@@ -104,3 +104,23 @@
   (server load + prefill + decode); batch-cell tok/J values (~0.05 class)
   are prefill-energy-dominated at n_predict=128 — stamped with the basis,
   NOT comparable to single-stream bench tok/J (~2.0 class, #78/r4).
+
+## D4 — 2026-12-12T08:52Z — C_cont COMPLETE: PIT-CHECK 2 PASS (zero-config reproduces #82 C3)
+
+- C_cont (32k np2) rate arms, ALL QUIET (probes 5.33-5.53), sibling=no/no,
+  rc 0/0 everywhere:
+  - off_a1 19.613 / off_a2 19.635 -> mean_A 19.624, drift 0.11% (bar 10%)
+  - on_b 21.907 (+11.63% vs mean_A) / on_b2 22.418 (+14.24% — the
+    determinism piggyback; #82's C3 piggyback was +14.7%)
+  - tokens_sha e1fa852d239a86bf on ALL FOUR arms = #82 C3's recorded sha —
+    W3 identity holds 4/4 AND the cross-build sha continuity holds for this
+    geometry (the per-build-state contract of #82 WI-3 is what governs;
+    the match is recorded as a continuity observation).
+- **PIT-CHECK 2 (instrument validation) PASS**: the zero-config TREAT arm
+  lands +11.63%/+14.24% against #82 C3's explicit-ON +13.44%/+14.7% — the
+  knob plumbing (unset-unset + FEP2=0 pin + env capture) reproduces the
+  pre-flip measurement. Cell verdict per pre-registered gates:
+  VERDICT-GRADE-POSITIVE (gate i-v all PASS; control 44.72 quiet-band).
+- C_ext1 (64k np2, -c 131072, prompt 65408) STARTED 08:51:55Z (est 1760s,
+  remain 14885s — TIME-DROP rule will not fire). Next polls: cen arms
+  (~08:56/08:59), rate arms (~09:02-09:20).
