@@ -96,6 +96,13 @@ verify, don't assume). Proxmox 8+ = cgroup v2 unified: find the VM's scope via
 `cat /proc/$(pgrep -f "kvm.*<vmid>")/cgroup`, then read that scope's `cpu.max`
 and `cpu.weight`. Also note `cpu.weight` (Proxmox VM config `cpuunits`) for
 this VM vs the neighbor for when the neighbor resumes.
+**OBSERVED 2026-12-12 (user, host shell): CLEAN — VM 105 scope cpu.max =
+"max 100000" (no quota), parent qemu.slice cpu.max = "max 100000", cpu.weight
+= 100 (default), cpuset.cpus empty (pinning via qm affinity, not cpuset),
+`qm config 105`: affinity 1,2,3 / cores 3 / sockets 1 — the 01:3xZ layout
+confirmed (cores 1-3 exclusive to this VM; core 0 shared for host/neighbor/
+media-server). No change needed. Confirm the neighbor's affinity/weight when
+it resumes (it should sit on core 0 + low cpuunits).**
 
 ### 4. IRQ affinity + vCPU-thread pinning (medium; real lever on a 4-core box)
 
@@ -103,8 +110,19 @@ Move host IRQs (NIC/NVMe/passthrough MSI) off the 3 pinned cores
 (`/proc/irq/*/smp_affinity`, or irqbalance if running — keep host housekeeping
 on the shared core). Pin the vCPU threads with the Proxmox-native persistent
 form: VM config `affinity` (`qm set <vmid> --affinity 0-2`) instead of raw
-taskset — survives reboots, per-VM. Expected: fewer dispatch-loop interruptions
+`taskset` — survives reboots, per-VM. Expected: fewer dispatch-loop interruptions
 from host housekeeping + no vCPU migration across cores (cache/TLB locality).
+**STATUS 2026-12-12: vCPU pinning DONE — `qm config 105` affinity 1,2,3
+(Proxmox-native, persistent; the doc example "0-2" is superseded by the actual
+layout: cores 1-3 exclusive to this VM, core 0 shared). Remaining half = IRQ
+placement + co-tenant pinning: (a) `systemctl is-active irqbalance` — if
+active it may spread IRQs across the pinned trio (disable, or pin high-rate
+IRQs to core 0); (b) `qm list` + `pct list` — confirm every co-tenant (other
+VM, media server) sits on core 0 (an unpinned co-tenant can bounce onto 1-3 =
+a direct oscillation candidate); (c) NIC/NVMe IRQ distribution —
+`grep -E 'eth|enp|nvme|ahci|xhci' /proc/interrupts` per-CPU columns (4-CPU
+layout: $2-$5 = cpu0-3); high-rate IRQs on cpu1-3 -> pin to core 0 via
+`/proc/irq/<N>/smp_affinity` (mask 1 = core 0; 2/4/8 = cores 1/2/3).**
 
 ### 5. Neighbor policy (free, proven)
 
