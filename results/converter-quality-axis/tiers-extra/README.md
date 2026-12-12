@@ -54,11 +54,11 @@ per the mission clause (1)).
 |---|---|---|---|---|
 | skeleton + plan pre-registration | 16:4x | 16:48 | ~8m | TIER-PLAN.md committed d3aa927 BEFORE any conversion (mission clause 1) |
 | lane start: tools/typefiles/drivers deploy | 16:49 | 16:50 | ~1m | 14 files md5-verified both sides (the staged-copies lesson honored) |
-| ple chain (shared ple-quant once — D1) | 16:50 | | | run_ple.sh detached (pid 325122); ple-q8 21.8G writing; dfwatch live |
+| ple chain (shared ple-quant once — D1) | 16:50 | 17:26 | 36m | **DONE**: ple-q8 21,760,490,368 B (tier-1 size class — determinism) → IQ4_NL quantize 1088s (cold-cache + sibling-build contention; tier-1 warm was 4m) → ple-quant 11,520,260,992 B sha cf0e58ac753b8322…; ple-q8 deleted (P3); df 71G |
 | lever L1 (t2r full-quant delete — retry's own projected cleanup) | 16:55 | 16:58 | 3.3m | sha cdbf844c…/22,534,164,768 B recorded pre-delete; df 54→72G |
 | lever L2 (t2r imatrix snapshots .at_64..67) | 16:58 | 16:58 | <1m | deleted (final bank imatrix_t2r_final.gguf kept); df→73G |
 | part-2 sha verification (PLE decomposition finding) | 16:58 | 17:01 | 3.1m | **T2R part-2 == T2 part-2 == e953faa416f83bf116557c58… — BYTE-IDENTICAL** (the shared ple-quant reuse policy proven on the T2R artifact; the merged-ledger class e953faa4…d27f confirmed) |
-| T3 IQ3_S chain | | | | |
+| T3 IQ3_S chain (run_tier.sh TIER=iq3s, pid 333532) | 17:27 | | | C0 pass (bank sha a32f5728… verified, typefile 31 lines, ple-quant present); C1 body convert running (911 tensors / 38.2G, ~70MB/s) |
 | T4 Q3_K chain | | | | |
 | T5 Q4_K chain | | | | |
 
