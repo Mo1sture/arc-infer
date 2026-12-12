@@ -1803,3 +1803,30 @@ in-repo.
   rate claims). W4-EXTENSION lane dispatches next (sole host-GPU owner;
   verdict-grade quiet-window discipline; morning brief 05:50 PST = checkpoint
   doc).
+- **2026-12-12 (10:3xZ) — W4 EXTENSION lane LANDED: frontier mapped +
+  verdict-grade A/B — the W4 batch win GROWS with context: +11.63% @32k np2
+  (zero-config continuity, PIT-CHECK 2 PASS vs #82 C3's +13.44%) -> +34.84%
+  @64k np2 -> +53.88% @96k np2 (ALL VERDICT-GRADE-POSITIVE, zero-config
+  shipping state, QUIET window throughout, zero violators) — the largest
+  measured win in the project; 8k class NEUTRAL (np4 -0.17% FIRED / np8
+  +0.76%; ns=8 FIRES confirmed by a long-census follow-up after the
+  short-census trickle artifact); frontier: servable total-KV budget
+  >196,608 <=262,144 tokens — 140k x 2 + all np8/np16 grid cells NOT
+  servable on 16 GB (honest closes; 140k remains single-stream-servable);
+  np8 capacity plateaus np4 (-0.9% same-window) — the +8.6% batch-capacity
+  finding stops at 4 streams; exit anchor UNCHANGED (single-stream
+  orthogonal)** (results/sparse-fa-w4-ext/). Provenance: flipped build (#90:
+  server ee3cc12620d96091 / lib f38354fdd13ecff1 — verified, NOT rebuilt;
+  tree b2f3b8b0d stack undisturbed; model 514843cfeff9b3d6). Campaign
+  discipline: QUIET acquisition 08:36:56Z; control anchor 44.72 (quiet-band
+  44.02-44.97); ALL rate arms QUIET 5.26-5.71; sibling=no/no every arm;
+  tokens_sha identity every cell (e1fa852d239a86bf = #82 C3 continuity);
+  gate arithmetic recomputable from raw/campaign/cell_index.csv via
+  scripts/w4ext_verdict.py (dry-run-validated against #82's committed C3
+  numbers PRE-launch). Frontier map committed BEFORE measurement
+  (FRONTIER-MATH.md prediction 14/15 class-correct; the one UNCERTAIN cell
+  F96_2 measured FEASIBLE). Product statements (same-window, np2): 64k-ON
+  (20.718) > 32k-OFF (19.624) +5.6%; 96k-ON (20.309) > 32k-OFF +3.5%;
+  ctx-scaling penalty cut ~3.9x by W4 (ON -8.4% vs OFF -32.7%, 32k->96k).
+  PR #91 opened (NOT self-merged — parent verifies: 3-dot diff, merge-tree,
+  arithmetic recomputation from committed raw logs, label discipline).
