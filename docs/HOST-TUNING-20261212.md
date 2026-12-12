@@ -132,9 +132,22 @@ bursty interrupts = the QUIET->MARGINAL decay fingerprint). FIX: pin to cpu0
 (140 nvme0q1 already cpu0); runtime = reboot-lost — persist via a systemd
 oneshot (Before=multi-user) or kernel cmdline. CO-TENANTS: 100 truenas-core +
 112 DebianDesktop RUNNING — affinity check pending (`qm config 100/112 | grep
--iE 'affinity|cores|cpuunits'`); if unpinned they can bounce onto the trio =
+-iE 'affinity|cores|cpuunits'`; if unpinned they can bounce onto the trio =
 the second oscillation candidate; pin to core 0 (`qm set <id> --affinity 0`) —
 user's call on the co-tenant perf trade (TrueNAS ZFS + desktop VM on 1 core).**
+**RESULT 2026-12-12: 3 of 6 IRQ pins LANDED — NIC enp6s0 (138, the 2.27B
+steady thief), xHCI (128), NVMe admin queue (139, negligible) now on cpu0 ✓;
+the 3 EPERM failures = the managed/per-CPU NVMe IO queues (q2/q3/q4 on
+cpu1/2/3, ~131-134M each) — the kernel rejects smp_affinity writes for managed
+IRQs (they follow the driver's CPU mapping; check
+`cat /proc/irq/141/effective_affinity_list` to confirm). The systemd oneshot
+snippet's `2>/dev/null` skips the managed ones automatically (pins what is
+writable). DECISION: accept the managed queues for now and MEASURE — decode is
+near IRQ-idle (the NVMe bursts are I/O spikes at model-load/write phases, not
+steady decode; the NIC was the steady steal and is now pinned). If the probe
+battery + persistence watch still show oscillation, next levers = reduce NVMe
+IO-queue count / re-probe the mapping. Co-tenant affinity check (100/112)
+still pending.**
 
 ### 5. Neighbor policy (free, proven)
 
