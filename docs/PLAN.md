@@ -1687,3 +1687,28 @@ in-repo.
   ccache-warm). The behavior win itself is already verdict-grade-measured
   (#82: +13.44/+18.75% @32k) — this lane confirms the FLIPPED DEFAULT's
   behavior, and that confirmation is the one open item.
+- **2026-12-12 (03:0xZ) — QUALITY-AXIS imatrix retry CLOSED-STRUCTURAL @ 80.12%
+  coverage: the +12.2%-class converter-quality delta does NOT close with higher
+  imatrix coverage — PR #86 merged (f767dfa)** (results/converter-quality-axis/
+  retry/). Lane (14.5h; resumed from the .at_42 checkpoint after the 20:11Z power
+  cycle) drove imatrix to natural completion: mode=complete, C_final=136,192 =
+  80.12% coverage, 40 legs, 12 spin-skips all evidenced, then the full tail
+  (quantize rc=0 22.5G/912 tensors -> split pair -> gates 19/19 valid +
+  PASS-CONDITIONAL GAP=0 -> S5 quiet-window, both arms attempt-1). **VERDICT (D8
+  band)**: T2R 1.2424±0.04942 vs UD 1.1039±0.02467 same-window = +12.55% (> the
+  +8.0% structural band); UD control reproduces the merged same-window reference
+  EXACTLY; delta trajectory 12.2 -> 12.76 -> 12.55 = -0.21pp = noise ->
+  **coverage refuted as the limiter at 6.7x the coverage the open #67-era verdict
+  was scoped to**. Validity floor re-confirmed at 80.12%: blk.40 experts still
+  never routed -> census picked types_parity_t2fix.txt -> final-artifact histogram
+  Q2_K x3 = floor override present. The +12.2%-class cost is a TYPE-PARITY FLOOR
+  property, not an imatrix coverage artifact — the quality-axis thread is CLOSED
+  (extra tiers / per-tier PPL remain optional future work). Ground-truth
+  correction recorded: the merged +12.76% verdict used the 10-chunk partial
+  (11.45% measured / 12.3% estimated); "97.6%" was attempt-2's never-reached
+  design target. Provenance: final chain 100% stockpin 0570c9701 build-sycl
+  (verdict fully comparable to the merged anchors; the compare-JSON mainline-pin
+  stamp is a harness describe-path bug, documented). Parent verification:
+  arithmetic recomputed exact from committed evidence/verdict_d8_final.json;
+  scope 29 lane-owned files; merge-tree rc=0. The lane carried no PLAN entry —
+  this is the parent's post-merge decision-log annotation (EOF append).
