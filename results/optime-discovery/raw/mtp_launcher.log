@@ -1,0 +1,115 @@
++ OUT=~/arc-infer-optime-discovery/run_mtp
++ mkdir -p ~/arc-infer-optime-discovery/run_mtp
++ cd ~/llama.cpp_mainline
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
+++ date -Is
+++ sha256sum build-sycl/bin/libggml-sycl.so.1.2.0
+++ cut -c1-16
++ echo 'START 2026-12-12T16:52:43+00:00 bin=build-sycl-s1 lib=1b21ace32c3b1912'
+START 2026-12-12T16:52:43+00:00 bin=build-sycl-s1 lib=1b21ace32c3b1912
++ echo SIBLING_PS:
+SIBLING_PS:
++ ps aux
++ grep -E '[q]uality|[i]matrix|[l]lama|[n]inja|[c]c1plus|[i]cp[cx]|[s]ha256|[k]nob|[f]ep2|[s]parse'
++ grep -v grep
+ubuntuai  325720  113 13.8 2041924 1329104 ?     Rl   16:50   2:18 ~/conv-venv/bin/python ~/llama.cpp_stockpin/convert_hf_to_gguf.py ~/models/hf/Qwen4-35B-A3B --outtype q8_0 --ple-only --outfile ~/models/converter/tiers-extra/ple/ple-q8.gguf --verbose
++ echo 'PRE_PROBE (sha256-1GB x3, QUIET<=6.2s):'
+PRE_PROBE (sha256-1GB x3, QUIET<=6.2s):
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+11.14
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+9.54
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+11.21
++ GGML_SYCL_OPTIME=1
++ ./build-sycl/bin/llama-server -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -c 8192 -np 1 -b 2048 -ub 512 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 --jinja --host 127.0.0.1 --port 8123
++ SPID=326890
++ echo 'server pid=326890 — waiting for /health (bounded 600s)'
+server pid=326890 — waiting for /health (bounded 600s)
++ READY=0
+++ seq 1 120
++ for i in $(seq 1 120)
++ grep -q ok
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ grep -q ok
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ grep -q ok
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ sleep 5
++ for i in $(seq 1 120)
++ grep -q ok
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ sleep 5
++ for i in $(seq 1 120)
++ curl -s --max-time 5 http://127.0.0.1:8123/health
++ grep -q ok
++ READY=1
++ break
++ echo 'READY=1 after 65s'
+READY=1 after 65s
++ '[' 1 -eq 1 ']'
++ curl -s --max-time 300 http://127.0.0.1:8123/completions -d '{"prompt":"The capital of France is","n_predict":128,"temperature":0,"seed":1234}'
+++ wc -c
++ echo 'completion rc=0 bytes=2343'
+completion rc=0 bytes=2343
++ kill 326890
++ wait 326890
+++ date -Is
++ echo 'server stopped; END 2026-12-12T16:54:39+00:00'
+server stopped; END 2026-12-12T16:54:39+00:00
++ echo POST_PROBE:
+POST_PROBE:
++ for i in 1 2
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+9.00
++ for i in 1 2
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+8.89
++ touch ~/arc-infer-optime-discovery/run_mtp/RUN_DONE
++ exit 0

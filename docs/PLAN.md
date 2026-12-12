@@ -1830,3 +1830,20 @@ in-repo.
   ctx-scaling penalty cut ~3.9x by W4 (ON -8.4% vs OFF -32.7%, 32k->96k).
   PR #91 opened (NOT self-merged — parent verifies: 3-dot diff, merge-tree,
   arithmetic recomputation from committed raw logs, label discipline).
+- **2026-12-12 — OPTIME DISCOVERY ROWS lane dispatched** (steering option 4,
+  user-approved queue): fill the 50 UNMEASURED role classes of converter-vetting
+  gate#2 (2026-12-08 report) with GGML_SYCL_OPTIME per-op timing rows on the
+  UD-IQ2_XXS artifact. Branch optime/discovery-rows (worktree
+  ~/arc-infer-wt/optime-discovery), record target
+  results/optime-discovery/. Base = W4-flipped build ~/llama.cpp_mainline
+  (lib f38354fdd13ecff1, optime guard already present); s1 (src1/weight) guard
+  extension for the norm/bias weight classes via tree copy (src0-only logging
+  could never attribute them). MTP-head classes (blk.40.* + nextn.*) via a
+  --spec-type draft-mtp server run (idle in the plain census). Band honesty:
+  discovery rows, window class stamped per run (QUIET preferred via the
+  sha256-1GB 2-consecutive-<=6.2s mechanism; MARGINAL/DEGRADED tolerated with
+  honest stamps), sibling_active stamped per row; NO t/s product claims.
+  Re-run scripts/vet_dispatch_coverage.py -> UNMEASURED->MEASURED transitions
+  are the point; new dispatch-gap classes = upstream issue material
+  (PROPOSE-ONLY in the record; filing follows user confirmation, precedent
+  llama.cpp#34322). PR opened, NOT self-merged.

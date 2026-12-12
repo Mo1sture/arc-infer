@@ -394,7 +394,7 @@ def test_vetter(tmp):
         ("blk.N.hc_attn_up.weight", "Q4_K", "LATENCY-BOUND", "hc_up_q4_k_dmmv_LATENCY_BOUND"),
         ("blk.N.ple_value.weight", "BF16", "FAST", "ple_value_bf16_FAST"),
         ("blk.N.zz_unmeasured.weight", "F32", "UNMEASURED", None),
-        (PLE, "IQ4_NL", "UNMEASURED", None),
+        (PLE, "IQ4_NL", "FAST", "gather_iq4_HOST_SIDE_FAST"),
     ]
     for pattern, tname, verdict, rule_id in exp:
         g = group_verdict(doc, pattern, tname)
