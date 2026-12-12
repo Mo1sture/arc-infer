@@ -108,13 +108,40 @@ re-stamps; ffn_up_shexp Q8_0 still missing — see gap notes.)
   carried a " (reshaped)"-style annotation (~50.8K/276K pass-1 rows, all cache_*
   GET_ROWS); op_aggregate_s1.py parses 100% of rows (276,426/276,426).
 
-### Pending
+### Coverage map (50 classes -> resolution path)
 
-- s1 build (norm/bias vector_1d classes + fused-op weight attribution): building.
-- MTP server run (blk.40.* x12 + nextn.* x6 = 18 classes): after s1 build.
-- Gather classes (token_embd / per_layer_token_embd): CPU-side row gather, outside
-  SYCL scope — graph head is REPEAT(model.input_embed) f32; honest stamp pending
-  s1-build confirmation.
+- **Pass-1 measured (15)**: #2/5/7/10 (attn q/k/v/output Q6_K), #13/16 (shexp
+  gate/down Q8_0), #21/24 (hc inject Q8_0), #27/29 (indexer q/k_proj BF16),
+  #36 (ple_key BF16), #41 (ssm_beta_alpha Q8_0), #45 (ssm_out Q6_K), #46/48
+  (output_hc down/up Q8_0) — table above.
+- **Gather stamp (2)**: #49/50 (token_embd / per_layer_token_embd IQ4_NL) —
+  CPU-side row gather outside SYCL scope; rule `gather_iq4_HOST_SIDE_FAST`
+  added (graph-head REPEAT(input_embed) observation + kernel-lab 2026-12-07
+  host-gather measurement).
+- **s1 build (15)**: vector_1d norms #3/8/22/25/26/28/37/38/39/40/43/44/47
+  (attn_q/k_norm, hc_attn/ffn_norm, indexer q/k_norm, ple_norm_conv/key/query,
+  ssm_a, ssm_dt.bias, ssm_norm, output_hc_norm — consumed as src1 of their ops;
+  the s0-only guard could never attribute them) + #42 (ssm_conv1d F32 — check
+  SSM_CONV fused-op src1) + #19 (ffn_up_shexp Q8_0 — no standalone row in either
+  pass; check fused-path src1, else honest "not independently dispatched" stamp).
+- **MTP server run (18)**: blk.40.* Q4_K #1/4/6/9/11/12/14/15/17/18/20/23 +
+  nextn.* #30-35 (eh_proj Q4_K, hc_head_up/down Q4_K, enorm/hnorm/hc_head_norm
+  F32) — idle in the plain census (MTP OFF is the product default); fired by
+  `--spec-type draft-mtp --spec-draft-n-max 2` server run.
+
+### Custom/fused op totals (pass-1 context, node-level rows)
+
+| op | rows | total ms/tok | call med range | note |
+|---|---|---|---|---|
+| ROUTER_FUSED | 40 | 3.24 | 76-79 us | engine fused router (replaces ffn_gate_inp F32 GEMV) |
+| LIGHTNING_INDEXER | 10 | 2.42 | 26-27 us | sparse-attn indexer op (11 full-attn layers) |
+| DSV4_HC_POST/PRE | 80 | 2.06 | 21-26 us | hyper-connection pre/post ops |
+| GATED_DELTA_NET | 30 | 1.18 | 34-38 us | GDN delta-net op |
+| SSM_CONV | 30 | 0.72 | 19-22 us | fused conv1d (ssm_conv1d.weight dispatch path) |
+
+All at/near the drain floor — healthy. ple_value mean 18.02 ms/tok (%dev 20.5)
+is the FIRST-TOKEN one-time PLE prep (5.6 s old-campaign class); steady-state
+tokmed 0.092 ms/tok (median filters it, as designed).
 
 ## Gap classes found (format x shape-class watch)
 
