@@ -1745,3 +1745,17 @@ in-repo.
   RESULTS.md + IMPL-LOG addendum 8) followed the D17 addendum-6 recipe. The lane
   carried no PLAN entry — this is the post-merge decision-log annotation (EOF
   append).
+- **2026-12-12 (03:5xZ) — W4 ADOPT VERIFY2: wedge-guarded re-run of the flipped
+  GGML_SYCL_SPARSE_FA_T default LAUNCHED after the 18:47Z P0 wedge (verdict
+  PENDING)** (results/sparse-fa-w4-adopt/VERIFY2.md). Attempt-1's verification
+  wedged the device at P0 (first GPU workload after long idle + heavy CPU
+  contention; recovered host-side 20:11Z; incident record in
+  results/sparse-fa-w4-adopt/README.md §INCIDENT). The verify script was
+  hardened with a WEDGE GUARD (D-state server + frozen log + never-healthy =>
+  rc=4 campaign abort, WEDGE-ABORT-<label> marker) and committed on master
+  (PR #84). This lane re-runs the UNCHANGED pre-registered plan (README.md
+  §Verification plan): P0 preflight | A1 32k census (fires) | A2 2k census
+  (inert) | A3 8k census (mechanism) | A4/A5 determinism identity | A6
+  on-vs-off | A7/A8 ns=1 compat + T-knob independence. Mechanism/
+  window-independent — NOT a rate re-measurement. Stub records the launch;
+  finalized with the campaign verdict at completion (small commits).
