@@ -1,0 +1,130 @@
+# Host-side tuning recommendations — KVM host (Proxmox VE)
+
+2026-12-12, probe-grounded from inside the guest. The user's lever (option 2 of
+the 2026-12-12 steering menu): governor/clock/quota/core-pin on the KVM host —
+the demonstrated lever on this dispatch-bound machine and the way to stabilize
+the oscillating measurement windows. Agent runs the probe verification from the
+guest side after each host change.
+
+## Why (the recorded regime)
+
+- The decode loop is ~1,900 GPU dispatches/token — on scarce vCPUs the HOST
+  dispatch loop is the bottleneck (bad-window fingerprint: decode >> prefill
+  depression, tg128 ~18% of healthy vs pp512 ~60%).
+- The 2026-12-11 01:3xZ restructure (3 of 4 host cores affinity-pinned
+  exclusively to this VM, 1 core to the other VM) lifted quiet-arm rates above
+  the old machine-best but DEGRADED quiet persistence: windows oscillate around
+  the 6.2s probe boundary, campaigns acquire QUIET then decay to MARGINAL
+  (6.4-7.5s) within minutes.
+- The 6.5-8.5s "idle floor" was NEIGHBOR-VM tax (suspendable; the 05:35Z
+  suspension produced genuine quiet, and the 2026-12-12 08:36Z W4-ext campaign
+  acquired a real quiet window 5.26-5.71s).
+- Acceptance criterion (the recorded discipline): not a better average —
+  PERSISTENCE. Goal = a window that holds >=30 min without decaying to MARGINAL.
+
+## Grounding probes (2026-12-12 ~14:2xZ, guest-side battery)
+
+- steal (vmstat st) = 0 across samples -> neighbor VM still suspended
+- load 0.18, both lanes in light phases; GPU 11W pkg at idle (70W slot power —
+  headroom is not the constraint)
+- sha256-1GB probes 5.98 / 5.83 / 6.31s — straddling the 6.2 boundary (the
+  oscillation regime is still visible with the host idle; secured quiet windows
+  measured 5.26-5.71)
+- no cpufreq driver in the guest -> frequency is entirely host-controlled
+- no memory pressure (8.5G available, zero swap I/O); THP = madvise (default)
+
+## The list (prioritized: expected effect on the dispatch-bound regime x cheapness; ONE change at a time)
+
+### 1. KVM halt polling — `kvm.halt_poll_ns` (trivial, runtime, do first)
+
+Each token = ~1,900 halt->wake cycles; halt polling keeps a halted vCPU briefly
+spinning instead of exiting to the host scheduler — directly targets the
+dispatch loop. Proxmox notes: the sysfs path is standard on any KVM/Proxmox VE
+host; the runtime echo is EPHEMERAL — persist across boots with
+`/etc/modprobe.d/kvm.conf`:
+
+    options kvm halt_poll_ns=150000
+
+(check the current value first: `cat /sys/module/kvm/parameters/halt_poll_ns` —
+do not assume the default; also glance at `halt_poll_grow`/`halt_poll_shrink`
+adaptive knobs). Runtime test: `echo 150000 > /sys/module/kvm/parameters/halt_poll_ns`
+(try 150000-250000). Host-wide effect: all VMs on the box see it (guest
+benefits; neighbor when resumed gets slightly more polling spin — usually
+neutral-to-positive). Trade-off: spun cycles are wasted host CPU — free while
+the neighbor is suspended.
+
+### 2. Host governor -> performance + sustained power-limit check (trivial-medium; the persistence lever)
+
+N100 is a 6W-TDP part; sustained all-core decode can exceed PL1 -> frequency
+oscillation = the "acquires QUIET then decays within minutes" fingerprint. On
+the Proxmox host (Debian): `cpupower frequency-info` (package linux-cpupower),
+set governor `performance` (`cpupower frequency-set -g performance` or the
+sysfs scaling_governor), check `energy_performance_preference` = performance,
+and if the board BIOS/cooling allows raise sustained PL1 (e.g. 8-10W).
+Expected: frequency stability under sustained load -> windows HOLD.
+
+### 3. cgroup quota verify (trivial, check-only)
+
+Confirm the VM's cgroup has no `cpu.max` below 3 cores (the real>>user throttle
+signature was the 806MHz-cap era; the 01:3xZ restructure probably cleared it —
+verify, don't assume). Proxmox 8+ = cgroup v2 unified: find the VM's scope via
+`cat /proc/$(pgrep -f "kvm.*<vmid>")/cgroup`, then read that scope's `cpu.max`
+and `cpu.weight`. Also note `cpu.weight` (Proxmox VM config `cpuunits`) for
+this VM vs the neighbor for when the neighbor resumes.
+
+### 4. IRQ affinity + vCPU-thread pinning (medium; real lever on a 4-core box)
+
+Move host IRQs (NIC/NVMe/passthrough MSI) off the 3 pinned cores
+(`/proc/irq/*/smp_affinity`, or irqbalance if running — keep host housekeeping
+on the shared core). Pin the vCPU threads with the Proxmox-native persistent
+form: VM config `affinity` (`qm set <vmid> --affinity 0-2`) instead of raw
+taskset — survives reboots, per-VM. Expected: fewer dispatch-loop interruptions
+from host housekeeping + no vCPU migration across cores (cache/TLB locality).
+
+### 5. Neighbor policy (free, proven)
+
+Keep the other VM suspended during measurement windows (`qm suspend <vmid>` /
+`qm resume <vmid>`) — that is what produced the 08:36Z genuine quiet window.
+If resumed: keep it on the shared core only (`qm set <vmid> --affinity 3`) +
+low `cpuunits`; same treatment for the media-server co-tenant.
+
+### 6. Guest-side micro-levers (agent-testable from inside the guest)
+
+- THP `madvise` -> `always` (runtime-writable, no reboot:
+  `echo always > /sys/kernel/mm/transparent_hugepage/enabled`) — helps the
+  mmap-heavy model streaming + PLE host-read path; verify with a same-window
+  tg128 A/B at the next quiet window.
+- Guest mitigations check (`/sys/devices/system/cpu/vulnerabilities/*` —
+  `mitigations=off` can gain a few % on the dispatch loop; the user's security
+  call on a private box).
+
+### 7. Hugepages for guest RAM (medium-high, guest reboot — next maintenance window)
+
+Host-side hugepage allocation for the ~9.4GB guest reduces host page-table
+overhead + guest TLB misses; needs a host free-memory check first (host total
+RAM unknown from inside the guest — if it is a 16GB box, pre-allocating 9.4G
+of hugepages alongside the neighbor may be tight). Verify the exact Proxmox
+knob for the host version (`qm set --help | grep -i huge` or node-level
+`vm.nr_hugepages`).
+
+### 8. GPU note (skip unless the host exposes it)
+
+No freq sysfs under xe in the guest (intel_gpu_frequency is i915-era) — GPU
+clock locking is host/BIOS-side; B50 is 70W slot-powered and idle at 11W pkg,
+so power headroom is not the constraint.
+
+## Verification recipe (per change — the recorded discipline)
+
+~5 consecutive sha256-1GB probes (the campaign probe command, band-comparable:
+<=6.2 QUIET / <=8.7 MARGINAL / <=13.0 DEGRADED) + one attribution snapshot
+(vmstat st column + bracketed ps lane-pattern attribution + loadavg) + a
+same-window tg128 arm where relevant. Stamp the era; one change at a time or
+attribution is lost. Persistence >=30 min is the acceptance bar, not the
+average.
+
+## Suggested order
+
+1 -> 2 -> 3 in one sitting (all cheap), then 4; 5 is standing practice; 6 the
+agent tests at the next quiet window; 7 at the next reboot window. Tell the
+agent after each host change and it runs the probe battery + persistence check
+from inside the guest.
