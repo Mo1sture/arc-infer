@@ -76,6 +76,17 @@ set governor `performance` (`cpupower frequency-set -g performance` or the
 sysfs scaling_governor), check `energy_performance_preference` = performance,
 and if the board BIOS/cooling allows raise sustained PL1 (e.g. 8-10W).
 Expected: frequency stability under sustained load -> windows HOLD.
+**OBSERVED 2026-12-12 (user, host shell): governor = performance ALREADY,
+intel_pstate active, hardware limits 700MHz-3.40GHz, boost supported+active,
+CPU frequency 2.80 GHz asserted (single snapshot, not diagnostic) — governor
+check CLEAN, nothing to change.** Remaining item-2 check = BIOS PL1 under
+SUSTAINED load: run the guest-side probe battery while watching host per-core
+MHz (`watch -n1 'grep MHz /proc/cpuinfo'` — host MHz is real, unlike the
+frozen guest vCPU artifact); MHz decay during probes = power-limited (BIOS
+check next); MHz holds = look at IRQ/affinity/quota instead. cgroup state:
+VM 105 scope = /sys/fs/cgroup/qemu.slice/105.scope — verification pending
+(cpu.max/cpu.weight/cpuset.cpus + parent qemu.slice/cpu.max + `qm config 105`
+affinity/cpuunits/cores).
 
 ### 3. cgroup quota verify (trivial, check-only)
 
