@@ -47,11 +47,18 @@ host; the runtime echo is EPHEMERAL — persist across boots with
 
 (check the current value first: `cat /sys/module/kvm/parameters/halt_poll_ns` —
 do not assume the default; also glance at `halt_poll_grow`/`halt_poll_shrink`
-adaptive knobs). Runtime test: `echo 150000 > /sys/module/kvm/parameters/halt_poll_ns`
-(try 150000-250000). Host-wide effect: all VMs on the box see it (guest
+adaptive knobs). **OBSERVED 2026-12-12 (user, host shell): 200000** — already
+within/at the top of the suggested 150-250us band (distro default or prior
+config; either way NO raise needed — item 1 = verify-only). Remaining
+halt-polling check: the grow/shrink adaptive knobs (`ls /sys/module/kvm/parameters/ | grep halt`);
+optional isolation experiment = 0 vs 200000 same-window A/B (low priority —
+costs a measurement window). Runtime test if ever needed:
+`echo 150000 > /sys/module/kvm/parameters/halt_poll_ns` (try 150000-250000).
+Host-wide effect: all VMs on the box see it (guest
 benefits; neighbor when resumed gets slightly more polling spin — usually
 neutral-to-positive). Trade-off: spun cycles are wasted host CPU — free while
-the neighbor is suspended.
+the neighbor is suspended. **Item 1 closed 2026-12-12 (verify-only, 200000 in
+band); move to item 2.**
 
 ### 2. Host governor -> performance + sustained power-limit check (trivial-medium; the persistence lever)
 
