@@ -61,9 +61,45 @@ per the mission clause (1)).
 | T3 IQ3_S chain (run_tier.sh TIER=iq3s) | 17:27 | | pid 333532 launched; C0 pass (bank sha a32f5728… verified, typefile 31 lines, ple-quant present); C1 body convert running (911 tensors / 38.2G) |
 | **host restart (abrupt)** | ~17:30 | ~17:42 | guest down ~12m | previous-boot journal ends 17:30:03 with NO shutdown sequence — hypervisor-level reset or panic-without-flush (same class as the 2026-12-11 20:11Z incident; cause unverified from inside). T3 C1 killed mid-write (partial 8,728,346,624 B, no markers); host back 17:42Z, chain RESTARTED 17:46Z (the marker contract made recovery exact: C1 re-runs over the partial — no state lost; dfwatch relaunched with it) |
 | T3 restart + fd-255 re-read class | 17:46 | 18:10 | 24m | C1 convert completed (38,219,227,456 B — tier-1 size class) but the python convert closed bash's script fd → **bash re-read the script from the top → stuck in the dfwatch loop** (the fd-255 class). Fix: resume guards on every stage (marker-skippable) + loop marker-gate + C1 skip-first ordering (the disk guard must not abort a durable convert). Chain recovered 18:10Z: C1 SKIP (body-q8 durable), C1v pass (911 tensors), **Q1 IQ3_S quantize running 18:10Z** (pid 7191) |
-| T3 Q1 quantize + the stop class | 18:10 | | | quantize 7191 orphaned at 18:10:25Z (the launch put `timeout 25` on the SCRIPT instead of the ssh call — the script took the SIGTERM; the quantize survived, PPID 1). **The quantize then stopped twice on its own (T state, do_signal_stop — 18:20Z + 18:38Z; SIGCONT resumes it — 145-171% CPU while running)**; cause unverified from inside (parent's host-tuning window may be related). 4,365,012,960 B at 18:39Z (214/911 tensors). Parent quiet-probe window (12 consecutive QUIET probes, ~30 min): **quantize HELD STOPPED per parent directive** — resume on parent signal with `kill -CONT 7191` |
+| T3 Q1 quantize + the stop class | 18:10 | 20:26 | | quantize 7191 orphaned at 18:10:25Z (the launch put `timeout 25` on the SCRIPT instead of the ssh call — the script took the SIGTERM; the quantize survived, PPID 1). **The quantize then stopped twice on its own (T state, do_signal_stop — 18:20Z + 18:38Z; SIGCONT resumes it — 145-171% CPU while running)**; parent quiet-probe window (12 QUIET probes) held it STOPPED 18:39-19:33Z per parent directive. Resumed 19:33Z → **DONE 20:26Z: body-quant 16,296,632,544 B (15.18 GiB IQ3_S — the ~14.98 GiB estimate within 1.3%)**. Q1v pass (911 tensors) → q1.done; chain relaunched 20:29Z (resume guards skipped C1/C1v/Q1) → Q2/Q3/Q4 → **CHAIN DONE 20:32Z** |
+| T3 S5 (PPL + UD control) | 20:33 | 20:42 | 9m | **DONE — IQ3_S PPL 1.1381 ± 0.0322, Δ' +3.25% → PARTIAL-CLOSE**; UD control 1.1023 ± 0.02414 (rerun 1.1024 — reproducible; quiet window 5.31s). part-2 sha e953faa4…d27f (PLE class confirmed). See Per-tier results |
 | T4 Q3_K chain | | | | |
 | T5 Q4_K chain | | | | |
+
+## Per-tier results (the product-selection ladder)
+
+Protocol: #86-identical S5 (fixture bb6b5357… sha-pinned, 2×512 chunks, `-c 512 -b 512 -fa off`,
+`-ot per_layer_token_embd=CPU`, `-ngl 0` CPU arms, eval_harness ppl + compare tol 0.02).
+D8 bands (pre-registered, DECISION-RULES.md): Δ' ≤ +3.0% CLOSED-YES; +3.0% < Δ' ≤ +8.0%
+PARTIAL-CLOSE; Δ' > +8.0% CLOSED-STRUCTURAL. Δ' := (PPL_tier − PPL_UD)/PPL_UD.
+
+| tier | type | part-1 (GiB) | pair (GiB) | PPL ± unc | UD control (same window) | Δ' | verdict | window |
+|---|---|---|---|---|---|---|---|---|
+| T3 | IQ3_S | 15.18 (16,296,632,608 B) | 25.91 | **1.1381 ± 0.0322** | 1.1023 ± 0.02414 (rerun 1.1024 ± 0.02417 — reproducible) | **+3.25%** | **PARTIAL-CLOSE** | quiet (5.31s probe) |
+| T4 | Q3_K | | | | | | | |
+| T5 | Q4_K | | | | | | | |
+| (refs) T2R | IQ2_XXS | ~10.7 | ~21.4 | 1.2424 ± 0.04942 | 1.1039 ± 0.02467 | +12.55% | CLOSED-STRUCTURAL | merged |
+| (refs) tier-1 | Q2_K | | | 1.2379 ± 0.04587 | — | +12.2% | (no-imatrix) | cross-window |
+| (refs) UD | IQ2_XXS full | 21.78 | — | 1.1039 ± 0.02467 | — | — | — | merged |
+
+### T3 IQ3_S — notes
+
+- **part-2 sha e953faa416f83bf116557c580ed165144d08ea0e5e4f29ba8468dbef99dbd27f** — the
+  merged-ledger class EXACTLY (PLE decomposition confirmed: T2R == T2 == T3 byte-identical
+  part-2 from the shared ple-quant — the reuse policy proven on a third tier).
+- Gates: gate#1 validate **19 pass / 0 warn / 0 fail (valid: true)**; gate#2 vet **GAP: 0,
+  GAP-RISK: 0** (LATENCY-BOUND 4 / FAST 4 / FAST-VERIFIED 3 / UNMEASURED 38 — dispatch-rule
+  classifications, informational for the quality axis).
+- UD control 1.1023-1.1024 is 0.0004-0.0005 below the D8 band floor (1.1028) but within the
+  ±0.024 uncertainty (Δ 0.0015-0.0016 from the 1.1039 merged reference); chunks consistent
+  (1.102/1.1024); window quiet. Per D8 ("outside → note + arm re-run"): noted + re-run done —
+  control reproduces the #86 reference within uncertainty → verdict stands.
+- VRAM fit: part-1 15.18 GiB vs B50 usable 15.09-15.93 GiB — **borderline** (exceeds the NEO
+  view; tight against LZ with KV cache) — host-memory fallback expected for full offload.
+- Quantize wall: ~82 min compute (15.18 GiB IQ3_S; the 8151s internal total includes the
+  ~55 min parent quiet-probe hold). blk.40 experts fell back to the default path (no imatrix —
+  the bank never routed blk.40; the validity-floor class, as in #86).
+
 
 ### Lane-start stamps
 
