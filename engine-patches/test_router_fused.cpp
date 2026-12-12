@@ -17,6 +17,9 @@
 //   - ids: EXACT (op tie-break = golden: value DESC, index ASC)
 //   - weights: SYCL vs TOL_W (1e-5 abs; the lab measured 1.19e-7 for the
 //     prototype); CPU vs TOL_W_CPU (2e-6 abs) — NOT bit-exact across
+//   - gate row (fusion stage 1): fused gate vs TOL_GATE (2e-3 abs; the lab's
+//     fused_1wg gate check was 1e-3 + 1e-5 — the float 8-element partial-sum
+//     order differs from the double-accum golden)
 //     toolchains: the double-accum GEMV contracts to FMA under the icx -O3
 //     lib build but not under the g++ -O2 baseline test TU (fp-contract
 //     difference) => ulp-level logits/probs/weights drift, ids stable.
@@ -63,20 +66,24 @@ static constexpr float   WSUM_EPS = 6.103515625e-5f; // 2^-14 clamp floor
 
 static constexpr double TOL_W     = 1e-5; // fused(SYCL) weights vs golden
 static constexpr double TOL_W_CPU = 2e-6; // fused(CPU) weights vs golden
+static constexpr double TOL_GATE  = 2e-3; // fused gate row vs golden (lab fused_1wg gate: 1e-3 + 1e-5;
+                                          // float 8-elem partial order vs the double-accum golden)
 
 struct outs {
     std::vector<int32_t> ids;
     std::vector<float>   weights;
+    float                gate;
 };
 
-static bool read_back(ggml_tensor * ids_t, ggml_tensor * w_t, outs & o) {
-    if (!ids_t->data || !w_t->data) return false;
+static bool read_back(ggml_tensor * ids_t, ggml_tensor * w_t, ggml_tensor * g_t, outs & o) {
+    if (!ids_t->data || !w_t->data || !g_t->data) return false;
     o.ids.resize(TOPK);
     o.weights.resize(TOPK);
     // backend API, NOT raw ->data: ggml-sycl buffers are usm::alloc::device
     // (host-invisible) — raw pointer reads fault on the SYCL path
     ggml_backend_tensor_get(ids_t, o.ids.data(),     0, (size_t) TOPK * sizeof(int32_t));
     ggml_backend_tensor_get(w_t,   o.weights.data(), 0, (size_t) TOPK * sizeof(float));
+    ggml_backend_tensor_get(g_t,   &o.gate,          0, sizeof(float));
     return true;
 }
 
@@ -105,18 +112,21 @@ int main(int argc, char ** argv) {
     int fail = 0, id_mm = 0;
     double max_w_tgt_golden = 0, max_w_cpu_golden = 0;
     int tgt_w_fails = 0, cpu_w_fails = 0;
+    double max_gate_err = 0;
+    int gate_fails = 0;
 
     for (int inst = 0; inst < RINST; ++inst) {
-        std::vector<float> hW((size_t) K * N), hx((size_t) K);
+        std::vector<float> hW((size_t) K * N), hx((size_t) K), hwsh((size_t) K);
         for (auto & v : hW) v = ndw(rng);
         for (auto & v : hx) v = ndx(rng);
+        for (auto & v : hwsh) v = ndw(rng);
 
         // golden (double-accum chain_ref == production semantics)
         std::vector<int32_t> gold_ids(TOPK);
         std::vector<float>   gold_probs(N), gold_w(TOPK);
-        float gate = 0.f;
-        router_ref::chain_ref(hW.data(), hx.data(), nullptr, (int) N, (int) K, (int) TOPK,
-                              gold_ids.data(), gold_probs.data(), gold_w.data(), &gate);
+        float gold_gate = 0.f;
+        router_ref::chain_ref(hW.data(), hx.data(), hwsh.data(), (int) N, (int) K, (int) TOPK,
+                              gold_ids.data(), gold_probs.data(), gold_w.data(), &gold_gate);
 
         // graph: fused op ONLY (see header comment for why no eager chain)
         struct ggml_init_params ip = {};
@@ -128,10 +138,13 @@ int main(int argc, char ** argv) {
 
         struct ggml_tensor * x   = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, K, 1);
         struct ggml_tensor * w   = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, K, N);
-        struct ggml_tensor * idf = ggml_new_tensor_2d(ctx, GGML_TYPE_I32, TOPK, 1);
+        struct ggml_tensor * idf  = ggml_new_tensor_2d(ctx, GGML_TYPE_I32, TOPK, 1);
+        struct ggml_tensor * wshf = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, K);
+        struct ggml_tensor * gatef = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 1, 1);
         ggml_set_name(x, "x"); ggml_set_name(w, "w"); ggml_set_name(idf, "ids_fused");
+        ggml_set_name(wshf, "wsh"); ggml_set_name(gatef, "gate_fused");
 
-        struct ggml_tensor * wf = ggml_router_fused(ctx, x, w, idf); // [TOPK,1] f32 (dst)
+        struct ggml_tensor * wf = ggml_router_fused(ctx, x, w, idf, wshf, gatef); // [TOPK,1] f32 (dst)
 
         struct ggml_cgraph * gf = ggml_new_graph(ctx);
         ggml_build_forward_expand(gf, wf);
@@ -141,22 +154,26 @@ int main(int argc, char ** argv) {
         }
 
         // fill inputs via the backend API (device-USM-safe)
-        if (!x->data || !w->data || !idf->data) {
-            fprintf(stderr, "FAIL: null data after alloc inst=%d (x=%p w=%p ids=%p)\n",
-                    inst, (void *) x->data, (void *) w->data, (void *) idf->data);
+        if (!x->data || !w->data || !idf->data || !wshf->data || !gatef->data) {
+            fprintf(stderr, "FAIL: null data after alloc inst=%d (x=%p w=%p ids=%p wsh=%p gate=%p)\n",
+                    inst, (void *) x->data, (void *) w->data, (void *) idf->data,
+                    (void *) wshf->data, (void *) gatef->data);
             return 2;
         }
-        ggml_backend_tensor_set(w,   hW.data(), 0, (size_t) K * N * sizeof(float));
-        ggml_backend_tensor_set(x,   hx.data(), 0, (size_t) K * sizeof(float));
-        // poison ids: detects the in-place write (and any uninitialized read)
+        ggml_backend_tensor_set(w,    hW.data(),   0, (size_t) K * N * sizeof(float));
+        ggml_backend_tensor_set(x,    hx.data(),   0, (size_t) K * sizeof(float));
+        ggml_backend_tensor_set(wshf, hwsh.data(), 0, (size_t) K * sizeof(float));
+        // poison ids + gate: detects the in-place writes (and any uninitialized read)
         std::vector<int32_t> poison((size_t) TOPK, 0x5A5A5A5A);
         ggml_backend_tensor_set(idf, poison.data(), 0, (size_t) TOPK * sizeof(int32_t));
+        std::vector<float> poison_g(1, -12345.f);
+        ggml_backend_tensor_set(gatef, poison_g.data(), 0, sizeof(float));
 
         ggml_backend_sched_graph_compute(sched, gf);
         ggml_backend_sched_synchronize(sched);
 
         outs of;
-        if (!read_back(idf, wf, of)) {
+        if (!read_back(idf, wf, gatef, of)) {
             fprintf(stderr, "FAIL: read_back inst=%d\n", inst); return 2;
         }
 
@@ -185,6 +202,14 @@ int main(int argc, char ** argv) {
             }
         }
 
+        // gate row (fusion stage 1): sigmoid(shexp . x) vs the chain_ref golden
+        const double gd = std::fabs((double) of.gate - (double) gold_gate);
+        max_gate_err = std::max(max_gate_err, gd);
+        if (gd > TOL_GATE) {
+            printf("FAIL gate inst=%d fused=%.9g gold=%.9g d=%.3e\n", inst, of.gate, gold_gate, gd);
+            fail = 1; gate_fails++;
+        }
+
         ggml_backend_sched_reset(sched);
         ggml_free(ctx);
     }
@@ -198,6 +223,8 @@ int main(int argc, char ** argv) {
         printf("sycl weights vs golden: max_abs=%.3e (tol %.1e, fails=%d)\n",
                max_w_tgt_golden, TOL_W, tgt_w_fails);
     }
+    printf("gate vs golden: max_abs=%.3e (tol %.1e, fails=%d)\n",
+           max_gate_err, TOL_GATE, gate_fails);
     printf("== VERDICT: %s ==\n", fail ? "FAIL" : "PASS");
     return fail;
 }
