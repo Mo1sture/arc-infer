@@ -51,6 +51,13 @@ adaptive knobs). **OBSERVED 2026-12-12 (user, host shell): 200000** — already
 within/at the top of the suggested 150-250us band (distro default or prior
 config; either way NO raise needed — item 1 = verify-only). Remaining
 halt-polling check: the grow/shrink adaptive knobs (`ls /sys/module/kvm/parameters/ | grep halt`);
+**OBSERVED 2026-12-12 (user, host shell): grow=0 (disabled), shrink=2** — stock
+adaptive behavior: effective poll starts at 200000, never grows, halves on each
+ineffective (timed-out) poll; under the dispatch loop's short-wake pattern it
+should stay near the static value (wakes caught during polling -> no shrink).
+Optional stability experiment if oscillation persists after item 2:
+`halt_poll_ns_shrink=0` (poll pinned at 200000 for the whole window; free while
+the neighbor is suspended, slightly more host cycles wasted on long halts).
 optional isolation experiment = 0 vs 200000 same-window A/B (low priority —
 costs a measurement window). Runtime test if ever needed:
 `echo 150000 > /sys/module/kvm/parameters/halt_poll_ns` (try 150000-250000).
