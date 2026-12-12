@@ -1,0 +1,10 @@
+arm,np,ctxarg,prompt_n,n_predict,sparse,t_env,debug,rc_load,rc_client,probe_pre,probe_post,pre_class,post_class,sibling,tokens_sha,fa_total,fa_ns1,fa_ns2,finite_uniq,nkvmax_uniq,overflow_lines,envlines
+P0,1,8192,512,8,1,default,1,0,0,5.29,5.31,QUIET,QUIET,241652,242232,68d335bb90f8120d,0,0,0,"",,0,""
+A1_census32k,2,65536,32736,16,1,default,1,0,0,5.24,5.36,QUIET,QUIET,241652,242477,4f1439e9a8220728,300,0,150,"finite=[2048,2050];finite=[2049,2049];finite=[2050,2048];finite=[2051,2051];",n_kv_max=2051;,0,""
+A2_census2k,2,4096,2016,16,1,default,1,0,0,5.34,5.38,QUIET,QUIET,241652,242831,4f1439e9a8220728,0,0,0,"",,0,""
+A3_census8k,2,16384,8160,16,1,default,1,0,0,5.53,5.30,QUIET,QUIET,241652,243187,4f1439e9a8220728,190,0,150,"finite=[2048,2048];finite=[2048,2050];finite=[2049,2049];finite=[2050,2048];finite=[2050,2050];finite=[2051,2048];finite",n_kv_max=2051;,0,""
+A4_det_on1,2,16384,8160,64,1,default,1,0,0,5.25,5.28,QUIET,QUIET,241652,243851,deeed9481c86d0ea,670,0,630,"finite=[2048,2048];finite=[2048,2050];finite=[2049,2049];finite=[2050,2048];finite=[2050,2050];finite=[2051,2048];finite",n_kv_max=2051;,0,""
+A5_det_on2,2,16384,8160,64,1,default,1,0,0,5.29,5.36,QUIET,QUIET,241652,244199,deeed9481c86d0ea,670,0,630,"finite=[2048,2048];finite=[2048,2050];finite=[2049,2049];finite=[2050,2048];finite=[2050,2050];finite=[2051,2048];finite",n_kv_max=2051;,0,""
+A6_det_off,2,16384,8160,64,1,0,1,0,0,5.37,5.33,QUIET,QUIET,241652,244555,deeed9481c86d0ea,40,0,0,"",n_kv_max=2051;,0,""
+A7_ns1_on,1,8192,8160,16,1,default,1,0,0,5.55,5.38,QUIET,QUIET,241652,245051,4f1439e9a8220728,150,0,0,"",n_kv_max=2051;,0,""
+A8_ns1_off,1,8192,8160,16,1,0,1,0,0,5.33,5.34,QUIET,QUIET,241652,245344,4f1439e9a8220728,150,0,0,"",n_kv_max=2051;,0,""
