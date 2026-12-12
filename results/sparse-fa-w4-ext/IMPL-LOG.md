@@ -73,3 +73,34 @@
   protocol + AGGREGATE abort floor 5 + per-cell TIME-DROP rule.
   Estimated ~1.6-1.8h of arms; expected completion ~10:2xZ.
 - Commits: frontier map + selector addendum rule (this entry follows).
+
+## D3 — 2026-12-12T08:4xZ — QUIET acquisition 08:36:56Z; control 44.72; C_cont census gates PASS; rate arms tracking #82 C3
+
+- Acquisition: QUIET at 08:36:56Z (hunt probes 5.31/5.35 — 2 consecutive
+  <= 6.2; the dispatch-time window HELD). window_class_trigger=QUIET.
+- Control anchor: tg128 = **44.72** (probes 5.38/5.31 QUIET) — inside the
+  true-quiet operational band (44.02-44.97, #79) => gate (iii) PASS, the
+  machine was genuinely idle.
+- C_cont (32k np2 — PIT-CHECK 2 instrument validation) census gates:
+  cen_treat **FIRED** (ns2=150 + fa_total=300 — the #89-A1/#90-Z1 pattern
+  EXACTLY; sha 4f1439e9a8220728 = #90's recorded Z1/Z2 value) / cen_ctrl
+  **SILENT** (fa_total=0 — the #90-Z2 pattern). Both rc 0/0, probes QUIET
+  (5.29-5.45), sibling=no/no.
+- Rate arms in flight: off_a1 agg 19.613 (#82 C3 off-mean was 19.765 —
+  instrument continuity confirmed) / on_b agg 21.907 (#82 C3 on was 22.422,
+  -2.3% = noise class); BOTH tokens_sha e1fa852d239a86bf = #82's C3 sha
+  (cross-build determinism continuity for this geometry — recorded, the
+  per-build-state determinism contract of #82 WI-3 is what governs).
+  Per-slot skew (2.59/17.03 vs 19.27/2.64) = the #82-stamped scheduling-
+  noise class; aggregate is the frozen verdict basis.
+- KNOWN GAP (honest record): the wall_s CSV column is EMPTY on every arm —
+  an awk quoting bug in the driver (printf \"%d\" escaped inside single
+  quotes; host copy line 332 confirmed). Cosmetic stamp gap only: no gate
+  reads wall_s; arm wall times are reconstructible from progress.log
+  timestamps (sequential arms). Fixed in the repo script for future runs
+  (the RUNNING host copy was NOT hot-edited — mid-run script edits are
+  unsafe); the repo carries the fixed version + this annotation.
+- tok/J basis note (report-only): the watcher brackets the WHOLE arm
+  (server load + prefill + decode); batch-cell tok/J values (~0.05 class)
+  are prefill-energy-dominated at n_predict=128 — stamped with the basis,
+  NOT comparable to single-stream bench tok/J (~2.0 class, #78/r4).

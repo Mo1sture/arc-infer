@@ -329,7 +329,7 @@ try:
 except Exception:
     print('')
 ")"
-    wall="$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf \"%d\", b - a}')"
+    wall="$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%d", b - a}')"
     # census parse (DEBUG arms)
     if [ "$dbg" = 1 ]; then
         fatot="$(grep -c '\[FA-SPARSE\]' "$AD/server_$label.log" 2>/dev/null || true)"; fatot="${fatot:-0}"
