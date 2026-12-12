@@ -1861,3 +1861,20 @@ in-repo.
   band (measured 40.85 tg128 / 40.44 tg512 vs modeled ~124 t/s; re-verify per
   role as kernels land); optional cheap dispatch-overhead probe only if it
   validates the premise. PR opened, NOT self-merged.
+- **2026-12-12 (20:0xZ) — ARCHITECTURAL RETHINK lane LANDED**: memo
+  docs/ARCHITECTURAL-RETHINK-20261212.md (PR #93, merge d2f7b26) + dispatch
+  probe record (DEGRADED window, honest stamp). Findings: the machine is
+  dispatch-bound (~1,900 dispatches/tok × 12.8 µs ≈ 24.4 ms/tok = the whole
+  token period at 40.85 t/s); graph capture neutral on all three paths (the
+  host loop, not the launch tax, is the binding constraint — KEEP-OFF stands);
+  the proven lever is call-count reduction (router +7.4%, TOP_K_MASK +4.66%,
+  W4 +11.63/+34.84/+53.88%). Honest band: 124 t/s stays MODELLED (uniform
+  best-measured ceiling ~79.5 t/s; today ~82 GB/s effective); evidence-backed
+  single-stream target 60-90 t/s (stage c), 100+ at depth (stage d, fused MTP
+  + sparse FA). Recommendation: staged hybrid — (1) fusion patches now (shexp
+  router + indexer q/k; +10-25% class; verdict gate ≥ +3% tg128 quiet),
+  (2) MTP fused draft-verify as the batch-first driver (1.5-2.5× at depth),
+  (3) persistent kernel as gated north star, de-risked by a kernel-lab
+  prototype (pre-registered go/no-go: ≥1.5× same-window wall, QUIET window).
+  Next steps pending user ratification: the fusion patch series (ready to
+  dispatch) and/or the ~1-2-day persistent-kernel prototype.
