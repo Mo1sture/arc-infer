@@ -1,0 +1,52 @@
++ OUT=~/arc-infer-optime-discovery/run1
++ mkdir -p ~/arc-infer-optime-discovery/run1
++ cd ~/llama.cpp_mainline
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
+++ date -Is
+++ sha256sum build-sycl/bin/libggml-sycl.so.1.2.0
+++ cut -c1-16
+++ sha256sum build-sycl/bin/llama-bench
+++ cut -c1-16
++ echo 'START 2026-12-12T16:21:38+00:00 pass=1 bin=build-sycl lib=f38354fdd13ecff1 bench=52d955d26c0418cd'
+START 2026-12-12T16:21:38+00:00 pass=1 bin=build-sycl lib=f38354fdd13ecff1 bench=52d955d26c0418cd
++ echo SIBLING_PS:
+SIBLING_PS:
++ ps aux
++ grep -E '[q]uality|[i]matrix|[l]lama|[n]inja|[c]c1plus|[i]cp[cx]|[s]ha256|[k]nob_ab|[f]ep2|[s]parse_fa'
++ grep -v grep
++ echo none
+none
++ echo 'PRE_PROBE (sha256-1GB x3, QUIET<=6.2s):'
+PRE_PROBE (sha256-1GB x3, QUIET<=6.2s):
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+8.91
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+10.84
++ for i in 1 2 3
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+10.45
++ GGML_SYCL_OPTIME=1
++ ./build-sycl/bin/llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -r 1 -ngl 99 -fa 1 -p 0 -n 128
++ RC=0
+++ date -Is
++ echo 'RC=0 END 2026-12-12T16:23:03+00:00'
+RC=0 END 2026-12-12T16:23:03+00:00
++ echo POST_PROBE:
+POST_PROBE:
++ for i in 1 2
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+6.89
++ for i in 1 2
++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ tail -1
+6.88
++ touch ~/arc-infer-optime-discovery/run1/RUN_DONE
++ exit 0
