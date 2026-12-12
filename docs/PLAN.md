@@ -1847,3 +1847,17 @@ in-repo.
   are the point; new dispatch-gap classes = upstream issue material
   (PROPOSE-ONLY in the record; filing follows user confirmation, precedent
   llama.cpp#34322). PR opened, NOT self-merged.
+- **2026-12-12 — ARCHITECTURAL RETHINK lane dispatched** (user: "lets start on
+  3" — the architectural-rethink option; = the milestone block's parked option
+  5): the ~124 t/s roofline class (QUANT-CO-DESIGN §7) requires dispatch
+  elimination; graph capture measured neutral here → persistent-kernel /
+  batch-first redesign = a new project shape, worthwhile above the ~45 t/s
+  single-stream anchor. Branch docs/ARCHITECTURAL-RETHINK-20261212 (worktree
+  ~/arc-infer-wt/architectural-rethink), memo target
+  docs/ARCHITECTURAL-RETHINK-20261212.md. Scope: synthesize §5/§6/§7 +
+  kernel-lab gemv-roofline + optime discovery rows (#92) + W4-ext (#91) +
+  the post-tuning baseline into an options analysis (patch-llama.cpp fusion
+  vs persistent-kernel engine vs hybrid) + recommendation; honest conversion
+  band (measured 40.85 tg128 / 40.44 tg512 vs modeled ~124 t/s; re-verify per
+  role as kernels land); optional cheap dispatch-overhead probe only if it
+  validates the premise. PR opened, NOT self-merged.
