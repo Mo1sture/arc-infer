@@ -124,3 +124,19 @@
 - C_ext1 (64k np2, -c 131072, prompt 65408) STARTED 08:51:55Z (est 1760s,
   remain 14885s — TIME-DROP rule will not fire). Next polls: cen arms
   (~08:56/08:59), rate arms (~09:02-09:20).
+
+## D5 — 2026-12-12T09:0xZ — C_ext1 census FIRED at 64k; off_a1 15.386; cross-cell sha observation
+
+- C_ext1 cen_treat **FIRED** (ns2=150/fa_total=300 — the W4 multi-stream
+  path fires on the 64k extension geometry; cen_ctrl SILENT fa_total=0).
+  Probes QUIET 5.34-5.36, sibling=no/no, rc 0/0.
+- off_a1_C_ext1: agg **15.386** (probes 5.35/5.35) — the rate drops with
+  context as the KV-bound class predicts (#82 C3 off 19.77 @32k -> C_ext1
+  off 15.39 @64k). on_b/off_a2 in flight (~09:10/09:15).
+- OBSERVATION (recorded, not a gate): rate-arm tokens_sha e1fa852d239a86bf
+  is IDENTICAL across the 32k and 64k cells (and the 8-token class
+  68d335bb90f8120d across all sweep geometries) — the repetitive BASE_TEXT
+  fixture locks the greedy trajectory to the same cycle regardless of
+  context length. The within-cell determinism gate (the pre-registered
+  W3 identity check) is what governs; cross-cell identity is a fixture
+  byproduct, consistent with W3, stamped as observed.
