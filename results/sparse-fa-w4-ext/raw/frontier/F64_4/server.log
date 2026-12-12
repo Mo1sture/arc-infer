@@ -1,0 +1,47 @@
+0.00.228.630 I srv  llama_server: initializing ...
+0.00.228.655 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.228.905 I srv  init_listene: The UI is disabled
+0.00.228.911 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.229.037 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.230.803 I srv    load_model: loading model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.00.709.436 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.01.000.929 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.01.000.945 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.01.000.961 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.01.001.003 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.01.001.007 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.01.001.022 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.01.001.080 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.01.001.101 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.01.001.115 W model has unused tensor blk.40.attn_v.weight (size = 589824 bytes) -- ignoring
+0.01.001.143 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.01.001.164 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.01.001.174 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.01.001.178 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.01.001.193 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.01.001.208 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.01.001.218 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.01.001.222 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.01.001.237 W model has unused tensor blk.40.ffn_down_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.001.265 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.001.286 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.001.309 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.01.001.330 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.001.352 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.001.378 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.001.401 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.01.001.425 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.01.001.435 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.01.001.439 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.01.001.443 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.01.001.459 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.16.024.956 E ggml_sycl_free_mem_enough: SYCL0: cannot allocate 1280 MiB: 15951 MiB already allocated, 43 MiB usable (43 MiB free of 16303 MiB), set GGML_SYCL_BMG_VRAM_CHECK=0 to disable this check
+0.16.025.095 E [SYCL-MEMTRACE] alloc FAILED:  1280.000 MiB buffer
+0.16.025.097 E ggml_backend_sycl_buffer_type_alloc_buffer: can't allocate 1342177280 Bytes of memory on device
+0.16.025.101 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate SYCL0 buffer of size 1342177280
+0.16.028.292 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+0.16.028.308 E cmn  common_init_: failed to create context with model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.16.028.515 E cmn  common_init_: failed to create context with model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.16.028.684 E srv    load_model: failed to create_context with model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.16.028.747 I srv    operator(): operator(): cleaning up before exit...
+0.16.031.453 E srv  server_run_i: exiting due to model loading error

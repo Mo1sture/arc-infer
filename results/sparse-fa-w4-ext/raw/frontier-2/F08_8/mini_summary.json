@@ -1,0 +1,99 @@
+{
+ "label": "mini",
+ "n": 8,
+ "n_predict": 8,
+ "wall_s": 6.49,
+ "sum_walls_s": 51.73,
+ "concurrency_ratio": 7.965,
+ "agg_tps": 99.88,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797064326.216,
+   "t1": 1797064332.71,
+   "wall_s": 6.49,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 16.1306676252892,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1797064326.216,
+   "t1": 1797064332.659,
+   "wall_s": 6.44,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 8.915891302548035,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 2,
+   "rc": 0,
+   "t0": 1797064326.217,
+   "t1": 1797064332.657,
+   "wall_s": 6.44,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 8.93444035303803,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 3,
+   "rc": 0,
+   "t0": 1797064326.217,
+   "t1": 1797064332.71,
+   "wall_s": 6.49,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 16.070637338518793,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 4,
+   "rc": 0,
+   "t0": 1797064326.217,
+   "t1": 1797064332.658,
+   "wall_s": 6.44,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 8.857552835302663,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 5,
+   "rc": 0,
+   "t0": 1797064326.219,
+   "t1": 1797064332.659,
+   "wall_s": 6.44,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 8.905557831420333,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 6,
+   "rc": 0,
+   "t0": 1797064326.219,
+   "t1": 1797064332.707,
+   "wall_s": 6.49,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 16.00841585290553,
+   "tokens_sha": "68d335bb90f8120d"
+  },
+  {
+   "slot": 7,
+   "rc": 0,
+   "t0": 1797064326.219,
+   "t1": 1797064332.708,
+   "wall_s": 6.49,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 16.056850425850612,
+   "tokens_sha": "68d335bb90f8120d"
+  }
+ ]
+}

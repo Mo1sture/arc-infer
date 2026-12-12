@@ -1,0 +1,1 @@
+[2026-12-12T10:16:40Z] NP8-PROBE COMPLETE verdict=FIRES-AT-NS8 (ns8=430 >= 50) fa_total=900 ns8=430 hist=[     40 ns=2;     80 ns=3;     80 ns=4;     80 ns=5;     80 ns=6;     70 ns=7;    430 ns=8;] probes=5.28/5.31

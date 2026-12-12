@@ -1,0 +1,7 @@
+=== w4ext-frontier stamp host=ubuntuai date=2026-12-12T08:30:29Z
+tree_head=b2f3b8b0d branch=fep2-codebook-dot tree_dirty=3
+server_sha=ee3cc12620d96091 bench_sha=52d955d26c0418cd lib_sha=f38354fdd13ecff1
+model_sha=514843cfeff9b3d6 port=8207
+cells=F08_8:8:8192 F08_4:4:8192 mini_predict=8 deadline=2026-12-12T10:00:28Z hard_stop=2026-12-12T13:00:00Z
+note=frontier sweep: KV alloc at load decides feasibility; zero-config server env; mini-gen proves decode execution
+siblings_at_start=[]

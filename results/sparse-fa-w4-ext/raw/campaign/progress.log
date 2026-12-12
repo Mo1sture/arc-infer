@@ -1,0 +1,44 @@
+[2026-12-12T08:34:45Z] campaign start: hunt 120min quiet<=6.2s x2 @120s, stable<=12.0s report-only else DEFER rc=3; cells=[C_cont:2:32768 C_ext1:2:65536 C_stack8:8:8192 C_stack4:4:8192 C_int:2:98304]
+[2026-12-12T08:34:50Z] hunt-probe 5.31s class=QUIET (consec_quiet=0)
+[2026-12-12T08:36:56Z] hunt-probe 5.35s class=QUIET (consec_quiet=1)
+[2026-12-12T08:36:56Z] QUIET WINDOW DETECTED — launching campaign
+[2026-12-12T08:36:56Z] control arm: W0-class anchor (-ngl 99 -fa 1 -p 512 -n 128 -r 3; quiet class 42-44, healthy >= 34.9)
+[2026-12-12T08:37:44Z] control rc=0 tg128=44.72 probes=5.38/5.31s
+[2026-12-12T08:37:44Z] CELL C_cont START (np=2 ctx_slot=32768 -c 65536 prompt=32640 n_predict=128 est=1105s remain=15736s)
+[2026-12-12T08:40:00Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=14.944 probes=5.30/5.37 wall=s census=[150/300/FIRED] tokJ=0.006 sibling=[no/no]
+[2026-12-12T08:42:17Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=9.016 probes=5.45/5.29 wall=s census=[0/0/SILENT] tokJ=0.003 sibling=[no/no]
+[2026-12-12T08:44:41Z] ARM off_a1_C_cont DONE mode=ctrl rc_load=0 rc_client=0 agg=19.613 probes=5.37/5.53 wall=s census=[//] tokJ=0.048 sibling=[no/no]
+[2026-12-12T08:47:06Z] ARM on_b_C_cont DONE mode=treat rc_load=0 rc_client=0 agg=21.907 probes=5.40/5.29 wall=s census=[//] tokJ=0.048 sibling=[no/no]
+[2026-12-12T08:49:31Z] ARM off_a2_C_cont DONE mode=ctrl rc_load=0 rc_client=0 agg=19.635 probes=5.44/5.35 wall=s census=[//] tokJ=0.048 sibling=[no/no]
+[2026-12-12T08:51:55Z] ARM on_b2_C_cont DONE mode=treat rc_load=0 rc_client=0 agg=22.418 probes=5.33/5.29 wall=s census=[//] tokJ=0.048 sibling=[no/no]
+[2026-12-12T08:51:55Z] CELL C_cont complete
+[2026-12-12T08:51:55Z] CELL C_ext1 START (np=2 ctx_slot=65536 -c 131072 prompt=65408 n_predict=128 est=1760s remain=14885s)
+[2026-12-12T08:56:30Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=14.776 probes=5.47/5.36 wall=s census=[150/300/FIRED] tokJ=0.003 sibling=[no/no]
+[2026-12-12T09:01:04Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=8.334 probes=5.35/5.34 wall=s census=[0/0/SILENT] tokJ=0.001 sibling=[no/no]
+[2026-12-12T09:05:48Z] ARM off_a1_C_ext1 DONE mode=ctrl rc_load=0 rc_client=0 agg=15.386 probes=5.35/5.35 wall=s census=[//] tokJ=0.021 sibling=[no/no]
+[2026-12-12T09:10:31Z] ARM on_b_C_ext1 DONE mode=treat rc_load=0 rc_client=0 agg=20.718 probes=5.31/5.34 wall=s census=[//] tokJ=0.021 sibling=[no/no]
+[2026-12-12T09:15:17Z] ARM off_a2_C_ext1 DONE mode=ctrl rc_load=0 rc_client=0 agg=15.344 probes=5.28/5.35 wall=s census=[//] tokJ=0.021 sibling=[no/no]
+[2026-12-12T09:15:17Z] CELL C_ext1 complete
+[2026-12-12T09:15:17Z] CELL C_stack8 START (np=8 ctx_slot=8192 -c 65536 prompt=8064 n_predict=128 est=1105s remain=13483s)
+[2026-12-12T09:17:26Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=16.76 probes=5.28/5.26 wall=s census=[0/420/INERT] tokJ=0.029 sibling=[no/no]
+[2026-12-12T09:19:33Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=11.801 probes=5.30/5.34 wall=s census=[0/0/SILENT] tokJ=0.014 sibling=[no/no]
+[2026-12-12T09:21:51Z] ARM off_a1_C_stack8 DONE mode=ctrl rc_load=0 rc_client=0 agg=35.683 probes=5.33/5.28 wall=s census=[//] tokJ=0.205 sibling=[no/no]
+[2026-12-12T09:24:10Z] ARM on_b_C_stack8 DONE mode=treat rc_load=0 rc_client=0 agg=35.902 probes=5.35/5.37 wall=s census=[//] tokJ=0.207 sibling=[no/no]
+[2026-12-12T09:26:28Z] ARM off_a2_C_stack8 DONE mode=ctrl rc_load=0 rc_client=0 agg=35.581 probes=5.48/5.34 wall=s census=[//] tokJ=0.203 sibling=[no/no]
+[2026-12-12T09:26:28Z] CELL C_stack8 complete
+[2026-12-12T09:26:28Z] CELL C_stack4 START (np=4 ctx_slot=8192 -c 32768 prompt=8064 n_predict=128 est=775s remain=12812s)
+[2026-12-12T09:27:52Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=15.825 probes=5.50/5.34 wall=s census=[100/270/FIRED] tokJ=0.026 sibling=[no/no]
+[2026-12-12T09:29:16Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=10.945 probes=5.31/5.32 wall=s census=[0/0/SILENT] tokJ=0.013 sibling=[no/no]
+[2026-12-12T09:30:50Z] ARM off_a1_C_stack4 DONE mode=ctrl rc_load=0 rc_client=0 agg=36.007 probes=5.30/5.46 wall=s census=[//] tokJ=0.186 sibling=[no/no]
+[2026-12-12T09:32:22Z] ARM on_b_C_stack4 DONE mode=treat rc_load=0 rc_client=0 agg=35.896 probes=5.50/5.26 wall=s census=[//] tokJ=0.184 sibling=[no/no]
+[2026-12-12T09:33:55Z] ARM off_a2_C_stack4 DONE mode=ctrl rc_load=0 rc_client=0 agg=35.904 probes=5.71/5.32 wall=s census=[//] tokJ=0.182 sibling=[no/no]
+[2026-12-12T09:33:55Z] CELL C_stack4 complete
+[2026-12-12T09:33:56Z] CELL C_int START (np=2 ctx_slot=98304 -c 196608 prompt=98176 n_predict=128 est=2415s remain=12365s)
+[2026-12-12T09:41:33Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=14.406 probes=5.61/5.40 wall=s census=[150/300/FIRED] tokJ=0.002 sibling=[no/no]
+[2026-12-12T09:49:04Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=7.771 probes=5.33/5.36 wall=s census=[0/0/SILENT] tokJ=0.001 sibling=[no/no]
+[2026-12-12T09:56:52Z] ARM off_a1_C_int DONE mode=ctrl rc_load=0 rc_client=0 agg=13.225 probes=5.32/5.50 wall=s census=[//] tokJ=0.012 sibling=[no/no]
+[2026-12-12T10:04:34Z] ARM on_b_C_int DONE mode=treat rc_load=0 rc_client=0 agg=20.309 probes=5.28/5.49 wall=s census=[//] tokJ=0.012 sibling=[no/no]
+[2026-12-12T10:12:20Z] ARM off_a2_C_int DONE mode=ctrl rc_load=0 rc_client=0 agg=13.171 probes=5.31/5.45 wall=s census=[//] tokJ=0.012 sibling=[no/no]
+[2026-12-12T10:12:20Z] CELL C_int complete
+[2026-12-12T10:12:20Z] campaign arms complete — verdict computation
+[2026-12-12T10:12:20Z] W4-EXT CAMPAIGN COMPLETE (window_class_trigger=QUIET cap='' partial=0)

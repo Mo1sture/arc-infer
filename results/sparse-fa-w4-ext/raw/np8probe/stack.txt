@@ -1,0 +1,3 @@
+=== w4ext-np8probe stamp host=ubuntuai date=2026-12-12T10:14:30Z
+lib_sha=f38354fdd13ecff1 np=8 ctxs=8192 predict=64 port=8209
+siblings_at_start=[]

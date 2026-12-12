@@ -1,0 +1,33 @@
+{
+ "label": "cen_treat",
+ "n": 2,
+ "n_predict": 16,
+ "wall_s": 97.4,
+ "sum_walls_s": 193.65,
+ "concurrency_ratio": 1.988,
+ "agg_tps": 14.944,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797064695.127,
+   "t1": 1797064791.385,
+   "wall_s": 96.26,
+   "prompt_n": 32592,
+   "predicted_n": 16,
+   "predicted_per_second": 0.353431564845821,
+   "tokens_sha": "4f1439e9a8220728"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1797064695.128,
+   "t1": 1797064792.525,
+   "wall_s": 97.4,
+   "prompt_n": 32592,
+   "predicted_n": 16,
+   "predicted_per_second": 14.590786793587057,
+   "tokens_sha": "4f1439e9a8220728"
+  }
+ ]
+}

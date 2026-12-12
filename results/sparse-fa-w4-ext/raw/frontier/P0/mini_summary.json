@@ -1,0 +1,22 @@
+{
+ "label": "mini",
+ "n": 1,
+ "n_predict": 8,
+ "wall_s": 1.75,
+ "sum_walls_s": 1.75,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 9.178,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797063684.822,
+   "t1": 1797063686.57,
+   "wall_s": 1.75,
+   "prompt_n": 437,
+   "predicted_n": 8,
+   "predicted_per_second": 9.177715981156839,
+   "tokens_sha": "68d335bb90f8120d"
+  }
+ ]
+}

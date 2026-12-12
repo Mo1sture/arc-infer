@@ -1,0 +1,33 @@
+{
+ "label": "on_b2_C_cont",
+ "n": 2,
+ "n_predict": 128,
+ "wall_s": 103.13,
+ "sum_walls_s": 205.19,
+ "concurrency_ratio": 1.99,
+ "agg_tps": 22.418,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797065404.969,
+   "t1": 1797065507.028,
+   "wall_s": 102.06,
+   "prompt_n": 32592,
+   "predicted_n": 128,
+   "predicted_per_second": 2.6460610048322906,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1797065404.969,
+   "t1": 1797065508.101,
+   "wall_s": 103.13,
+   "prompt_n": 32592,
+   "predicted_n": 128,
+   "predicted_per_second": 19.77175301499773,
+   "tokens_sha": "e1fa852d239a86bf"
+  }
+ ]
+}

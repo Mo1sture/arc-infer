@@ -1,0 +1,7 @@
+=== w4ext-campaign stamp host=ubuntuai date=2026-12-12T08:33:44Z
+tree_head=b2f3b8b0d branch=fep2-codebook-dot tree_dirty=3
+server_sha=ee3cc12620d96091 bench_sha=52d955d26c0418cd lib_sha=f38354fdd13ecff1
+model_sha=514843cfeff9b3d6 port=8208 power_ok=1 hmmon=/sys/class/drm/card1/device/hwmon/hwmon0
+cells=C_cont:2:32768 C_ext1:2:65536 C_stack8:8:8192 C_stack4:4:8192 C_int:2:98304 piggyback=C_cont n_predict=128 hard_stop=2026-12-12T13:00:00Z
+note=TREAT=zero-config (both sparse knobs UNSET, FEP2=0) CTRL=SPARSE_FA=0 explicit; per-arm env capture; stricter all-arms-QUIET rule
+siblings_at_start=[]
