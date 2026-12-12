@@ -1,0 +1,33 @@
+{
+ "label": "A3_census8k",
+ "n": 2,
+ "n_predict": 16,
+ "wall_s": 22.4,
+ "sum_walls_s": 44.11,
+ "concurrency_ratio": 1.969,
+ "agg_tps": 15.211,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797047726.788,
+   "t1": 1797047748.494,
+   "wall_s": 21.71,
+   "prompt_n": 8067,
+   "predicted_n": 16,
+   "predicted_per_second": 2.6829038391817357,
+   "tokens_sha": "4f1439e9a8220728"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1797047726.788,
+   "t1": 1797047749.187,
+   "wall_s": 22.4,
+   "prompt_n": 8067,
+   "predicted_n": 16,
+   "predicted_per_second": 12.528345381425474,
+   "tokens_sha": "4f1439e9a8220728"
+  }
+ ]
+}

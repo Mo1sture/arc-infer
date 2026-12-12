@@ -1,0 +1,22 @@
+{
+ "label": "A7_ns1_on",
+ "n": 1,
+ "n_predict": 16,
+ "wall_s": 11.04,
+ "sum_walls_s": 11.04,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 15.203,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797047984.908,
+   "t1": 1797047995.946,
+   "wall_s": 11.04,
+   "prompt_n": 8067,
+   "predicted_n": 16,
+   "predicted_per_second": 15.202574302581903,
+   "tokens_sha": "4f1439e9a8220728"
+  }
+ ]
+}

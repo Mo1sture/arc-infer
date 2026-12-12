@@ -1745,3 +1745,35 @@ in-repo.
   RESULTS.md + IMPL-LOG addendum 8) followed the D17 addendum-6 recipe. The lane
   carried no PLAN entry — this is the post-merge decision-log annotation (EOF
   append).
+- **2026-12-12 (04:0xZ) — W4 ADOPT VERIFY2 CLOSED: ADOPT-VERIFIED — the
+  flipped GGML_SYCL_SPARSE_FA_T default behaves as #82 predicted (7/7 hard
+  gates PASS; no wedge recurrence)** (results/sparse-fa-w4-adopt/VERIFY2.md).
+  The wedge-guarded re-run of the attempt-1 verification (18:47Z P0 wedge;
+  incident + recovery record in README.md §INCIDENT; script hardened with
+  the WEDGE GUARD + committed on master, PR #84) completed
+  2026-12-12T04:00:56Z in 10m44s on an idle board: all 9 arms rc=0/0,
+  `adopt_verify.done`, WEDGE GUARD never fired, all 18 probes QUIET
+  (5.24-5.55s). **Verdict vs the pre-registered gate (README.md
+  §Verification plan — cited, not re-invented): ADOPT-VERIFIED** — P0 rc=0;
+  A1 32k census ns2=150 >= 100 (the #82 WI-2(a) firing pattern under the
+  FLIPPED DEFAULT, T env UNSET); A2 2k INERT fa_total=0 (engagement floor);
+  A3 8k mechanism ns2=150 (E2E neutrality cited from #82 C1 -3.07%/C2
+  -0.74%, not re-measured); sha(A4)==sha(A5)=deeed9481c86d0ea (determinism
+  identity, WI-3 pattern n>=2); A6 on-vs-off sha MATCH (100% token match at
+  8k/n64/np2 — reproduces #82 WI-3's 100%; the T=0 override silences ns>1:
+  ns2=0 vs 630); A7 solo-tail path FIRES (150 ns=1/T=1-format census lines
+  = 15 steps x 10 layers; source-verified format classification
+  fattn-sparse.cpp:556 W4 line vs :663 ns=1 line) + sha(A8)==sha(A7) with
+  identical census under explicit T=0 (the ns=1 path never reads the T knob
+  — backward-compat made empirical). Flipped-default liveness proven
+  FUNCTIONALLY (T unset→ns>1 fires / T=0 explicit→silent, both directions);
+  the README's env-line capture MISSED (the verbosity-3 build emits no knob
+  lines; needs -lv 4) and the fa_ns1 CSV column's 'ns=1' substring count
+  cannot see the ns=1 scalar format (instrument artifact recorded; gate
+  evaluated on the pre-registered intent) — both honest-record notes,
+  non-blocking, with script-revision follow-ups listed in VERIFY2.md.
+  Evidence: raw/verify2/ (90 files, 2.3 MB, ADD-only — attempt-1's
+  wedge-dmesg.txt untouched). #84's ctx-conditional flip is
+  behavior-confirmed for shipping; the +13.44%/+18.75% @32k batch wins
+  remain #82's verdict-grade measurement (this lane is mechanism
+  confirmation, not a rate re-measurement).

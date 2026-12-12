@@ -120,9 +120,16 @@ AND A2 fa_total==0 AND A3 ns2>=100 AND sha(A4)==sha(A5) AND sha(A7)==sha(A8)
 AND A7 fires. A6 match/mismatch both RECORDED (noisy-gate caveat, #82 WI-3
 precedent). Any hard-gate failure → record honestly, no laundering.
 
-## Results (grows)
+## Results — see VERIFY2.md (sibling addendum, branch sparse-fa/w4-adopt-verify2)
 
-TBD — arm evidence, verdicts, adoption note, host end-state.
+The verification re-run (attempt 2, wedge-guarded) completed
+2026-12-12T04:00:56Z: **ADOPT-VERIFIED — 7/7 hard gates PASS** (P0 rc=0;
+A1 32k ns2=150; A2 2k fa_total=0 inert; A3 8k ns2=150; sha(A4)==sha(A5);
+sha(A7)==sha(A8); A7 solo-tail fires), no wedge recurrence, all probes
+QUIET. Full record: `VERIFY2.md` (per-arm table, gate evaluation,
+census-format analysis, confirmation verdict) + evidence in `raw/verify2/`
+(90 files, ADD-only — the attempt-1 incident artifacts above stand as
+recorded; `raw/wedge-dmesg.txt` untouched).
 
 ## INCIDENT — GPU device wedge at P0 (2026-12-11T18:47Z), verification BLOCKED on device recovery
 

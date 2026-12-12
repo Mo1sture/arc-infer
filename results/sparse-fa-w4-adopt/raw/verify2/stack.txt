@@ -1,0 +1,6 @@
+=== w4-adopt verification stamp host=ubuntuai date=2026-12-12T03:50:12Z
+tree_head=b2f3b8b0d tree_dirty=3
+server_sha=ee3cc12620d96091 bench_sha=52d955d26c0418cd
+model_sha=514843cfeff9b3d6 port=8205
+knob_strings=0
+siblings_at_start=[241652,242115,242214]
