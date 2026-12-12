@@ -1878,3 +1878,24 @@ in-repo.
   prototype (pre-registered go/no-go: ≥1.5× same-window wall, QUIET window).
   Next steps pending user ratification: the fusion patch series (ready to
   dispatch) and/or the ~1-2-day persistent-kernel prototype.
+- **2026-12-12 (20:1xZ) — FUSION STAGE 1 lane dispatched** (user: "both" —
+  the memo's stage-1 lever): the shexp-router + indexer q/k fusion patch
+  series — the remaining measured latency-bound classes; the proven
+  call-count-reduction lever (+10-25% class). Branch fusion/stage1 (worktree
+  ~/arc-infer-wt/fusion-stage1), record results/fusion-stage1/.
+  Precedent: the 5-patch GGML_OP_ROUTER_FUSED series (router +7.4%,
+  TOP_K_MASK +4.66%). Verdict-grade quiet A/B, gate >= +3% tg128 (control
+  anchor >= 42, drift <= 10%); below that the fusion lever is exhausted and
+  the persistent-kernel prototype decides the path. PR opened, NOT self-merged.
+- **2026-12-12 (20:1xZ) — PERSISTENT-KERNEL PROTOTYPE lane dispatched**
+  (user: "both" — the memo's stage-3 de-risk): the minimal kernel-lab
+  prototype — routed-expert gather (dominant decode role, 264 MiB/tok) + the
+  router_f32 [2048,256] small-op chain (the +212% tax shape) as a
+  persistent/work-group-loop kernel; same-window wall vs per-call launch.
+  Branch kernel/persistent-proto (worktree
+  ~/arc-infer-wt/persistent-kernel-proto), record
+  results/persistent-kernel-proto/. Pre-registered go/no-go: >= 1.5x
+  same-window wall + QUIET window (2 consecutive sha256-1GB <= 6.2s) ->
+  promote persistent kernel to north star; else fusion-only path (anchor
+  ~45-55). Carry the F-EP2 lesson (in-graph context, not just isolated).
+  ~1-2 days. PR opened, NOT self-merged.
