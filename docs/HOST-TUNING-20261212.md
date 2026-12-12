@@ -123,6 +123,18 @@ a direct oscillation candidate); (c) NIC/NVMe IRQ distribution —
 `grep -E 'eth|enp|nvme|ahci|xhci' /proc/interrupts` per-CPU columns (4-CPU
 layout: $2-$5 = cpu0-3); high-rate IRQs on cpu1-3 -> pin to core 0 via
 `/proc/irq/<N>/smp_affinity` (mask 1 = core 0; 2/4/8 = cores 1/2/3).**
+**OBSERVED 2026-12-12 (user, host shell): irqbalance INACTIVE ✓; the IRQ table
+is the oscillation smoking gun — enp6s0 (NIC) 2.27B interrupts on cpu1 (INSIDE
+the pinned trio), nvme0q1-q4 ~131-134M each on cpu1/cpu2/cpu3, xhci_hcd 39M on
+cpu3 — every high-rate IRQ steals dispatch cycles from the trio (bursty I/O =
+bursty interrupts = the QUIET->MARGINAL decay fingerprint). FIX: pin to cpu0
+(mask 1): `for n in 128 138 139 141 142 143; do echo 1 > /proc/irq/$n/smp_affinity; done`
+(140 nvme0q1 already cpu0); runtime = reboot-lost — persist via a systemd
+oneshot (Before=multi-user) or kernel cmdline. CO-TENANTS: 100 truenas-core +
+112 DebianDesktop RUNNING — affinity check pending (`qm config 100/112 | grep
+-iE 'affinity|cores|cpuunits'`); if unpinned they can bounce onto the trio =
+the second oscillation candidate; pin to core 0 (`qm set <id> --affinity 0`) —
+user's call on the co-tenant perf trade (TrueNAS ZFS + desktop VM on 1 core).**
 
 ### 5. Neighbor policy (free, proven)
 
