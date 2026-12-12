@@ -1712,3 +1712,36 @@ in-repo.
   arithmetic recomputed exact from committed evidence/verdict_d8_final.json;
   scope 29 lane-owned files; merge-tree rc=0. The lane carried no PLAN entry —
   this is the parent's post-merge decision-log annotation (EOF append).
+- **2026-12-12 (03:1xZ) — F-EP2 E2E r5 CLOSED ~NEUTRAL: the robust 5+5
+  verdict-grade re-run measures +0.09% tg128 (FLIP-GATE STAYS-OFF) — §7 close
+  CONFIRMED, the F-EP2 re-open instrument returns neutral; PR #85 merged
+  (f6bd746)** (results/fe-p2-e2e-r5/). Attempt-2 rc=0 03:07:02Z on a genuine
+  QUIET window (acquisition + all 11 arms QUIET, every probe 5.26-5.77s,
+  sibling/archgate no/no on EVERY arm, W0 44.13 healthy, no -b2 re-runs);
+  attempt-1 honestly DEFERred rc=3 (imatrix quantize-restart overlap on
+  treat-4/ctrl-5/treat-5 + both violator re-runs DEGRADED; archived
+  e2e-r5-attempt1-defer-rc3/, never laundered). **VERDICT (recomputed from the
+  committed arm logs AND cross-checked vs the driver's own gate print in
+  evidence/wrapper-logs/ — EXACT match)**: mean_control 43.342 / treat_mean
+  43.380 / ratio +0.09% / drift 4.50% => VERDICT-GRADE; one-at-a-time
+  ctrl-exclusion sensitivity -0.49%..+0.64% (min -0.49%) => **FLIP-GATE
+  STAYS-OFF**. This RESOLVES r4's fragile +4.0% (single-low-control-carried;
+  sans its ctrl-1 -> +1.5%) as fragility, not signal — the honest F-EP2 E2E
+  effect is ~zero and the lab +42-49% does not convert in-graph. tok/J
+  energy-neutral within scatter (ctrl 2.037 vs treat 1.999; class 1.89-2.10).
+  Provenance: treat = CLEAN REBUILD from b2f3b8b0d (lib 6122ad92; r4's 78dd0353
+  dirty-tree rebuild superseded per D17 delta #4), ctrl lib 3d22ddd2 + bench
+  52d955d2 (both). **The §7 default-OFF adoption STANDS, now confirmed by a
+  robust verdict-grade instrument; NO knob flip; the F-EP2 workstream is CLOSED
+  ~neutral** (re-open = a new robust >=+3% verdict-grade positive OR a
+  same-binary E2E-protocol knob A/B — r5 meets neither). The product picture is
+  unchanged (exit anchor = ~45 t/s single-stream + the W4 batch wins; F-EP2 was
+  already ~neutral per §7). Verification: arithmetic double-verified (recompute
+  == driver print); scope 39 lane-owned files (results/fe-p2-e2e-r5/ + the 3 r5
+  scripts, all additions, 0 deletions); merge-tree rc=0. Merged by the WATCHDOG
+  backstop under the parent's 02:55Z pre-authorization ("either may, re-check
+  state first" — the lane session ended by design 21:25Z; no heartbeat armed;
+  the completion was host-side); the hop (evidence/host-tree + wrapper-logs +
+  RESULTS.md + IMPL-LOG addendum 8) followed the D17 addendum-6 recipe. The lane
+  carried no PLAN entry — this is the post-merge decision-log annotation (EOF
+  append).
