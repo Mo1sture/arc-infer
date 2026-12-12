@@ -26,10 +26,14 @@ zero-config env proof on every cell.
 | C_ext1 | 64k x 2 | **+34.84%** | **VERDICT-GRADE-POSITIVE** — exceeds #82's +13-18% @32k band; the win GROWS with ctx (KV-share hypothesis confirms) |
 | C_stack4 | 8k x 4 | -0.17% | VERDICT-GRADE-NEUTRAL (ns=4 FIRES 100 lines; continuity with #82 C2 -0.74%) |
 | C_stack8 | 8k x 8 | +0.76% | NEUTRAL rate + MECHANISM-INERT-at-ns8 (0 ns=8 census lines; partial batches ns2-6 fire; no source cap; follow-up probe named) |
-| C_int | 96k x 2 | [FINALIZE] | [FINALIZE] |
+| C_int | 96k x 2 | **+53.88%** | **VERDICT-GRADE-POSITIVE** (census FIRED+SILENT; sha 3/3) — counter-hypothesis did NOT cancel the batch win at 96k |
 
-All rate arms QUIET (probes [FINALIZE]); control anchor 44.72 (quiet-band);
-drifts [FINALIZE]; tokens_sha identity per cell; census FIRED+SILENT gates.
+All rate arms QUIET (probes 5.26-5.71; zero violators/re-runs); control
+anchor 44.72 (quiet-band 44.02-44.97); drifts 0.11-0.41%; tokens_sha
+identity per cell (e1fa852d239a86bf = #82 C3 continuity); census
+FIRED+SILENT gates on 4/5 cells (C_stack8 short-census INERT-at-ns8 ->
+RESOLVED by the named follow-up probe: FIRES-AT-NS8 430 lines —
+slot-trickle artifact; raw/np8probe/).
 
 ## (c) Product metrics
 
@@ -40,7 +44,9 @@ bench class).
 
 ## Stacking ledger (the honest band)
 
-- The win grows with ctx: +11.63% @32k -> +34.84% @64k ([C_int 96k]).
+- The win grows with ctx: +11.63% @32k -> +34.84% @64k -> +53.88% @96k
+  (np2, verdict-grade, zero-config). 96k-ON (20.309) > 32k-OFF (19.624)
+  by +3.5%; ctx-scaling penalty cut ~3.9x by W4 (-8.4% vs -32.7% OFF).
 - 64k-ON (20.718) > 32k-OFF (19.624) by +5.6% — W4 ON serves 64k at MORE
   aggregate throughput than 32k without it; ctx-doubling cost cut ~3.3x by
   W4 (-6.5% vs -21.7%).
@@ -50,6 +56,8 @@ bench class).
 - 140k batch: NOT servable at np2 on 16 GB (frontier close); 140k remains
   single-stream-servable (F140_1 FEASIBLE; W1's +2.2% single-stream neutrality
   stands — this lane extends the BATCH component only).
+- np8 firing: FIRES at full ns=8 (follow-up probe, 430 lines) — the 8k
+  neutrality is the gather-tax crossover, not a firing failure.
 - Exit anchor: unchanged (~45 t/s single-stream orthogonal); this lane
   extends the W4 batch-win component the anchor already includes.
 

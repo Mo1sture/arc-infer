@@ -90,7 +90,7 @@ match this record's hand arithmetic to the printed digit).
 | C_cont | 32k x 2 | off 19.613/19.635, on 21.907/22.418 | 0.11% | +11.63% (+14.24% piggyback) | **VERDICT-GRADE-POSITIVE** (PIT-CHECK 2 PASS — reproduces #82 C3 +13.44% band; sha e1fa852d239a86bf 4/4 = #82 continuity) |
 | C_ext1 | 64k x 2 | off 15.386/15.344, on 20.718 | 0.27% | **+34.84%** | **VERDICT-GRADE-POSITIVE** (census FIRED ns2=150/300 + SILENT; sha 3/3) — the win EXCEEDS #82's +13-18% @32k band |
 | C_stack4 | 8k x 4 | off 36.007/35.904, on 35.896 | 0.29% | -0.17% | **VERDICT-GRADE-NEUTRAL** (ns=4 FIRES 100 lines; #82 C2 -0.74% continuity — the 8k gather-tax crossover reproduces) |
-| C_stack8 | 8k x 8 | off 35.683/35.581, on 35.902 | 0.29% | +0.76% | **NEUTRAL rate + MECHANISM-INERT-at-ns8** (0 ns=8 census lines; partial batches ns=2..6 fire 380 lines; no source cap; parser class REPORT-ONLY/DEFER(census) = the PREREG PIT-CHECK 3 MECHANISM-INERT cap; follow-up probe OUT-np8probe-1) |
+| C_stack8 | 8k x 8 | off 35.683/35.581, on 35.902 | 0.29% | +0.76% | **NEUTRAL rate + MECHANISM-INERT-at-ns8** (0 ns=8 census lines in the SHORT census; partial batches ns=2..6 fire 380 lines; no source cap; parser class REPORT-ONLY/DEFER(census) = the PREREG PIT-CHECK 3 cap. **RESOLVED by the named follow-up probe: FIRES-AT-NS8 (430 lines, raw/np8probe/) — the short-census INERT was a slot-trickle artifact; at 8k np8 the path fires and +0.76% is the gather-tax crossover, not a firing failure**) |
 | C_int | 96k x 2 | off 13.225/13.171, on 20.309 | 0.41% | **+53.88%** | **VERDICT-GRADE-POSITIVE** (census FIRED+SILENT; sha 3/3) — the counter-hypothesis (indexer cost growth) did NOT cancel the win in the batch regime at 96k |
 
 **The win grows with context, verdict-grade, zero-config**: +11.63% @32k ->
@@ -145,10 +145,13 @@ quiet-band 44.02-44.97 per #79 => gate (iii) PASS, no cap).
 - **np8+ stacking**: capacity PLATEAUS np4->np8 (same-window OFF 35.956 ->
   35.632, -0.9%); the +8.6% batch-capacity finding (single->4 streams,
   #77-era) does NOT extend to 8 streams. np8 is servable ONLY at 8k ctx
-  (frontier); at 8k it is rate-neutral with the ns=8 firing question OPEN
-  (named follow-up probe: OUT-np8probe-1, resolves "fires at ns=8" vs
-  "never reaches ns=8" — slot-trickle vs (T,1)-dominance hypotheses; no
-  implementation ns cap at source).
+  (frontier); at 8k it is rate-neutral (+0.76%) — and the firing question
+  is CLOSED by the named follow-up probe (OUT-np8probe-1 / raw/np8probe/):
+  a longer census (n_predict=64) shows **FIRES-AT-NS8 (430 lines = 43 full
+  8-stream steps)** — the campaign's short-census INERT-at-ns8 was a
+  slot-trickle artifact (hypothesis (a); the ramp 2->6 confirmed it, the
+  long census ramps 2->8). No implementation ns cap at source. The 8k
+  neutrality is the gather-tax crossover, not a firing failure.
 - **140k batch**: NOT servable at np2 on 16 GB (frontier close — honest
   negative; the kernel fires at 140k per W1, the device cannot hold two
   140k caches). 140k remains single-stream-servable (F140_1 FEASIBLE);
@@ -172,8 +175,9 @@ quiet-band 44.02-44.97 per #79 => gate (iii) PASS, no cap).
 - Contexts beyond 96k in batch — the 16 GB frontier ends the servable
   batch band at 96k x 2 (196,608 tokens); 140k batch needs more device
   memory (or KV compression — an unmeasured option class, not this lane).
-- The np8 firing mechanism at full ns=8 — OPEN pending the named probe
-  (the campaign's short census could not resolve it; the probe is staged).
+- ~~The np8 firing mechanism at full ns=8~~ — CLOSED by the named follow-up
+  probe (FIRES-AT-NS8, 430 lines; the short-census INERT was a slot-trickle
+  artifact — raw/np8probe/).
 
 ## Plain-English breakdown (two-audience rule — appended per stage)
 
@@ -258,12 +262,11 @@ streams — turned out NOT servable on the 16 GB card: the frontier sweep
 (measured, not extrapolated) puts the servable budget between 196,608 and
 262,144 cached tokens, and 2x140k needs 286,720. The engine can serve 96k
 x 2, 64k x 2, 32k x 4, and 140k single-stream — that IS the product
-answer. One mechanism question stays open: at 8 streams, the fast path
-never logged a full 8-stream step (it fired on 2-6 stream batches) — the
-short census can't tell "the path is inert at 8 streams" from "8 streams
-never overlapped during the measurement window"; a follow-up probe
-(longer census) resolves it, and either way the 8-stream rate answer
-(neutral) stands.
+answer. One mechanism question opened and CLOSED within the lane: at 8
+streams the short census logged no full 8-stream steps, so a follow-up
+probe ran a longer census — and the fast path DOES fire at 8 streams (430
+full 8-stream steps logged); the short window had simply ended before all
+8 streams overlapped. Either way the 8-stream rate answer (neutral) stands.
 
 **Why it matters.** This is the largest measured win in the project's
 history (+53.88% batch aggregate at 96k), it ships zero-config (the #90

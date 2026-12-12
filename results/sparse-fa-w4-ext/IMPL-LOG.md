@@ -262,3 +262,26 @@
   longer census — resolves "fires at ns=8" vs "never reaches ns=8";
   result appended as D10 on completion; the campaign verdicts do NOT
   depend on it — the INERT gate result stands as measured).
+
+## D10 — 2026-12-12T10:2xZ — np8 probe RESOLVED: FIRES-AT-NS8 (430 lines) — the short-census INERT was a slot-trickle artifact
+
+- Probe COMPLETE 10:16:40Z (OUT-np8probe-1, rc 0; evidence raw/np8probe/):
+  np8@8k zero-config DEBUG=1 n_predict=64 -> **ns=8 census lines 430**
+  (>= 50 gate; = 43 full 8-stream steps x 10 layers), fa_total=900, full
+  histogram ns=2 x40 / ns=3 x80 / ns=4 x80 / ns=5 x80 / ns=6 x80 / ns=7
+  x70 / ns=8 x430. Probes 5.28/5.31 QUIET, sibling=[].
+- MECHANISM RESOLUTION: the W4 path FIRES at full ns=8. The campaign's
+  cen_treat INERT-at-ns8 (0 lines at n_predict=16) was the hypothesis-(a)
+  slot-trickle artifact — the short census ended before 7-8 slots overlapped
+  (the ramp pattern 2->6 confirmed it; the longer census ramps 2->8 and the
+  ns=8 phase dominates 430 lines). The hypothesis-(b) class ((T,1)
+  dominance) is NOT needed to explain the data. The source check (no ns cap)
+  + this probe together close the question.
+- C_stack8 annotation (annotate-in-place, never rewrite): the cell's
+  MECHANISM-INERT-at-ns8 stamp was the correct GATE MEASUREMENT (the short
+  census observed no ns=8 steps); the follow-up probe resolves the
+  ambiguity in the favorable direction — at 8k np8 the path fires, and the
+  +0.76% NEUTRAL rate is the gather-tax crossover class, not a firing
+  failure. The parser SUMMARY (REPORT-ONLY/DEFER(census)) stands as the
+  pre-registered gate output; the annotation is the record's truth layer.
+- LANE COMPLETE pending: PLAN.md decision entry + PR open (not self-merged).

@@ -102,3 +102,9 @@ The np8+ stacking question IS answerable at the 8k class after all — the
 campaign selects C_stack8 + C_stack4 via the selector addendum rule
 (PIT-CHECK 1 output, stamped): `C_cont:2:32768 C_ext1:2:65536
 C_stack8:8:8192 C_stack4:4:8192 C_int:2:98304`.
+
+POST-SCRIPT (D10, 10:16:40Z): the np8 follow-up probe (OUT-np8probe-1,
+repo raw/np8probe/) resolved the campaign's short-census INERT-at-ns8 as a
+slot-trickle artifact — a longer census (n_predict=64) logs **FIRES-AT-NS8
+(430 lines = 43 full 8-stream steps; ramp ns=2..8)**. The W4 path fires at
+full np8; no implementation ns cap at source (fattn-sparse.cpp:380+ gate).
