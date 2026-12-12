@@ -148,6 +148,14 @@ steady decode; the NIC was the steady steal and is now pinned). If the probe
 battery + persistence watch still show oscillation, next levers = reduce NVMe
 IO-queue count / re-probe the mapping. Co-tenant affinity check (100/112)
 still pending.**
+**CO-TENANTS VERIFIED 2026-12-12: 100 truenas-core + 112 DebianDesktop BOTH
+affinity 0 / cores 1 — the layout is fully clean and exclusive (trio 1-3 =
+this VM only; core 0 = both co-tenants + host services + the IRQs pinned
+today). No changes needed. Note: core 0 is busy by design (two 1-core VMs +
+host + IRQ latency queueing) — the guest's exclusive trio does not see it
+directly. The 14-25s probe battery mid-fix = trio SATURATION (tiers-lane
+conversion ~1 core + the 2-proc sha256 pipeline ~2 cores on a 3-core
+allocation), not an IRQ-fix failure — the 30-min watch samples the phases.**
 
 ### 5. Neighbor policy (free, proven)
 
