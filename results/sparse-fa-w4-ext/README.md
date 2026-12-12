@@ -86,7 +86,7 @@ class-POST stamps are the campaign truth; stamps in `raw/campaign/`.
 | cell | geometry | arms (agg t/s) | drift | delta | verdict |
 |---|---|---|---|---|---|
 | C_cont | 32k x 2 | off 19.613/19.635, on 21.907/22.418 | 0.11% | +11.63% (+14.24% piggyback) | **VERDICT-GRADE-POSITIVE** (PIT-CHECK 2 PASS — reproduces #82 C3 +13.44% band; sha e1fa852d239a86bf 4/4 = #82 continuity) |
-| C_ext1 | 64k x 2 | cen_treat FIRED (ns2=150/300) — rate arms in flight | — | — | pending |
+| C_ext1 | 64k x 2 | off 15.386/15.344, on 20.718 | 0.27% | **+34.84%** | **VERDICT-GRADE-POSITIVE** (census FIRED ns2=150/300 + SILENT; ALL arms QUIET 5.28-5.35; sha e1fa852d239a86bf 3/3) — the win EXCEEDS #82's +13-18% @32k band, confirming the KV-share-grows-with-ctx hypothesis |
 | C_stack8 | 8k x 8 | pending | — | — | pending |
 | C_stack4 | 8k x 4 | pending | — | — | pending |
 | C_int | 96k x 2 | pending | — | — | pending |

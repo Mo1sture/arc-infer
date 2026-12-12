@@ -140,3 +140,25 @@
   context length. The within-cell determinism gate (the pre-registered
   W3 identity check) is what governs; cross-cell identity is a fixture
   byproduct, consistent with W3, stamped as observed.
+
+## D6 — 2026-12-12T09:16Z — C_ext1 VERDICT: +34.84% at 64k — VERDICT-GRADE-POSITIVE (the hypothesis confirms)
+
+- C_ext1 (64k np2) rate arms COMPLETE, ALL QUIET (5.28-5.35), sibling=no/no,
+  rc 0/0, sha e1fa852d239a86bf 3/3 (W3 identity within cell):
+  - off_a1 15.386 / off_a2 15.344 -> mean_A 15.365, drift 0.27% (bar 10%)
+  - on_b 20.718 -> **delta +34.84%** (>= +5% => POSITIVE class)
+  - gates i-v ALL PASS (control 44.72 quiet-band; census FIRED+SILENT)
+  => **VERDICT-GRADE-POSITIVE +34.84% @ 64k np2**.
+- The extension hypothesis CONFIRMS: the W4 win GROWS with context —
+  #82 measured +13.44% @32k; this lane measures +34.84% @64k (2.6x the
+  32k win). The KV-bound-share mechanism (WI-0(b): 4.00->6.50->12.19%
+  growing with ns x C) predicted exactly this direction; 64k lands far
+  above the +13-18% @32k band the mission flagged as the possible upside.
+- Stacking-ledger material (REPORT-ONLY directional, stamped):
+  - 64k-ON (20.718) > 32k-OFF (19.624) by +5.6% — the win MORE than
+    compensates the context-doubling penalty at np2: serving 64k with W4
+    ON delivers MORE aggregate throughput than serving 32k without it.
+  - Context-doubling cost: OFF 19.624 -> 15.365 = -21.7%; ON 22.16 (C_cont
+    on-mean) -> 20.718 = -6.5% — W4 ON cuts the ctx-doubling penalty ~3.3x.
+- C_stack8 (8k np8, -c 65536, prompt 8064) STARTED 09:15:17Z (est 1105s,
+  remain 13483s). Then C_stack4, C_int. Expected campaign end ~10:1xZ.
