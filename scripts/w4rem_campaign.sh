@@ -358,7 +358,14 @@ except Exception:
     # census parse (DEBUG arms)
     if [ "$dbg" = 1 ]; then
         fatot="$(grep -c '\[FA-SPARSE\]' "$AD/server_$label.log" 2>/dev/null || true)"; fatot="${fatot:-0}"
-        nsnp="$(grep '\[FA-SPARSE\]' "$AD/server_$label.log" 2>/dev/null | grep -cE "ns=$np([^0-9]|$)" || true)"; nsnp="${nsnp:-0}"
+        if [ "$np" = "1" ]; then
+            # np1: the ns=1 path carries NO ns= field (the W1-W3 proven format,
+            # fattn-sparse.cpp:663 vs the multi-stream :556) — every [FA-SPARSE]
+            # line IS an ns=1 firing; the ns= grep below is a format artifact.
+            nsnp="$fatot"
+        else
+            nsnp="$(grep '\[FA-SPARSE\]' "$AD/server_$label.log" 2>/dev/null | grep -cE "ns=$np([^0-9]|$)" || true)"; nsnp="${nsnp:-0}"
+        fi
         cstate="$( [ "$mode" = "treat" ] && { [ "$nsnp" -ge 50 ] && echo FIRED || { [ "$nsnp" -gt 0 ] && echo PARTIAL || echo INERT; }; } || { [ "$fatot" = 0 ] && echo SILENT || echo "UNEXPECTED-fa$fatot"; } )"
         grep '\[FA-SPARSE\]' "$AD/server_$label.log" 2>/dev/null | head -3 > "$AD/${label}_fa_sample.txt"
     else
