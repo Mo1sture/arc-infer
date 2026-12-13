@@ -100,6 +100,8 @@ capability — it does no RT math. Intel applicability is unproven. Best fit: sp
 attention (>64k) + the divergent MoE expert gather. Not a replacement for XMX (dense GEMM).
 → feasibility probe dispatched (rt-sparse-attn lane, 2026-12-13).
 
+**SYCL-RT route (follow-up potential, 2026-12-13):** the feasibility probe (results/rt-sparse-attn-probe/README.md, commit 156cf5e) returned FEASIBLE (2.3-2.45× over the XVE software BVH) and landed the RT op in the **Vulkan** backend (SYCL has no native RT API today). But RT *can* reach SYCL two ways: (1) **Embree's SYCL API** (`rtcNewSYCLDevice` + `rtcTraversableIntersect1`/`Occluded1` inside a `parallel_for` — supports Xe HPG, i.e. the B50), or (2) the **Level Zero RT extension** (`ZE_extension_rtas` — SYCL's default backend *is* Level Zero). Since SYCL is ~6% faster than Vulkan on the main path (tg128 40.85 vs 38.25), an SYCL-RT op would likely edge out the Vulkan path — *if* the ~5µs RTU dispatch latency (the binding floor) doesn't dominate. ggml-sycl has zero RT references today, so this is a new op. Follow-up: SYCL-RT variant of the RT sparse-attention op (Embree-SYCL or Level Zero RT ext), pending the Vulkan-path measurement from the rt-sparse-attn continuation lane.
+
 ### TSU (thread-sorting unit) — divergent-work candidate
 
 The TSU is dedicated hardware that sorts/re-emits shader threads to maximize SIMD coherence
