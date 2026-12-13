@@ -48,8 +48,10 @@ set -u
 if [ ! -x /tmp/sycl_min ]; then
   cat > /tmp/sycl_min.cpp <<'EOF'
 #include <sycl/sycl.hpp>
-int main(int argc, char** argv) {
-  sycl::queue q{sycl::selector<>(argc > 1 ? argv[1] : "")};
+int main() {
+  // gpu_selector_v (not selector<>): the 2026.1.1 compiler dropped the
+  // empty-template selector form; the pre-reboot /tmp binary masked it.
+  sycl::queue q{sycl::gpu_selector_v};
   float* p = (float*)sycl::malloc_device(sizeof(float), q);
   q.memset(p, 0, sizeof(float)).wait();
   float v = 1.f;

@@ -70,29 +70,74 @@ value set does not map cleanly to s2 — value 2 → s2 −2.)
 
 ## Results
 
-*(filled after the verdict-grade run)*
+**Run**: `int2_lab_ab_20261213T063805Z` — 2 mirrored passes × 3 shapes, 400ms
+reps, probe pre EVERY (shape,pass). **Window: QUIET, verdict-grade** (probes
+3.52-4.21s, all ≤6.2s; 8/8 QUIET). **Correctness: 212 CHECK lines, 0 FAIL.**
+**Control drift: 0.0-2.6%** (≤10% gate). Stack: kernel 7.0.0-48-generic (drifted
+from the 7.0.0-44 pin across the reboot — verified live), compiler 2026.1.1
+(20260724), compute-runtime 26.40.40196.15, Level Zero 1.34.0, B50.
 
-### A/B (verdict-grade, QUIET window)
+### A/B (verdict-grade, QUIET window; med µs, +vs v1b control, GB/s in parens)
 
-| shape | ctrl v1b med (µs) | int2r32 | int2s4 | int2p128 |
+| shape | ctrl v1b | int2r32 (s2 repack) | int2s4 (s4 repack) | int2p128 (PQ2_0 native) |
 |---|---|---|---|---|
-| expert_gate_iq2xxs | _ | _ | _ | _ |
-| expert_up_iq2xxs | _ | _ | _ | _ |
-| expert_down_iq2xs | _ | _ | _ | _ |
+| expert_gate_iq2xxs | 20.42/19.90 (105.9/108.7) | **+84.9/+87.3%** (237/247) | +86.7/+85.4% (431/440) | **+130.6/+122.1%** (252/249) |
+| expert_up_iq2xxs | 20.73/20.52 (104.3/105.4) | **+105.2/+111.8%** (259/271) | +86.0/+85.8% (423/427) | +99.0/**+121.3%** (214/240) |
+| expert_down_iq2xs | 18.33/18.33 (132.3) | **+112.0/+107.1%** (303/296) | +87.2/+77.8% (482/458) | **+120.0**/+93.4% (267/235) |
 
-### Repack fidelity (evidence)
+Gates: **SHIP=YES** (≥+10% all shapes both passes), **BEATS=YES**. Every int2
+arm beats the F-EP2 v1b control on all 3 shapes, both passes, by **+78% to
++131%** (1.8-2.3×). GB/s >100% roofline = cache effects (the repacked contiguous
+SoA layout is cache-friendly; 2-4.5MB working set partially L2-resident) — lab
+absolutes drift; the same-window ratio is the metric.
 
-| repack | max_rel | mean_rel |
+### Repack fidelity (evidence; per-weight rel error vs the codebook dequant)
+
+| repack | IQ2_XXS (gate/up) | IQ2_XS (down) |
 |---|---|---|
-| s2 (4-level, per-32) | _ | _ |
-| s4 ({±1,±3,±5}, per-32 LS) | _ | _ |
+| s2 (4-level {−2,−1,0,1}, per-32) | max 1.000 / **mean 0.636** | max 1.001 / **mean 0.686** |
+| s4 ({±1,±3,±5}, per-32 LS) | max 0.335 / **mean 0.039** | max 29.07 / **mean 1.014** |
+
+The 6-level codebook {±8,±25,±43} does NOT fit 4-level 2-bit — the s2 repack is
+lossy (~64-69% per-weight; output error smaller via cancellation over K). s4 is
+near-lossless on IQ2_XXS (3.9%) but **breaks on IQ2_XS** (101%): XS carries two
+scale nibbles per 32-group (16-weight sub-scales), so the normalized-magnitude
+classification misfires when the sub-scales differ. Kernel exactness vs the
+repack reference: max_rel ≤ 3.5e-06 (all shapes, both passes) — the kernels are
+exact; the error is purely the weight representation.
 
 ## Verdict
 
-*(pending)*
+**Native INT2 DPAS BEATS the F-EP2 int8 codebook path — decisively, verdict
+grade.** The falsifier (issue #31195's repack-overhead caveat) is refuted: the
+dequant/arithmetic tax collapses (no grid loads, no sign spreads, no XOR pack —
+codes go straight to the XMX), worth +78-131% on the expert shapes in the lab.
+
+**Layout decision: (b) PQ2_0-native is the best int2 DPAS path** — fastest arm
+(+93-131%), native 2-bit (no repack loss), 2.125 bpw ≈ IQ2_XXS traffic, and the
+per-128 structure (4 DPAS int32-acc + single rescale) is where the extra win
+over the per-32 repack comes from. Cost: model conversion (experts → PQ2_0/TQ2_0
+— the Ternary Bonsai recipe; quality vs IQ2_XXS needs a perplexity probe).
+
+**(a) IQ2 repack is the viable keep-the-model path**: s2 +85-112% (lossy ~64-69%
+per-weight; output error smaller via cancellation), s4 +78-87% (near-lossless on
+XXS only — XS breaks). For the serving model (IQ2_XXS, no re-quant): s2 repack
+is the speed/quality trade to take if the model file is fixed; a perplexity
+probe settles it.
+
+**Follow-ups**: (1) perplexity probe IQ2_XXS vs s2-repack vs PQ2_0/TQ2_0
+(quality verdict); (2) per-128-scale IQ2 repack (fold the 4 group scales — would
+combine (a)'s keep-the-model with (b)'s structure); (3) E2E tg128 verdict-grade
+A-B-A if the lab win holds in the engine (expert role ~17% of decode traffic →
++78-131% role ≈ +13-22% e2e ceiling, modelled); (4) s4 XS fix (sub-scale-aware
+magnitude classification).
 
 ## Evidence
 
-- `results/int2-dpas-expert/raw/` — driver logs, CSVs, probes, stack stamp.
+- `results/int2-dpas-expert/raw/int2_lab_ab_20261213T063805Z/` — driver logs,
+  CSVs, probes.log, stack.txt (QUIET window, 212 CHECK / 0 FAIL).
 - kernel-lab `src/gemv_bench.cpp` — `int2x` namespace (kernels) + repack helpers.
 - `scripts/int2_lab_ab.sh` — A/B driver + pre-registered gates + parser.
+- PrismML PR #294 (B50 measurement + s2 conversion trick), arXiv 2508.06753
+  (int2×int8→int32 DPAS, 5-10% of int8 roofline), llama.cpp #31195 (IQ
+  reconstruction overhead — the falsifier, refuted at verdict grade).
