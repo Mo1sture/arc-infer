@@ -187,7 +187,7 @@ default-2 behavior of #91/#100 is preserved).
 ### np8 long probe — FIRES-AT-NS8 (the #91 short-census artifact, resolved)
 
 **OUT-np8probe-1** (snapshot base, 06:49-06:52Z): 12x QUIET hunt (probes
-3.56-4.43s, zero violators) -> n_predict=64 np8@8k, DEBUG=1 census,
+3.57-4.43s, zero violators) -> n_predict=64 np8@8k, DEBUG=1 census,
 zero-config TREAT (fusion pins =0, snapshot bin lib 59c2c32dc76f8bfa).
 Result: **FIRES-AT-NS8 — ns8=430 >= 50** (fa_total=900; hist ns=2:40 /
 ns=3-6:80 each / ns=7:70 / ns=8:430). The batch ramps 2->8 slots and ns=8
@@ -236,7 +236,7 @@ recur; the cell's DEFER is lifted.
 **OUT-remaining-7** (launched 17:13Z; tree build `653ee8573` +
 `GGML_SYCL_F16=ON` + AVX2 host passthrough — the fresh-baseline build, lib
 8196c955062dcb; control ~45 expected): cell R08_4D:4:8192, QUIET_RUNS=12.
-Window acquired 17:29:27Z — 15 consecutive QUIET probes (3.20-4.02s; the
+Window acquired 17:29:27Z — 16 consecutive QUIET probes (3.20-4.02s; the
 hunt held 4 probes while the np8 probe-2 sibling held the GPU — honest
 serialization, the gate decided). Control **44.80** (rc=0, probes 3.20/3.16)
 — gate-iii PASS (healthy new-era; no cap).
@@ -264,7 +264,7 @@ serialization, the gate decided). Control **44.80** (rc=0, probes 3.20/3.16)
 ### np8 probe-2 — shipping-base mechanism confirmation
 
 **OUT-np8probe-2** (shipping base, 17:24-17:28Z): 12x QUIET hunt (probes
-3.20-3.27s, zero violators; probe pre/post 3.30/3.22 QUIET) -> same protocol
+3.20-4.49s, zero violators; probe pre/post 3.30/3.22 QUIET) -> same protocol
 (n_predict=64, np8@8k, DEBUG=1, zero-config TREAT, lib 8196c955062dcb).
 Result: **FIRES-AT-NS8 — ns8=430 >= 50, fa_total=900, histogram IDENTICAL to
 probe-1** (ns=2:40 / 3-6:80 each / 7:70 / 8:430). The census structure is
