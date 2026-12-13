@@ -1,0 +1,31 @@
+[2026-12-13T00:04:38Z] hunt-probe: 6.46s class=MARGINAL consec=0 siblings=[140161]
+[2026-12-13T00:05:46Z] hunt-probe: 7.32s class=MARGINAL consec=0 siblings=[]
+[2026-12-13T00:06:52Z] hunt-probe: 5.95s class=QUIET consec=0 siblings=[]
+[2026-12-13T00:07:58Z] hunt-probe: 5.96s class=QUIET consec=1 siblings=[]
+[2026-12-13T00:08:04Z] control probe-pre=5.91s class=QUIET
+[2026-12-13T00:08:51Z] control probe-post=6.08s class=QUIET
+[2026-12-13T00:08:57Z] cen_treat probe-pre=5.90s class=QUIET
+[2026-12-13T00:17:57Z] cen_treat probe-post=6.43s class=MARGINAL
+[2026-12-13T00:18:03Z] cen_ctrl probe-pre=5.91s class=QUIET
+[2026-12-13T00:27:05Z] cen_ctrl probe-post=6.27s class=MARGINAL
+[2026-12-13T00:27:11Z] off_a1_R140_1 probe-pre=5.91s class=QUIET
+[2026-12-13T00:37:20Z] off_a1_R140_1 probe-post=8.61s class=MARGINAL
+[2026-12-13T00:55:21Z] off_a1_R140_1_r2 probe-pre=5.94s class=QUIET
+[2026-12-13T01:12:06Z] off_a1_R140_1_r2 probe-post=9.90s class=DEGRADED
+[2026-12-13T01:17:21Z] cen_treat probe-pre=10.88s class=DEGRADED
+[2026-12-13T01:21:50Z] cen_treat probe-post=11.12s class=DEGRADED
+[2026-12-13T01:27:05Z] cen_ctrl probe-pre=10.37s class=DEGRADED
+[2026-12-13T01:31:22Z] cen_ctrl probe-post=10.30s class=DEGRADED
+[2026-12-13T01:36:38Z] off_a1_R08_8 probe-pre=11.58s class=DEGRADED
+[2026-12-13T01:41:33Z] off_a1_R08_8 probe-post=10.62s class=DEGRADED
+[2026-12-13T01:45:01Z] off_a1_R08_8_r2 probe-pre=6.00s class=QUIET
+[2026-12-13T01:49:23Z] off_a1_R08_8_r2 probe-post=10.30s class=DEGRADED
+[2026-12-13T01:54:36Z] on_b_R08_8 probe-pre=9.74s class=DEGRADED
+[2026-12-13T01:58:33Z] on_b_R08_8 probe-post=9.63s class=DEGRADED
+[2026-12-13T02:03:42Z] on_b_R08_8_r2 probe-pre=7.05s class=MARGINAL
+[2026-12-13T02:07:36Z] on_b_R08_8_r2 probe-post=6.65s class=MARGINAL
+[2026-12-13T02:07:43Z] off_a2_R08_8 probe-pre=6.72s class=MARGINAL
+[2026-12-13T02:11:17Z] off_a2_R08_8 probe-post=7.07s class=MARGINAL
+[2026-12-13T02:11:28Z] off_a2_R08_8_r2 probe-pre=10.59s class=DEGRADED
+[2026-12-13T02:33:24Z] off_a2_R08_8_r2 probe-post=6.97s class=MARGINAL
+[2026-12-13T02:33:43Z] cen_treat probe-pre=8.32s class=MARGINAL

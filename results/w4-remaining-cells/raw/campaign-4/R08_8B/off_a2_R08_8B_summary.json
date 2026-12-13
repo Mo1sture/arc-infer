@@ -1,0 +1,99 @@
+{
+ "label": "off_a2_R08_8B",
+ "n": 8,
+ "n_predict": 128,
+ "wall_s": 168.89,
+ "sum_walls_s": 1343.46,
+ "concurrency_ratio": 7.955,
+ "agg_tps": 23.355,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797135947.096,
+   "t1": 1797136114.15,
+   "wall_s": 167.05,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 1.0800016218733017,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 1,
+   "rc": 0,
+   "t0": 1797135947.096,
+   "t1": 1797136115.34,
+   "wall_s": 168.24,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 2.128199700071308,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 2,
+   "rc": 0,
+   "t0": 1797135947.096,
+   "t1": 1797136115.804,
+   "wall_s": 168.71,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 4.977737363602157,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 3,
+   "rc": 0,
+   "t0": 1797135947.097,
+   "t1": 1797136113.646,
+   "wall_s": 166.55,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 0.9268406573790323,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 4,
+   "rc": 0,
+   "t0": 1797135947.097,
+   "t1": 1797136115.987,
+   "wall_s": 168.89,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 8.202728033578738,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 5,
+   "rc": 0,
+   "t0": 1797135947.1,
+   "t1": 1797136115.627,
+   "wall_s": 168.53,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 3.139362506217853,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 6,
+   "rc": 0,
+   "t0": 1797135947.103,
+   "t1": 1797136115.025,
+   "wall_s": 167.92,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 1.6090551848407846,
+   "tokens_sha": "e1fa852d239a86bf"
+  },
+  {
+   "slot": 7,
+   "rc": 0,
+   "t0": 1797135947.104,
+   "t1": 1797136114.664,
+   "wall_s": 167.56,
+   "prompt_n": 7958,
+   "predicted_n": 128,
+   "predicted_per_second": 1.2913028031255547,
+   "tokens_sha": "e1fa852d239a86bf"
+  }
+ ]
+}

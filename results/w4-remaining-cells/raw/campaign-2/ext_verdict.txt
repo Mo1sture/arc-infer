@@ -1,0 +1,26 @@
+=== W4-EXT campaign verdict (pre-registered gates, PREREG.md §5) ===
+control anchor tg128=40.02 rc=0.0 probes 5.91/6.08
+gate(iii) control healthy (>=34.9): PASS
+window_class_trigger=QUIET
+cells parsed: ['R08_8', 'R140_1']; marker rows: 0
+
+--- cell R08_8 ---
+census gates: treat=INERT(ns0>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=15.489 on_b=21.031 off_a2=22.402 -> mean_A=18.946 drift=36.49% delta=+11.01%
+  per-slot: a1=0.71/0.98/0.83/1.21/3.23/4.81/2.17/1.55 b=0.86/1.01/4.43/2.88/1.23/7.14/1.52/1.98 a2=1.06/4.73/7.79/1.57/0.91/2.07/1.26/3.02 | concurrency b=7.958
+  gate(i) all rate arms QUIET post: FAIL [DEGRADED(10.62/DEGRADED) DEGRADED(9.63/DEGRADED) MARGINAL(7.07/MARGINAL)]
+  gate(ii) drift <= 10.0%: FAIL
+  gate(iv) census FIRED+SILENT: FAIL
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.098', '0.113', '0.117']
+  VERDICT: REPORT-ONLY/DEFER (arm-band,drift,census) — delta +11.01% reported, NOT verdict-grade
+
+--- cell R140_1 ---
+census gates: treat=FIRED(ns150>= 50?) ctrl=SILENT(fa_total=0)
+  INCOMPLETE (rate arms present: ['off_a1']) — DEFER-stamped
+
+=== SUMMARY ===
+R08_8: REPORT-ONLY/DEFER
+R140_1: DEFER-INCOMPLETE
+partial=False rc_semantics: 0=ran 2=preflight-fail 3=DEFER 4=WEDGE

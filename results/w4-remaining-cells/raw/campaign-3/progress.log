@@ -1,0 +1,22 @@
+[2026-12-13T02:35:45Z] campaign start: hunt 180min quiet<=6.2s x2 @60s, stable<=12.0s report-only else DEFER rc=3; cells=[R140_1B:1:143360 R08_8B:8:8192 R08_4B:4:8192]
+[2026-12-13T02:35:51Z] hunt-probe 5.93s class=QUIET (consec_quiet=0) siblings=[]
+[2026-12-13T02:36:58Z] hunt-probe 7.72s class=MARGINAL (consec_quiet=1) siblings=[]
+[2026-12-13T02:38:07Z] hunt-probe 8.12s class=MARGINAL (consec_quiet=0) siblings=[282508]
+[2026-12-13T02:39:18Z] hunt-probe 10.75s class=DEGRADED (consec_quiet=0) siblings=[283694,284161,284163,284238,284241,284285]
+[2026-12-13T02:40:30Z] hunt-probe 11.67s class=DEGRADED (consec_quiet=0) siblings=[283694,284161,284163,284238,284241,285408]
+[2026-12-13T02:41:39Z] hunt-probe 8.94s class=DEGRADED (consec_quiet=0) siblings=[]
+[2026-12-13T02:42:49Z] hunt-probe 9.42s class=DEGRADED (consec_quiet=0) siblings=[286844]
+[2026-12-13T02:43:57Z] hunt-probe 8.16s class=MARGINAL (consec_quiet=0) siblings=[287250]
+[2026-12-13T02:45:03Z] hunt-probe 5.95s class=QUIET (consec_quiet=0) siblings=[]
+[2026-12-13T02:46:09Z] hunt-probe 5.89s class=QUIET (consec_quiet=1) siblings=[]
+[2026-12-13T02:46:09Z] QUIET WINDOW DETECTED (2x QUIET + no sibling GPU proc) — launching campaign
+[2026-12-13T02:46:09Z] control arm: W0-class anchor (-ngl 99 -fa 1 -p 512 -n 128 -r 3; quiet class 42-44, healthy >= 34.9)
+[2026-12-13T02:47:01Z] control rc=0 tg128=41.89 probes=5.93/5.96s
+[2026-12-13T02:47:01Z] CELL R140_1B START (np=1 ctx_slot=143360 -c 143360 prompt=143232 n_predict=128 est=1880s remain=9779s)
+[2026-12-13T02:56:53Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=12.309 probes=5.97/6.20 wall=575s census=[150/150/FIRED] tokJ=0.001 sibling=[no/no]
+[2026-12-13T02:59:32Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=0.0 probes=7.56/9.92 wall=135s census=[0/0/SILENT] tokJ=NA sibling=[no/no]
+[2026-12-13T02:59:32Z] ABORT: cen_ctrl aggregate 0.0 < 5 (device-stall floor) — remaining arms skipped, data kept
+[2026-12-13T02:59:32Z] CELL R140_1B complete
+[2026-12-13T02:59:32Z] campaign aborted (floor) — data kept
+[2026-12-13T02:59:32Z] campaign arms complete — verdict computation
+[2026-12-13T02:59:32Z] W4-EXT CAMPAIGN COMPLETE (window_class_trigger=QUIET cap='' partial=0)

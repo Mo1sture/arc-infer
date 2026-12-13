@@ -1,0 +1,13 @@
+=== W4-EXT campaign verdict (pre-registered gates, PREREG.md §5) ===
+control anchor tg128=41.89 rc=0.0 probes 5.93/5.96
+gate(iii) control healthy (>=34.9): PASS
+window_class_trigger=QUIET
+cells parsed: ['R140_1B']; marker rows: 0
+
+--- cell R140_1B ---
+census gates: treat=FIRED(ns150>= 50?) ctrl=SILENT(fa_total=0)
+  INCOMPLETE (rate arms present: []) — DEFER-stamped
+
+=== SUMMARY ===
+R140_1B: DEFER-INCOMPLETE
+partial=False rc_semantics: 0=ran 2=preflight-fail 3=DEFER 4=WEDGE
