@@ -13,8 +13,9 @@
 # Workload classes (stamped per leg — ngram acceptance is workload-dependent):
 #   P1 prose        = the MTP campaign's 33-word instruction prompt (diverse prose —
 #                     the "neutral" class; MTP-record-comparable leg)
-#   P2 code/struct  = recursive-style code completion prompt (repetitive/structured —
-#                     the sibling's winning class; the direct conversion test)
+#   P2 code/struct  = verbatim-echo code reproduction prompt (the model copies
+#                     the prompt's source lines — #33299's +56% class; the
+#                     sibling's winning workload; the direct conversion test)
 #   P3 json         = JSON-only tool-call-style output (the "collapse" class)
 #
 # Configs (draft-length tuning — caveat 1 "MoEs require long drafts"):
@@ -69,7 +70,7 @@ CONSEC_NEEDED=12
 
 # workload prompts (stamped; the acceptance class driver)
 PROMPT_P1="Explain in detail how speculative decoding works in LLM inference servers, including draft models, verification, and acceptance. Be thorough and use examples."
-PROMPT_P2=$'Write a Python function that computes Fibonacci recursively, following this exact style:\n```python\ndef factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n```\ndef fib(n):\n'
+PROMPT_P2=$'Write the Fibonacci sequence function in Python, exactly like this example:\n```python\ndef fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n```\nNow write the fib function again, exactly the same way, from memory:\n```python\ndef fib(n):\n'
 PROMPT_P3='You are a precise assistant. Respond with JSON only. Example: {"tool": "get_weather", "args": {"city": "Paris", "days": 3}}. Now the same for Tokyo, 5 days:'
 
 mkdir -p "$OUT"
@@ -122,7 +123,7 @@ uncommitted="$(git -C "$TREE" diff --stat 2>/dev/null | tail -1)"
     echo "bin_sha llama-server=$(sha256sum "$BIN/llama-server" | cut -c1-16) libllama=$(sha256sum "$BIN/libllama.so.1.1.1" | cut -c1-16) libggml-sycl=$(sha256sum "$BIN/libggml-sycl.so.1.2.0" | cut -c1-16)"
     echo "uncommitted_diff: ${uncommitted:-clean} (gate-up-merge lane state: GGML_FUSE_GATE_UP unset = build default ON — dispatch-ceiling in-flight; SAME binary both arms => knob A/B clean)"
     echo "vehicle: llama-server (llama-bench carries no --spec-type in this tree — WI-0 recorded deviation); request_body: n_predict=$N_PREDICT temperature=0 seed=1234 cache_prompt=false; REPS=$REPS"
-    echo "prompts: P1=prose(MTP-campaign 33-word), P2=code/struct(recursive-style completion), P3=json(tool-call style)"
+    echo "prompts: P1=prose(MTP-campaign 33-word), P2=code/struct(verbatim-echo reproduction — #33299 +56% class), P3=json(tool-call style — collapse class)"
     echo "configs: ctrl(no spec) def(ngram-mod 24/48/64) short(ngram-mod 16/4/7 — MTP_DV fused B<=8) treo(ngram-mod 48/2/128 — PR#22168 config) k4v(ngram-map-k4v 12/48/1)"
     echo "gates: controls>=${GATE_TPS} t/s AND drift<=10% => VERDICT-GRADE; QUIET<=${QUIET_PROBE}s; acquisition ${CONSEC_NEEDED}-consecutive QUIET + sibling clear; w0<${W0_FLOOR} => REPORT-ONLY cap"
 } > "$OUT/stack.txt"
