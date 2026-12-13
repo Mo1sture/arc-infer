@@ -1,0 +1,441 @@
+From fb9cd2828ab9efe60ed39d202936b4e4612ca947 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 20:50:05 +0000
+Subject: [PATCH 1/3] =?UTF-8?q?ggml:=20GGML=5FOP=5FRT=5FINDEXER=20?=
+ =?UTF-8?q?=E2=80=94=20RT=20sparse-attention=20indexer=20op=20(JUNO++=20ra?=
+ =?UTF-8?q?y=20x=20box=20mapping=20+=20CPU=20reference)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ ggml/include/ggml.h          |  42 +++++++
+ ggml/src/ggml-cpu/ggml-cpu.c |   5 +
+ ggml/src/ggml-cpu/ops.cpp    | 222 +++++++++++++++++++++++++++++++++++
+ ggml/src/ggml-cpu/ops.h      |   1 +
+ ggml/src/ggml.c              |  53 ++++++++-
+ 5 files changed, 321 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index 2f00e1a80..91feab91d 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -417,6 +417,7 @@ extern "C" {
+         GGML_OP_TOP_K_MASK,
+         GGML_OP_ROUTER_FUSED,
+         GGML_OP_MOE_PERSISTENT,
++        GGML_OP_RT_INDEXER,
+ 
+         GGML_OP_UNARY,
+ 
+@@ -2599,6 +2600,47 @@ extern "C" {
+             struct ggml_tensor  * blocks,
+             struct ggml_tensor  * extra);
+ 
++    // RT sparse-attention indexer (arc-infer rt-sparse-attn lane): the Intel RTU
++    // (Xe2 ray-query unit) executes the JUNO++/RTSpMSpM ray x box mapping that
++    // replaces stage 1 of the two-stage sparse attention (lightning-indexer
++    // scoring + top-k selection) with hardware BVH traversal.
++    //
++    // q:          [n_embd_idx, n_head_idx, n_batch, ne3 ] f32 (normed + rotated query)
++    // pooled_new: [n_embd_idx, n_new     ]               f32 (fresh pooled keys this ubatch)
++    // rep:        [n_new                 ]               i64  (pooled-cache rep row per fresh pool)
++    // pool_mask:  [n_pool,    n_batch    ]               f16  (0.0 visible / -inf invisible, per pool)
++    // blocks:     [kpool,     n_pool     ]               i32  (member cells of each pool)
++    // extra:      [kpool - 1, n_batch    ]               i32  (tail cells per token; n_kv sentinel = missing)
++    // res:        [n_kv,      n_batch    ]               f16  (0.0 keep / -inf drop)
++    //
++    // per token: project pooled keys to 3D (fixed deterministic projection), boxes
++    // (center +/- half_size) in a hardware BVH (rebuilt every rebuild_step fresh
++    // pools -- Mesa has no incremental AS update); the indexer-head queries are rays
++    // from the origin along the projected query direction; ray x box hits (t in
++    // [0, tmax]) record candidates (min hit distance over heads); pools not yet in
++    // the BVH (the recent window) are brute-force tested; top-n_top by hit distance
++    // (desc, pool-idx asc tie-break) -> keep cells + tail cells, -inf elsewhere.
++    //
++    // params: 0 n_top_pool (i32), 1 kpool (i32), 2 half_size (f32), 3 tmax (f32),
++    //         4 rebuild_step (i32, fresh pools per BVH rebuild), 5 layer index (i32, state key)
++    //
++    GGML_API struct ggml_tensor * ggml_rt_indexer(
++            struct ggml_context * ctx,
++            struct ggml_tensor  * q,
++            struct ggml_tensor  * pooled_new,
++            struct ggml_tensor  * rep,
++            struct ggml_tensor  * pool_mask,
++            struct ggml_tensor  * blocks,
++            struct ggml_tensor  * extra,
++            int64_t               n_kv,
++            int                   n_top_pool,
++            int                   kpool,
++            float                 half_size,
++            float                 tmax,
++            int                   rebuild_step,
++            int                   il);
++
++
+     // fused MoE router chain (engine-op step B; single dispatch replaces
+     //   MUL_MAT(gate_inp) + SOFT_MAX + ARGSORT_TOP_K + GET_ROWS + weight-norm):
+     //   x:   [K, T] f32 activation, contiguous rows
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index 2c9bed743..474398b27 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -2247,6 +2247,10 @@ static void ggml_compute_forward(struct ggml_compute_params * params, struct ggm
+             {
+                 ggml_compute_forward_lightning_indexer(params, tensor);
+             } break;
++        case GGML_OP_RT_INDEXER:
++            {
++                ggml_compute_forward_rt_indexer(params, tensor);
++            } break;
+         case GGML_OP_DSV4_HC_COMB:
+             {
+                 ggml_compute_forward_dsv4_hc_comb(params, tensor);
+@@ -2604,6 +2608,7 @@ static int ggml_get_n_tasks(struct ggml_tensor * node, int n_threads) {
+         case GGML_OP_SSM_CONV:
+         case GGML_OP_SSM_SCAN:
+         case GGML_OP_LIGHTNING_INDEXER:
++        case GGML_OP_RT_INDEXER:
+             {
+                 n_tasks = n_threads;
+             } break;
+diff --git a/ggml/src/ggml-cpu/ops.cpp b/ggml/src/ggml-cpu/ops.cpp
+index e1766f1f8..e69231b72 100644
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -14,6 +14,7 @@
+ #include <algorithm>
+ #include <cfloat>
+ #include <cmath>
++#include <vector>
+ 
+ // ggml_compute_forward_dup
+ 
+@@ -11955,6 +11956,227 @@ void ggml_compute_forward_top_k_mask(
+     }
+ }
+ 
++
++// ggml_compute_forward_rt_indexer
++
++// deterministic 3 x n_embd_idx projection for the RT sparse-attention indexer
++// (JL-style random projection): integer hash -> uniform [-1, 1] x scale. The
++// integer ops are bit-exact across the CPU reference and the Vulkan RT shader.
++static inline float ggml_rt_proj_elem(int i, int j) {
++    uint32_t h = (uint32_t) (i * 1000003 + j * 12345 + 7);
++    h *= 2654435761u;
++    h ^= h >> 16; h *= 0x7feb352du;
++    h ^= h >> 15; h *= 0x846ca68bu;
++    h ^= h >> 16;
++    const float u = (float) (h & 0xffffu) / 65535.0f;  // [0, 1]
++    return (u * 2.0f - 1.0f) * 0.15309334f;            // scale = sqrt(3/128)
++}
++
++// ray from the origin along unit dir (dx, dy, dz) against the axis-aligned box
++// [c - h, c + h]; returns the entry t in [0, tmax], or -1 on a miss
++static inline float ggml_rt_ray_box(float dx, float dy, float dz,
++        float cx, float cy, float cz, float h, float tmax) {
++    float t0 = 0.0f;
++    float t1 = tmax;
++    float inv, a, b, tmp;
++
++    inv = 1.0f / dx;
++    a = (cx - h) * inv; b = (cx + h) * inv;
++    if (a > b) { tmp = a; a = b; b = tmp; }
++    if (a > t0) { t0 = a; }
++    if (b < t1) { t1 = b; }
++
++    inv = 1.0f / dy;
++    a = (cy - h) * inv; b = (cy + h) * inv;
++    if (a > b) { tmp = a; a = b; b = tmp; }
++    if (a > t0) { t0 = a; }
++    if (b < t1) { t1 = b; }
++
++    inv = 1.0f / dz;
++    a = (cz - h) * inv; b = (cz + h) * inv;
++    if (a > b) { tmp = a; a = b; b = tmp; }
++    if (a > t0) { t0 = a; }
++    if (b < t1) { t1 = b; }
++
++    if (t1 < t0 || t1 < 0.0f) {
++        return -1.0f;
++    }
++    return t0;
++}
++
++void ggml_compute_forward_rt_indexer(
++        const ggml_compute_params * params,
++        ggml_tensor * dst) {
++    const ggml_tensor * q          = dst->src[0]; // [idx_dim, n_head, T, 1] f32
++    const ggml_tensor * pooled_new = dst->src[1]; // [idx_dim, n_new, 1, 1] f32
++    const ggml_tensor * rep        = dst->src[2]; // [n_new, 1, 1, 1] i64
++    const ggml_tensor * pool_mask  = dst->src[3]; // [n_pool, T, 1, 1] f16
++    const ggml_tensor * blocks     = dst->src[4]; // [kpool, n_pool, 1, 1] i32
++    const ggml_tensor * extra      = dst->src[5]; // [kpool-1, T, 1, 1] i32
++
++    const int32_t n_top_pool = ggml_get_op_params_i32(dst, 0);
++    const int32_t kpool      = ggml_get_op_params_i32(dst, 1);
++    const float   half_size  = ggml_get_op_params_f32(dst, 2);
++    const float   tmax       = ggml_get_op_params_f32(dst, 3);
++    // params 4 (rebuild_step) + 5 (il) key the persistent BVH state; the
++    // stateless CPU reference tests every pool directly (the ray x box hit set
++    // is BVH-structure independent, so the reference matches the RTU path).
++
++    GGML_ASSERT(dst->type      == GGML_TYPE_F16);
++    GGML_ASSERT(q->type        == GGML_TYPE_F32);
++    GGML_ASSERT(pooled_new->type == GGML_TYPE_F32);
++    GGML_ASSERT(rep->type      == GGML_TYPE_I64);
++    GGML_ASSERT(pool_mask->type == GGML_TYPE_F16);
++    GGML_ASSERT(blocks->type   == GGML_TYPE_I32);
++    GGML_ASSERT(extra->type    == GGML_TYPE_I32);
++
++    const int idx_dim  = q->ne[0];
++    const int n_head   = q->ne[1];
++    const int n_tokens = q->ne[2];
++    const int n_new    = pooled_new->ne[1];
++    const int n_pool   = pool_mask->ne[0];
++    const int n_kv     = dst->ne[0];
++
++    const int ith = params->ith;
++    const int nth = params->nth;
++
++    // box centers of this ubatch's fresh pools (slot = rep / kpool for real
++    // pools; padded entries share a cell and are skipped — their pool is
++    // invisible and the slot would collide with a real one)
++    std::vector<float>   center((size_t) n_pool * 3, 0.0f);
++    std::vector<uint8_t> has_box((size_t) n_pool, 0);
++
++    for (int j = 0; j < n_new; ++j) {
++        const int64_t r = ((const int64_t *) rep->data)[j];
++        if (r % kpool != kpool - 1) {
++            continue;
++        }
++        const int slot = (int) (r / kpool);
++        if (slot < 0 || slot >= n_pool) {
++            continue;
++        }
++        const float * kcol = (const float *) ((const char *) pooled_new->data + j * pooled_new->nb[1]);
++        for (int a = 0; a < 3; ++a) {
++            float acc = 0.0f;
++            for (int d = 0; d < idx_dim; ++d) {
++                acc += ggml_rt_proj_elem(a, d) * kcol[d];
++            }
++            center[(size_t) slot * 3 + a] = acc;
++        }
++        has_box[slot] = 1;
++    }
++
++    std::vector<float>   tmin((size_t) n_pool);
++    std::vector<uint8_t> vis((size_t) n_pool);
++    std::vector<int>     sel;
++    std::vector<std::pair<float, int>> cand;
++
++    for (int i = ith; i < n_tokens; i += nth) {
++        // visibility: pool_mask 0.0 = visible, -inf = invisible
++        for (int p = 0; p < n_pool; ++p) {
++            const ggml_fp16_t m = ((const ggml_fp16_t *)
++                    ((const char *) pool_mask->data + (size_t) i * pool_mask->nb[1]))[p];
++            vis[p] = (GGML_CPU_FP16_TO_FP32(m) == 0.0f) ? 1 : 0;
++        }
++
++        // per-head ray directions: normalize(P . q[:, h, i])
++        std::vector<float> dirs((size_t) n_head * 3);
++        for (int h = 0; h < n_head; ++h) {
++            float acc[3] = {0.0f, 0.0f, 0.0f};
++            for (int a = 0; a < 3; ++a) {
++                for (int d = 0; d < idx_dim; ++d) {
++                    acc[a] += ggml_rt_proj_elem(a, d) *
++                        ((const float *) ((const char *) q->data
++                            + (size_t) d * q->nb[0] + (size_t) h * q->nb[1] + (size_t) i * q->nb[2]))[d];
++                }
++            }
++            const float len = sqrtf(acc[0]*acc[0] + acc[1]*acc[1] + acc[2]*acc[2]);
++            dirs[h*3 + 0] = acc[0] / len;
++            dirs[h*3 + 1] = acc[1] / len;
++            dirs[h*3 + 2] = acc[2] / len;
++        }
++
++        // hit set: min entry distance over the heads whose ray hits the box
++        for (int p = 0; p < n_pool; ++p) {
++            tmin[p] = INFINITY;
++            if (!has_box[p] || !vis[p]) {
++                continue;
++            }
++            const float cx = center[(size_t) p * 3 + 0];
++            const float cy = center[(size_t) p * 3 + 1];
++            const float cz = center[(size_t) p * 3 + 2];
++            for (int h = 0; h < n_head; ++h) {
++                const float t = ggml_rt_ray_box(dirs[h*3], dirs[h*3+1], dirs[h*3+2],
++                        cx, cy, cz, half_size, tmax);
++                if (t >= 0.0f && t < tmin[p]) {
++                    tmin[p] = t;
++                }
++            }
++        }
++
++        // selection: top n_top_pool by t desc, pool-idx asc tie-break; when the
++        // cap does not bind (n_pool <= n_top_pool) every visible pool is kept
++        sel.clear();
++        if (n_pool <= n_top_pool) {
++            for (int p = 0; p < n_pool; ++p) {
++                if (vis[p]) {
++                    sel.push_back(p);
++                }
++            }
++        } else {
++            cand.clear();
++            for (int p = 0; p < n_pool; ++p) {
++                if (vis[p] && tmin[p] < INFINITY) {
++                    cand.emplace_back(tmin[p], p);
++                }
++            }
++            std::sort(cand.begin(), cand.end(), [](const std::pair<float, int> & a, const std::pair<float, int> & b) {
++                return a.first > b.first;
++            });
++            // 16-bit-prefix threshold (matches the Vulkan 2-level histogram):
++            // keep pools whose (bits >> 16) > thr, or == thr (ties kept in full);
++            // when the cap does not bind (fewer hits than n_top_pool) keep all.
++            uint32_t thr = 0;
++            if (cand.size() >= (size_t) n_top_pool) {
++                uint32_t bits;
++                memcpy(&bits, &cand[(size_t) n_top_pool - 1].first, sizeof(bits));
++                thr = bits >> 16;
++            }
++            for (const auto & c : cand) {
++                uint32_t bits;
++                memcpy(&bits, &c.first, sizeof(bits));
++                if (cand.size() < (size_t) n_top_pool || (bits >> 16) >= thr) {
++                    sel.push_back(c.second);
++                }
++            }
++        }
++
++        // mask row: -inf everywhere, 0.0 in the kept cells + the live tail cells
++        ggml_fp16_t * dst_row = (ggml_fp16_t *) ((char *) dst->data + (size_t) i * dst->nb[1]);
++        const ggml_fp16_t ninf = GGML_CPU_FP32_TO_FP16(-INFINITY);
++        const ggml_fp16_t keep = GGML_CPU_FP32_TO_FP16(0.0f);
++        for (int c = 0; c < n_kv; ++c) {
++            dst_row[c] = ninf;
++        }
++        for (int p : sel) {
++            for (int m = 0; m < kpool; ++m) {
++                const int32_t cell = ((const int32_t *)
++                        ((const char *) blocks->data + (size_t) m * blocks->nb[0] + (size_t) p * blocks->nb[1]))[0];
++                if (cell >= 0 && cell < n_kv) {
++                    dst_row[cell] = keep;
++                }
++            }
++        }
++        for (int j = 0; j < extra->ne[0]; ++j) {
++            const int32_t cell = ((const int32_t *)
++                    ((const char *) extra->data + (size_t) j * extra->nb[0] + (size_t) i * extra->nb[1]))[0];
++            if (cell >= 0 && cell < n_kv) {
++                dst_row[cell] = keep;
++            }
++        }
++    }
++}
++
+ // ggml_compute_forward_router_fused
+ 
+ // Fused MoE router (engine-op step B): CPU fallback / reference implementation.
+diff --git a/ggml/src/ggml-cpu/ops.h b/ggml/src/ggml-cpu/ops.h
+index 19c18633b..6f954053b 100644
+--- a/ggml/src/ggml-cpu/ops.h
++++ b/ggml/src/ggml-cpu/ops.h
+@@ -109,6 +109,7 @@ void ggml_compute_forward_dsv4_hc_comb(const struct ggml_compute_params * params
+ void ggml_compute_forward_dsv4_hc_pre(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_dsv4_hc_post(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_top_k_mask(const struct ggml_compute_params * params, struct ggml_tensor * dst);
++void ggml_compute_forward_rt_indexer(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_router_fused(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_moe_persistent(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_map_custom1(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index 546d2c969..696f3869a 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -1122,7 +1122,7 @@ static const char * GGML_OP_NAME[GGML_OP_COUNT] = {
+     "SIGMOID_BACK",
+ };
+ 
+-static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT != 103");
++static_assert(GGML_OP_COUNT == 104, "GGML_OP_COUNT != 104");
+ 
+ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "none",
+@@ -1220,6 +1220,7 @@ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "top_k_mask(mask, top_k, score, blocks, extra)",
+     "router_fused(x, w, ids)",
+     "moe_persistent(x, w, ids, gate_up, down)",
++    "rt_indexer(q, pooled_new, rep, pool_mask, blocks, extra)",
+ 
+     "unary(x)",
+ 
+@@ -1241,7 +1242,7 @@ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "sigmoid_back(x)",
+ };
+ 
+-static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT != 103");
++static_assert(GGML_OP_COUNT == 104, "GGML_OP_COUNT != 104");
+ 
+ static_assert(GGML_OP_POOL_COUNT == 2, "GGML_OP_POOL_COUNT != 2");
+ 
+@@ -6880,6 +6881,54 @@ struct ggml_tensor * ggml_top_k_mask(
+     return result;
+ }
+ 
++
++// ggml_rt_indexer
++
++struct ggml_tensor * ggml_rt_indexer(
++        struct ggml_context * ctx,
++        struct ggml_tensor  * q,
++        struct ggml_tensor  * pooled_new,
++        struct ggml_tensor  * rep,
++        struct ggml_tensor  * pool_mask,
++        struct ggml_tensor  * blocks,
++        struct ggml_tensor  * extra,
++        int64_t               n_kv,
++        int                   n_top_pool,
++        int                   kpool,
++        float                 half_size,
++        float                 tmax,
++        int                   rebuild_step,
++        int                   il) {
++    GGML_ASSERT(q->type == GGML_TYPE_F32);
++    GGML_ASSERT(pooled_new->type == GGML_TYPE_F32);
++    GGML_ASSERT(rep->type == GGML_TYPE_I64);
++    GGML_ASSERT(pool_mask->type == GGML_TYPE_F16);
++    GGML_ASSERT(blocks->type == GGML_TYPE_I32);
++    GGML_ASSERT(extra->type == GGML_TYPE_I32);
++    GGML_ASSERT(n_top_pool > 0 && kpool > 0 && rebuild_step > 0);
++    GGML_ASSERT(half_size > 0.0f && tmax > 0.0f);
++
++    // mask rows = n_kv (the FA mask row count), columns = the query batch
++    struct ggml_tensor * result = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, n_kv, q->ne[2]);
++
++    ggml_set_op_params_i32(result, 0, n_top_pool);
++    ggml_set_op_params_i32(result, 1, kpool);
++    ggml_set_op_params_f32(result, 2, half_size);
++    ggml_set_op_params_f32(result, 3, tmax);
++    ggml_set_op_params_i32(result, 4, rebuild_step);
++    ggml_set_op_params_i32(result, 5, il);
++
++    result->op     = GGML_OP_RT_INDEXER;
++    result->src[0] = q;
++    result->src[1] = pooled_new;
++    result->src[2] = rep;
++    result->src[3] = pool_mask;
++    result->src[4] = blocks;
++    result->src[5] = extra;
++
++    return result;
++}
++
+ // ggml_router_fused
+ 
+ struct ggml_tensor * ggml_router_fused(
+-- 
+2.53.0
+

@@ -1,0 +1,34 @@
+=== rt_perf_ab: stamp host=ubuntuai date=2026-12-13T20:31:10Z tree-pin=b12992-18-g653ee8573 compute-runtime=1.34.0-1~26.04~ppa1 model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf reps=3 mirrors=2
+=== bin=~/llama.cpp_mainline/build-rt/bin power=1 (/sys/class/drm/card1/device/hwmon/hwmon0)
+cda5f0c1d3d5067300b978c919dfb794db6f6193232cf35de60281ba61e029c7  ~/llama.cpp_mainline/build-rt/bin/llama-bench
+=== window-probe-pre-campaign: 3.61 s
+--- ARM ctrl-1 (ctrl, GGML_RT_INDEXER=0 GGML_RT_INDEXER_MIN_KV=512) start 2026-12-13T20:31:17Z probe-pre=3.36s bin=~/llama.cpp_mainline/build-rt/bin
+    rc=0 wall_s=38 end=2026-12-13T20:31:58Z probe-post=3.45s  tg128 |         44.30
+--- ARM treat-1 (treat, GGML_RT_INDEXER=1 GGML_RT_INDEXER_MIN_KV=512) start 2026-12-13T20:32:02Z probe-pre=3.30s bin=~/llama.cpp_mainline/build-rt/bin
+    rc=0 wall_s=37 end=2026-12-13T20:32:43Z probe-post=3.68s  tg128 |         44.04
+--- ARM ctrl-2 (ctrl, GGML_RT_INDEXER=0 GGML_RT_INDEXER_MIN_KV=512) start 2026-12-13T20:32:47Z probe-pre=3.84s bin=~/llama.cpp_mainline/build-rt/bin
+    rc=0 wall_s=38 end=2026-12-13T20:33:28Z probe-post=3.42s  tg128 |         44.21
+--- ARM treat-2 (treat, GGML_RT_INDEXER=1 GGML_RT_INDEXER_MIN_KV=512) start 2026-12-13T20:33:32Z probe-pre=3.38s bin=~/llama.cpp_mainline/build-rt/bin
+    rc=0 wall_s=38 end=2026-12-13T20:34:14Z probe-post=3.44s  tg128 |         44.21
+--- ARM ctrl-3 (ctrl, GGML_RT_INDEXER=0 GGML_RT_INDEXER_MIN_KV=512) start 2026-12-13T20:34:17Z probe-pre=3.50s bin=~/llama.cpp_mainline/build-rt/bin
+    rc=0 wall_s=39 end=2026-12-13T20:34:59Z probe-post=3.48s  tg128 |         44.21
+--- ARM treat-3 (treat, GGML_RT_INDEXER=1 GGML_RT_INDEXER_MIN_KV=512) start 2026-12-13T20:35:03Z probe-pre=3.41s bin=~/llama.cpp_mainline/build-rt/bin
+    rc=0 wall_s=38 end=2026-12-13T20:35:44Z probe-post=3.40s  tg128 |         43.87
+=== abort-gate check (controls < 15 t/s or drift > 10% => not verdict-grade)
+controls: 44.30 44.21 44.21  treat: 44.04 44.21 43.87
+mean_control=44.24 controls=[44.3, 44.21, 44.21] drift=0.2% treat_mean=44.04 ratio=-0.5% => VERDICT-GRADE (gates: controls>=15 t/s, drift<=10%)
+=== probe classes (QUIET <= 6.2 s)
+ctrl-1     ctrl  rt=0 pre=3.36s(QUIET) post=3.45s(QUIET)
+treat-1    treat rt=1 pre=3.30s(QUIET) post=3.68s(QUIET)
+ctrl-2     ctrl  rt=0 pre=3.84s(QUIET) post=3.42s(QUIET)
+treat-2    treat rt=1 pre=3.38s(QUIET) post=3.44s(QUIET)
+ctrl-3     ctrl  rt=0 pre=3.50s(QUIET) post=3.48s(QUIET)
+treat-3    treat rt=1 pre=3.41s(QUIET) post=3.40s(QUIET)
+quiet-arm-probes=6/6 (verdict-grade window needs 12/12)
+ctrl-1: mean_pkg_W=278230221268.9 mean_energy1_W=577633852536.8 tg128=44.3 tok/J=0.000
+ctrl-2: mean_pkg_W=279797939243.1 mean_energy1_W=580330974976.8 tg128=44.21 tok/J=0.000
+ctrl-3: mean_pkg_W=281380470887.4 mean_energy1_W=582953769437.5 tg128=44.21 tok/J=0.000
+treat-1: mean_pkg_W=279026800503.6 mean_energy1_W=579012131187.1 tg128=44.04 tok/J=0.000
+treat-2: mean_pkg_W=280584327738.5 mean_energy1_W=581649086299.9 tg128=44.21 tok/J=0.000
+treat-3: mean_pkg_W=282178838236.5 mean_energy1_W=584249641967.2 tg128=43.87 tok/J=0.000
+=== rt_perf_ab done 2026-12-13T20:35:44Z

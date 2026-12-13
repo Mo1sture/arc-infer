@@ -1,0 +1,924 @@
+From 71f712938e2444ebdeaef4d0a9e3190abaffd4f6 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 20:50:05 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?ggml-vulkan:=20RT=20indexer=20backend=20?=
+ =?UTF-8?q?=E2=80=94=20Intel=20RTU=20ray=20query=20(rt=5Fbox/rt=5Ftraverse?=
+ =?UTF-8?q?,=20amortized=20BVH=20rebuild)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  22 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  24 ++
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 367 +++++++++++++++++-
+ .../ggml-vulkan/vulkan-shaders/rt_box.comp    |  68 ++++
+ .../vulkan-shaders/rt_traverse.comp           | 231 +++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   4 +
+ 6 files changed, 712 insertions(+), 4 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/rt_box.comp
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/rt_traverse.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index d3d2d0dba..967d7cea3 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -288,6 +288,28 @@ struct vk_op_top_k_mask_push_constants {
+     uint32_t d_offset;
+ };
+ 
++struct vk_op_rt_box_push_constants {
++    uint32_t n_new;
++    uint32_t n_pool;
++    uint32_t idx_dim;
++    uint32_t kpool;
++    float half_size;
++};
++
++struct vk_op_rt_traverse_push_constants {
++    uint32_t n_pool;
++    uint32_t n_kv;
++    uint32_t n_head;
++    uint32_t n_top_pool;
++    uint32_t kpool;
++    uint32_t built_upto;
++    uint32_t token_i;
++    uint32_t idx_dim;
++    uint32_t n_tokens;
++    float half_size;
++    float tmax;
++};
++
+ struct vk_op_count_experts_push_constants {
+     uint32_t ne00;
+     uint32_t ne01;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index be7d5bfba..cc53d7997 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -725,6 +725,23 @@ static constexpr std::array<ggml_type, 9> lightning_indexer_k_types = {
+ 
+ class vk_memory_logger;
+ 
++// RT sparse-attention indexer state (arc-infer rt/sparse-attn lane): one per QSA
++// layer (keyed by the layer-index op param) — the persistent box AABB buffer +
++// hardware BVH (BLAS/TLAS) + the min-hit-distance scratch + the descriptor set.
++struct vk_rt_indexer_state {
++    vk_buffer aabb_buf;    // [capacity, 6] f32 box AABBs (min/max per axis)
++    vk_buffer tmin_buf;    // [capacity] u32 min hit distance (f32 bits, +inf = no hit)
++    vk_buffer blas_buf;    // BLAS storage (AS usage)
++    vk_buffer tlas_buf;    // TLAS storage (AS usage)
++    vk_buffer inst_buf;    // TLAS instance data (1 instance, BLAS reference)
++    vk_buffer scratch_buf; // AS build scratch
++    VkAccelerationStructureKHR blas = VK_NULL_HANDLE;
++    VkAccelerationStructureKHR tlas = VK_NULL_HANDLE;
++    vk::DescriptorSet descriptor_set; // dsl_rt set (binding 0 = tlas, written once)
++    uint32_t capacity   = 0; // aabb/tmin capacity (pool slots)
++    uint32_t built_upto = 0; // slots covered by the current BVH (0 = not built)
++};
++
+ struct vk_device_struct {
+     std::recursive_mutex mutex;
+     std::mutex queue_submit_mutex;
+@@ -776,6 +793,7 @@ struct vk_device_struct {
+     bool subgroup_clustered;
+     bool subgroup_vote;
+     bool multi_add;
++    bool support_rt = false; // Intel RTU: acceleration structure + ray query features
+     bool shader_int64;
+     bool buffer_device_address;
+     bool vulkan_memory_model;
+@@ -869,6 +887,9 @@ struct vk_device_struct {
+     bool mul_mat_id_s_int[GGML_TYPE_COUNT];
+ 
+     vk::DescriptorSetLayout dsl;
++    vk::DescriptorSetLayout dsl_rt;          // RT layout: binding 0 = acceleration structure
++    vk::DescriptorPool rt_descriptor_pool;   // RT descriptor pool (AS + storage)
++    std::unordered_map<int32_t, vk_rt_indexer_state> rt_states;
+ 
+     std::map<vk_matmul_pipeline_key, std::vector<vk_matmul_pipeline_pair>> pipeline_matmul;
+     matmul_tile_selector_t matmul_tile_selector;
+@@ -1041,6 +1062,8 @@ struct vk_device_struct {
+     vk_pipeline pipeline_rwkv_wkv7_f32;
+     vk_pipeline pipeline_gated_linear_attn_f32;
+     vk_pipeline pipeline_lightning_indexer_f32[GGML_TYPE_COUNT];
++    vk_pipeline pipeline_rt_box;       // RT sparse-attention indexer: box update
++    vk_pipeline pipeline_rt_traverse;  // RT sparse-attention indexer: traversal + selection + mask
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+     vk_pipeline pipeline_gated_delta_net[4][2][2];
+     vk_pipeline pipeline_gated_delta_net_cm[2];
+@@ -1556,6 +1579,7 @@ struct CompileTask {
+     bool disable_robustness;
+     bool require_full_subgroups;
+     uint32_t required_subgroup_size;
++    vk::DescriptorSetLayout layout; // null = the default device->dsl layout
+ };
+ 
+ struct ggml_vk_debug_label {
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index f0b5442b4..229e66c5d 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -622,7 +622,8 @@ static void ggml_vk_init_iq_grids(vk_device & device) {
+ 
+ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipeline, size_t spv_size, const void* spv_data, const std::string entrypoint,
+                                          uint32_t parameter_count, std::array<uint32_t, 3> wg_denoms, std::vector<uint32_t> specialization_constants,
+-                                         bool disable_robustness, bool require_full_subgroups, uint32_t required_subgroup_size) {
++                                         bool disable_robustness, bool require_full_subgroups, uint32_t required_subgroup_size,
++                                         const vk::DescriptorSetLayout & layout = vk::DescriptorSetLayout()) {
+     VK_LOG_DEBUG("ggml_vk_create_pipeline(" << device->name << ", " << pipeline->name << ", " << entrypoint << ", " << parameter_count <<
+                  ", (" << wg_denoms[0] << "," << wg_denoms[1] << "," << wg_denoms[2] << "), specialization_constants, " <<
+                  disable_robustness << ", " << require_full_subgroups << ", " << required_subgroup_size << ")");
+@@ -748,7 +749,8 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
+         pipeline->push_constant_size
+     );
+ 
+-    vk::PipelineLayoutCreateInfo pipeline_layout_create_info(vk::PipelineLayoutCreateFlags(), device->dsl, pcr);
++    const vk::DescriptorSetLayout & use_layout = layout ? layout : device->dsl;
++    vk::PipelineLayoutCreateInfo pipeline_layout_create_info(vk::PipelineLayoutCreateFlags(), use_layout, pcr);
+     try {
+         pipeline->layout = device->device.createPipelineLayout(pipeline_layout_create_info);
+     } catch (const vk::SystemError& e) {
+@@ -2414,7 +2416,8 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+ 
+     auto const &ggml_vk_create_pipeline = [&](vk_device& device, vk_pipeline& base_pipeline, const char *name, size_t spv_size, const void* spv_data, const char *entrypoint,
+                                               uint32_t parameter_count, uint32_t push_constant_size, std::array<uint32_t, 3> wg_denoms, const std::vector<uint32_t>& specialization_constants,
+-                                              uint32_t align, bool disable_robustness = false, bool require_full_subgroups = false, uint32_t required_subgroup_size = 0) {
++                                              uint32_t align, bool disable_robustness = false, bool require_full_subgroups = false, uint32_t required_subgroup_size = 0,
++                                              vk::DescriptorSetLayout layout = vk::DescriptorSetLayout()) {
+ 
+         if (!require_full_subgroups && required_subgroup_size == 0) {
+             required_subgroup_size = get_subgroup_size(name, device->architecture);
+@@ -2470,6 +2473,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                 claimed_task.disable_robustness = disable_robustness;
+                 claimed_task.require_full_subgroups = require_full_subgroups;
+                 claimed_task.required_subgroup_size = required_subgroup_size;
++                claimed_task.layout = layout;
+                 has_claimed_task = true;
+             }
+         }
+@@ -4316,6 +4320,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_f16, "top_k_mask_f16", top_k_mask_f16_len, top_k_mask_f16_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_f32, "top_k_mask_f32", top_k_mask_f32_len, top_k_mask_f32_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg}, 1);
+ 
++    // RT sparse-attention indexer (arc-infer rt/sparse-attn): the box update uses
++    // the default storage layout; the traversal binds the TLAS at binding 0 (dsl_rt).
++    ggml_vk_create_pipeline(device, device->pipeline_rt_box, "rt_box_f32", rt_box_f32_len, rt_box_f32_data, "main", 3, sizeof(vk_op_rt_box_push_constants), {64, 1, 1}, {}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_rt_traverse, "rt_traverse_f32", rt_traverse_f32_len, rt_traverse_f32_data, "main", 7, sizeof(vk_op_rt_traverse_push_constants), {128, 1, 1}, {}, 1, false, false, 0, device->dsl_rt);
++
+     for (auto &s : device->pipeline_solve_tri_f32) {
+         const vk_solve_tri_pipeline_state &state = s.first;
+ 
+@@ -4816,7 +4825,8 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         ggml_vk_create_pipeline_func(device, task.pipeline, task.spv_size, task.spv_data,
+                                      task.entrypoint, task.parameter_count, task.wg_denoms,
+                                      task.specialization_constants, task.disable_robustness,
+-                                     task.require_full_subgroups, task.required_subgroup_size);
++                                     task.require_full_subgroups, task.required_subgroup_size,
++                                     task.layout);
+     }
+ 
+     // Another thread may be compiling the pipeline we need; block on it here.
+@@ -4908,6 +4918,8 @@ vk_device ggml_vk_get_device(size_t idx) {
+         bool coopmat2_decode_vector_support = false;
+         bool pipeline_executable_properties_support = false;
+         bool internally_sync_support = false;
++        bool as_support = false;
++        bool ray_query_support = false;
+         device->coopmat_support = false;
+         device->integer_dot_product = false;
+         device->shader_64b_indexing = false;
+@@ -4997,6 +5009,10 @@ vk_device ggml_vk_get_device(size_t idx) {
+ #endif
+             } else if (strcmp(VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_EXTENSION_NAME, properties.extensionName) == 0) {
+                 internally_sync_support = true;
++            } else if (strcmp("VK_KHR_acceleration_structure", properties.extensionName) == 0) {
++                as_support = true;
++            } else if (strcmp("VK_KHR_ray_query", properties.extensionName) == 0) {
++                ray_query_support = true;
+             } else if (strcmp("VK_EXT_device_fault", properties.extensionName) == 0) {
+                 device->device_fault = true;
+             }
+@@ -5210,6 +5226,27 @@ vk_device ggml_vk_get_device(size_t idx) {
+ 
+         last_struct = (VkBaseOutStructure *)&vk12_features;
+ 
++        // RT sparse-attention indexer (arc-infer rt/sparse-attn): the Intel RTU
++        // acceleration structure + ray query features (the box BVH + ray queries)
++        VkPhysicalDeviceAccelerationStructureFeaturesKHR as_features;
++        as_features.pNext = nullptr;
++        as_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR;
++        as_features.accelerationStructure = VK_FALSE;
++
++        VkPhysicalDeviceRayQueryFeaturesKHR ray_query_features;
++        ray_query_features.pNext = nullptr;
++        ray_query_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
++        ray_query_features.rayQuery = VK_FALSE;
++
++        if (as_support && ray_query_support) {
++            last_struct->pNext = (VkBaseOutStructure *)&as_features;
++            last_struct = (VkBaseOutStructure *)&as_features;
++            as_features.pNext = (VkBaseOutStructure *)&ray_query_features;
++            last_struct = (VkBaseOutStructure *)&ray_query_features;
++            device_extensions.push_back("VK_KHR_acceleration_structure");
++            device_extensions.push_back("VK_KHR_ray_query");
++        }
++
+         VkPhysicalDeviceInternallySynchronizedQueuesFeaturesKHR internally_synchronized_queues_features{};
+         internally_synchronized_queues_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INTERNALLY_SYNCHRONIZED_QUEUES_FEATURES_KHR;
+         internally_synchronized_queues_features.pNext = nullptr;
+@@ -5449,6 +5486,8 @@ vk_device ggml_vk_get_device(size_t idx) {
+ 
+         device->shader_int64 = device_features2.features.shaderInt64;
+         device->buffer_device_address = vk12_features.bufferDeviceAddress;
++        device->support_rt = as_support && ray_query_support &&
++                             as_features.accelerationStructure && ray_query_features.rayQuery;
+         device->vulkan_memory_model = vk12_features.vulkanMemoryModel;
+         device->shader_clock = shader_clock_support && shader_clock_features.shaderDeviceClock;
+ 
+@@ -5866,6 +5905,25 @@ vk_device ggml_vk_get_device(size_t idx) {
+         descriptor_set_layout_create_info.setPNext(&dslbfci);
+         device->dsl = device->device.createDescriptorSetLayout(descriptor_set_layout_create_info);
+ 
++        // RT sparse-attention indexer layout: binding 0 = the TLAS acceleration
++        // structure, the remaining bindings storage buffers (same count as dsl)
++        {
++            std::vector<vk::DescriptorSetLayoutBinding> dsl_binding_rt;
++            dsl_binding_rt.push_back({0, vk::DescriptorType::eAccelerationStructureKHR, 1, vk::ShaderStageFlagBits::eCompute});
++            for (uint32_t i = 1; i < NUM_DESCRIPTOR_BINDINGS; i++) {
++                dsl_binding_rt.push_back({i, vk::DescriptorType::eStorageBuffer, 1, vk::ShaderStageFlagBits::eCompute});
++            }
++            device->dsl_rt = device->device.createDescriptorSetLayout(
++                vk::DescriptorSetLayoutCreateInfo({}, dsl_binding_rt));
++
++            const std::vector<vk::DescriptorPoolSize> rt_pool_sizes = {
++                {vk::DescriptorType::eAccelerationStructureKHR, 64},
++                {vk::DescriptorType::eStorageBuffer, 64 * NUM_DESCRIPTOR_BINDINGS},
++            };
++            device->rt_descriptor_pool = device->device.createDescriptorPool(
++                vk::DescriptorPoolCreateInfo({}, 64, rt_pool_sizes));
++        }
++
+ #if defined(VK_KHR_cooperative_matrix) && defined(GGML_VULKAN_COOPMAT_GLSLC_SUPPORT)
+         device->xe_fa_support = device->coopmat_support && device->properties.limits.maxComputeSharedMemorySize >= 48 * 1024 &&
+                                 device->workgroup_memory_explicit_layout && device->workgroup_memory_explicit_layout_16bit &&
+@@ -8552,6 +8610,260 @@ void ggml_vk_dsv4_hc_post(ggml_backend_vk_context * ctx, vk_context& subctx, con
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { x_buf, r_buf, p_buf, c_buf, d_buf }, pc, { n_embd, n_tokens, 1 });
+ }
+ 
++// RT sparse-attention indexer (arc-infer rt/sparse-attn lane): a device-local
++// buffer with the device-address flag (AS storage / build-input geometry).
++static vk_buffer ggml_vk_create_rt_buffer(vk_device& device, size_t size, vk::BufferUsageFlags usage) {
++    vk_buffer buf = std::make_shared<vk_buffer_struct>();
++    buf->size = size;
++    const vk::BufferCreateInfo bci({}, size, usage | vk::BufferUsageFlagBits::eShaderDeviceAddress,
++                                   vk::SharingMode::eExclusive, 0, nullptr);
++    buf->buffer = device->device.createBuffer(bci);
++    const vk::MemoryRequirements req = device->device.getBufferMemoryRequirements(buf->buffer);
++    const vk::PhysicalDeviceMemoryProperties mem_props = device->physical_device.getMemoryProperties();
++    uint32_t memory_type_idx = 32;
++    for (uint32_t i = 0; i < 32; ++i) {
++        if (!(req.memoryTypeBits & (1u << i))) {
++            continue;
++        }
++        if ((mem_props.memoryTypes[i].propertyFlags & vk::MemoryPropertyFlagBits::eDeviceLocal) ==
++            vk::MemoryPropertyFlagBits::eDeviceLocal) {
++            memory_type_idx = i;
++            break;
++        }
++    }
++    GGML_ASSERT(memory_type_idx != 32);
++    vk::MemoryAllocateFlags rt_mem_flags{};
++    rt_mem_flags |= vk::MemoryAllocateFlagBits::eDeviceAddress;
++    vk::MemoryAllocateFlagsInfo rt_flags_info{rt_mem_flags};
++    vk::MemoryAllocateInfo rt_alloc_info(req.size, memory_type_idx);
++    rt_alloc_info.setPNext(&rt_flags_info);
++    buf->device_memory = device->device.allocateMemory(rt_alloc_info);
++    buf->memory_property_flags = mem_props.memoryTypes[memory_type_idx].propertyFlags;
++    device->device.bindBufferMemory(buf->buffer, buf->device_memory, 0);
++    buf->bda_addr = device->device.getBufferAddress(buf->buffer);
++    buf->device = device;
++    return buf;
++}
++
++void ggml_vk_rt_indexer(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_tensor * dst) {
++    ggml_tensor * q          = dst->src[0];
++    ggml_tensor * pooled_new = dst->src[1];
++    ggml_tensor * rep        = dst->src[2];
++    ggml_tensor * pool_mask  = dst->src[3];
++    ggml_tensor * blocks     = dst->src[4];
++    ggml_tensor * extra      = dst->src[5];
++
++    const int32_t n_top_pool   = dst->op_params[0];
++    const int32_t kpool        = dst->op_params[1];
++    const float   half_size    = ggml_get_op_params_f32(dst, 2);
++    const float   tmax         = ggml_get_op_params_f32(dst, 3);
++    const int32_t rebuild_step = dst->op_params[4];
++    const int32_t il           = dst->op_params[5];
++
++    const uint32_t n_new    = pooled_new->ne[1];
++    const uint32_t n_pool   = pool_mask->ne[0];
++    const uint32_t n_kv     = dst->ne[0];
++    const uint32_t n_head   = q->ne[1];
++    const uint32_t n_tokens = q->ne[2];
++
++    vk_device& device = ctx->device;
++
++    // ---- per-layer state ----
++    auto it = device->rt_states.find(il);
++    if (it == device->rt_states.end()) {
++        it = device->rt_states.emplace(il, vk_rt_indexer_state{}).first;
++    }
++    vk_rt_indexer_state & st = it->second;
++
++    if (st.capacity < n_pool) {
++        // grow: copy the live boxes into the new buffer, force a rebuild
++        const uint32_t new_cap = std::max<uint32_t>(n_pool, st.capacity * 2);
++        vk_buffer new_aabb = ggml_vk_create_rt_buffer(device, (size_t) new_cap * 6 * sizeof(float),
++            vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eAccelerationStructureBuildInputReadOnlyKHR);
++        if (st.aabb_buf) {
++            ggml_vk_buffer_copy(new_aabb, 0, st.aabb_buf, 0, (size_t) st.capacity * 6 * sizeof(float));
++        }
++        ggml_vk_destroy_buffer(st.aabb_buf);
++        st.aabb_buf = new_aabb;
++        ggml_vk_destroy_buffer(st.tmin_buf);
++        st.tmin_buf = ggml_vk_create_buffer_device(device, (size_t) new_cap * sizeof(uint32_t));
++        st.capacity = new_cap;
++        st.built_upto = 0;
++    }
++
++    if (st.blas == VK_NULL_HANDLE) {
++        // one-time: size queries + BLAS/TLAS + instance buffer + scratch + descriptor set
++        st.aabb_buf = ggml_vk_create_rt_buffer(device, (size_t) st.capacity * 6 * sizeof(float),
++            vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eAccelerationStructureBuildInputReadOnlyKHR);
++        st.tmin_buf = ggml_vk_create_buffer_device(device, (size_t) st.capacity * sizeof(uint32_t));
++
++        VkAccelerationStructureGeometryAabbsDataKHR aabb_data{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_AABBS_DATA_KHR};
++        aabb_data.data.deviceAddress = st.aabb_buf->bda_addr;
++        aabb_data.stride = sizeof(VkAabbPositionsKHR);
++        VkAccelerationStructureGeometryKHR geo{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR};
++        geo.geometryType = VK_GEOMETRY_TYPE_AABBS_KHR;
++        geo.flags = VK_GEOMETRY_OPAQUE_BIT_KHR;
++        geo.geometry.aabbs = aabb_data;
++        VkAccelerationStructureBuildGeometryInfoKHR bgi{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR};
++        bgi.type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
++        bgi.geometryCount = 1;
++        bgi.pGeometries = &geo;
++        VkAccelerationStructureBuildSizesInfoKHR szs{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR};
++        uint32_t max_prim = st.capacity;
++        device->device.getAccelerationStructureBuildSizesKHR(vk::AccelerationStructureBuildTypeKHR::eDevice, reinterpret_cast<const vk::AccelerationStructureBuildGeometryInfoKHR *>(&bgi), &max_prim, reinterpret_cast<vk::AccelerationStructureBuildSizesInfoKHR *>(&szs));
++
++        st.blas_buf = ggml_vk_create_rt_buffer(device, szs.accelerationStructureSize,
++            vk::BufferUsageFlagBits::eAccelerationStructureStorageKHR);
++        VkAccelerationStructureCreateInfoKHR asci{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR};
++        asci.size = szs.accelerationStructureSize;
++        asci.type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
++        asci.buffer = st.blas_buf->buffer;
++        st.blas = device->device.createAccelerationStructureKHR(asci);
++
++        // instance buffer: 1 instance carrying the BLAS reference
++        VkAccelerationStructureInstanceKHR inst{};
++        inst.transform = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}};
++        inst.instanceCustomIndex = 0;
++        inst.mask = 0xFF;
++        inst.instanceShaderBindingTableRecordOffset = 0;
++        inst.flags = VK_GEOMETRY_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT_KHR;
++        inst.accelerationStructureReference = st.blas_buf->bda_addr;
++        st.inst_buf = ggml_vk_create_rt_buffer(device, sizeof(inst),
++            vk::BufferUsageFlagBits::eAccelerationStructureBuildInputReadOnlyKHR);
++        ggml_vk_buffer_write(st.inst_buf, 0, &inst, sizeof(inst));
++
++        VkAccelerationStructureGeometryInstancesDataKHR inst_data{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR};
++        inst_data.arrayOfPointers = VK_FALSE;
++        inst_data.data.deviceAddress = st.inst_buf->bda_addr;
++        VkAccelerationStructureGeometryKHR tgeo{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR};
++        tgeo.geometryType = VK_GEOMETRY_TYPE_INSTANCES_KHR;
++        tgeo.geometry.instances = inst_data;
++        VkAccelerationStructureBuildGeometryInfoKHR tbg{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR};
++        tbg.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
++        tbg.geometryCount = 1;
++        tbg.pGeometries = &tgeo;
++        VkAccelerationStructureBuildSizesInfoKHR tszs{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR};
++        uint32_t max_inst = 1;
++        device->device.getAccelerationStructureBuildSizesKHR(vk::AccelerationStructureBuildTypeKHR::eDevice, reinterpret_cast<const vk::AccelerationStructureBuildGeometryInfoKHR *>(&tbg), &max_inst, reinterpret_cast<vk::AccelerationStructureBuildSizesInfoKHR *>(&tszs));
++
++        st.tlas_buf = ggml_vk_create_rt_buffer(device, tszs.accelerationStructureSize,
++            vk::BufferUsageFlagBits::eAccelerationStructureStorageKHR);
++        VkAccelerationStructureCreateInfoKHR tasci{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR};
++        tasci.size = tszs.accelerationStructureSize;
++        tasci.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
++        tasci.buffer = st.tlas_buf->buffer;
++        st.tlas = device->device.createAccelerationStructureKHR(tasci);
++
++        st.scratch_buf = ggml_vk_create_rt_buffer(device, std::max(szs.buildScratchSize, tszs.buildScratchSize),
++            vk::BufferUsageFlagBits::eStorageBuffer);
++
++        // descriptor set: binding 0 = the TLAS (written once), bindings 1-7 per call
++        st.descriptor_set = device->device.allocateDescriptorSets(
++            vk::DescriptorSetAllocateInfo(device->rt_descriptor_pool, 1, &device->dsl_rt))[0];
++        VkWriteDescriptorSetAccelerationStructureKHR as_write{
++            VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR, nullptr, 1, &st.tlas};
++        VkWriteDescriptorSet wds{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, &as_write,
++            st.descriptor_set, 0, 0, 1, VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR, nullptr, nullptr, nullptr};
++        vkUpdateDescriptorSets(device->device, 1, &wds, 0, nullptr);
++    }
++
++    // ---- box update (fresh pools only) ----
++    if (n_new > 0) {
++        const vk_subbuffer pooled_buf = ggml_vk_tensor_subbuffer(ctx, pooled_new, true);
++        const vk_subbuffer rep_buf   = ggml_vk_tensor_subbuffer(ctx, rep, true);
++        const vk_subbuffer aabb_sub  = {st.aabb_buf, 0, st.aabb_buf->size};
++        vk_op_rt_box_push_constants pc_box = {
++            n_new, n_pool, (uint32_t) q->ne[0], (uint32_t) kpool, half_size};
++        ggml_vk_dispatch_pipeline(ctx, subctx, device->pipeline_rt_box,
++            {pooled_buf, rep_buf, aabb_sub}, pc_box, {n_new, 1, 1});
++    }
++
++    // ---- BVH rebuild (amortized: every rebuild_step fresh pools; Mesa has no
++    // incremental AS update — full rebuild, PREFER_FAST_TRACE) ----
++    if (st.built_upto == 0 || n_pool >= st.built_upto + (uint32_t) rebuild_step) {
++        VkAccelerationStructureGeometryAabbsDataKHR aabb_data{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_AABBS_DATA_KHR};
++        aabb_data.data.deviceAddress = st.aabb_buf->bda_addr;
++        aabb_data.stride = sizeof(VkAabbPositionsKHR);
++        VkAccelerationStructureGeometryKHR geo{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR};
++        geo.geometryType = VK_GEOMETRY_TYPE_AABBS_KHR;
++        geo.flags = VK_GEOMETRY_OPAQUE_BIT_KHR;
++        geo.geometry.aabbs = aabb_data;
++        VkAccelerationStructureBuildGeometryInfoKHR bgi{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR};
++        bgi.type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
++        bgi.flags = VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR;
++        bgi.mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
++        bgi.geometryCount = 1;
++        bgi.pGeometries = &geo;
++        bgi.dstAccelerationStructure = st.blas;
++        bgi.scratchData.deviceAddress = st.scratch_buf->bda_addr;
++        VkAccelerationStructureBuildRangeInfoKHR range{n_pool, 0, 0, 0};
++        VkAccelerationStructureBuildRangeInfoKHR * pRange = &range;
++        subctx->s->buffer->buf.buildAccelerationStructuresKHR(1, reinterpret_cast<const vk::AccelerationStructureBuildGeometryInfoKHR *>(&bgi), reinterpret_cast<const vk::AccelerationStructureBuildRangeInfoKHR * const *>(&pRange));
++
++        VkAccelerationStructureGeometryInstancesDataKHR inst_data{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR};
++        inst_data.arrayOfPointers = VK_FALSE;
++        inst_data.data.deviceAddress = st.inst_buf->bda_addr;
++        VkAccelerationStructureGeometryKHR tgeo{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR};
++        tgeo.geometryType = VK_GEOMETRY_TYPE_INSTANCES_KHR;
++        tgeo.geometry.instances = inst_data;
++        VkAccelerationStructureBuildGeometryInfoKHR tbg{VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR};
++        tbg.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
++        tbg.flags = VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR;
++        tbg.mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
++        tbg.geometryCount = 1;
++        tbg.pGeometries = &tgeo;
++        tbg.dstAccelerationStructure = st.tlas;
++        tbg.scratchData.deviceAddress = st.scratch_buf->bda_addr;
++        VkAccelerationStructureBuildRangeInfoKHR trange{1, 0, 0, 0};
++        VkAccelerationStructureBuildRangeInfoKHR * pTrange = &trange;
++        subctx->s->buffer->buf.buildAccelerationStructuresKHR(1, reinterpret_cast<const vk::AccelerationStructureBuildGeometryInfoKHR *>(&tbg), reinterpret_cast<const vk::AccelerationStructureBuildRangeInfoKHR * const *>(&pTrange));
++
++        st.built_upto = n_pool;
++    }
++
++    // ---- traversal + selection + mask (one workgroup per token) ----
++    const vk_subbuffer q_sub      = ggml_vk_tensor_subbuffer(ctx, q, true);
++    const vk_subbuffer mask_sub   = ggml_vk_tensor_subbuffer(ctx, pool_mask, true);
++    const vk_subbuffer blocks_sub = ggml_vk_tensor_subbuffer(ctx, blocks, true);
++    const vk_subbuffer extra_sub  = ggml_vk_tensor_subbuffer(ctx, extra, true);
++    const vk_subbuffer tmin_sub   = {st.tmin_buf, 0, st.tmin_buf->size};
++    const vk_subbuffer dst_sub    = ggml_vk_tensor_subbuffer(ctx, dst, true);
++    const vk_subbuffer aabb_sub   = {st.aabb_buf, 0, st.aabb_buf->size};
++
++    for (uint32_t i = 0; i < n_tokens; ++i) {
++        vk_op_rt_traverse_push_constants pc = {
++            n_pool, n_kv, n_head, (uint32_t) n_top_pool, (uint32_t) kpool,
++            st.built_upto, i, (uint32_t) q->ne[0], n_tokens, half_size, tmax};
++
++        // bindings 1-7: the per-call buffers (binding 0 = the TLAS, written once)
++        const VkDescriptorBufferInfo q_info     = {q_sub.buffer->buffer,     q_sub.offset,     q_sub.size};
++        const VkDescriptorBufferInfo mask_info  = {mask_sub.buffer->buffer,  mask_sub.offset,  mask_sub.size};
++        const VkDescriptorBufferInfo blocks_info = {blocks_sub.buffer->buffer, blocks_sub.offset, blocks_sub.size};
++        const VkDescriptorBufferInfo extra_info = {extra_sub.buffer->buffer, extra_sub.offset, extra_sub.size};
++        const VkDescriptorBufferInfo tmin_info  = {tmin_sub.buffer->buffer,  tmin_sub.offset,  tmin_sub.size};
++        const VkDescriptorBufferInfo dst_info   = {dst_sub.buffer->buffer,   dst_sub.offset,   dst_sub.size};
++        const VkDescriptorBufferInfo aabb_info  = {aabb_sub.buffer->buffer,  aabb_sub.offset,  aabb_sub.size};
++        VkWriteDescriptorSet wds[7] = {
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 1, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &q_info, nullptr},
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 2, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &mask_info, nullptr},
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 3, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &blocks_info, nullptr},
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 4, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &extra_info, nullptr},
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 5, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &tmin_info, nullptr},
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 6, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &dst_info, nullptr},
++            {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, st.descriptor_set, 7, 0, 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &aabb_info, nullptr},
++        };
++        vkUpdateDescriptorSets(device->device, 7, wds, 0, nullptr);
++
++        subctx->s->buffer->buf.pushConstants(device->pipeline_rt_traverse->layout,
++            vk::ShaderStageFlagBits::eCompute, 0, sizeof(pc), &pc);
++        subctx->s->buffer->buf.bindPipeline(vk::PipelineBindPoint::eCompute,
++            device->pipeline_rt_traverse->pipeline);
++        subctx->s->buffer->buf.bindDescriptorSets(vk::PipelineBindPoint::eCompute,
++            device->pipeline_rt_traverse->layout, 0, {st.descriptor_set}, {});
++        subctx->s->buffer->buf.dispatch(1, 1, 1);
++    }
++}
++
+ void ggml_vk_top_k_mask(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_tensor * dst) {
+     const ggml_tensor * mask   = dst->src[0];
+     const ggml_tensor * top_k  = dst->src[1];
+@@ -14820,6 +15132,11 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+ 
+         break;
+ 
++    case GGML_OP_RT_INDEXER:
++        ggml_vk_rt_indexer(ctx, compute_ctx, node);
++
++        break;
++
+     case GGML_OP_GATED_DELTA_NET:
+         ggml_vk_gated_delta_net(ctx, compute_ctx, node);
+ 
+@@ -18181,6 +18498,24 @@ static bool ggml_backend_vk_device_supports_op(ggml_backend_dev_t dev, const ggm
+                 }
+                 return true;
+             }
++        case GGML_OP_RT_INDEXER:
++            {
++                if (!device->support_rt) {
++                    return false;
++                }
++                // f16 mask output (the flash-attention mask type), f32 query + pooled keys
++                if (op->type != GGML_TYPE_F16) {
++                    return false;
++                }
++                const ggml_tensor * rt_q = op->src[0];
++                if (rt_q->type != GGML_TYPE_F32 || op->src[1]->type != GGML_TYPE_F32) {
++                    return false;
++                }
++                if (rt_q->ne[1] > 8) { // the ray-direction shared array
++                    return false;
++                }
++                return ggml_is_contiguous(rt_q) && ggml_is_contiguous(op->src[1]);
++            }
+         case GGML_OP_TOP_K_MASK:
+             {
+                 const ggml_tensor * mask = op->src[0];
+@@ -18732,6 +19067,30 @@ vk_device_struct::~vk_device_struct() {
+     ggml_vk_destroy_buffer(sync_staging);
+     ggml_vk_destroy_buffer(iq_grid_buf);
+ 
++    // RT sparse-attention indexer state (arc-infer rt/sparse-attn)
++    for (auto & kv : rt_states) {
++        auto & st = kv.second;
++        if (st.blas != VK_NULL_HANDLE) {
++            device.destroyAccelerationStructureKHR(st.blas, nullptr);
++        }
++        if (st.tlas != VK_NULL_HANDLE) {
++            device.destroyAccelerationStructureKHR(st.tlas, nullptr);
++        }
++        ggml_vk_destroy_buffer(st.aabb_buf);
++        ggml_vk_destroy_buffer(st.tmin_buf);
++        ggml_vk_destroy_buffer(st.blas_buf);
++        ggml_vk_destroy_buffer(st.tlas_buf);
++        ggml_vk_destroy_buffer(st.inst_buf);
++        ggml_vk_destroy_buffer(st.scratch_buf);
++    }
++    rt_states.clear();
++    if (rt_descriptor_pool) {
++        device.destroyDescriptorPool(rt_descriptor_pool);
++    }
++    if (dsl_rt) {
++        device.destroyDescriptorSetLayout(dsl_rt);
++    }
++
+     if (compute_queue) compute_queue->cmd_pool.destroy(device);
+     if (transfer_queue) transfer_queue->cmd_pool.destroy(device);
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/rt_box.comp b/ggml/src/ggml-vulkan/vulkan-shaders/rt_box.comp
+new file mode 100644
+index 000000000..9fee4474c
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/rt_box.comp
+@@ -0,0 +1,68 @@
++#version 460 core
++
++// RT sparse-attention indexer — box update (arc-infer rt/sparse-attn lane).
++// Projects this ubatch's fresh pooled keys to the 3D JL-style projection and
++// writes their axis-aligned boxes (center +/- half_size) into the aabb buffer at
++// the pool slot (rep / kpool). Padded entries (rep % kpool != kpool - 1) are
++// skipped — their pool is invisible and the slot would collide with a real one.
++// The projection matches the CPU reference bit-for-bit (integer hash).
++
++layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
++
++layout(set = 0, binding = 0) buffer PooledNewBuf { float data[]; } pooledNew; // [idx_dim, n_new] f32
++layout(set = 0, binding = 1) buffer RepBuf { uint data[]; } rep;              // [n_new] i64 (low word)
++layout(set = 0, binding = 2) buffer AabbBuf { float data[]; } aabb;           // [capacity, 6] f32
++
++layout(push_constant) uniform PC {
++    uint n_new;
++    uint n_pool;
++    uint idx_dim;
++    uint kpool;
++    float half_size;
++} pc;
++
++uint hash_u(uint x) {
++    x ^= x >> 16; x *= 0x7feb352du;
++    x ^= x >> 15; x *= 0x846ca68bu;
++    x ^= x >> 16;
++    return x;
++}
++
++float proj_elem(int i, int j) {
++    uint h = uint(i * 1000003 + j * 12345 + 7);
++    h *= 2654435761u;
++    h = hash_u(h);
++    float u = float(h & 0xffffu) / 65535.0;
++    return (u * 2.0 - 1.0) * 0.15309334;
++}
++
++void main() {
++    const uint j = gl_GlobalInvocationID.x;
++    if (j >= pc.n_new) {
++        return;
++    }
++    // i64 rep: the low 32 bits carry the cell index (LE); read via the uint view
++    const uint r = rep.data[j * 2];
++    if (r % pc.kpool != pc.kpool - 1) {
++        return; // padded entry
++    }
++    const uint slot = r / pc.kpool;
++    if (slot >= pc.n_pool) {
++        return;
++    }
++    float c[3];
++    for (int a = 0; a < 3; ++a) {
++        float acc = 0.0;
++        for (int d = 0; d < int(pc.idx_dim); ++d) {
++            acc += proj_elem(a, d) * pooledNew.data[d + j * pc.idx_dim];
++        }
++        c[a] = acc;
++    }
++    const uint base = slot * 6;
++    aabb.data[base + 0] = c[0] - pc.half_size;
++    aabb.data[base + 1] = c[1] - pc.half_size;
++    aabb.data[base + 2] = c[2] - pc.half_size;
++    aabb.data[base + 3] = c[0] + pc.half_size;
++    aabb.data[base + 4] = c[1] + pc.half_size;
++    aabb.data[base + 5] = c[2] + pc.half_size;
++}
+\ No newline at end of file
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/rt_traverse.comp b/ggml/src/ggml-vulkan/vulkan-shaders/rt_traverse.comp
+new file mode 100644
+index 000000000..5a829b73f
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/rt_traverse.comp
+@@ -0,0 +1,231 @@
++#version 460 core
++#extension GL_EXT_ray_query : require
++#extension GL_EXT_shader_explicit_arithmetic_types : require
++
++// RT sparse-attention indexer — traversal + selection + mask write (one workgroup
++// per token). Phase 0: init the min-hit-distance column (+inf) and the mask row
++// (-inf f16). Phase 1: per-head ray queries against the hardware BVH (min hit
++// distance over heads; visibility gate) + brute-force test of the not-yet-rebuilt
++// window slots. Phase 2: 2-level histogram top-k selection (16-bit prefix
++// threshold; ties at the threshold kept in full — matches the CPU reference).
++// Phase 3: keep/-inf mask scatter (selected pool cells + tail cells).
++
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++layout(set = 0, binding = 0) uniform accelerationStructureEXT tlas;
++layout(set = 0, binding = 1) buffer QBuf { float data[]; } qBuf;            // [idx_dim, n_head, T] f32
++layout(set = 0, binding = 2) buffer PoolMaskBuf { uint16_t data[]; } poolMask; // [n_pool, T] f16 raw bits
++layout(set = 0, binding = 3) buffer BlocksBuf { int data[]; } blocks;       // [kpool, n_pool] i32
++layout(set = 0, binding = 4) buffer ExtraBuf { int data[]; } extra;         // [kpool-1, T] i32
++layout(set = 0, binding = 5) buffer TminBuf { uint data[]; } tmin;          // [capacity] f32 bits
++layout(set = 0, binding = 6) buffer DstBuf { uint16_t data[]; } dst;        // [n_kv, T] f16 raw bits
++layout(set = 0, binding = 7) buffer AabbBuf { float data[]; } aabb;         // [capacity, 6] f32
++
++layout(push_constant) uniform PC {
++    uint n_pool;
++    uint n_kv;
++    uint n_head;
++    uint n_top_pool;
++    uint kpool;
++    uint built_upto;
++    uint token_i;
++    uint idx_dim;
++    uint n_tokens;
++    float half_size;
++    float tmax;
++} pc;
++
++shared uint hist1[256];
++shared uint hist2[256];
++shared vec3 sdir[8];
++shared uint sh_b1;
++shared uint sh_b2;
++shared uint sh_ncand;
++shared uint sh_keep_all;
++
++uint hash_u(uint x) {
++    x ^= x >> 16; x *= 0x7feb352du;
++    x ^= x >> 15; x *= 0x846ca68bu;
++    x ^= x >> 16;
++    return x;
++}
++
++float proj_elem(int i, int j) {
++    uint h = uint(i * 1000003 + j * 12345 + 7);
++    h *= 2654435761u;
++    h = hash_u(h);
++    float u = float(h & 0xffffu) / 65535.0;
++    return (u * 2.0 - 1.0) * 0.15309334;
++}
++
++// ray from the origin along unit dir against the box [c - h, c + h];
++// entry t in [0, tmax], or -1 on a miss (matches the CPU reference slab math)
++float ray_box(vec3 dir, vec3 c, float h, float tmax) {
++    vec3 inv = 1.0 / dir;
++    vec3 lo = c - h;
++    vec3 hi = c + h;
++    vec3 ta = lo * inv;
++    vec3 tb = hi * inv;
++    vec3 tlo = min(ta, tb);
++    vec3 thi = max(ta, tb);
++    float t0 = max(0.0, max(tlo.x, max(tlo.y, tlo.z)));
++    float t1 = min(tmax, min(thi.x, min(thi.y, thi.z)));
++    if (t1 < t0 || t1 < 0.0) {
++        return -1.0;
++    }
++    return t0;
++}
++
++void main() {
++    const uint tid = gl_LocalInvocationID.x;
++    const uint i = pc.token_i;
++
++    // phase 0: init tmin (+inf bits) + the mask row (-inf f16 bits)
++    for (uint p = tid; p < pc.n_pool; p += 128) {
++        tmin.data[p] = 0x7f800000u;
++    }
++    for (uint c = tid; c < pc.n_kv; c += 128) {
++        dst.data[i * pc.n_kv + c] = uint16_t(0xfc00u);
++    }
++    barrier();
++
++    // phase 1a: per-head ray direction + BVH ray query (min hit distance)
++    if (tid < pc.n_head) {
++        const uint h = tid;
++        vec3 acc = vec3(0.0);
++        for (int d = 0; d < int(pc.idx_dim); ++d) {
++            const float qv = qBuf.data[d + h * pc.idx_dim + i * pc.idx_dim * pc.n_head];
++            acc.x += proj_elem(0, d) * qv;
++            acc.y += proj_elem(1, d) * qv;
++            acc.z += proj_elem(2, d) * qv;
++        }
++        const float len = sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
++        const vec3 dir = acc / len;
++        sdir[h] = dir;
++
++        rayQueryEXT rq;
++        rayQueryInitializeEXT(rq, tlas, 0u, 0xFFu, vec3(0.0), 0.0, dir, pc.tmax);
++        while (rayQueryProceedEXT(rq)) {
++            if (rayQueryGetIntersectionTypeEXT(rq, false) != 0) {
++                const float t = rayQueryGetIntersectionTEXT(rq, false);
++                const uint slot = rayQueryGetIntersectionPrimitiveIndexEXT(rq, false);
++                if (slot < pc.built_upto && poolMask.data[slot + i * pc.n_pool] == uint16_t(0x0000u)) {
++                    atomicMin(tmin.data[slot], floatBitsToUint(t));
++                }
++            }
++        }
++    }
++    barrier();
++
++    // phase 1b: brute-force the window slots (completed since the last rebuild)
++    for (uint slot = pc.built_upto + tid; slot < pc.n_pool; slot += 128) {
++        if (poolMask.data[slot + i * pc.n_pool] != uint16_t(0x0000u)) {
++            continue;
++        }
++        const vec3 mn = vec3(aabb.data[slot * 6 + 0], aabb.data[slot * 6 + 1], aabb.data[slot * 6 + 2]);
++        const vec3 mx = vec3(aabb.data[slot * 6 + 3], aabb.data[slot * 6 + 4], aabb.data[slot * 6 + 5]);
++        const vec3 c = (mn + mx) * 0.5;
++        for (uint h = 0; h < pc.n_head; ++h) {
++            const float t = ray_box(sdir[h], c, pc.half_size, pc.tmax);
++            if (t >= 0.0) {
++                atomicMin(tmin.data[slot], floatBitsToUint(t));
++            }
++        }
++    }
++    barrier();
++
++    // phase 2: candidate count + 2-level histogram selection
++    if (tid == 0) {
++        sh_ncand = 0;
++        sh_keep_all = 0;
++    }
++    barrier();
++    for (uint p = tid; p < pc.n_pool; p += 128) {
++        if (tmin.data[p] < 0x7f800000u) {
++            atomicAdd(sh_ncand, 1);
++        }
++    }
++    barrier();
++    if (sh_ncand < pc.n_top_pool) {
++        sh_keep_all = 1; // the cap does not bind: keep every hit
++    } else {
++        for (uint k = tid; k < 256; k += 128) {
++            hist1[k] = 0;
++        }
++        barrier();
++        for (uint p = tid; p < pc.n_pool; p += 128) {
++            const uint b = tmin.data[p];
++            if (b < 0x7f800000u) {
++                atomicAdd(hist1[(b >> 24) & 0xffu], 1);
++            }
++        }
++        barrier();
++        if (tid == 0) {
++            uint cum = 0;
++            sh_b1 = 0;
++            for (int b = 255; b >= 0; --b) {
++                cum += hist1[b];
++                if (cum >= pc.n_top_pool) {
++                    sh_b1 = uint(b);
++                    break;
++                }
++            }
++        }
++        barrier();
++        for (uint k = tid; k < 256; k += 128) {
++            hist2[k] = 0;
++        }
++        barrier();
++        for (uint p = tid; p < pc.n_pool; p += 128) {
++            const uint b = tmin.data[p];
++            if (b < 0x7f800000u && (b >> 24) == sh_b1) {
++                atomicAdd(hist2[(b >> 16) & 0xffu], 1);
++            }
++        }
++        barrier();
++        if (tid == 0) {
++            uint cum_above = 0;
++            for (uint b = sh_b1 + 1; b < 256; ++b) {
++                cum_above += hist1[b];
++            }
++            const uint budget = pc.n_top_pool - cum_above;
++            uint cum = 0;
++            sh_b2 = 0;
++            for (int b = 255; b >= 0; --b) {
++                cum += hist2[b];
++                if (cum >= budget) {
++                    sh_b2 = uint(b);
++                    break;
++                }
++            }
++        }
++    }
++    barrier();
++
++    // phase 3: mask scatter — keep cells of the selected pools + the tail cells
++    for (uint p = tid; p < pc.n_pool; p += 128) {
++        const uint b = tmin.data[p];
++        if (b >= 0x7f800000u) {
++            continue; // no hit
++        }
++        if (sh_keep_all == 0u) {
++            const uint t1 = (b >> 24) & 0xffu;
++            const uint t2 = (b >> 16) & 0xffu;
++            if (t1 < sh_b1 || (t1 == sh_b1 && t2 < sh_b2)) {
++                continue; // below the 16-bit prefix threshold
++            }
++        }
++        for (uint m = 0; m < pc.kpool; ++m) {
++            const int cell = blocks.data[m + p * pc.kpool];
++            if (cell >= 0 && uint(cell) < pc.n_kv) {
++                dst.data[i * pc.n_kv + cell] = uint16_t(0x0000u);
++            }
++        }
++    }
++    if (tid < pc.kpool - 1) {
++        const int cell = extra.data[tid * pc.n_tokens + i];
++        if (cell >= 0 && uint(cell) < pc.n_kv) {
++            dst.data[i * pc.n_kv + cell] = uint16_t(0x0000u);
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index a905b7c87..9af453aae 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1159,6 +1159,10 @@ void process_shaders() {
+     std::map<std::string, std::string> li_dict = {{"FLOAT_TYPE", "float"}, {"FLOAT_TYPEV4", "vec4"}, {"DATA_A_IQ4_NL", "1"}};
+     string_to_spv("lightning_indexer_f32", "lightning_indexer.comp", li_dict);
+ 
++    // RT sparse-attention indexer (arc-infer rt/sparse-attn lane)
++    string_to_spv("rt_box_f32", "rt_box.comp", base_dict);
++    string_to_spv("rt_traverse_f32", "rt_traverse.comp", base_dict);
++
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));
+ 
+     string_to_spv("gated_delta_net_f32", "gated_delta_net.comp", merge_maps(base_dict, {{"FLOAT_TYPE", "float"}, {"USE_SUBGROUP_ADD", "1"}, {"USE_SUBGROUP_CLUSTERED", "1"}}));
+-- 
+2.53.0
+

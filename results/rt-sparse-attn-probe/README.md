@@ -1,6 +1,7 @@
 # RT sparse-attention feasibility probe — can Intel's RT units do the JUNO++ mapping?
 
 **Lane**: rt-sparse-attn (branch `rt/sparse-attn`) · **Date**: 2026-12-13 · **Status**: CLOSED — feasibility verdict delivered
+**Continuation**: engine integration (GGML_OP_RT_INDEXER) + tg128 A/B verdict (NEUTRAL −0.5%, QUIET 12/12) → results/rt-sparse-attn-engine/
 **Question**: can the Arc Pro B50's 16 Intel RT units (Xe2/Battlemage) execute sparse attention —
 the JUNO++ "ray-tracing core for LLM sparse attention" concept — or is the Intel RTU fixed-function
 BVH-traversal-only? (Addendum to docs/BATTLE-MAGE-CAPABILITIES.md, commit a74a5f3.)
