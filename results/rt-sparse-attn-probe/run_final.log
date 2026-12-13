@@ -1,0 +1,74 @@
+=== A: 1024 boxes ===
+RTU ray-query        0.324 ms (64 dispatches) |   3232.37 Mray/s |   5.069 us/dispatch
+XVE software BVH     0.426 ms (64 dispatches) |   2460.14 Mray/s |   6.660 us/dispatch
+XVE brute force      2.098 ms (64 dispatches) |    499.74 Mray/s |  32.785 us/dispatch
+== summary ==
+nBoxes=1024  raysPerDispatch=16384  dispatches=64
+RTU ray-query  : 0.324 ms  (3232.37 Mray/s)
+XVE software   : 0.426 ms  (2460.14 Mray/s)
+XVE brute      : 2.098 ms  (499.74 Mray/s)
+speedup RTU vs XVE-software = 1.31x | vs XVE-brute = 6.47x
+sanity:
+sanity (RTU ray-query): hits/ray = 0.012 | box-tests/ray = 0.000
+sanity (XVE software BVH): hits/ray = 0.010 | box-tests/ray = 0.252
+sanity (XVE brute force): hits/ray = 0.010 | box-tests/ray = 4.000
+
+=== B: 8192 boxes ===
+RTU ray-query        0.323 ms (64 dispatches) |   3242.39 Mray/s |   5.053 us/dispatch
+sanity (RTU ray-query): hits/ray = 0.090 | box-tests/ray = 0.000
+XVE software BVH     0.792 ms (64 dispatches) |   1323.18 Mray/s |  12.382 us/dispatch
+sanity (XVE software BVH): hits/ray = 0.087 | box-tests/ray = 0.828
+XVE brute force      8.498 ms (64 dispatches) |    123.39 Mray/s | 132.781 us/dispatch
+sanity (XVE brute force): hits/ray = 0.082 | box-tests/ray = 32.000
+RTU ray-query  : 0.323 ms  (3242.39 Mray/s)
+XVE software   : 0.792 ms  (1323.18 Mray/s)
+XVE brute      : 8.498 ms  (123.39 Mray/s)
+speedup RTU vs XVE-software = 2.45x | vs XVE-brute = 26.28x
+
+=== C r1: 32768 boxes ===
+RTU ray-query        0.497 ms (64 dispatches) |   2108.78 Mray/s |   7.769 us/dispatch
+sanity (RTU ray-query): hits/ray = 0.347 | box-tests/ray = 0.000
+XVE software BVH     1.161 ms (64 dispatches) |    902.91 Mray/s |  18.146 us/dispatch
+sanity (XVE software BVH): hits/ray = 0.343 | box-tests/ray = 1.917
+XVE brute force     25.260 ms (64 dispatches) |     41.51 Mray/s | 394.690 us/dispatch
+sanity (XVE brute force): hits/ray = 0.327 | box-tests/ray = 128.000
+RTU ray-query  : 0.497 ms  (2108.78 Mray/s)
+XVE software   : 1.161 ms  (902.91 Mray/s)
+XVE brute      : 25.260 ms  (41.51 Mray/s)
+speedup RTU vs XVE-software = 2.34x | vs XVE-brute = 50.80x
+
+=== C r2 ===
+RTU ray-query        0.334 ms (64 dispatches) |   3138.10 Mray/s |   5.221 us/dispatch
+sanity (RTU ray-query): hits/ray = 0.346 | box-tests/ray = 0.000
+XVE software BVH     0.768 ms (64 dispatches) |   1364.62 Mray/s |  12.006 us/dispatch
+sanity (XVE software BVH): hits/ray = 0.352 | box-tests/ray = 1.934
+XVE brute force     23.589 ms (64 dispatches) |     44.45 Mray/s | 368.585 us/dispatch
+sanity (XVE brute force): hits/ray = 0.321 | box-tests/ray = 128.000
+RTU ray-query  : 0.334 ms  (3138.10 Mray/s)
+XVE software   : 0.768 ms  (1364.62 Mray/s)
+XVE brute      : 23.589 ms  (44.45 Mray/s)
+speedup RTU vs XVE-software = 2.30x | vs XVE-brute = 70.60x
+
+=== C r3 ===
+RTU ray-query        0.319 ms (64 dispatches) |   3284.11 Mray/s |   4.989 us/dispatch
+sanity (RTU ray-query): hits/ray = 0.336 | box-tests/ray = 0.000
+XVE software BVH     0.733 ms (64 dispatches) |   1430.05 Mray/s |  11.457 us/dispatch
+sanity (XVE software BVH): hits/ray = 0.350 | box-tests/ray = 1.972
+XVE brute force     23.652 ms (64 dispatches) |     44.33 Mray/s | 369.558 us/dispatch
+sanity (XVE brute force): hits/ray = 0.299 | box-tests/ray = 128.000
+RTU ray-query  : 0.319 ms  (3284.11 Mray/s)
+XVE software   : 0.733 ms  (1430.05 Mray/s)
+XVE brute      : 23.652 ms  (44.33 Mray/s)
+speedup RTU vs XVE-software = 2.30x | vs XVE-brute = 74.08x
+
+=== D: decode shape 32768 boxes, 16 rays ===
+RTU ray-query        0.325 ms (64 dispatches) |      3.15 Mray/s |   5.085 us/dispatch
+sanity (RTU ray-query): hits/ray = 5.500 | box-tests/ray = 0.000
+XVE software BVH     0.597 ms (64 dispatches) |      1.71 Mray/s |   9.335 us/dispatch
+sanity (XVE software BVH): hits/ray = 5.062 | box-tests/ray = 20.312
+XVE brute force     18.227 ms (64 dispatches) |      0.06 Mray/s | 284.792 us/dispatch
+sanity (XVE brute force): hits/ray = 5.938 | box-tests/ray = 2048.000
+RTU ray-query  : 0.325 ms  (3.15 Mray/s)
+XVE software   : 0.597 ms  (1.71 Mray/s)
+XVE brute      : 18.227 ms  (0.06 Mray/s)
+speedup RTU vs XVE-software = 1.84x | vs XVE-brute = 56.01x
