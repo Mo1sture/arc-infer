@@ -1,0 +1,361 @@
+From 11596b67c787876e69c3f594d4f6953e02d5bf40 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 02:21:42 +0000
+Subject: [PATCH 2/5] ggml-cpu: GGML_OP_MOE_PERSISTENT reference implementation
+
+Serial (graph-level nth guard). Router chain = the chain_ref golden
+semantics (double-accum GEMV -> softmax -> top-k value DESC/index ASC ->
+clamp-path norm 2^-14); expert gather = the production MMVQ F-EP2
+arithmetic on q8_1 activations (amax/127 + round, exact int8 codebook
+dots, fp epilogue verbatim with the half-rounded scales) in serial order;
+act = silu(gate)*up; weighted sum in the production add-chain order.
+---
+ ggml/src/ggml-cpu/ggml-cpu.c   |  18 +++
+ ggml/src/ggml-cpu/ggml-cpu.cpp |  13 ++
+ ggml/src/ggml-cpu/ops.cpp      | 243 +++++++++++++++++++++++++++++++++
+ ggml/src/ggml-cpu/ops.h        |   1 +
+ 4 files changed, 275 insertions(+)
+
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index bc1453495..2c9bed743 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -2263,6 +2263,10 @@ static void ggml_compute_forward(struct ggml_compute_params * params, struct ggm
+             {
+                 ggml_compute_forward_router_fused(params, tensor);
+             } break;
++        case GGML_OP_MOE_PERSISTENT:
++            {
++                ggml_compute_forward_moe_persistent(params, tensor);
++            } break;
+         case GGML_OP_TOP_K_MASK:
+             {
+                 ggml_compute_forward_top_k_mask(params, tensor);
+@@ -2458,6 +2462,11 @@ static int ggml_get_n_tasks(struct ggml_tensor * node, int n_threads) {
+                 // serial: the softmax/top-k phases need all expert logits
+                 n_tasks = 1;
+             } break;
++        case GGML_OP_MOE_PERSISTENT:
++            {
++                // serial: the router tail + the expert gather chain are one unit
++                n_tasks = 1;
++            } break;
+         case GGML_OP_REPEAT:
+         case GGML_OP_REPEAT_BACK:
+         case GGML_OP_LEAKY_RELU:
+@@ -2678,6 +2687,15 @@ static int ggml_get_n_tasks(struct ggml_tensor * node, int n_threads) {
+             }
+     }
+ 
++    if (n_tasks <= 0) {
++        fprintf(stderr, "DEBUG_NTASKS op=%s ne=[%lld %lld %lld %lld] src0_ne=[%lld %lld %lld %lld]\n",
++                ggml_op_name(node->op),
++                (long long) node->ne[0], (long long) node->ne[1], (long long) node->ne[2], (long long) node->ne[3],
++                node->src[0] ? (long long) node->src[0]->ne[0] : -1,
++                node->src[0] ? (long long) node->src[0]->ne[1] : -1,
++                node->src[0] ? (long long) node->src[0]->ne[2] : -1,
++                node->src[0] ? (long long) node->src[0]->ne[3] : -1);
++    }
+     assert(n_tasks > 0);
+ 
+     return n_tasks;
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.cpp b/ggml/src/ggml-cpu/ggml-cpu.cpp
+index 68bf8e335..c0c53438f 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.cpp
++++ b/ggml/src/ggml-cpu/ggml-cpu.cpp
+@@ -581,6 +581,19 @@ static bool ggml_backend_cpu_device_supports_op(ggml_backend_dev_t dev, const st
+                    op->type == GGML_TYPE_F32 &&
+                    (op->src[3] == nullptr || (op->src[3]->type == GGML_TYPE_F32 && op->src[3]->ne[0] == 2048)) &&
+                    (op->src[4] == nullptr || op->src[4]->type == GGML_TYPE_F32);
++        case GGML_OP_MOE_PERSISTENT:
++            // x/w f32, in-place ids i32, dst weighted expert sum f32
++            // (moe_persistent contract); IQ2_XXS gate/up + IQ2_XS down;
++            // optional gate row: wsh f32 [2048] + in-place gate leaf f32
++            return op->src[0] && op->src[0]->type == GGML_TYPE_F32 &&
++                   op->src[1] && op->src[1]->type == GGML_TYPE_F32 &&
++                   op->src[2] && op->src[2]->type == GGML_TYPE_I32 &&
++                   op->type == GGML_TYPE_F32 &&
++                   op->src[5] && op->src[5]->type == GGML_TYPE_IQ2_XXS &&
++                   op->src[6] && op->src[6]->type == GGML_TYPE_IQ2_XXS &&
++                   op->src[7] && op->src[7]->type == GGML_TYPE_IQ2_XS &&
++                   (op->src[3] == nullptr || (op->src[3]->type == GGML_TYPE_F32 && op->src[3]->ne[0] == 2048)) &&
++                   (op->src[4] == nullptr || op->src[4]->type == GGML_TYPE_F32);
+         default:
+             return true;
+     }
+diff --git a/ggml/src/ggml-cpu/ops.cpp b/ggml/src/ggml-cpu/ops.cpp
+index 004953735..e1766f1f8 100644
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -5,6 +5,9 @@
+ #include "binary-ops.h"
+ #include "simd-gemm.h"
+ #include "ggml.h"
++#define GGML_COMMON_IMPL_CPP
++#define GGML_COMMON_DECL_CPP
++#include "ggml-common.h"
+ #include "unary-ops.h"
+ #include "vec.h"
+ 
+@@ -12071,6 +12074,246 @@ void ggml_compute_forward_router_fused(
+     ggml_compute_forward_router_fused_f32(params, dst);
+ }
+ 
++// stage 3 (moe_persistent): small popcount (the iq2_xs sign-parity bit)
++static int ggml_mp_popcount8(uint32_t v) {
++    int c = 0;
++    while (v) { c += (int) (v & 1); v >>= 1; }
++    return c;
++}
++
++// ggml_compute_forward_moe_persistent
++
++// Per-layer persistent MoE decode core (stage 3; results/persistent-engine-core):
++// CPU fallback / reference implementation. Serial (the CPU threadpool passes
++// GRAPH-level nth to every node — tree-convention serial guard, cf.
++// ggml_compute_forward_router_fused). The router chain mirrors the kernel-lab
++// golden (router_ref.h chain_ref: double-accum GEMV -> softmax -> top-k ->
++// clamp-path norm); the expert gather mirrors the production MMVQ F-EP2
++// arithmetic on q8_1 activations (amax/127 rounding + round, exact int8
++// codebook dots, the fp epilogue verbatim with the half-rounded scales) in
++// serial order. The SYCL persistent kernel splits the gate/up K across 4
++// threads/row (re-associating the per-row fp epilogue sum only), so SYCL vs
++// this reference is tolerance-gated (~1e-6 class), not bit-exact.
++static void ggml_compute_forward_moe_persistent_f32(
++        const ggml_compute_params * params,
++        ggml_tensor * dst) {
++    const ggml_tensor * x          = dst->src[0];
++    const ggml_tensor * wr         = dst->src[1];
++    ggml_tensor * ids_tensor      = dst->src[2]; // written IN-PLACE by this op
++    const ggml_tensor * wsh       = dst->src[3];
++    ggml_tensor * gate_tensor     = dst->src[4];
++    const ggml_tensor * gate_exps = dst->src[5];
++    const ggml_tensor * up_exps   = dst->src[6];
++    const ggml_tensor * down_exps = dst->src[7];
++
++    GGML_ASSERT(x->type == GGML_TYPE_F32);
++    GGML_ASSERT(wr->type == GGML_TYPE_F32);
++    GGML_ASSERT(ids_tensor->type == GGML_TYPE_I32);
++    GGML_ASSERT(dst->type == GGML_TYPE_F32);
++    GGML_ASSERT(gate_exps->type == GGML_TYPE_IQ2_XXS);
++    GGML_ASSERT(up_exps->type == GGML_TYPE_IQ2_XXS);
++    GGML_ASSERT(down_exps->type == GGML_TYPE_IQ2_XS);
++
++    if (params->ith != 0) {
++        return;
++    }
++
++    const int64_t K    = x->ne[0];
++    const int64_t T    = x->ne[1];
++    const int64_t N    = wr->ne[1];
++    const int64_t topk = ids_tensor->ne[0];
++
++    GGML_ASSERT(K == 2048 && N == 256 && topk == 8 && T == 1);
++    GGML_ASSERT(gate_exps->ne[0] == 2048 && gate_exps->ne[1] == 512 && gate_exps->ne[2] == 256);
++    GGML_ASSERT(up_exps->ne[0] == 2048 && up_exps->ne[1] == 512 && up_exps->ne[2] == 256);
++    GGML_ASSERT(down_exps->ne[0] == 512 && down_exps->ne[1] == 2048 && down_exps->ne[2] == 256);
++    GGML_ASSERT(ids_tensor->ne[1] == T);
++
++    const float * xd = (const float *) x->data;
++    const float * wd = (const float *) wr->data; // MUL_MAT layout: expert e row = wd[e*K .. e*K+K)
++    int32_t * ids    = (int32_t *) ids_tensor->data;
++    float * wdst     = (float *) dst->data;
++
++    constexpr float wsum_eps = 6.103515625e-5f; // 2^-14 clamp floor (llama-graph.cpp build_moe_ffn)
++
++    // ---- router chain (chain_ref golden semantics) ----
++    float logits[256];
++    for (int64_t e = 0; e < N; ++e) {
++        double acc = 0.0;
++        const float * row = wd + (size_t) e * K;
++        for (int64_t k = 0; k < K; ++k) {
++            acc += (double) row[k] * (double) xd[k];
++        }
++        logits[e] = (float) acc;
++    }
++
++    float probs[256];
++    {
++        float mx = logits[0];
++        for (int64_t i = 1; i < N; ++i) mx = logits[i] > mx ? logits[i] : mx;
++        double sum = 0.0;
++        for (int64_t i = 0; i < N; ++i) {
++            float e = std::exp((double) logits[i] - (double) mx);
++            probs[i] = e;
++            sum += e;
++        }
++        float inv = (float) (1.0 / sum);
++        for (int64_t i = 0; i < N; ++i) probs[i] *= inv;
++    }
++
++    float wts[8];
++    {
++        bool used[256];
++        for (int64_t i = 0; i < N; ++i) used[i] = false;
++        for (int64_t r = 0; r < topk; ++r) {
++            int64_t best = -1;
++            for (int64_t i = 0; i < N; ++i) {
++                if (used[i]) continue;
++                if (best < 0 || probs[i] > probs[best] ||
++                    (probs[i] == probs[best] && i < best)) {
++                    best = i;
++                }
++            }
++            used[best] = true;
++            ids[r] = (int32_t) best;
++            wts[r] = probs[best];
++        }
++        double s = 0.0;
++        for (int64_t r = 0; r < topk; ++r) s += wts[r];
++        float denom = (float) s > wsum_eps ? (float) s : wsum_eps;
++        for (int64_t r = 0; r < topk; ++r) wts[r] = wts[r] / denom;
++    }
++
++    // shared-expert gate (fusion stage 1): chain_ref golden — double-accum dot + sigmoid
++    if (wsh != nullptr) {
++        const float * wshd = (const float *) wsh->data;
++        double acc = 0.0;
++        for (int64_t k = 0; k < K; ++k) {
++            acc += (double) wshd[k] * (double) xd[k];
++        }
++        ((float *) gate_tensor->data)[0] = 1.0f / (1.0f + std::exp(-(float) acc));
++    }
++
++    // ---- q8_1 quantize (production quantize_q8_1 semantics; the half-rounded
++    //      scale is what the SYCL dots consume via ds[0]) ----
++    struct act_q8 {
++        float d;      // half-rounded scale (the ds[0] value)
++        int8_t qs[32];
++    };
++    auto quant_q8_1 = [](const float * src, act_q8 * out, int k) {
++        for (int b = 0; b < k / QK8_1; ++b) {
++            const float * xb = src + b * QK8_1;
++            float amax = 0.0f;
++            for (int i = 0; i < QK8_1; ++i) amax = std::fmax(amax, std::fabs(xb[i]));
++            const float d = amax == 0.0f ? 1.0f : amax / 127.0f;
++            for (int i = 0; i < QK8_1; ++i) out[b].qs[i] = (int8_t) std::round(xb[i] / d);
++            out[b].d = ggml_fp16_to_fp32(ggml_fp32_to_fp16(amax == 0.0f ? 0.0f : d));
++        }
++    };
++
++    // F-EP2 family dots (legacy scalar forms — int accumulation exact +
++    // order-free, fp epilogue byte-identical to the F-EP2 packed forms).
++    auto dot_iq2xxs = [](const block_iq2_xxs * bq2, const act_q8 * bq8, int iqs) -> float {
++        const uint16_t * q2 = bq2->qs + 4 * iqs;
++        const uint8_t * aux8 = (const uint8_t *) q2;
++        const int8_t * q8 = bq8->qs;
++        uint32_t aux32 = q2[2] | ((uint32_t) q2[3] << 16);
++        int sumi = 0;
++        for (int l = 0; l < 4; ++l) {
++            const uint64_t entry = iq2xxs_grid[aux8[l]];
++            const uint8_t signs = ksigns_iq2xs[aux32 & 127];
++            for (int j = 0; j < 8; ++j) {
++                const uint8_t gridj = (uint8_t) ((entry >> (8 * j)) & 0xff);
++                sumi += q8[j] * gridj * (signs & kmask_iq2xs[j] ? -1 : 1);
++            }
++            q8 += 8;
++            aux32 >>= 7;
++        }
++        const float d = ggml_fp16_to_fp32(bq2->d) * (0.5f + (float) aux32) * bq8->d * 0.25f;
++        return d * (float) sumi;
++    };
++    auto dot_iq2xs = [](const block_iq2_xs * bq2, const act_q8 * bq8, int iqs) -> float {
++        const uint16_t * q2 = bq2->qs + 4 * iqs;
++        const int8_t * q8 = bq8->qs;
++        const uint8_t ls1 = bq2->scales[iqs] & 0xf;
++        const uint8_t ls2 = bq2->scales[iqs] >> 4;
++        int sumi1 = 0, sumi2 = 0;
++        for (int l = 0; l < 4; ++l) {
++            const uint64_t grid = iq2xs_grid[q2[l] & 511];
++            const uint32_t signs7 = (q2[l] >> 9) & 127;
++            const uint32_t sign_bits = signs7 | ((uint32_t) (ggml_mp_popcount8(signs7) & 1) << 7);
++            int & acc = (l < 2) ? sumi1 : sumi2;
++            for (int j = 0; j < 8; ++j) {
++                int8_t g = (int8_t) ((grid >> (8 * j)) & 0xff);
++                if ((sign_bits >> j) & 1) g = (int8_t) (-g);
++                acc += q8[j] * (int) g;
++            }
++            q8 += 8;
++        }
++        const float d = ggml_fp16_to_fp32(bq2->d) * bq8->d * 0.25f;
++        return d * ((0.5f + (float) ls1) * (float) sumi1 + (0.5f + (float) ls2) * (float) sumi2);
++    };
++
++    // ---- expert gather (top-8 slots) + swiglu + weighted sum ----
++    act_q8 xq[64];
++    quant_q8_1(xd, xq, (int) K);
++
++    float down_out[8][2048];
++    for (int s = 0; s < topk; ++s) {
++        const int e = ids[s];
++        const block_iq2_xxs * gexp = (const block_iq2_xxs *) gate_exps->data;
++        const block_iq2_xxs * uexp = (const block_iq2_xxs *) up_exps->data;
++        const block_iq2_xs  * dexp = (const block_iq2_xs *) down_exps->data;
++        // expert strides (bytes): gate/up [2048,512,256] IQ2_XXS row = 528 B,
++        // down [512,2048,256] IQ2_XS row = 148 B (contiguous tensors; nb[1]/nb[2])
++        const char * ge = (const char *) gexp + (size_t) e * gate_exps->nb[2];
++        const char * ue = (const char *) uexp + (size_t) e * up_exps->nb[2];
++        const char * de = (const char *) dexp + (size_t) e * down_exps->nb[2];
++
++        float act[512];
++        for (int r = 0; r < 512; ++r) {
++            float gv = 0.f, uv = 0.f;
++            for (int b = 0; b < 8; ++b) {
++                const block_iq2_xxs * bg = (const block_iq2_xxs *) (ge + (size_t) r * 528 + (size_t) b * 66);
++                const block_iq2_xxs * bu = (const block_iq2_xxs *) (ue + (size_t) r * 528 + (size_t) b * 66);
++                for (int ib32 = 0; ib32 < 8; ++ib32) {
++                    gv += dot_iq2xxs(bg, xq + b * 8 + ib32, ib32);
++                    uv += dot_iq2xxs(bu, xq + b * 8 + ib32, ib32);
++                }
++            }
++            act[r] = (gv / (1.0f + std::exp(-gv))) * uv; // silu(gate) * up (op_silu semantics)
++        }
++
++        act_q8 aq[16];
++        quant_q8_1(act, aq, 512);
++
++        for (int r = 0; r < 2048; ++r) {
++            float acc = 0.f;
++            for (int b = 0; b < 2; ++b) {
++                const block_iq2_xs * bb = (const block_iq2_xs *) (de + (size_t) r * 148 + (size_t) b * 74);
++                for (int ib32 = 0; ib32 < 8; ++ib32) {
++                    acc += dot_iq2xs(bb, aq + b * 8 + ib32, ib32);
++                }
++            }
++            down_out[s][r] = wts[s] * acc;
++        }
++    }
++
++    // weighted sum: production add-chain order (v0 + v1 + ... ascending)
++    for (int r = 0; r < 2048; ++r) {
++        float acc = 0.f;
++        for (int s = 0; s < topk; ++s) acc += down_out[s][r];
++        wdst[r] = acc;
++    }
++}
++
++void ggml_compute_forward_moe_persistent(
++        const ggml_compute_params * params,
++        ggml_tensor * dst) {
++    GGML_ASSERT(dst->type == GGML_TYPE_F32);
++    ggml_compute_forward_moe_persistent_f32(params, dst);
++}
++
+ // ggml_compute_forward_rwkv_wkv7
+ 
+ static void ggml_compute_forward_rwkv_wkv7_f32(
+diff --git a/ggml/src/ggml-cpu/ops.h b/ggml/src/ggml-cpu/ops.h
+index 140e00473..19c18633b 100644
+--- a/ggml/src/ggml-cpu/ops.h
++++ b/ggml/src/ggml-cpu/ops.h
+@@ -110,6 +110,7 @@ void ggml_compute_forward_dsv4_hc_pre(const struct ggml_compute_params * params,
+ void ggml_compute_forward_dsv4_hc_post(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_top_k_mask(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_router_fused(const struct ggml_compute_params * params, struct ggml_tensor * dst);
++void ggml_compute_forward_moe_persistent(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_map_custom1(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_map_custom2(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+ void ggml_compute_forward_map_custom3(const struct ggml_compute_params * params, struct ggml_tensor * dst);
+-- 
+2.53.0
+

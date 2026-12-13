@@ -1,0 +1,24 @@
+=== persistent_engine_core_ab: stamp host=ubuntuai date=2026-12-13T02:41:37Z pin=b12992-17-gaf1f81155 compute-runtime=26.40.40196.15-1~26.04~ppa1 model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+=== window-probe-pre-campaign: 8.29 s
+--- ARM percall-1 (GGML_MOE_PERSISTENT=0) start 2026-12-13T02:41:55Z probe-pre=8.90s
+    rc=1 end=2026-12-13T02:42:13Z probe-post=6.71s  NO-TG-LINE
+--- ARM persist-1 (GGML_MOE_PERSISTENT=1) start 2026-12-13T02:42:20Z probe-pre=6.48s
+    rc=1 end=2026-12-13T02:42:39Z probe-post=6.93s  NO-TG-LINE
+--- ARM percall-2 (GGML_MOE_PERSISTENT=0) start 2026-12-13T02:42:49Z probe-pre=9.79s
+    rc=0 end=2026-12-13T02:43:30Z probe-post=5.93s  tg128 |         40.69
+--- ARM persist-2 (GGML_MOE_PERSISTENT=1) start 2026-12-13T02:43:36Z probe-pre=6.02s
+    rc=0 end=2026-12-13T02:44:23Z probe-post=8.28s  tg128 |         36.66
+controls: MISSING/40.69  persistent: MISSING/36.66
+VERDICT: MISSING (a parse failed)
+--- DET arm percall (GGML_MOE_PERSISTENT=0) start 2026-12-13T02:44:23Z
+  run1 rc=1
+  run2 rc=1
+  det end 2026-12-13T02:44:24Z probe=7.23s
+--- DET arm persist (GGML_MOE_PERSISTENT=1) start 2026-12-13T02:44:31Z
+  run1 rc=1
+  run2 rc=1
+  det end 2026-12-13T02:44:32Z probe=6.20s
+E2E: within-arm determinism (percall) IDENTICAL
+E2E: within-arm determinism (persist) IDENTICAL
+E2E: cross-arm (percall vs persist) IDENTICAL
+=== DONE bench rc: 1/1/0/0

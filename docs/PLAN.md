@@ -1954,3 +1954,20 @@ in-repo.
   graph API — per-layer persistent kernels). Batch-first via MTP draft-verify
   (stage 2 sibling). Verdict-grade quiet A/B vs the per-call path. PR opened,
   NOT self-merged.
+- **2026-12-13 (03:2xZ) — PERSISTENT-ENGINE-CORE lane COMPLETE — NO-GO at
+  tg128 (honest)**: GGML_OP_MOE_PERSISTENT built (the per-layer persistent
+  decode core — the prototype's 1.81x/1.83x in-graph shape scaled to the
+  production graph: resident work-group-loop kernel + device-side atomic queue
+  + finisher pattern, F-EP2 int8 codebook arithmetic on q8_1 activations,
+  router chain golden semantics). Op-level correctness PASS both backends
+  (ids exact, gate 1.19e-7, dst flip-tolerance class); E2E output identical in
+  the deterministic zone. Verdict-grade QUIET A-B-A-B tg128: 37.65-38.25 vs
+  40.34-40.55 t/s (−5.7%…−6.7%, drift 1.1%) — the dispatch elimination does
+  NOT convert at B=1: the F-EP2-optimized per-call MMVQ anchor is already
+  efficient (the inversion lesson, round 2 — the prototype's 1.81x was vs the
+  lab's weaker per-call baseline). Variants measured: G=4*cu −9.9%, 16-lane
+  MMVQ mapping −14%. The op + knob land default OFF (GGML_MOE_PERSISTENT=0),
+  kept for the MTP batch-first lane (B>1 amortizes the expert gather
+  differently). Series engine-patches-moecore/ (5 patches, host branch
+  persistent/moe-core @ 653ee8573). PR opened, NOT self-merged. Record:
+  results/persistent-engine-core/.

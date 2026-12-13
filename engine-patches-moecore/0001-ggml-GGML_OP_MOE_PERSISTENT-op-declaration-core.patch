@@ -1,0 +1,189 @@
+From 9f630d1f5af19d220b3832353400593bd7a144cb Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 02:21:42 +0000
+Subject: [PATCH 1/5] ggml: GGML_OP_MOE_PERSISTENT op declaration (core)
+
+Stage 3 (persistent-engine-core): the per-layer persistent MoE decode core
+op. ONE node replaces the router chain + 3x MUL_MAT_ID + SWIGLU + MUL +
+add-chain for a decode step (B=1). Ctor pins the production contract
+(K=2048, n_ff=512, N=256, topk=8, T=1; gate/up [2048,512,256] IQ2_XXS,
+down [512,2048,256] IQ2_XS; ids + the optional shexp gate row written
+in place; dst = the weighted expert sum). GGML_OP_COUNT 102 -> 103.
+---
+ ggml/include/ggml.h            | 26 ++++++++++++
+ ggml/src/ggml-backend-meta.cpp |  3 ++
+ ggml/src/ggml.c                | 72 +++++++++++++++++++++++++++++++++-
+ 3 files changed, 99 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index c24388de3..2f00e1a80 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -416,6 +416,7 @@ extern "C" {
+         GGML_OP_DSV4_HC_POST,
+         GGML_OP_TOP_K_MASK,
+         GGML_OP_ROUTER_FUSED,
++        GGML_OP_MOE_PERSISTENT,
+ 
+         GGML_OP_UNARY,
+ 
+@@ -2623,6 +2624,31 @@ extern "C" {
+             struct ggml_tensor  * wsh,
+             struct ggml_tensor  * gate);
+ 
++    // Per-layer persistent MoE decode core (stage 3; results/persistent-engine-core):
++    // ONE op node replaces the router chain + 3x MUL_MAT_ID (gate/up/down) +
++    // SWIGLU + MUL + add-chain for a decode step (B=1). The implementation is a
++    // resident work-group-loop kernel with a device-side atomic work queue
++    // (kernel-lab/src/persistent_proto.cpp protocol; prototype GO: 1.81x/1.83x
++    // combined in-graph). Expert arithmetic = the production MMVQ F-EP2 int8
++    // codebook dots on q8_1 activations; the router chain keeps the router_fused
++    // golden semantics (ids exact, tolerance-gated weights/gate).
++    // In-place leaves: ids [topk, T] i32 (written by the op) + the optional
++    // all-or-nothing gate pair (wsh [K] f32 + gate [1, T] f32 in-place leaf,
++    // fusion stage 1). dst = the weighted expert sum [K, T] f32.
++    // v1 production contract (pinned shapes; asserted): K == 2048, n_ff == 512,
++    // N == 256, topk == 8, T == 1; gate/up [2048,512,256] IQ2_XXS,
++    // down [512,2048,256] IQ2_XS.
++    GGML_API struct ggml_tensor * ggml_moe_persistent(
++            struct ggml_context * ctx,
++            struct ggml_tensor  * x,
++            struct ggml_tensor  * gate_inp,
++            struct ggml_tensor  * ids,
++            struct ggml_tensor  * wsh,
++            struct ggml_tensor  * gate,
++            struct ggml_tensor  * gate_exps,
++            struct ggml_tensor  * up_exps,
++            struct ggml_tensor  * down_exps);
++
+     // custom operators
+ 
+     typedef void (*ggml_custom1_op_t)(struct ggml_tensor * dst , const struct ggml_tensor * a, int ith, int nth, void * userdata);
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+index d243c7d18..492b18649 100644
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -1195,6 +1195,9 @@ static struct ggml_backend_meta_split_state ggml_backend_meta_get_split_state(
+             case GGML_OP_ROUTER_FUSED: {
+                 split_state = handle_generic(src_ss, /*scalar_only =*/ true);
+             } break;
++            case GGML_OP_MOE_PERSISTENT: {
++                split_state = handle_generic(src_ss, /*scalar_only =*/ true);
++            } break;
+             case GGML_OP_UNARY: {
+                 split_state = handle_generic(src_ss, /*scalar_only =*/ false);
+             } break;
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index 54ff98e15..546d2c969 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -1100,6 +1100,7 @@ static const char * GGML_OP_NAME[GGML_OP_COUNT] = {
+     "DSV4_HC_POST",
+     "TOP_K_MASK",
+     "ROUTER_FUSED",
++    "MOE_PERSISTENT",
+ 
+     "UNARY",
+ 
+@@ -1121,7 +1122,7 @@ static const char * GGML_OP_NAME[GGML_OP_COUNT] = {
+     "SIGMOID_BACK",
+ };
+ 
+-static_assert(GGML_OP_COUNT == 102, "GGML_OP_COUNT != 102");
++static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT != 103");
+ 
+ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "none",
+@@ -1218,6 +1219,7 @@ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "dsv4_hc_post(x, residual, post, comb)",
+     "top_k_mask(mask, top_k, score, blocks, extra)",
+     "router_fused(x, w, ids)",
++    "moe_persistent(x, w, ids, gate_up, down)",
+ 
+     "unary(x)",
+ 
+@@ -1239,7 +1241,7 @@ static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
+     "sigmoid_back(x)",
+ };
+ 
+-static_assert(GGML_OP_COUNT == 102, "GGML_OP_COUNT != 102");
++static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT != 103");
+ 
+ static_assert(GGML_OP_POOL_COUNT == 2, "GGML_OP_POOL_COUNT != 2");
+ 
+@@ -6937,6 +6939,72 @@ struct ggml_tensor * ggml_router_fused(
+     return result;
+ }
+ 
++struct ggml_tensor * ggml_moe_persistent(
++        struct ggml_context * ctx,
++        struct ggml_tensor  * x,
++        struct ggml_tensor  * gate_inp,
++        struct ggml_tensor  * ids,
++        struct ggml_tensor  * wsh,
++        struct ggml_tensor  * gate,
++        struct ggml_tensor  * gate_exps,
++        struct ggml_tensor  * up_exps,
++        struct ggml_tensor  * down_exps) {
++    const int64_t K = x->ne[0];
++    const int64_t T = x->ne[1];
++
++    GGML_ASSERT(x->type == GGML_TYPE_F32);
++    GGML_ASSERT(gate_inp->type == GGML_TYPE_F32);
++    GGML_ASSERT(ids->type == GGML_TYPE_I32);
++    GGML_ASSERT(gate_exps->type == GGML_TYPE_IQ2_XXS);
++    GGML_ASSERT(up_exps->type == GGML_TYPE_IQ2_XXS);
++    GGML_ASSERT(down_exps->type == GGML_TYPE_IQ2_XS);
++    GGML_ASSERT(x->ne[2] == 1 && x->ne[3] == 1);
++    GGML_ASSERT(gate_inp->ne[0] == K);
++    GGML_ASSERT(ids->ne[1] == T);
++    GGML_ASSERT(ggml_is_contiguous(x));
++    GGML_ASSERT(ggml_is_contiguous(gate_inp));
++    GGML_ASSERT(ggml_is_contiguous(ids));
++    GGML_ASSERT(ggml_is_contiguous(gate_exps));
++    GGML_ASSERT(ggml_is_contiguous(up_exps));
++    GGML_ASSERT(ggml_is_contiguous(down_exps));
++
++    // v1 production shape gate (Qwen4-35B-A3B MoE decode core): extend = kernel template work
++    GGML_ASSERT(K == 2048);
++    GGML_ASSERT(gate_inp->ne[1] == 256);
++    GGML_ASSERT(ids->ne[0] == 8);
++    GGML_ASSERT(T == 1);
++    GGML_ASSERT(gate_exps->ne[0] == 2048 && gate_exps->ne[1] == 512 && gate_exps->ne[2] == 256);
++    GGML_ASSERT(up_exps->ne[0] == 2048 && up_exps->ne[1] == 512 && up_exps->ne[2] == 256);
++    GGML_ASSERT(down_exps->ne[0] == 512 && down_exps->ne[1] == 2048 && down_exps->ne[2] == 256);
++
++    // optional shared-expert gate row (fusion stage 1): all-or-nothing pair
++    if (wsh != NULL) {
++        GGML_ASSERT(gate != NULL);
++        GGML_ASSERT(wsh->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(wsh));
++        GGML_ASSERT(wsh->ne[0] == K && wsh->ne[1] == 1 && wsh->ne[2] == 1 && wsh->ne[3] == 1);
++        GGML_ASSERT(gate->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(gate));
++        GGML_ASSERT(gate->ne[0] == 1 && gate->ne[1] == T && gate->ne[2] == 1 && gate->ne[3] == 1);
++    } else {
++        GGML_ASSERT(gate == NULL);
++    }
++
++    struct ggml_tensor * result = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, K, T);
++
++    result->op     = GGML_OP_MOE_PERSISTENT;
++    result->src[0] = x;
++    result->src[1] = gate_inp;
++    result->src[2] = ids;       // written in place by the op (producer-less leaf; scheduler assigns via pass-4 "4.cur")
++    result->src[3] = wsh;       // nullable shared-expert gate weight [K] f32 (fusion stage 1)
++    result->src[4] = gate;      // nullable in-place gate leaf [1, T] f32 = sigmoid(wsh . x)
++    result->src[5] = gate_exps; // [K, n_ff, N] IQ2_XXS
++    result->src[6] = up_exps;   // [K, n_ff, N] IQ2_XXS
++    result->src[7] = down_exps; // [n_ff, K, N] IQ2_XS
++
++    return result;
++}
++
+ ////////////////////////////////////////////////////////////////////////////////
+ 
+ struct ggml_hash_set ggml_hash_set_new(size_t size) {
+-- 
+2.53.0
+
