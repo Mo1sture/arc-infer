@@ -217,15 +217,97 @@ cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
   (the T=1 solo-tail path is the np1 path — VERIFY2 A7: 150 ns=1-format
   census lines at np1). Expected verdict: NEUTRAL, confirming the W1 answer
   on the flipped build + census FIRED at ns=1.
+  **MEASURED: +149.84% POSITIVE — the expectation was wrong; W1's 140k window
+  (probes 7.63-9.82s, MARGINAL/DEGRADED) flattened the win. See the headline
+  section — the single-stream 140k story changes: dense decode IS KV-bound at
+  140k (~60% of the step, not ~5%).**
 - **8k x8 / x4**: #91 measured C_stack4 -0.17% (FIRED) / C_stack8 +0.76%
   (FIRES-AT-NS8 per the named follow-up probe) — NEUTRAL, the gather-tax
   crossover at short ctx. Expected: neutral again, + the plateau check
   (np8 agg ~= np4 agg, the -0.9% plateau of #91 — the +8.6% capacity finding
   stops at 4 streams).
+  **MEASURED: x8 +2.85% NEUTRAL (R08_8B, verdict-grade rate) — the crossover
+  reproduces. Plateau check: np8 off-mean 23.456 < np4 off 25.907 (R08_4B) —
+  capacity does NOT stack at np8 (the +8.6% finding stops at 4 streams, #91's
+  plateau confirmed in direction; magnitude differs on this base — level note
+  above). x4: off_a1 25.907 / on_b 25.484 (-1.6% pair, both QUIET — the #91
+  C_stack4 NEUTRAL class; off_a2 fence-stalled -> R08_4C re-measure pending
+  GPU recovery after the 05:00Z drm_sched_job_timedout event + guest reboot).**
 - **Frontier completion**: with these cells measured, every servable cell of
   the #91 frontier map has a verdict-grade A/B: 32k x2 (+11.63%), 64k x2
   (+34.84%), 96k x2 (+53.88%), 8k x4/x8 (neutral), 140k x1 (this lane).
 
-## Plain-English breakdown (appended per stage)
+## The frontier, completed (the product statement)
 
-pending
+Every servable cell of the #91 frontier map now has a verdict-grade on-vs-off
+A/B (zero-config shipping default, QUIET windows, honest stamps):
+
+| cell | np x ctx | W4 verdict | source |
+|---|---|---|---|
+| C_cont | 32k x 2 | +11.63% POSITIVE | #91 (raw/campaign of sparse-fa-w4-ext) |
+| C_ext1 | 64k x 2 | +34.84% POSITIVE | #91 |
+| C_int | 96k x 2 | +53.88% POSITIVE | #91 |
+| C_stack4 | 8k x 4 | -0.17% NEUTRAL (FIRED) | #91; lane pair -1.6% (R08_4B, both QUIET) reproduces the class |
+| C_stack8 | 8k x 8 | +0.76% NEUTRAL (FIRES-AT-NS8) | #91; lane +2.85% NEUTRAL verdict-grade (R08_8B) reproduces |
+| **R140_1B** | **140k x 1** | **+149.84% POSITIVE** | **this lane (the single-stream headline)** |
+| F140_2 | 140k x 2 | NOT servable on 16 GB | #91 frontier sweep (honest close) |
+
+The win grows with context across the whole servable band — the KV-bound share
+mechanism (#82 WI-0(b)) measured end to end: +0.9% @8k x1 (W1, QUIET) ->
++11.63% @32k x2 -> +34.84% @64k x2 -> +53.88% @96k x2 -> +149.84% @140k x1.
+The 8k class is the gather-tax crossover (neutral, both np4 and np8); the
+np8 capacity plateaus np4 (+8.6% stops at 4 streams — verified this lane).
+The single-stream story: the ~45 t/s short-ctx anchor stands (orthogonal), but
+the LONG-context single-stream cell — the project's slowest servable cell at
+11.7 t/s dense — is now 29.2 t/s with the shipping default. 140k single-stream
+serving is 2.5x faster than the W1-era measurement said.
+
+## Plain-English breakdown (two-audience rule — appended per stage)
+
+### The 140k headline — plain English
+
+**The question.** The engine can serve 140k-token contexts one at a time (two
+parallel 140k streams don't fit in 16 GB). Does the sparse-attention shortcut
+(W4, the shipping default) speed up that single-stream case? The earlier W1
+ladder said "no" (+2.2%, inside noise).
+
+**What the numbers say.** Yes — dramatically. With the shortcut OFF, the
+engine decodes at 11.7 tokens/sec at 140k context; with it ON, 29.2 tokens/sec
+— a 2.5x speedup (+149.84%, measured in a true-quiet window with a 0.71%
+control drift, census-confirmed firing on every step). The server-side timing
+agrees (34 ms/token vs 85 ms/token).
+
+**Why W1 said no.** W1 measured the same cell in a mildly-degrading window
+(its own stamp: probes 7.6-9.8s). The dense path is memory-bandwidth-bound —
+it doesn't slow much under contention — but the sparse path leaves headroom,
+so contention ate the win: W1's "ON" arm decoded at 11.4 t/s in that window.
+In a quiet window the sparse path's advantage is visible: the dense attention
+step reads the whole 140k-token key-value cache every token (~51 ms of the
+~85 ms step); the sparse path reads ~1.4% of it (the indexer selects ~2,048 of
+143,360 rows) and pays a small gather cost. W1 estimated that cache read at
+~5% of the step and concluded "decode is not KV-bound"; the measurement says
+~60%. The W1 stamp was honest; the window was the confound.
+
+**Why it matters.** The longest servable context on this card — the engine's
+slowest cell — is now the fastest-improved: 11.7 -> 29.2 t/s, zero-config. The
+"context wins bigger" trend runs end to end: +0.9% at 8k (gather tax cancels
+the saving) -> +11.6% at 32k -> +34.8% at 64k -> +53.9% at 96k (batch, #91)
+-> +149.8% at 140k single-stream (this lane). The 8k cells stay neutral
+(re-measured this lane: +2.85% at 8 streams, -1.6% at 4 — the crossover
+reproduces), and the 8-stream capacity question is settled: 8 streams do NOT
+stack beyond 4 (the plateau holds — 23.5 vs 25.9 t/s on this base).
+
+### The night's measurement weather — plain English
+
+Three sibling lanes shared the GPU (fusion stage 1, MTP draft-verify,
+persistent kernel). The campaign ran across four launches: a VRAM-collision
+control failure (the sha256 probe sees CPU speed, not GPU memory), a contended
+window that stamped every 8k arm as a violator (honest, not laundered), a
+140k headline measured clean in a true-quiet window, an 8-stream cell measured
+clean, and a 4-stream cell whose second control arm hit a GPU driver timeout
+(kernel: drm_sched_job_timedout) that left the card unresponsive — a guest
+reboot was needed (the cell's re-measure is pending GPU recovery). Every
+number in this record carries its window stamp; nothing was re-stamped after
+the fact except the np1 census format artifact (a grep counted lines in a
+format that carries no ns= field by design — the corrected count, 150/150
+FIRED, is cited to the committed server log).
