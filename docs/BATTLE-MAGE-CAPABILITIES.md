@@ -78,3 +78,60 @@ lower confidence.
 - llama.cpp SYCL backend docs: GGML_SYCL_FA_DPAS, GGML_SYCL_ENABLE_XMX_ESIMD,
   GGML_SYCL_XMX_GATHER_TYPES / MMID_ESIMD.
 - llama.cpp issue #31195: IQ quantization optimization for Battlemage (open).
+
+## Addendum (2026-12-13): RT core, TSU, transcendental status — follow-up research
+
+### RT core — sparse/matching operations (candidate; NVIDIA-centric research)
+
+The RT units are not graphics-only. Three recent papers map LLM work onto RT hardware:
+
+- **JUNO++** (ACM TACO 2025): LLM *sparse attention* via the RT core — relevant to our
+  >64k regime (sparse attention is exactly what W4/sparse-FA does).
+- **RTSpMSpM** (ACM ISCA 2025): sparse×sparse matrix multiply (SpMSpM) as ray-tracing
+  intersection tests — 1.85× over cuSPARSE software-only, 3.06× with two small RT tweaks
+  (+0.2% area).
+- **Spectral-AI "rt-cores-for-moe"**: "attention without matrix multiplication — RT cores
+  replace MatMul with O(N log N) ray tracing" — aimed at MoE.
+
+Caveats: the RT core is *fixed-function* (BVH traversal + box/triangle intersection), not
+general compute; all three are *NVIDIA* studies (RTX 4090, 128 RT cores). The B50 has 16
+Intel RT units + a Thread-Sorting Unit (TSU), and the guest tree only *queries* RT
+capability — it does no RT math. Intel applicability is unproven. Best fit: sparse
+attention (>64k) + the divergent MoE expert gather. Not a replacement for XMX (dense GEMM).
+→ feasibility probe dispatched (rt-sparse-attn lane, 2026-12-13).
+
+### TSU (thread-sorting unit) — divergent-work candidate
+
+The TSU is dedicated hardware that sorts/re-emits shader threads to maximize SIMD coherence
+— a natural fit for the *divergent* MoE expert gather (different experts pick different
+rows). Unexplored in the engine.
+
+### Transcendental / DP4A status — already exploited
+
+The guest tree already uses native transcendentals: `sycl::exp` / `sycl::rsqrt` /
+`log1p` / `expm1` (ggml-sycl `element_wise.cpp` + `norm.cpp`) — the Battlemage extended-math
+(EM) pipe runs exp/log/rsqrt/sin/cos in hardware, so softmax/norm/GELU avoid software
+polynomial approximation. ✓ DP4A/VNNI is used (`mmq.cpp` + the IQ codebook kernels). ✓ So
+"avoiding software translation" is partly done already (transcendentals, DP4A, DPAS, 64b
+atomics, SLM, native SIMD16).
+
+### Execute Indirect status
+
+Native on Battlemage (12.5× Draw-XI); unexplored in the engine (zero usage in ggml-sycl /
+ggml-vulkan); Vulkan-backend candidate; lower confidence for our static decode shapes.
+
+### Bottom line
+
+XMX is the primary lever (dense matrix — int8 now, int2 in flight). Already exploited:
+transcendentals, DP4A, DPAS, TF32/BF16, atomics, SLM, SIMD16. Genuinely unexplored: RT core
+for sparse attention / MoE gather (most novel — NVIDIA research; Intel feasibility probe
+dispatched), Execute Indirect (Vulkan), TSU (divergent MoE gather).
+
+### Addendum sources
+
+- JUNO++ (ACM TACO 22(4), Art. 133, 2025): ANNS + sparse attention in LLMs via RT core.
+- RTSpMSpM (ACM ISCA 2025): SpMSpM via ray tracing (1.85×/3.06× over cuSPARSE).
+- Spectral-AI "rt-cores-for-moe": RT cores replace MatMul with O(N log N) ray tracing.
+- Intel Xe-HPG architecture whitepaper: RTU + TSU (thread-sorting unit) descriptions.
+- zolotukhin.ai Intel Arc B-series inference reference: Xe2 core layout, EM-pipe
+  transcendentals, opcode surface.
