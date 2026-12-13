@@ -1,0 +1,21 @@
+=== W4-EXT campaign verdict (pre-registered gates, PREREG.md §5) ===
+control anchor tg128=44.8 rc=0.0 probes 3.20/3.16
+gate(iii) control healthy (>=34.9): PASS
+window_class_trigger=QUIET
+cells parsed: ['R08_4D']; marker rows: 0
+
+--- cell R08_4D ---
+census gates: treat=FIRED(ns100>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=35.983 on_b=36.162 off_a2=35.117 -> mean_A=35.550 drift=2.44% delta=+1.72%
+  per-slot: a1=15.81/10.83/3.76/5.58 b=5.54/15.99/3.74/10.89 a2=10.59/3.71/15.35/5.47 | concurrency b=3.947
+  gate(i) all rate arms QUIET post: PASS [QUIET(3.21/QUIET) QUIET(3.22/QUIET) QUIET(3.26/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.195', '0.193', '0.191']
+  VERDICT: VERDICT-GRADE-NEUTRAL delta +1.72% (inside +/-5.0% band)
+
+=== SUMMARY ===
+R08_4D: VERDICT-GRADE-NEUTRAL
+partial=False rc_semantics: 0=ran 2=preflight-fail 3=DEFER 4=WEDGE

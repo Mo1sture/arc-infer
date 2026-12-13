@@ -1,0 +1,7 @@
+=== w4ext-campaign stamp host=ubuntuai date=2026-12-13T04:53:54Z
+tree_head=653ee8573 branch=persistent/moe-core tree_dirty=1
+server_sha=a87ee1e671c85dda bench_sha=5c7bba38b8e44d96 lib_sha=59c2c32dc76f8bfa
+model_sha=514843cfeff9b3d6 port=8208 power_ok=1 hmmon=/sys/class/drm/card1/device/hwmon/hwmon0
+cells=R08_4C:4:8192 piggyback=C_cont n_predict=128 hard_stop=2026-12-13T05:45:00Z
+note=TREAT=zero-config (both sparse knobs UNSET, FEP2=0) CTRL=SPARSE_FA=0 explicit; FUSION pins SHEXP_FUSED=0 INDEXER_QK=0 every arm (#91 pre-fusion base parity); BIN=SNAPSHOT ~/arc-infer-w4-rem/bin (RUNPATH pinned via LD_LIBRARY_PATH prepend); per-arm env capture; stricter all-arms-QUIET rule
+siblings_at_start=[]

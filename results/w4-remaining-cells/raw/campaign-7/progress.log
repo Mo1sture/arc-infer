@@ -1,0 +1,33 @@
+[2026-12-13T17:13:30Z] campaign start: hunt 120min quiet<=6.2s x12 @60s, stable<=12.0s report-only else DEFER rc=3; cells=[R08_4D:4:8192]
+[2026-12-13T17:13:34Z] hunt-probe 3.60s class=QUIET (consec_quiet=0) siblings=[]
+[2026-12-13T17:14:37Z] hunt-probe 3.27s class=QUIET (consec_quiet=1) siblings=[]
+[2026-12-13T17:15:40Z] hunt-probe 3.22s class=QUIET (consec_quiet=2) siblings=[]
+[2026-12-13T17:16:44Z] hunt-probe 3.28s class=QUIET (consec_quiet=3) siblings=[]
+[2026-12-13T17:17:47Z] hunt-probe 3.23s class=QUIET (consec_quiet=4) siblings=[]
+[2026-12-13T17:18:50Z] hunt-probe 3.40s class=QUIET (consec_quiet=5) siblings=[]
+[2026-12-13T17:19:54Z] hunt-probe 3.30s class=QUIET (consec_quiet=6) siblings=[]
+[2026-12-13T17:20:57Z] hunt-probe 3.20s class=QUIET (consec_quiet=7) siblings=[]
+[2026-12-13T17:22:00Z] hunt-probe 3.21s class=QUIET (consec_quiet=8) siblings=[]
+[2026-12-13T17:23:03Z] hunt-probe 3.21s class=QUIET (consec_quiet=9) siblings=[]
+[2026-12-13T17:24:07Z] hunt-probe 3.21s class=QUIET (consec_quiet=10) siblings=[]
+[2026-12-13T17:25:12Z] hunt-probe 4.02s class=QUIET (consec_quiet=11) siblings=[56230]
+[2026-12-13T17:25:12Z] QUIET probes but sibling GPU proc(s) [56230] resident — holding (VRAM collision class; #91 control-fail lesson)
+[2026-12-13T17:26:16Z] hunt-probe 3.63s class=QUIET (consec_quiet=12) siblings=[56230]
+[2026-12-13T17:26:16Z] QUIET probes but sibling GPU proc(s) [56230] resident — holding (VRAM collision class; #91 control-fail lesson)
+[2026-12-13T17:27:19Z] hunt-probe 3.58s class=QUIET (consec_quiet=13) siblings=[56230,56955]
+[2026-12-13T17:27:19Z] QUIET probes but sibling GPU proc(s) [56230,56955] resident — holding (VRAM collision class; #91 control-fail lesson)
+[2026-12-13T17:28:23Z] hunt-probe 3.90s class=QUIET (consec_quiet=14) siblings=[56230,56955]
+[2026-12-13T17:28:23Z] QUIET probes but sibling GPU proc(s) [56230,56955] resident — holding (VRAM collision class; #91 control-fail lesson)
+[2026-12-13T17:29:27Z] hunt-probe 3.21s class=QUIET (consec_quiet=15) siblings=[]
+[2026-12-13T17:29:27Z] QUIET WINDOW DETECTED (12x QUIET + no sibling GPU proc) — launching campaign
+[2026-12-13T17:29:27Z] control arm: W0-class anchor (-ngl 99 -fa 1 -p 512 -n 128 -r 3; quiet class 42-44, healthy >= 34.9)
+[2026-12-13T17:30:09Z] control rc=0 tg128=44.80 probes=3.20/3.16s
+[2026-12-13T17:30:10Z] CELL R08_4D START (np=4 ctx_slot=8192 -c 32768 prompt=8064 n_predict=128 est=775s remain=9788s)
+[2026-12-13T17:31:27Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=16.104 probes=3.20/3.37 wall=68s census=[100/270/FIRED] tokJ=0.028 sibling=[no/no]
+[2026-12-13T17:32:44Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=10.919 probes=3.18/3.24 wall=68s census=[0/0/SILENT] tokJ=0.014 sibling=[no/no]
+[2026-12-13T17:34:09Z] ARM off_a1_R08_4D DONE mode=ctrl rc_load=0 rc_client=0 agg=35.983 probes=3.22/3.21 wall=75s census=[//] tokJ=0.195 sibling=[no/no]
+[2026-12-13T17:35:33Z] ARM on_b_R08_4D DONE mode=treat rc_load=0 rc_client=0 agg=36.162 probes=3.23/3.22 wall=75s census=[//] tokJ=0.193 sibling=[no/no]
+[2026-12-13T17:36:58Z] ARM off_a2_R08_4D DONE mode=ctrl rc_load=0 rc_client=0 agg=35.117 probes=3.22/3.26 wall=76s census=[//] tokJ=0.191 sibling=[no/no]
+[2026-12-13T17:36:58Z] CELL R08_4D complete
+[2026-12-13T17:36:58Z] campaign arms complete — verdict computation
+[2026-12-13T17:36:58Z] W4-EXT CAMPAIGN COMPLETE (window_class_trigger=QUIET cap='' partial=0)

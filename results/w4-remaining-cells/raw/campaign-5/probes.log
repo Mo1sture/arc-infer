@@ -1,0 +1,4 @@
+[2026-12-13T04:55:04Z] hunt-probe: 6.08s class=QUIET consec=0 siblings=[]
+[2026-12-13T04:56:10Z] hunt-probe: 6.10s class=QUIET consec=1 siblings=[]
+[2026-12-13T04:56:16Z] control probe-pre=5.93s class=QUIET
+[2026-12-13T04:56:28Z] control probe-post=5.98s class=QUIET

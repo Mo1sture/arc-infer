@@ -1,0 +1,14 @@
+[2026-12-13T06:37:21Z] hunt-probe: 4.43s class=QUIET consec=0 siblings=[3986,3990]
+[2026-12-13T06:38:26Z] hunt-probe: 4.08s class=QUIET consec=1 siblings=[]
+[2026-12-13T06:39:30Z] hunt-probe: 4.09s class=QUIET consec=2 siblings=[]
+[2026-12-13T06:40:34Z] hunt-probe: 4.04s class=QUIET consec=3 siblings=[]
+[2026-12-13T06:41:38Z] hunt-probe: 3.61s class=QUIET consec=4 siblings=[]
+[2026-12-13T06:42:41Z] hunt-probe: 3.59s class=QUIET consec=5 siblings=[]
+[2026-12-13T06:43:45Z] hunt-probe: 3.60s class=QUIET consec=6 siblings=[]
+[2026-12-13T06:44:49Z] hunt-probe: 3.58s class=QUIET consec=7 siblings=[]
+[2026-12-13T06:45:52Z] hunt-probe: 3.58s class=QUIET consec=8 siblings=[]
+[2026-12-13T06:46:56Z] hunt-probe: 3.57s class=QUIET consec=9 siblings=[]
+[2026-12-13T06:48:00Z] hunt-probe: 3.66s class=QUIET consec=10 siblings=[]
+[2026-12-13T06:49:03Z] hunt-probe: 3.70s class=QUIET consec=11 siblings=[]
+[2026-12-13T06:49:07Z] probe-pre=3.56s class=QUIET
+[2026-12-13T06:52:45Z] probe-post=4.95s class=QUIET

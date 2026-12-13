@@ -1,0 +1,21 @@
+=== W4-EXT campaign verdict (pre-registered gates, PREREG.md §5) ===
+control anchor tg128=26.4 rc=0.0 probes 5.17/4.73
+gate(iii) control healthy (>=34.9): FAIL -> verdicts capped REPORT-ONLY
+window_class_trigger=QUIET cap=REPORT-ONLY(control 26.40 < 34.9 healthy floor)
+cells parsed: ['R08_4C']; marker rows: 0
+
+--- cell R08_4C ---
+census gates: treat=FIRED(ns100>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=17.078 on_b=16.987 off_a2=17.105 -> mean_A=17.091 drift=0.16% delta=-0.61%
+  per-slot: a1=2.69/5.01/1.80/7.58 b=2.67/1.80/7.52/4.99 a2=7.62/2.64/1.78/5.06 | concurrency b=3.975
+  gate(i) all rate arms QUIET post: PASS [QUIET(4.85/QUIET) QUIET(5.85/QUIET) QUIET(5.61/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.098', '0.099', '0.099']
+  VERDICT: REPORT-ONLY/DEFER (control,cap(control-suspect)) — delta -0.61% reported, NOT verdict-grade
+
+=== SUMMARY ===
+R08_4C: REPORT-ONLY/DEFER
+partial=False rc_semantics: 0=ran 2=preflight-fail 3=DEFER 4=WEDGE

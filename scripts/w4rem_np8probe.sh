@@ -4,6 +4,12 @@
 # trickle artifact at np8 (the #91 OUT-np8probe-1 precedent on the pre-fusion base).
 # Diffs vs w4ext_np8probe.sh: BIN_DIR=snapshot, fusion pins + LD_LIBRARY_PATH,
 # OUT default, HARD_STOP default. Census logic unchanged.
+# W4-follow-ups diff (this commit): probe-gated QUIET acquisition hunt added
+# (the #91 script ran immediately after one pre-probe; the follow-up rule is
+# QUIET_RUNS consecutive QUIET probes + no sibling GPU proc before the probe —
+# QUIET_RUNS=12 for the verdict-grade follow-up, default 2 preserved). Hunt
+# probes land in probes.log as hunt-probe rows; the arm's pre-probe still
+# stamps the measurement window.
 #
 # The campaign's cen_treat (n_predict=16) showed 0 ns=8 census lines while
 # partial batches ns=2..6 fired (slot-trickle hypothesis: the batch ramps
@@ -25,6 +31,11 @@ MODEL="${MODEL:-$HOME/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf}"
 PORT="${PORT:-8209}"
 NP="${NP:-8}"; CTXS="${CTXS:-8192}"; PRED="${PRED:-64}"
 HARD_STOP="${HARD_STOP:-$(date -u -d '2026-12-13T04:30:00Z' +%s)}"
+POLL_S="${POLL_S:-60}"
+QUIET_PROBE="${QUIET_PROBE:-6.2}"
+QUIET_RUNS="${QUIET_RUNS:-2}"                # consecutive QUIET probes for acquisition (12 = verdict-grade follow-up rule)
+STABLE_PROBE="${STABLE_PROBE:-12.0}"
+WAIT_MINUTES="${WAIT_MINUTES:-60}"
 BASE="$(dirname "$(readlink -f "$0")")"
 CLIENT="$BASE/sparse_fa_batch_client.py"
 MYPID=$$
@@ -85,8 +96,43 @@ if [ "$(date +%s)" -ge "$HARD_STOP" ]; then log "HARD-STOP — probe not run"; e
 {
     echo "=== w4ext-np8probe stamp host=$(hostname) date=$(date -u +%FT%TZ)"
     echo "lib_sha=$(sha256sum "$BIN_DIR/libggml-sycl.so" 2>/dev/null | cut -c1-16) np=$NP ctxs=$CTXS predict=$PRED port=$PORT"
+    echo "quiet_runs=$QUIET_RUNS quiet_probe=$QUIET_PROBE poll_s=$POLL_S wait_minutes=$WAIT_MINUTES"
     echo "siblings_at_start=[$(sibling_check)]"
 } | tee "$OUT/stack.txt"
+# ---- hunt phase (probe-gated acquisition; W4-follow-ups addition) ----
+DEADLINE=$(( $(date +%s) + WAIT_MINUTES * 60 ))
+consec=0
+log "hunt: ${WAIT_MINUTES}min quiet<=${QUIET_PROBE}s x${QUIET_RUNS} @${POLL_S}s, stable<=${STABLE_PROBE}s report-only else DEFER rc=3"
+while :; do
+    if [ "$(date +%s)" -ge "$HARD_STOP" ]; then
+        log "HARD-STOP reached during hunt — probe not run"
+        echo "DEFERRED-HARD-STOP $(date -u +%FT%TZ)" > "$OUT/deferred.txt"
+        exit 3
+    fi
+    p="$(probe)"; cls="$(classify "$p")"
+    sib_now="$(sibling_check)"
+    echo "[$(date -u +%FT%TZ)] hunt-probe: ${p}s class=$cls consec=$consec siblings=[$sib_now]" >> "$OUT/probes.log"
+    log "hunt-probe ${p}s class=$cls (consec_quiet=$consec) siblings=[$sib_now]"
+    if awk "BEGIN{exit !($p <= $QUIET_PROBE)}"; then consec=$((consec + 1)); else consec=0; fi
+    if [ "$consec" -ge "$QUIET_RUNS" ]; then
+        if [ -z "$sib_now" ]; then
+            log "QUIET WINDOW DETECTED (${QUIET_RUNS}x QUIET + no sibling GPU proc) — running probe"
+            break
+        fi
+        log "QUIET probes but sibling GPU proc(s) [$sib_now] resident — holding (VRAM collision class)"
+    fi
+    now=$(date +%s)
+    if [ "$now" -ge "$DEADLINE" ]; then
+        if awk "BEGIN{exit !($p <= $STABLE_PROBE)}" && [ -z "$sib_now" ]; then
+            log "deadline; probe ${p}s <= ${STABLE_PROBE}s => REPORT-ONLY probe (class stamped per probe)"
+            break
+        fi
+        log "DEFERRED rc=3: no quiet window within ${WAIT_MINUTES}min (last ${p}s class=$cls)"
+        echo "DEFERRED-NO-WINDOW last_probe=${p}s class=$cls $(date -u +%FT%TZ)" > "$OUT/deferred.txt"
+        exit 3
+    fi
+    sleep "$POLL_S"
+done
 sib="$(sibling_check)"
 pre="$(probe)"; echo "[$(date -u +%FT%TZ)] probe-pre=${pre}s class=$(classify "$pre")" >> "$OUT/probes.log"
 PF="$OUT/prompt.txt"; build_prompt "$((CTXS - 128))" "$PF"
