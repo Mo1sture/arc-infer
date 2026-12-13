@@ -53,9 +53,47 @@ on-vs-off A/B on the servable cells #91 mapped but didn't measure —
 | `raw/campaign/` | host OUT-remaining-1 copy (evidence) | planned |
 | `scripts/w4rem_campaign.sh` | the lane campaign script (diffs vs #91 documented in-file) | committed |
 
+## Campaign: two launches (honest stamps)
+
+**Launch 1 (OUT-remaining-1, 23:56:23Z)** — QUIET window acquired fast
+(23:59:38, 2x QUIET) but the CONTROL arm FAILED rc=1: `failed to allocate
+SYCL0 buffer of size 11092681600` — the sibling fusion lane's llama-server
+was resident (VRAM collision class; the sha256 probe is CPU-speed, it does not
+see GPU memory). Lesson -> the hunt gate now requires 2x QUIET **AND no
+sibling llama- proc** (GPU-free), plus a per-arm GPU-free wait (<= 300s).
+Evidence kept: `raw/campaign-1/` (control_index.csv rc=1, bench log alloc-fail).
+
+**Launch 2 (OUT-remaining-2, 00:03:44Z)** — hunt held 2 probes (MARGINAL,
+sibling resident), then acquired at ~00:06Z (2x QUIET + sibling free).
+- Control anchor: tg128 = **40.02** (rc=0, probes 5.91/6.08 QUIET). Gate (iii)
+  PASS (>= 34.9). NOTE: the bench line ran the fusion knobs at their tree
+  default (ON) — the snapshot build's fusion code is in the bench; the CELLS
+  pin fusion =0. 40.02 sits below the #79 true-quiet band (44.02-44.97; #91
+  control 44.72 on the pre-fusion build) — stamped, not laundered; the anchor
+  is a window gate, not a W4 measurement (the cells carry the A/B).
+- R140_1 started 00:07:58Z. cen_treat: agg 20.058, census 150 [FA-SPARSE]
+  lines (n_kv=143360, finite=2048 — the indexer selects ~2048 of 143,360 rows
+  per step) — but the campaign grep counts `ns=1` lines, and the **ns=1 path
+  carries NO ns= field** (the W1-W3 proven format, fattn-sparse.cpp:663 vs the
+  multi-stream :556) -> recorded INERT, a FORMAT ARTIFACT; the path FIRED
+  (150 = 15 steps x 10 layers, n_predict=16). Corrected row: nsnp=150 ->
+  FIRED (script fix committed for future runs; the running campaign keeps the
+  artifact row, corrected in cell_index.csv with this citation).
+  tokens_sha 4f1439e9a8220728 = #90/#91 cen value (determinism continuity).
+- cen_ctrl: agg 10.627, census SILENT (0/0) — gate PASS.
+- off_a1: agg 7.986, post-probe 8.61 = MARGINAL -> VIOLATOR -> one re-run
+  (_r2, pre-registered replacement; the stall + SIGSTOP incident below does
+  NOT touch the arm's t0..t1 window).
+- **SIGSTOP incident (stamped)**: the campaign script was stopped 00:38-00:56Z
+  (state T — the ssh wrapper's job-control stop propagated after the launching
+  ssh session dropped; nohup covers SIGHUP, not SIGSTOP). Resumed with
+  kill -CONT at 00:56Z; no arm lost, no data touched (the defunct sleep was
+  the GPU-wait loop's own child). The r2 arm's wall window excludes the stall.
+
 ## Cells + verdicts (filled as the campaign lands)
 
-Campaign: `~/arc-infer-w4-rem/OUT-remaining-1`, launched 2026-12-12T23:56:23Z,
+Campaign: `~/arc-infer-w4-rem/OUT-remaining-2` (launch 2 — see journal above),
+launched 2026-12-13T00:03:44Z,
 cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
 (the headline cell carries the second ON arm for determinism).
 
