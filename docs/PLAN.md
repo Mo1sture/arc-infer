@@ -1954,3 +1954,12 @@ in-repo.
   graph API — per-layer persistent kernels). Batch-first via MTP draft-verify
   (stage 2 sibling). Verdict-grade quiet A/B vs the per-call path. PR opened,
   NOT self-merged.
+- **2026-12-13 (02:2xZ) — DOCS UPDATE lane dispatched** (user: "deploy a docs
+  update lane"): bring the README + the related docs to current — the root
+  README still reads "Phase 0 — engine not yet started" (stale); the engine
+  work has landed massively (the W4 batch wins +11.63/+34.84/+53.88%, the
+  prototype GO / staged hybrid, fusion stage 1 window-stable, the Q3_K
+  quality-axis close, the current lanes). Branch docs/docs-current (worktree
+  ~/arc-infer-wt/docs-current), deliverable: the updated README +
+  the outdated related docs (assess + update; honest, no overclaim). PR
+  opened, NOT self-merged.
