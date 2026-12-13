@@ -89,6 +89,35 @@ sibling resident), then acquired at ~00:06Z (2x QUIET + sibling free).
   ssh session dropped; nohup covers SIGHUP, not SIGSTOP). Resumed with
   kill -CONT at 00:56Z; no arm lost, no data touched (the defunct sleep was
   the GPU-wait loop's own child). The r2 arm's wall window excludes the stall.
+  Two more stops followed (01:05Z, 02:15Z — cause not pinned; an auto-CONT
+  watchdog was installed); no arm lost across all three.
+- **R140_1 cell close (launch 2)**: cen gates PASS (treat FIRED 150 lines after
+  the np1 format-artifact correction; ctrl SILENT). off_a1: 7.986 (post 8.61
+  MARGINAL) -> r2 10.558 (post 9.90 DEGRADED) -> STANDING VIOLATION (DEFER
+  stamp, never laundered). The ON arm never ran: the cell hit the 60-min outer
+  bound at 01:12Z (the SIGSTOP stall + ~9.5 min/arm at 143k-prompt prefill).
+  Cell verdict: DEFER-INCOMPLETE — carried to the follow-up (R140_1B).
+  Note the off pair spread (7.99 vs 10.56 = 27.7%): the 140k x1 decode is
+  contention-sensitive tonight; the follow-up re-measures A-B-A clean.
+- **R08_8 cell close (launch 2) — contended, honest**: the sibling moe-core
+  build (cmake -j3, 31% fattn instances, 01:12-02:11Z) kept every probe
+  DEGRADED/MARGINAL. ALL rate arms violator-stamped: off_a1 15.489/19.303,
+  on_b 21.031/22.539, off_a2 22.402/- (r2 rc_client=143 after a stop cycle)
+  -> standing violations, cell DEFER-stamped. Verdict: REPORT-ONLY/DEFER
+  (arm-band + drift 36.49% + census INERT-at-ns8 trickle — the #91 short-census
+  artifact class, resolved by the lane np8 long probe below). Determinism:
+  tokens_sha e1fa852d239a86bf identity HOLDS across all three rate arms = the
+  #91 C_stack8 sha (cross-build continuity on this geometry). The follow-up
+  (R08_8B) re-measures the cell clean.
+- **R08_4 start + kill decision**: R08_4 started 02:33:25Z under the same
+  contention (probes 9.4-11.7s); killed at 02:37Z after cen_treat began (the
+  follow-up re-runs it clean as R08_4B — nothing verdict-bearing lost).
+- **Follow-up campaign (OUT-remaining-3, launched 02:35:45Z)**: cells
+  `R140_1B:1:143360 R08_8B:8:8192 R08_4B:4:8192` (piggyback R140_1B,
+  CELL_BOUND_MIN=100, HARD_STOP 05:30Z, hunt 180min @60s, gate = 2x QUIET +
+  no sibling GPU proc). Same snapshot binary + fusion pins. This campaign
+  carries the verdict-grade numbers for all three cells; launch 2's contended
+  arms stand as stamped evidence.
 
 ## Cells + verdicts (filled as the campaign lands)
 

@@ -1,0 +1,22 @@
+{
+ "label": "cen_ctrl",
+ "n": 1,
+ "n_predict": 8,
+ "wall_s": 505.12,
+ "sum_walls_s": 505.12,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 10.627,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797121110.604,
+   "t1": 1797121615.722,
+   "wall_s": 505.12,
+   "prompt_n": 143227,
+   "predicted_n": 8,
+   "predicted_per_second": 10.62704096117031,
+   "tokens_sha": "68d335bb90f8120d"
+  }
+ ]
+}

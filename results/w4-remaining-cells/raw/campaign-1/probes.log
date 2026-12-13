@@ -1,0 +1,4 @@
+[2026-12-12T23:57:32Z] hunt-probe: 5.46s class=QUIET consec=0
+[2026-12-12T23:59:38Z] hunt-probe: 6.07s class=QUIET consec=1
+[2026-12-12T23:59:45Z] control probe-pre=6.23s class=MARGINAL
+[2026-12-13T00:00:05Z] control probe-post=8.14s class=MARGINAL

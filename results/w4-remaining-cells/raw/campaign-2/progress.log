@@ -1,0 +1,40 @@
+[2026-12-13T00:04:32Z] campaign start: hunt 180min quiet<=6.2s x2 @60s, stable<=12.0s report-only else DEFER rc=3; cells=[R140_1:1:143360 R08_8:8:8192 R08_4:4:8192]
+[2026-12-13T00:04:38Z] hunt-probe 6.46s class=MARGINAL (consec_quiet=0) siblings=[140161]
+[2026-12-13T00:05:46Z] hunt-probe 7.32s class=MARGINAL (consec_quiet=0) siblings=[]
+[2026-12-13T00:06:52Z] hunt-probe 5.95s class=QUIET (consec_quiet=0) siblings=[]
+[2026-12-13T00:07:58Z] hunt-probe 5.96s class=QUIET (consec_quiet=1) siblings=[]
+[2026-12-13T00:07:58Z] QUIET WINDOW DETECTED (2x QUIET + no sibling GPU proc) — launching campaign
+[2026-12-13T00:07:58Z] control arm: W0-class anchor (-ngl 99 -fa 1 -p 512 -n 128 -r 3; quiet class 42-44, healthy >= 34.9)
+[2026-12-13T00:08:51Z] control rc=0 tg128=40.02 probes=5.91/6.08s
+[2026-12-13T00:08:51Z] CELL R140_1 START (np=1 ctx_slot=143360 -c 143360 prompt=143232 n_predict=128 est=1880s remain=15669s)
+[2026-12-13T00:17:57Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=20.058 probes=5.90/6.43 wall=531s census=[0/150/INERT] tokJ=0.001 sibling=[no/no]
+[2026-12-13T00:27:05Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=10.627 probes=5.91/6.27 wall=532s census=[0/0/SILENT] tokJ=0.0 sibling=[no/no]
+[2026-12-13T00:37:20Z] ARM off_a1_R140_1 DONE mode=ctrl rc_load=0 rc_client=0 agg=7.986 probes=5.91/8.61 wall=587s census=[//] tokJ=0.005 sibling=[no/yes]
+[2026-12-13T00:37:20Z] VIOLATOR: off_a1_R140_1 post-class=MARGINAL — one re-run (_r2, pre-registered replacement)
+[2026-12-13T01:12:06Z] ARM off_a1_R140_1_r2 DONE mode=ctrl rc_load=0 rc_client=0 agg=10.558 probes=5.94/9.90 wall=581s census=[//] tokJ=0.005 sibling=[no/yes]
+[2026-12-13T01:12:06Z] STANDING VIOLATION at off_a1_R140_1 — cell DEFER-stamped (never laundered)
+[2026-12-13T01:12:06Z] cell R140_1 exceeded 60min outer bound — moving on (PARTIAL)
+[2026-12-13T01:12:06Z] CELL R140_1 complete
+[2026-12-13T01:12:06Z] CELL R08_8 START (np=8 ctx_slot=8192 -c 65536 prompt=8064 n_predict=128 est=1105s remain=11874s)
+[2026-12-13T01:17:10Z] GPU-WAIT: sibling still resident after 300s at cen_treat — starting anyway (honest stamp)
+[2026-12-13T01:21:51Z] ARM cen_treat DONE mode=treat rc_load=0 rc_client=0 agg=12.318 probes=10.88/11.12 wall=252s census=[0/420/INERT] tokJ=0.013 sibling=[yes/yes]
+[2026-12-13T01:26:55Z] GPU-WAIT: sibling still resident after 300s at cen_ctrl — starting anyway (honest stamp)
+[2026-12-13T01:31:22Z] ARM cen_ctrl DONE mode=ctrl rc_load=0 rc_client=0 agg=19.894 probes=10.37/10.30 wall=241s census=[0/0/SILENT] tokJ=0.007 sibling=[yes/yes]
+[2026-12-13T01:36:26Z] GPU-WAIT: sibling still resident after 300s at off_a1_R08_8 — starting anyway (honest stamp)
+[2026-12-13T01:41:33Z] ARM off_a1_R08_8 DONE mode=ctrl rc_load=0 rc_client=0 agg=15.489 probes=11.58/10.62 wall=278s census=[//] tokJ=0.098 sibling=[yes/yes]
+[2026-12-13T01:41:33Z] VIOLATOR: off_a1_R08_8 post-class=DEGRADED — one re-run (_r2, pre-registered replacement)
+[2026-12-13T01:49:23Z] ARM off_a1_R08_8_r2 DONE mode=ctrl rc_load=0 rc_client=0 agg=19.303 probes=6.00/10.30 wall=245s census=[//] tokJ=0.102 sibling=[no/yes]
+[2026-12-13T01:49:23Z] STANDING VIOLATION at off_a1_R08_8 — cell DEFER-stamped (never laundered)
+[2026-12-13T01:54:26Z] GPU-WAIT: sibling still resident after 300s at on_b_R08_8 — starting anyway (honest stamp)
+[2026-12-13T01:58:33Z] ARM on_b_R08_8 DONE mode=treat rc_load=0 rc_client=0 agg=21.031 probes=9.74/9.63 wall=222s census=[//] tokJ=0.113 sibling=[yes/yes]
+[2026-12-13T01:58:33Z] VIOLATOR: on_b_R08_8 post-class=DEGRADED — one re-run (_r2, pre-registered replacement)
+[2026-12-13T02:03:35Z] GPU-WAIT: sibling still resident after 300s at on_b_R08_8_r2 — starting anyway (honest stamp)
+[2026-12-13T02:07:36Z] ARM on_b_R08_8_r2 DONE mode=treat rc_load=0 rc_client=0 agg=22.539 probes=7.05/6.65 wall=225s census=[//] tokJ=0.113 sibling=[yes/no]
+[2026-12-13T02:07:36Z] STANDING VIOLATION at on_b_R08_8 — cell DEFER-stamped (never laundered)
+[2026-12-13T02:11:17Z] ARM off_a2_R08_8 DONE mode=ctrl rc_load=0 rc_client=0 agg=22.402 probes=6.72/7.07 wall=204s census=[//] tokJ=0.117 sibling=[no/no]
+[2026-12-13T02:11:17Z] VIOLATOR: off_a2_R08_8 post-class=MARGINAL — one re-run (_r2, pre-registered replacement)
+[2026-12-13T02:33:24Z] ARM off_a2_R08_8_r2 DONE mode=ctrl rc_load=0 rc_client=143 agg=NONE probes=10.59/6.97 wall=1309s census=[//] tokJ=NA sibling=[no/yes]
+[2026-12-13T02:33:24Z] STANDING VIOLATION at off_a2_R08_8 — cell DEFER-stamped (never laundered)
+[2026-12-13T02:33:24Z] cell R08_8 exceeded 60min outer bound — moving on (PARTIAL)
+[2026-12-13T02:33:24Z] CELL R08_8 complete
+[2026-12-13T02:33:25Z] CELL R08_4 START (np=4 ctx_slot=8192 -c 32768 prompt=8064 n_predict=128 est=775s remain=6995s)

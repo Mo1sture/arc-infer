@@ -1,0 +1,1 @@
+{"label": "cen_treat", "n": 1, "n_predict": 16, "wall_s": 504.55, "sum_walls_s": 504.55, "concurrency_ratio": 1.0, "agg_tps": 20.058, "per_slot": [{"slot": 0, "rc": 0, "t0": 1797120564.373, "t1": 1797121068.92, "wall_s": 504.55, "prompt_n": 143227, "predicted_n": 16, "predicted_per_second": 20.057900472697852, "tokens_sha": "4f1439e9a8220728"}]}
