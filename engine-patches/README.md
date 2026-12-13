@@ -135,6 +135,11 @@ b2f3b8b0d). The two remaining measured latency-bound classes
 
 ## Validation status
 
-See `results/2026-12-09-engine-op/` (stamped record: build config, op-level
-numbers, E2E determinism/PPL, perf A/B, call-count census). This README is
-the provenance doc; the results dir carries the measured evidence.
+Router-fused series (0001-0005): see `results/2026-12-09-engine-op/` (stamped
+record: build config, op-level numbers, E2E determinism/PPL, perf A/B,
+call-count census). Fusion stage 1 (0006): see `results/fusion-stage1/` —
+op-level correctness PASS both backends; E2E verdict: QUIET +0.2% GATE-FAIL
+(the fusion lever is exhausted at quiet grade) + window-stable 42.66-43.43 vs
+base 28.9-43.2 + contention win +2.6 to +19.4% (docs/KERNEL-FUSION.md §15).
+This README is the provenance doc; the results dirs carry the measured
+evidence.

@@ -65,3 +65,15 @@ counter readout — bounded-probe use only; it adds a dispatch-time D2H sync).
   slot) — the first version wrote cursor[257] of a 257-entry array (OOB).
 - `sycl::malloc_device` on oneAPI 2026.1 takes (size, queue) — not
   (size, device) (the 2-arg device overload needs 3 args).
+
+## Validation status
+
+VERDICT COMPLETE (2026-12-10, results/kernel-mtpdv-impl/README.md): leg 1
+fused-vs-stock **+4.1% VERDICT-GRADE** (QUIET window); leg 2 fused-vs-nomtp
+**−4.4%** (MTP net-negative on t/s for this workload — recorded); tok/J +10.6%
+for the MTP path. Correctness: G6 kernel-vs-kernel 400/400 PASS (both ids
+layouts); S2 TBO pre/post STATUS-IDENTICAL PASS; fused-vs-CPU 6.2-6.6e-05
+per token (diag); S3 PPL spot-check PASS (1.1022 vs ref 1.1030). The strict
+G1 1e-8 op-level gate did not complete a full clean run (harness-flow
+device-lost — component evidence stands). The stage-2 lane (composite MTP
+economics, docs/MTP-DRAFT-VERIFY.md §11) continues the thread.

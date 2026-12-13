@@ -538,3 +538,41 @@ applied + built on the host tree `~/llama.cpp_mainline` branch
 Honesty ledger + reproduction commands: record README §7-§8. First-run FAIL
 evidence kept (op-test golden-layout bug, bench-flag archaeology, 503 health
 gate) — the failures are part of the record.
+
+
+---
+
+## 11. Status append (2026-12-12 — W4 measured, flipped default-on, extended)
+
+§10's "W4/W5: deferred, design-notes only" is superseded. The batch-serving
+prize the design hoped for is now MEASURED and SHIPPED:
+
+- **W4 batch win measured (#82, results/kernel-sparsefa-impl/ + the W4 lanes)**:
+  aggregate throughput +13.44%/+18.75% at the 32k batch cells — the multi-stream
+  KV-read contention the design predicted (W1 single-stream neutrality stands:
+  decode is not KV-bound single-stream; the win is a batch-regime lever).
+- **Adoption + flip (#84 T-knob, #89 ADOPT-VERIFIED, #90 master flip)**:
+  `GGML_SYCL_SPARSE_FA_T` ctx-conditional ON (#84), 7/7 hard gates verified
+  (#89: on-vs-off 100% token match, determinism identity, T-independence),
+  then the master `GGML_SYCL_SPARSE_FA` default flipped OFF→ON — **zero-config
+  default-on since #90** (results/sparse-fa-w4-master-flip/).
+- **Extension lane (#91, results/sparse-fa-w4-ext/) — the project's largest
+  win, verdict grade, QUIET acquisition**: the win GROWS with context —
+  aggregate **+11.63% @32k / +34.84% @64k / +53.88% @96k (np2)**; the 96k
+  number lands far above #82's +13-18% @32k band. W4 cuts the 32k→96k
+  ctx-scaling penalty ~3.9× (−32.7% → −8.4%). 8k class neutral (the gather-tax
+  crossover #82 predicted, reproduced); np8 capacity plateaus np4 (−0.9% —
+  the +8.6% batch-capacity finding stops at 4 streams; the short-census
+  INERT-at-ns8 was a slot-trickle artifact — FIRES-AT-NS8 per the named
+  follow-up probe).
+- **Servable frontier (measured, not extrapolated)**: 32k×2/×4, 64k×2, 96k×2,
+  140k×1, 8k×8/×4; total-KV budget >196,608 ≤262,144 tokens. **140k×2 NOT
+  servable** on 16 GB (the device cannot hold two 140k caches); 140k remains
+  single-stream-servable. Record: results/sparse-fa-w4-ext/FRONTIER-MAP.md.
+- **Remaining cells lane (in flight)**: verdict-grade A/B on the servable
+  cells #91 mapped but didn't measure — 140k×1 + 8k×8/×4 (branch
+  w4/remaining-cells, record results/w4-remaining-cells/).
+
+The design's product case held: sparse FA is the long-context serving lever,
+and with W4 default-on the engine ships 96k×2 at +53.88% aggregate — the
+batch-regime answer the §6 estimates anticipated (now measured).

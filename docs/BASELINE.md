@@ -75,3 +75,22 @@ owner (open item, PLAN Phase 0).
   `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`. I.e. MTP
   speculation and host-offload expert/PLE patterns are already in live use on
   this card — directly relevant to Phase 1 kernel work.
+
+
+## Addendum (2026-12-12) — current engine pin + host state
+
+This file remains the dated 2026-12-07 survey of record. Since then:
+
+- **Engine tree pin moved**: the working base is now **b12992-11-gb2f3b8b0d**
+  + the W4/fusion/MTP-DV working stack (host `~/llama.cpp_mainline`, branch
+  `fep2-codebook-dot` + flips) — see results/2026-12-12-host-tuning-baseline/
+  for the current stamped pin (compute-runtime 26.40.40196.15, Level Zero
+  1.34.0, kernel 7.0.0-44-generic unchanged).
+- **Host state changed (2026-12-12 tuning)**: PL1 15W runtime + TAU 128s +
+  IRQ pins + exclusive core trio — the oscillating-window problem is fixed
+  (12 consecutive QUIET probes); post-tuning baseline: SYCL tg128 40.85 ± 0.41
+  t/s (QUIET, verdict grade). Method + records: docs/HOST-TUNING-20261212.md,
+  results/2026-12-12-host-tuning-baseline/.
+- **Model inventory**: the Qwen4-35B-A3B UD-IQ2_XXS split set is the product
+  artifact (served throughout); the quality-axis ladder added converter tiers
+  (T2R/tier-1/T3/T4/T5 — results/converter-quality-axis/tiers-extra/).

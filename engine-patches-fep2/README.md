@@ -67,3 +67,13 @@ host engine tree + provenance + the apply script that reproduces them.
   separate step after the S2 verdict, not part of this series.
 - MTP-posture memo, W4/W5 sparse-FA, quality-axis checkpoint-retry: the
   post-landing serial queue (PLAN.md decision log) — NOT this lane.
+
+## Validation status
+
+VERDICT COMPLETE (2026-12-12, results/fe-p2-e2e-r5/): **verdict-grade NEUTRAL
++0.09% tg128 — flip-gate STAYS-OFF** (pre-registered 5+5 re-run + verified
+clean-rebuild; §7 close confirmed — a valid outcome, recorded not papered
+over). The F-EP2 inversion class (lab +42–49% → E2E ~neutral) is the project's
+durable conversion-band lesson (docs/ARCHITECTURAL-RETHINK-20261212.md §2).
+Bitwise gates + MTP-DV sync + TBO + PPL per the chain above: recorded in
+results/fe-p2-design/IMPL-LOG.md + evidence/.

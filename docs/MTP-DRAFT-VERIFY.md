@@ -343,3 +343,26 @@ wall band, the healthy-era fixed-cost split, the E2E effect.
   WI-1 characterizes it.
 - The F-EP1 branch default is OBSERVED-UNCONFIRMED at design time; the
   swap-point rule (§3.3) is what keeps the design decision-independent.
+
+---
+
+## 11. Status append (2026-12-12 — kernel landed; stage-2 lane in flight)
+
+The "implementation pending" status above is superseded:
+
+- **WI-2 kernel LANDED** (results/kernel-mtpdv-impl/, engine-patches-mtpdv/):
+  fused draft-verify kernel built + applied on the host tree; production flow
+  verified. E2E verdict-grade campaign (QUIET window): **leg 1 fused-vs-stock
+  +4.1% VERDICT-GRADE**; leg 2 fused-vs-nomtp **−4.4%** (MTP net-negative on
+  t/s for this workload — recorded honestly); tok/J +10.6% for the MTP path.
+  Correctness: G6 kernel-vs-kernel 400/400 PASS (both ids layouts); S2 TBO
+  pre/post STATUS-IDENTICAL PASS; S3 PPL spot-check PASS (1.1022 vs ref
+  1.1030). The composite MTP economics are OPEN (−4.4/−11.5% vs no-MTP stock)
+  — the fused DV must clear the no-MTP baseline.
+- **Stage 2 lane IN FLIGHT** (docs/ARCHITECTURAL-RETHINK-20261212.md §4: MTP
+  fused draft-verify is the batch-first driver, 1.5–2.5× at depth expected):
+  branch mtp/fused-draft-verify, record results/mtp-fused-dv/ — verdict-grade
+  quiet A/B vs the no-MTP baseline.
+- The 4.3–4.7×/token fused amortization (B=4–8, measured kernel-lab) and the
+  62.4% stock acceptance remain the design's evidence base; the acceptance-
+  dependent 1.5–2.5× band is the stage-2 expectation, not yet a product claim.

@@ -80,6 +80,21 @@ implementation adds contract surface).
 
 ## Correctness notes (learned the hard way — recorded)
 
-(FILL AT LAND: any kernel/compile/test findings, e.g. the W1 investigation's
-llama-bench -p/-n separate-test structure finding that shaped the validation
-protocol — recorded in results/kernel-sparsefa-impl/README.md §3.)
+Landed 2026-12-10 (results/kernel-sparsefa-impl/README.md — full record):
+
+- **W1 (ctx-ladder validation): NEUTRAL single-stream, measured not assumed** —
+  8k +0.9% (verdict-grade), 140k +2.2% (within drift), 32k contaminated; the
+  design's "140k KV read −94.5%" is memory traffic, not wall-clock (decode is
+  NOT KV-bandwidth-bound single-stream). The batch-serving prize stayed
+  UNMEASURED here → later measured by the W4 lanes (+11.63/+34.84/+53.88% at
+  32k/64k/96k np2, results/sparse-fa-w4-ext/, PR #91; master default-on #90).
+- **W2 (TOP_K_MASK SYCL kernel): +4.66% tg128 VERDICT-GRADE** (quiet-window
+  re-stamp; the original +15.7% was degraded-window-amplified ~3.4× — window
+  correction recorded in the record §9). Census −220 nodes/tok as predicted;
+  bit-exact 74/74 vs the CPU reference (the op-test golden had a blocks-tensor
+  layout bug, fixed); PPL neutral (|Δ|=0.0002).
+- **W3 (determinism hardening): DETERMINISTIC** — index-order (stable) 3-pass
+  compaction + loud clamped overflow guard; 6/6 identical token-sha across
+  sessions; contract suite 91/91 green (T5 overflow semantics added).
+- llama-bench lesson (shaped the validation protocol): `-p`/`-n` are separate
+  tests — the campaign harness runs them per-arm, never merged.
