@@ -118,6 +118,25 @@ sibling resident), then acquired at ~00:06Z (2x QUIET + sibling free).
   no sibling GPU proc). Same snapshot binary + fusion pins. This campaign
   carries the verdict-grade numbers for all three cells; launch 2's contended
   arms stand as stamped evidence.
+- **Launch 3 (OUT-remaining-3) — QUIET window 02:45Z, control 41.89 (gate iii
+  PASS), then an environmental abort**: cen_treat PASSED its gates
+  (census **150/150 FIRED** — the np1 format fix parses clean; tokens_sha
+  0b950f3bcb48795b — NOTE the cross-run sha flip vs launch 2's
+  4f1439e9a8220728 on the identical request: the 140k greedy stream is
+  numerically knife-edge — the noisy-gate class #82 WI-3; the within-cell
+  A-B-A sha identity is the determinism gate, cross-run stability recorded as
+  the caveat). cen_ctrl DIED mid-prefill (t=89.4s, 26,624/143,227 tokens):
+  the server log ends silently, curl rc=52 (empty reply) — the sibling
+  moe-core llama-bench loaded into the same window; the arm agg=0.0 < 5 hit
+  the D7 abort floor -> campaign abort (data kept). A silent server death
+  mid-prefill with no error line = the kill class (sibling bench collision /
+  OOM-adjacent); stamped honestly.
+- **Launch 4 (OUT-remaining-4, launched 03:09Z)**: same cells, hunt 240min
+  @60s, HARD_STOP 06:00Z, watchdog re-armed (the recurring SIGSTOP stops are
+  auto-continued; cause never pinned — three stops across launches 2-3, all
+  resumed, no arm lost). The machine oscillates between sibling lanes
+  (moe-core builds, MTP e2e, persistent-kernel tests) — the hunt gate
+  (2x QUIET + no sibling GPU proc) waits for a clean window.
 
 ## Cells + verdicts (filled as the campaign lands)
 
