@@ -340,6 +340,14 @@ before flipping any default**" (§6). Limits carried: the CPU-split MoE chain
 fragments capture per split (§1.3) and shape churn forces re-finalization
 (§2 option 3).
 
+> **UPDATE 2026-12-09 (results/2026-12-09-quiet-campaign/ §6.8):** the
+> +10-15% bench claim is **REFUTED** — verdict-grade re-measure: serving
+> graph A/B +1.29% NEUTRAL, VAL bench −0.3% NEUTRAL, UD bench graph_ratio
+> −1.1% (the earlier +10-15% was window-inflation in the dispatch-starved
+> era). Graph capture stays default-OFF on every measured surface; the
+> persistent-kernel prototype (PR #94, GO) is the dispatch-elimination path
+> forward (docs/ARCHITECTURAL-RETHINK-20261212.md §3).
+
 Serving consumption (BUILT):
 
 - **Env allowlist with pin citations** (`ENV_KNOBS` in serving_config.py):
@@ -505,7 +513,7 @@ excluded by decision #3 (open); multimodal support exists in the tree
 | Sampler chain / sampling controls | arcint §5.3 | server-schema.cpp:91-118,179; common.h:232-243 | EXISTS |
 | Named lanes | arcint §5.3 | no direct analog; server slots are the analog | **N/A / DESIGNED** (single-stream-first; multi-slot = later item, §5.4) |
 | Startup-fixed capacity 1-8 active requests | ninfer §6 | `-np` slots (arg.cpp:2531-2540) | EXISTS — policy: `-np 1` first (§5.4) |
-| CUDA-Graph decode (graph-captured step) | ninfer §6 | SYCL graph capture, env-gated ggml-sycl.cpp:442; +10-15% tg128 measured on bench (KERNEL-FUSION §2 opt 3) | **EXISTS (env) — BUILT (consumption, §7)**; serving-side validation PENDING (handoff §9 step 5) |
+| CUDA-Graph decode (graph-captured step) | ninfer §6 | SYCL graph capture, env-gated ggml-sycl.cpp:442; +10-15% tg128 bench claim REFUTED 2026-12-09 (quiet re-measure: −1.1% UD / +1.29% serving — §7 UPDATE) | **EXISTS (env) — BUILT (consumption, §7)**; default-OFF stands (all measured surfaces neutral); persistent-kernel path forward (PR #94 GO) |
 | Artifact format (.ninfer v3: weights+config+tokenizer+template) | ninfer §6 | GGUF-compatible decided (PLAN decision log 2026-12-08); converter = Phase 2 item #1 (CONVERTER.md, artifact-first) | separate workstream — converter gates BUILT, HF→GGUF stages DESIGNED |
 | LQ4 / NVFP4 / TurboQuant weight+KV formats | ninfer-amd §5.2 | N/A on BMG: no native BDPAS — software decomposition spills (RESEARCH §2.1, triton-xpu #5634 closed "not worth the effort") | **N/A by architecture** — GGUF IQ-family + quantized-KV types (arg.cpp:281-292) are the B50-native menu |
 | Vision (image-text-to-text) | ninfer §6, ninfer-amd §5.2 | — | **OUT** (decision #3 open; excluded by task brief) |
@@ -615,3 +623,24 @@ bash scripts/engine_slice.sh --print-cmd              # compare vs build(slice-p
 
 Host side: deploy `scripts/` + run §9 (or `serving_dev.sh handoff`) in a
 GPU-exclusive window with the sha_probe discipline.
+
+
+## 14. Status addendum (2026-12-12)
+
+- **Structured-output / tool-call parity CLOSED** (item #4, 2026-12-09 —
+  results/structured-output-parity/): JSON/JSON-Schema/enum-literal PARITY
+  (live); EBNF/regex mapped-only (GBNF dialect stricter). §10/§12 carry the
+  per-format verdicts.
+- **The serving-regime answer is now measured**: the W4 sparse-FA batch work
+  (PR #90/#91, results/sparse-fa-w4-ext/) gives the servable frontier —
+  32k×2/×4, 64k×2, 96k×2, 140k×1, 8k×8/×4; aggregate +11.63% / +34.84% /
+  +53.88% at 32k/64k/96k (np2, verdict grade, zero-config default). The
+  §1 "long-ctx serving = later item" stance stands, but the kernel-side
+  answer (sparse FA) is now shipped + measured, not designed.
+- **Graph-env**: the +10-15% bench claim is REFUTED (§7 UPDATE, 2026-12-09
+  quiet re-measure) — default-OFF stands; the persistent-kernel prototype
+  (PR #94, GO) is the dispatch-elimination path forward.
+- **Host validation**: the serving-config handoff steps remain pending; the
+  W4 campaigns ran the stock llama-server path with the engine knobs
+  (zero-config sparse-FA default) — the serving layer's policy wrapper is
+  unchanged by that work.

@@ -1,5 +1,12 @@
 # Engine slice — single-stream decode + chunked prefill + MTP drafting (Phase 2 item #2)
 
+> **Status note (2026-12-12):** the slice is delivered + host-verified
+> (results/2026-12-08-engine-slice/; graph-capture + MTP-determinism UPDATE
+> notes below are current). The engine tree has since moved on — base
+> b12992-11-gb2f3b8b0d + the W4/fusion/MTP-DV working stack; current product
+> state + roadmap: README.md + docs/ARCHITECTURAL-RETHINK-20261212.md. This
+> doc remains the spec of record for the slice itself.
+
 Spec of record for the Phase 2 engine vertical slice: **Qwen4-35B-A3B UD-IQ2_XXS**
 served on the Arc Pro B50 (gpu-host) from the **pinned llama.cpp base
 b12992-1-g0570c9701** (`~/llama.cpp_mainline`, Option A-lean per the 2026-12-08

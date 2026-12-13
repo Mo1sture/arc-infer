@@ -220,8 +220,36 @@ live. Nothing in the §5/§7 evidence base is wasted on either path.
 6. **Engine kernel priority (from §5):** router/small-op fusion first
    (30–45 ms/tok, both models), then expert-path maintenance, then MTP
    fused draft-verify + sparse FA.
-7. **Quality axis (open):** per-tier perplexity unmeasured (no eval harness
-   on host); needed before a final bytes-vs-quality recommendation.
+7. **Quality axis (CLOSED 2026-12-12, PR #95):** the per-tier PPL ladder is
+   measured (results/converter-quality-axis/tiers-extra/). The ladder is
+   **NOT monotonic in bpw** — Q3_K (+1.10% Δ′ vs the same-window UD control,
+   near parity, parity-gate PASS) beats BOTH IQ3_S (+3.25%, same 3.4375 bpw)
+   AND Q4_K (+1.98% — dominated: worse quality AND bigger footprint, 19.26
+   vs 15.18 GiB part-1). No tier beats UD. Product picks: **Q3_K = quality
+   pick** (best near-parity tier that nearly fits the B50); **IQ2_XXS (T2R,
+   +12.55%) = VRAM-fit pick** (only comfortable full-offload tier).
+
+## Status addendum (2026-12-12)
+
+This memo's §5 rate matrix and §7 staging remain the engine's priority map,
+and both have since been acted on:
+
+- **Optime discovery (PR #92, results/optime-discovery/)**: the 50
+  previously-UNMEASURED role classes are resolved (31 device-measured + 19
+  honest-stamped); dispatch-coverage vetting gate PASS. The §5 reading holds —
+  production kernels run 5–24 GB/s on latency-bound shapes vs harness-achievable
+  37–160 → the 2–4× role-level headroom is now mapped per class, and the
+  remaining latency-bound classes are the fusion targets.
+- **Fusion (PR #96, results/fusion-stage1/)**: stage 1 (shexp router gate row +
+  indexer q/k merge) landed — window-stable (+contention win +2.6 to +19.4%)
+  but GATE-FAIL at QUIET (+0.2% < +3%): the fusion lever is exhausted at quiet
+  grade; the ~13 µs launch tax is hidden there.
+- **Quality axis (PR #95)**: CLOSED — see recommendation #7 above.
+- **Architectural rethink (docs/ARCHITECTURAL-RETHINK-20261212.md, PR #93/#94)**:
+  the §7 staging is superseded as the planning frame by the staged-hybrid memo
+  (fusion → MTP fused draft-verify → persistent kernel; prototype GO 1.81×/1.83×
+  in-graph). The ~124 t/s roofline stays modelled; the evidence-backed
+  single-stream target is 60–90 t/s (stage c), 100+ at depth (stage d).
 
 ## Provenance
 

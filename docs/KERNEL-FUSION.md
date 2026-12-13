@@ -632,3 +632,34 @@ is a batch-regime question, left UNMEASURED (W4/W5). Decision-log entry:
 > the W2 paragraph's amendment note). The kernel, census (−220 nodes),
 > bit-exact 74/74, PPL-neutral and W3 determinism claims are window-
 > independent and unaffected.
+
+
+---
+
+## 15. Status append (2026-12-12 — fusion stage 1 landed: window-stable + contention win, honest GATE-FAIL at QUIET)
+
+The stage-1 lever (ARCHITECTURAL-RETHINK §4a: the remaining measured
+latency-bound classes) landed as PR #96 — patch `engine-patches/0006`
+(shexp router gate row + indexer q/k merge; knobs `GGML_SHEXP_FUSED` /
+`GGML_INDEXER_QK`, default ON, `=0` reproduces the production paths exactly).
+Record: `results/fusion-stage1/`.
+
+- **Honest verdict — C7 (definitive, uniformly QUIET, drift 0.6%): GATE-FAIL
+  on ratio**: +0.2% aggregate < the pre-registered +3% bar (anchor 42.88 ≥ 42
+  PASS, drift PASS, QUIET PASS). Per-op at QUIET: shexp +1.3%, idx −1.7% —
+  noise. **The fusion lever is exhausted at QUIET grade** — the ~13 µs launch
+  tax is hidden in a quiet window. Recorded per the dispatch memo: the
+  persistent-kernel prototype decides the path.
+- **The window-stability finding (the real win)**: stage1 tg128 is strikingly
+  stable across windows (42.66–43.43, spread ≤ 1.2% within a campaign) while
+  base swings 28.9–43.2 — fusion cuts host-dispatch sensitivity. Under host
+  contention the win is real: **+2.6 to +19.4%** (C1/C3/C4/C5/C6 — dispatch
+  reduction pays most when the host is busy).
+- **Correctness**: op-level PASS both backends (40 instances; ids exact;
+  weights 1.043e-7 SYCL / 2.980e-8 CPU; gate 1.788e-7 / 0.0 bit-exact);
+  E2E greedy output identical (seed 7, top-k 1).
+- **Where this leaves the fusion thread**: the router +7.4% / TOP_K_MASK
+  +4.66% anchors stand (call-count reduction converts); stage 1 closes the
+  remaining latency-bound classes at QUIET grade. The persistent-kernel
+  prototype (PR #94, GO — 1.81×/1.83× combined in-graph) is the path forward:
+  stage 3 active, engine-core lane in flight.

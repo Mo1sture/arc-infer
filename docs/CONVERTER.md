@@ -1,9 +1,10 @@
 # Converter design — HF → GGUF-compatible engine artifacts (Phase 2)
 
-Status: **design doc, artifact-first**. The gating tooling EXISTS and is
-proven on the real target artifact (this PR); the HF→GGUF conversion stages
-are DESIGNED, not built — HF source CONFIRMED 2026-12-08 (official
-Qwen/Qwen4-35B-A3B; download in flight — see §2). Honesty contract: §4 lists what exists vs what is designed; no
+Status: **design doc, artifact-first — conversion stages now proven on real
+artifacts** (the gating tooling EXISTS and is proven on the real target
+artifact; the quality-axis tier ladder is measured and CLOSED 2026-12-12 —
+see §7; HF source CONFIRMED 2026-12-08 (official Qwen/Qwen4-35B-A3B) — see
+§2). Honesty contract: §4 lists what exists vs what is designed; no
 stage below is claimed as working until it has a real-artifact run recorded
 in `results/`.
 
@@ -233,3 +234,23 @@ harness stamp pin-labels must be verified against the actual binary tree (one ru
 foreign checkout's describe). Full stamped record, incident log, disk ledger, raw evidence,
 and follow-up paths (watched-continuation-walk to 37-55%+, corpus expansion, UD-exact
 type-file, direct-conversion D3 alternative): **results/converter-quality-axis/README.md**.
+
+
+## 7. Status addendum (2026-12-12 — quality axis CLOSED; tier ladder measured)
+
+The §6 follow-up (T2 imatrix route) was superseded by the quality-axis close:
+
+- **#86/#87 (merged)**: the IQ2-family converter tier (T2R) established at
+  **+12.55% same-window PPL delta vs UD** (1.2424±0.04942 vs 1.1039±0.02467);
+  the imatrix-coverage question closed as STRUCTURAL at 80.12% coverage
+  (results/converter-quality-axis/retry/).
+- **#95 (merged, results/converter-quality-axis/tiers-extra/)**: the extra-tier
+  ladder (IQ3_S / Q3_K / Q4_K) measured with same-window UD controls. The
+  ladder is **NOT monotonic in bpw** — Q3_K (+1.10%, near parity, parity-gate
+  PASS) beats both IQ3_S (+3.25%) and Q4_K (+1.98% — dominated: worse AND
+  bigger). No tier beats UD. **Product picks: Q3_K = quality pick; IQ2_XXS
+  (T2R) = VRAM-fit pick.**
+- The converter toolchain is no longer design-only: real artifacts exist on
+  the host (UD reference, T2R, tier-1 Q2_K, T3 IQ3_S, T4 Q3_K, T5 Q4_K) with
+  gates + PPL recorded per tier. The §4 honesty ledger's "designed" stages
+  have real-artifact runs behind them (results/converter-* records).
