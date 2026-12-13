@@ -2009,3 +2009,22 @@ in-repo.
   differently). Series engine-patches-moecore/ (5 patches, host branch
   persistent/moe-core @ 653ee8573). PR opened, NOT self-merged. Record:
   results/persistent-engine-core/.
+- **2026-12-13 (20:5xZ) — RT-SPARSE-ATTN engine lane COMPLETE — NEUTRAL at
+  tg128 (honest)**: GGML_OP_RT_INDEXER built (the Intel RTU executes the JUNO++
+  ray×box mapping in-graph: rt_box/rt_traverse Vulkan shaders, hardware BVH
+  traversal replacing stage 1 of the lightning-indexer — pooled-key scoring +
+  top-k selection — with a keep/-inf mask, top_k_mask-identical tail semantics;
+  stateless CPU reference bit-exact with the shader; amortized full BVH rebuild,
+  Mesa has no incremental AS update). Build fixed for the dynamic-dispatch
+  loader (raw-C AS symbols not exported → Vulkan-HPP method forms). Quality gate
+  PASS: no repetition loop (the prior lane's failure mode does not reproduce),
+  greedy output identical to XMX at the smoke prompt. Verdict-grade QUIET A-B-A-B
+  tg128 (12/12 QUIET, -ts 1 all-SYCL + RT op on Vulkan, MIN_KV=512): 44.24 ctrl
+  vs 44.04 treat (−0.5%, drift 0.2%) — NEUTRAL: the SYCL↔Vulkan boundary copies +
+  per-token dispatch + amortized BVH build cancel the ~2 ms/tok stage-1 saving at
+  short ctx; the probe's kernel-level 2.3-2.45× does not convert at tg128. The
+  knob lands opt-in (GGML_RT_INDEXER=0; MIN_KV=8192 keeps XMX below 8k); expected
+  band grows at >64k (modelled — B50 16 GB can't hold 35B + >64k KV). Series
+  engine-patches-rtindexer/ (3 patches, guest branch rt/sparse-attn @ f847b39b1,
+  base 2a926d27f on 653ee8573). PR opened, NOT self-merged. Record:
+  results/rt-sparse-attn-engine/.

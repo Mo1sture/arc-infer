@@ -1,0 +1,78 @@
+#version 460 core
+
+// XVE software path: manual BVH traversal + slab box test on the vector
+// engine (the "no RT core" baseline). Counts every box test (BVH-node prune
+// tests + leaf box tests) so the RTU variant's implied box-test rate can be
+// compared apples-to-apples. Packs (tests << 16) | hits.
+
+layout(set = 0, binding = 1, std430) buffer BoxBuf  { float boxData[]; } boxBuf;
+layout(set = 0, binding = 2, std430) buffer NodesBuf { uint nodes[]; } nodesBuf;
+layout(set = 0, binding = 3, std430) buffer NodeAabbsBuf { float nodeAabbs[]; } nodeAabbsBuf;
+layout(set = 0, binding = 4, std430) buffer HitsBuf { uint hits[]; } hitsBuf;
+
+layout(push_constant) uniform PC { uint base; uint nBoxes; } pc;
+
+uint hashU(uint x) {
+    x ^= x >> 16; x *= 0x7feb352du;
+    x ^= x >> 15; x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+void main() {
+    uint gid = gl_GlobalInvocationID.x;
+    uint idx = gid + pc.base;
+    uint h = hashU(idx * 2654435761u + 12345u);
+    float rx = float(h & 0xffffu) / 65535.0;
+    float ry = float((h >> 16) & 0xffffu) / 65535.0;
+    vec3 org = vec3(rx * 2.0 - 0.5, ry * 2.0 - 0.5, -1.0);
+    vec3 dir = vec3(0.0, 0.0, 1.0);
+    vec3 invD = vec3(1.0) / dir;
+
+    int stack[64];
+    int sp = 0;
+    stack[sp++] = 0;
+    int tests = 0;
+    int hits = 0;
+    const float tMaxRange = 3.0;
+
+    while (sp > 0) {
+        int ni = stack[--sp];
+        uint nb = uint(ni) * 8u;
+        int isLeaf = int(nodesBuf.nodes[nb]);
+        if (isLeaf == 1) {
+            int start = int(nodesBuf.nodes[nb + 4]);
+            int end   = int(nodesBuf.nodes[nb + 5]);
+            for (int b = start; b < end; ++b) {
+                tests++;
+                vec3 bmin = vec3(boxBuf.boxData[b*6], boxBuf.boxData[b*6+1], boxBuf.boxData[b*6+2]);
+                vec3 bmax = vec3(boxBuf.boxData[b*6+3], boxBuf.boxData[b*6+4], boxBuf.boxData[b*6+5]);
+                vec3 t0 = (bmin - org) * invD;
+                vec3 t1 = (bmax - org) * invD;
+                vec3 tmin3 = min(t0, t1);
+                vec3 tmax3 = max(t0, t1);
+                float tmin = max(max(tmin3.x, tmin3.y), tmin3.z);
+                float tmax = min(min(tmax3.x, tmax3.y), tmax3.z);
+                if (tmax >= max(tmin, 0.0) && tmin < tMaxRange && tmax > 0.0) hits++;
+            }
+        } else {
+            tests++;
+            uint na = uint(ni) * 6u;
+            vec3 nmin = vec3(nodeAabbsBuf.nodeAabbs[na], nodeAabbsBuf.nodeAabbs[na+1], nodeAabbsBuf.nodeAabbs[na+2]);
+            vec3 nmax = vec3(nodeAabbsBuf.nodeAabbs[na+3], nodeAabbsBuf.nodeAabbs[na+4], nodeAabbsBuf.nodeAabbs[na+5]);
+            vec3 t0 = (nmin - org) * invD;
+            vec3 t1 = (nmax - org) * invD;
+            vec3 tmin3 = min(t0, t1);
+            vec3 tmax3 = max(t0, t1);
+            float tmin = max(max(tmin3.x, tmin3.y), tmin3.z);
+            float tmax = min(min(tmax3.x, tmax3.y), tmax3.z);
+            if (tmax >= max(tmin, 0.0) && tmin < tMaxRange && tmax > 0.0) {
+                int a = int(nodesBuf.nodes[nb + 2]);
+                int b = int(nodesBuf.nodes[nb + 3]);
+                if (a >= 0) stack[sp++] = a;
+                if (b >= 0) stack[sp++] = b;
+            }
+        }
+    }
+    hitsBuf.hits[gid] = (uint(tests) << 16) | uint(hits);
+}

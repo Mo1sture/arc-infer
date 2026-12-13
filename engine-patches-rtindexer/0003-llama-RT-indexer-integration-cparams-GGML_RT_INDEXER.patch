@@ -1,0 +1,100 @@
+From f847b39b17cca9617ab10b530dfc1cf82df6ba73 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 20:50:05 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?llama:=20RT=20indexer=20integration=20?=
+ =?UTF-8?q?=E2=80=94=20cparams=20+=20GGML=5FRT=5FINDEXER=20knobs=20+=20qwe?=
+ =?UTF-8?q?n4exp=20gate=20(tg128=20A-B=20verdict=20NEUTRAL=20-0.5%)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/llama-context.cpp   | 26 ++++++++++++++++++++++++++
+ src/llama-cparams.h     |  5 +++++
+ src/models/qwen4exp.cpp | 17 +++++++++++++++++
+ 3 files changed, 48 insertions(+)
+
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index f0a55ced4..36b8ca951 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -362,6 +362,32 @@ llama_context::llama_context(
+         cparams.fused_indexer_qk = atoi(env_indexer) != 0;
+     }
+ 
++    // RT sparse-attention indexer (arc-infer rt/sparse-attn lane): the Intel RTU
++    // (Vulkan backend ray query) replaces stage 1 of the two-stage sparse
++    // attention (lightning-indexer scoring + top-k selection) with hardware BVH
++    // traversal. GGML_RT_INDEXER=1 opts in; the ctx floor keeps the XMX indexer
++    // for short ctx (RT pipeline launch overhead loses below it).
++    cparams.rt_indexer = false;
++    if (const char * env_rt = getenv("GGML_RT_INDEXER")) {
++        cparams.rt_indexer = atoi(env_rt) != 0;
++    }
++    cparams.rt_indexer_min_kv = 8192;
++    if (const char * env_rt = getenv("GGML_RT_INDEXER_MIN_KV")) {
++        cparams.rt_indexer_min_kv = atoi(env_rt);
++    }
++    cparams.rt_indexer_half_size = 0.15f;
++    if (const char * env_rt = getenv("GGML_RT_INDEXER_HALF")) {
++        cparams.rt_indexer_half_size = (float) atof(env_rt);
++    }
++    cparams.rt_indexer_tmax = 4.0f;
++    if (const char * env_rt = getenv("GGML_RT_INDEXER_TMAX")) {
++        cparams.rt_indexer_tmax = (float) atof(env_rt);
++    }
++    cparams.rt_indexer_rebuild_step = 4;
++    if (const char * env_rt = getenv("GGML_RT_INDEXER_REBUILD")) {
++        cparams.rt_indexer_rebuild_step = atoi(env_rt);
++    }
++
+     // with causal attention, the batch size is limited by the context size
+     cparams.n_batch = cparams.causal_attn ? std::min(cparams.n_ctx, params.n_batch) : params.n_batch;
+ 
+diff --git a/src/llama-cparams.h b/src/llama-cparams.h
+index d38283f78..aab3eda31 100644
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -52,6 +52,11 @@ struct llama_cparams {
+     bool auto_mpersistent;
+     bool fused_shexp_gate;   // shared-expert gate row fused into GGML_OP_ROUTER_FUSED (GGML_SHEXP_FUSED=0 forces the eager gate)
+     bool fused_indexer_qk;   // indexer q/k merged into one GEMV weight (GGML_INDEXER_QK=0 forces the two-GEMV path)
++    bool rt_indexer;         // RT sparse-attention indexer (GGML_RT_INDEXER=1; Intel RTU ray x box mapping, Vulkan backend)
++    int  rt_indexer_min_kv;  // ctx floor for the RT path (GGML_RT_INDEXER_MIN_KV; the XMX indexer stays below it)
++    float rt_indexer_half_size; // RT box half-size (GGML_RT_INDEXER_HALF)
++    float rt_indexer_tmax;      // RT ray t range (GGML_RT_INDEXER_TMAX)
++    int  rt_indexer_rebuild_step; // fresh pools per BVH rebuild (GGML_RT_INDEXER_REBUILD)
+     bool fused_kv_rows;      // unified cache: attend to the cells of each sequence only (ggml_flash_attn_ext_rows)
+     bool auto_fkvr;
+     bool no_perf;
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index d850c9083..88b03be69 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -946,6 +946,23 @@ ggml_tensor * llama_model_qwen4exp::graph::build_qsa_sel(
+     q = build_rope(q, inp_pos, il);
+     cb(q, "indexer_q", il);
+ 
++    // RT path (arc-infer rt/sparse-attn): the Intel RTU executes the ray x box
++    // mapping in hardware (Vulkan backend ray query) — stage 1 of the two-stage
++    // sparse attention (pooled-key scoring + top-k selection) becomes ONE op that
++    // writes the keep/-inf mask directly (top_k_mask-identical tail semantics).
++    // Gated: knob + ctx floor (RT launch overhead loses below it) + f16 mask
++    // (flash attention); the XMX lightning-indexer path stays for short ctx / A-B.
++    if (cparams.rt_indexer && cparams.flash_attn && inp_kpool->n_kv >= cparams.rt_indexer_min_kv) {
++        const int64_t n_top_pool_rt = std::min<int64_t>(n_pool, hparams.indexer_top_k / kpool);
++        ggml_tensor * sel = ggml_rt_indexer(ctx0, q, pooled_new, inp_kpool->new_pool_rep,
++                inp_kpool->pool_mask, inp_kpool->pool_idxs, inp_kpool->tail_idxs,
++                inp_kpool->n_kv, (int) n_top_pool_rt, (int) kpool,
++                cparams.rt_indexer_half_size, cparams.rt_indexer_tmax,
++                cparams.rt_indexer_rebuild_step, il);
++        cb(sel, "indexer_rt_sel", il);
++        return sel;
++    }
++
+     // the reference sums the rectified head scores unweighted, scaled by 1/sqrt(head_dim),
+     // which is the lightning indexer with every head weight set to that scale
+     ggml_tensor * weights = ggml_fill(ctx0, ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, n_idx_h, n_tokens), 1.0f/sqrtf((float) idx_dim));
+-- 
+2.53.0
+
