@@ -1973,3 +1973,22 @@ in-repo.
   (§11), CONVERTER, SERVING (graph-capture REFUTED), ENGINE-SLICE, BASELINE +
   engine-patches READMEs. 13 files +374/-23; measured numbers stamped,
   modelled labelled. Docs-only (no code).
+- **2026-12-13 (02:5xZ) — MTP FUSED DRAFT-VERIFY lane verdict: does NOT
+  clear the no-MTP baseline** (memo stage 2). QUIET-window A-B (pre-head-skip
+  binary @ 99b823190, w4-rem + persistent-kernel siblings frozen): fused
+  34.64 vs nomtp 42.76 = **-19.0% VERDICT-GRADE** (leg2 — MTP value); fused
+  vs stock grouped 23.84 = **+45.3% VERDICT-GRADE** (leg1 — the stock path
+  collapsed 39.25 → 23.84 since the all-on era, so the fused kernel is
+  decisively the best MTP expert path). MTP stays net-negative: acceptance
+  decays with n_max (0.592 → 0.415 → 0.312 for 2 → 3 → 4 — the bigger verify
+  batch never pays for the extra sequential draft forwards), realized expert
+  overlap is only 1.44x at B=3 (the lab's 4.3-4.7x band needs B=4-8, which
+  acceptance decay blocks), and the draft-side fixed cost (4 forwards/round
+  on a dispatch-bound machine) dominates — the structural fix is the stage-3
+  persistent kernel. W4 sparse-FA neutral on the MTP path (nw4 34.12 ≈ fused
+  34.64). This lane's engine change landed: **head-skip patch** (skip the LM
+  head when the ubatch has no output token — the MTP catch-up's wasted 333.4
+  MiB output.weight read; guest tree af1f81155; engine-patches-mtpdv/0002) —
+  contended-window A/B suggests ~+2pp (leg2 ~-17% vs -19.0%), QUIET re-measure
+  pending the sibling lanes. Record: results/mtp-fused-dv/. PR opened, NOT
+  self-merged.

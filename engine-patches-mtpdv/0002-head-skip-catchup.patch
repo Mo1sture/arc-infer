@@ -1,0 +1,59 @@
+commit af1f8115590cffa44724e8f1c8dcfea6606a14c6
+Author: x <t@x>
+Date:   Sun Dec 13 02:21:42 2026 +0000
+
+    llama: gated emission of GGML_OP_MOE_PERSISTENT
+    
+    build_moe_ffn emits the persistent core when the contract holds (the
+    fused-router contract minus the router op + separate IQ2_XXS gate/up +
+    IQ2_XS down device-resident + swiglu without clamp + decode B=1 +
+    w_scale in {0,1}); resolve_fused_ops disables emission on device
+    mismatch; GGML_MOE_PERSISTENT=0 forces the per-call path for A/B
+    (the router_fused/shexp knob pattern).
+
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index c2c73d373..d850c9083 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -615,9 +615,17 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+     cb(cur, "result_norm", -1);
+     res->t_embd = cur;
+ 
+-    cur = build_lora_mm(model.output, cur);
+-    cb(cur, "result_output", -1);
+-    res->t_logits = cur;
++    // MTP fused-DV lane (stage 2): skip the LM head when the ubatch carries no
++    // output token. The MTP catch-up decode (speculative process()) marks every
++    // token output=false and never samples, so its 333.4 MiB output.weight read
++    // was pure waste (the design record's "biggest lever"). Graph-cache safe:
++    // n_outputs is part of the graph equality key (llama-graph.h params compare),
++    // so head / no-head graphs never mix.
++    if (params.n_outputs > 0) {
++        cur = build_lora_mm(model.output, cur);
++        cb(cur, "result_output", -1);
++        res->t_logits = cur;
++    }
+ }
+ 
+ llama_model_qwen4exp::graph_mtp::graph_mtp(const llm_graph_params & params) :
+@@ -706,9 +714,17 @@ llama_model_qwen4exp::graph_mtp::graph_mtp(const llm_graph_params & params) :
+     cb(cur, "result_norm", -1);
+     res->t_embd = cur;
+ 
+-    cur = build_lora_mm(model.output, cur);
+-    cb(cur, "result_output", -1);
+-    res->t_logits = cur;
++    // MTP fused-DV lane (stage 2): skip the LM head when the ubatch carries no
++    // output token. The MTP catch-up decode (speculative process()) marks every
++    // token output=false and never samples, so its 333.4 MiB output.weight read
++    // was pure waste (the design record's "biggest lever"). Graph-cache safe:
++    // n_outputs is part of the graph equality key (llama-graph.h params compare),
++    // so head / no-head graphs never mix.
++    if (params.n_outputs > 0) {
++        cur = build_lora_mm(model.output, cur);
++        cb(cur, "result_output", -1);
++        res->t_logits = cur;
++    }
+ }
+ 
+ std::pair<ggml_tensor *, ggml_tensor *> llama_model_qwen4exp::graph::build_qkvz(
