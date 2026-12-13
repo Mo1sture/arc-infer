@@ -18,7 +18,7 @@ import sys
 
 RE_ACC = re.compile(r"draft acceptance = ([0-9.]+) \(\s*(\d+) accepted /\s*(\d+) generated\)")
 RE_DV = re.compile(r"\[mtp-dv\] node K=(\d+) N=(\d+) B=(\d+) n_as=(\d+): cumulative pairs=(\d+) distinct=(\d+) realized=([0-9.]+)x")
-RE_BAIL = re.compile(r"\[mtp-dv\].*bail[=: ]+([A-Za-z0-9_\-/(),\s]+)", re.I)
+RE_BAIL = re.compile(r"\[mtp-dv-debug\] ([^:\n]+):")
 
 WORKLOADS = ["p1", "p2", "p3"]
 CONFIGS = ["ctrl", "def", "short", "treo", "k4v"]
