@@ -147,9 +147,42 @@ cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
 
 | cell | geometry | off (agg t/s) | on (agg t/s) | drift | delta | verdict |
 |---|---|---|---|---|---|---|
-| R140_1 | 140k x 1 | pending | pending | | | |
-| R08_8 | 8k x 8 | pending | pending | | | |
-| R08_4 | 8k x 4 | pending | pending | | | |
+| R140_1B | 140k x 1 | 11.716 / 11.633 (mean 11.674) | **29.167** | 0.71% | **+149.84%** | **VERDICT-GRADE-POSITIVE** (all arms QUIET 5.92-6.07, census FIRED 150/150 + SILENT, rc 0/0, sibling no/no, control 41.33 gate-iii PASS) |
+| R08_8B | 8k x 8 | pending | pending | | | |
+| R08_4B | 8k x 4 | pending | pending | | | |
+
+### The 140k x1 headline — verdict-grade +149.84% (the single-stream story changes)
+
+- **The measured cell (OUT-remaining-4, QUIET window 03:15Z)**: A-B-A = 11.716 /
+  29.167 / 11.633 -> mean_A 11.674, drift **0.71%** (the cleanest A-A pair of
+  the night), delta **+149.84%**. Server-side timing confirms the client rate
+  (eval 4354.29 ms / 128 tokens = 34.29 ms/token vs the off arm's ~85 ms/token).
+  Census: treat FIRED 150/150 (the ns=1 path fires on every decode step —
+  n_kv=143360, finite=2048: the indexer selects ~2048 of 143,360 rows), ctrl
+  SILENT 0/0. Determinism: the 140k greedy stream is knife-edge across runs
+  (off_a1 sha 976dfc63bebc8194 vs on_b a27254ec52981956 vs off_a2 — all
+  distinct; W1's three 140k shas were likewise all distinct — the #82 WI-3
+  noisy-gate class; the WITHIN-cell rate comparison is the gate, and it holds).
+- **W1's "+2.2% NEUTRAL at 140k" was a degraded-window artifact**: W1's raw
+  140k rows (raw/w1f2/ladder_index.csv) carry probes 7.63-9.82s (MARGINAL /
+  DEGRADED — on_b itself 8.18/9.68) against this cell's 5.92-6.07s QUIET. The
+  dense arm is memory-bound (KV read saturates bandwidth -> contention-insensitive,
+  11.5-11.7 t/s in every window); the sparse arm leaves headroom (contention
+  flattened 29 -> 11.4 in W1's degrading window). W1's honest "mild-degrading"
+  stamp was right; the verdict-grade label on that window understated the win.
+- **Mechanism correction**: W1 estimated the 140k full-KV read at ~1.6 GiB ≈
+  3-5 ms of the ~87 ms/token step (~5%, "not KV-bound"). The measurement says
+  the dense attention read is ~51 ms of the ~85 ms/token step (~60%) — the
+  sparse path (1.4% of rows gathered) removes it: 85 -> 34 ms/token. The
+  KV-bound share grows with ctx (the #82 WI-0(b) mechanism) — 140k single-
+  stream is its largest measured instance: +0.9% @8k (W1, QUIET) -> +11.63%
+  @32k np2 (#91) -> +34.84% @64k np2 -> +53.88% @96k np2 -> **+149.84% @140k
+  x1** (this lane).
+- **Product statement**: single-stream serving at 140k context goes 11.7 ->
+  29.2 t/s with the shipping zero-config default (the #90 flip). The 140k
+  class — the longest servable context on 16 GB — is the largest single-stream
+  win measured in the project (the prior single-stream headline was the ~45 t/s
+  short-ctx anchor; 140k-OFF 11.7 t/s was the project's slowest servable cell).
 
 ## Expected answers (pre-registration, from the cited records)
 
