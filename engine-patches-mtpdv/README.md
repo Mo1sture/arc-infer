@@ -10,6 +10,7 @@ Record: `results/kernel-mtpdv-impl/README.md`.
 | patch | target | content |
 |---|---|---|
 | `0001-ggml-sycl-MTP-fused-draft-verify-kernel.patch` | `ggml/src/ggml-sycl/` | +10 ggml-sycl.cpp (dispatch branch + include), +366 mtp-dv.cpp (kernel), +17 mtp-dv.hpp (declaration) — base: fep1-mmvq-iq2xxs @ `3f185857e` (host tree) = the F-EP1-landed tip |
+| `0002-head-skip-catchup.patch` | `src/models/qwen4exp.cpp` | stage-2 lane head-skip (2 sites — main graph + graph_mtp): skip the LM head when the ubatch carries no output token (the MTP catch-up's wasted 333.4 MiB output.weight read — the design record's "biggest lever"); graph-cache safe via the n_outputs equality key — base: fusion/stage1 @ `99b823190`; committed in the guest tree as `af1f81155`; measured in `results/mtp-fused-dv/README.md` |
 
 ## Apply (host)
 
