@@ -1,0 +1,39 @@
+=== W4-EXT campaign verdict (pre-registered gates, PREREG.md §5) ===
+control anchor tg128=41.33 rc=0.0 probes 5.91/6.05
+gate(iii) control healthy (>=34.9): PASS
+window_class_trigger=QUIET
+cells parsed: ['R08_4B', 'R08_8B', 'R140_1B']; marker rows: 0
+
+--- cell R08_4B ---
+census gates: treat=FIRED(ns100>= 50?) ctrl=SILENT(fa_total=0)
+  PARSE-FAIL on agg_tps — DEFER-stamped
+
+--- cell R08_8B ---
+census gates: treat=INERT(ns0>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=23.556 on_b=24.122 off_a2=23.355 -> mean_A=23.456 drift=0.86% delta=+2.84%
+  per-slot: a1=3.17/1.08/8.29/1.30/0.93/1.62/5.03/2.14 b=1.58/0.91/3.19/5.20/1.07/2.10/1.27/8.80 a2=1.08/2.13/4.98/0.93/8.20/3.14/1.61/1.29 | concurrency b=7.957
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.89/QUIET) QUIET(5.89/QUIET) QUIET(6.07/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: FAIL
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': 'e1fa852d239a86bf', 'on_b': 'e1fa852d239a86bf', 'off_a2': 'e1fa852d239a86bf'} -> identity HOLDS
+  tok/J (report-only): ['0.121', '0.12', '0.121']
+  VERDICT: REPORT-ONLY/DEFER (census) — delta +2.84% reported, NOT verdict-grade
+
+--- cell R140_1B ---
+census gates: treat=FIRED(ns150>= 50?) ctrl=SILENT(fa_total=0)
+  off_a1=11.716 on_b=29.167 off_a2=11.633 -> mean_A=11.674 drift=0.71% delta=+149.84%
+  per-slot: a1=11.72 b=29.17 a2=11.63 | concurrency b=1.0
+  gate(i) all rate arms QUIET post: PASS [QUIET(5.99/QUIET) QUIET(5.97/QUIET) QUIET(5.92/QUIET)]
+  gate(ii) drift <= 10.0%: PASS
+  gate(iv) census FIRED+SILENT: PASS
+  gate(v) rc 0/0 all arms: PASS
+  determinism shas: {'off_a1': '976dfc63bebc8194', 'on_b': 'a27254ec52981956', 'off_a2': '8df27750c8c638c8', 'on_b2': 'e1fa852d239a86bf'} -> identity DIVERGED (recorded; noisy-gate caveat #82 WI-3)
+  tok/J (report-only): ['0.005', '0.005', '0.005']
+  VERDICT: VERDICT-GRADE-POSITIVE delta +149.84% (>= +5.0%)
+
+=== SUMMARY ===
+R08_4B: DEFER-PARSE
+R08_8B: REPORT-ONLY/DEFER
+R140_1B: VERDICT-GRADE-POSITIVE
+partial=False rc_semantics: 0=ran 2=preflight-fail 3=DEFER 4=WEDGE

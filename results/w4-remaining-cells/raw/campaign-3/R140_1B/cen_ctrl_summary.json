@@ -1,0 +1,19 @@
+{
+ "label": "cen_ctrl",
+ "n": 1,
+ "n_predict": 8,
+ "wall_s": 93.01,
+ "sum_walls_s": 93.0,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 0,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 52,
+   "t0": 1797130663.144,
+   "t1": 1797130756.147,
+   "wall_s": 93.0,
+   "error": "[Errno 2] No such file or directory: '~/arc-infer-w4-rem/OUT-remaining-3/R140_1B/cen_ctrl_slot0.json'"
+  }
+ ]
+}

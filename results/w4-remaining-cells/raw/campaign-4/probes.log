@@ -1,0 +1,40 @@
+[2026-12-13T03:10:14Z] hunt-probe: 6.04s class=QUIET consec=0 siblings=[]
+[2026-12-13T03:11:21Z] hunt-probe: 6.62s class=MARGINAL consec=1 siblings=[304422,304983]
+[2026-12-13T03:12:27Z] hunt-probe: 6.02s class=QUIET consec=0 siblings=[]
+[2026-12-13T03:13:33Z] hunt-probe: 6.30s class=MARGINAL consec=1 siblings=[]
+[2026-12-13T03:14:39Z] hunt-probe: 5.89s class=QUIET consec=0 siblings=[]
+[2026-12-13T03:15:45Z] hunt-probe: 5.92s class=QUIET consec=1 siblings=[]
+[2026-12-13T03:15:51Z] control probe-pre=5.91s class=QUIET
+[2026-12-13T03:16:38Z] control probe-post=6.05s class=QUIET
+[2026-12-13T03:16:44Z] cen_treat probe-pre=5.94s class=QUIET
+[2026-12-13T03:25:43Z] cen_treat probe-post=5.99s class=QUIET
+[2026-12-13T03:25:49Z] cen_ctrl probe-pre=5.93s class=QUIET
+[2026-12-13T03:34:49Z] cen_ctrl probe-post=5.93s class=QUIET
+[2026-12-13T03:34:55Z] off_a1_R140_1B probe-pre=6.07s class=QUIET
+[2026-12-13T03:44:05Z] off_a1_R140_1B probe-post=5.99s class=QUIET
+[2026-12-13T03:44:11Z] on_b_R140_1B probe-pre=5.93s class=QUIET
+[2026-12-13T03:53:15Z] on_b_R140_1B probe-post=5.97s class=QUIET
+[2026-12-13T03:53:21Z] off_a2_R140_1B probe-pre=5.93s class=QUIET
+[2026-12-13T04:02:31Z] off_a2_R140_1B probe-post=5.92s class=QUIET
+[2026-12-13T04:02:37Z] on_b2_R140_1B probe-pre=5.98s class=QUIET
+[2026-12-13T04:11:41Z] on_b2_R140_1B probe-post=5.98s class=QUIET
+[2026-12-13T04:11:47Z] cen_treat probe-pre=6.15s class=QUIET
+[2026-12-13T04:14:58Z] cen_treat probe-post=5.94s class=QUIET
+[2026-12-13T04:15:04Z] cen_ctrl probe-pre=5.92s class=QUIET
+[2026-12-13T04:18:11Z] cen_ctrl probe-post=5.86s class=QUIET
+[2026-12-13T04:18:17Z] off_a1_R08_8B probe-pre=5.93s class=QUIET
+[2026-12-13T04:21:42Z] off_a1_R08_8B probe-post=5.89s class=QUIET
+[2026-12-13T04:21:48Z] on_b_R08_8B probe-pre=5.88s class=QUIET
+[2026-12-13T04:25:14Z] on_b_R08_8B probe-post=5.89s class=QUIET
+[2026-12-13T04:25:20Z] off_a2_R08_8B probe-pre=5.84s class=QUIET
+[2026-12-13T04:28:44Z] off_a2_R08_8B probe-post=6.07s class=QUIET
+[2026-12-13T04:28:50Z] cen_treat probe-pre=5.90s class=QUIET
+[2026-12-13T04:30:43Z] cen_treat probe-post=5.92s class=QUIET
+[2026-12-13T04:30:49Z] cen_ctrl probe-pre=5.87s class=QUIET
+[2026-12-13T04:32:41Z] cen_ctrl probe-post=6.02s class=QUIET
+[2026-12-13T04:32:48Z] off_a1_R08_4B probe-pre=5.98s class=QUIET
+[2026-12-13T04:34:50Z] off_a1_R08_4B probe-post=5.87s class=QUIET
+[2026-12-13T04:34:56Z] on_b_R08_4B probe-pre=5.92s class=QUIET
+[2026-12-13T04:36:58Z] on_b_R08_4B probe-post=5.87s class=QUIET
+[2026-12-13T04:37:04Z] off_a2_R08_4B probe-pre=6.09s class=QUIET
+[2026-12-13T04:52:29Z] off_a2_R08_4B probe-post=6.20s class=QUIET

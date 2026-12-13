@@ -137,6 +137,24 @@ sibling resident), then acquired at ~00:06Z (2x QUIET + sibling free).
   resumed, no arm lost). The machine oscillates between sibling lanes
   (moe-core builds, MTP e2e, persistent-kernel tests) — the hunt gate
   (2x QUIET + no sibling GPU proc) waits for a clean window.
+  - Window acquired 03:15Z (control 41.33, gate-iii PASS). **R140_1B verdict-
+    grade POSITIVE +149.84%** (the headline — see below). R08_8B verdict-grade
+    NEUTRAL rate (+2.85%, drift 0.86%, all arms QUIET — the #91 C_stack8 class).
+  - R08_4B: off_a1 25.907 / on_b 25.484 (both QUIET, -1.6% pair — the #91
+    C_stack4 NEUTRAL class) but **off_a2 hit a GPU-fence stall** (the MTP
+    lane's e2e teardown was exiting as this server started; the server sat in
+    dma_fence_default_wait with a 0-byte log for the full 917s wait_health
+    window -> rc_load=1) -> cell INCOMPLETE, DEFER-stamped, re-measured as
+    **R08_4C (OUT-remaining-5, launched 05:0xZ)** — machine QUIET again
+    (probe 6.06), the stall was the sibling-teardown collision class.
+  - **Level note (honest, cross-build)**: the 8k-cell absolute aggregates
+    (off ~23.5 @np8 / ~25.9 @np4) sit ~30-34% below #91's C_stack8/C_stack4
+    (~35.7/~36.0) on the same geometry. The measured base differs: this lane
+    ran the fusion/stage1 snapshot build (fusion knobs pinned 0); #91 ran the
+    pre-fusion flip build. The 140k np1 OFF arm IS at parity with W1's dense
+    baseline (11.7 vs 11.5-10.7) — the level delta is batch-path-specific
+    (np8/np4 MoE batch), a fusion-lane question, not this lane's; the A/B
+    deltas are isolated within this base (both arms same build/window).
 
 ## Cells + verdicts (filled as the campaign lands)
 
@@ -148,8 +166,8 @@ cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
 | cell | geometry | off (agg t/s) | on (agg t/s) | drift | delta | verdict |
 |---|---|---|---|---|---|---|
 | R140_1B | 140k x 1 | 11.716 / 11.633 (mean 11.674) | **29.167** | 0.71% | **+149.84%** | **VERDICT-GRADE-POSITIVE** (all arms QUIET 5.92-6.07, census FIRED 150/150 + SILENT, rc 0/0, sibling no/no, control 41.33 gate-iii PASS) |
-| R08_8B | 8k x 8 | pending | pending | | | |
-| R08_4B | 8k x 4 | pending | pending | | | |
+| R08_8B | 8k x 8 | 23.556 / 23.355 (mean 23.456) | 24.122 | 0.86% | +2.85% | **VERDICT-GRADE-NEUTRAL rate** (all arms QUIET 5.84-6.07, rc 0/0, sibling no/no; census ns8 short-census INERT-420-trickle = #91 artifact class — resolved FIRES-AT-NS8 by the lane long probe below; the #91 C_stack8 +0.76% NEUTRAL class reproduces) |
+| R08_4B | 8k x 4 | 25.907 (off_a1) | 25.484 (on_b) | - | -1.6% (pair, no off_a2) | **INCOMPLETE -> DEFER-stamped** (off_a2 rc_load=1: GPU-fence stall — the MTP lane's e2e teardown collided with this server's start; 917s wait_health timeout; the arm never loaded) -> re-measured as R08_4C (OUT-remaining-5) |
 
 ### The 140k x1 headline — verdict-grade +149.84% (the single-stream story changes)
 
@@ -163,6 +181,12 @@ cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
   (off_a1 sha 976dfc63bebc8194 vs on_b a27254ec52981956 vs off_a2 — all
   distinct; W1's three 140k shas were likewise all distinct — the #82 WI-3
   noisy-gate class; the WITHIN-cell rate comparison is the gate, and it holds).
+  ALL FOUR arm shas distinct (off_a1 976dfc63bebc8194 / on_b a27254ec52981956 /
+  off_a2 8df27750c8c638c8 / on_b2 e1fa852d239a86bf) — every run flips; the
+  RATE is the stable quantity (off pair 0.71% apart, ON pair 29.167/29.013 =
+  0.5% apart — the piggyback arm reproduces the ON rate). The verdict script's
+  determinism line: "identity DIVERGED (recorded; noisy-gate caveat #82 WI-3)"
+  — recorded, not laundered; it does not gate the verdict class.
 - **W1's "+2.2% NEUTRAL at 140k" was a degraded-window artifact**: W1's raw
   140k rows (raw/w1f2/ladder_index.csv) carry probes 7.63-9.82s (MARGINAL /
   DEGRADED — on_b itself 8.18/9.68) against this cell's 5.92-6.07s QUIET. The

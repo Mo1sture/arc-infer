@@ -1,0 +1,22 @@
+{
+ "label": "on_b_R140_1B",
+ "n": 1,
+ "n_predict": 128,
+ "wall_s": 508.66,
+ "sum_walls_s": 508.66,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 29.167,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797133478.68,
+   "t1": 1797133987.336,
+   "wall_s": 508.66,
+   "prompt_n": 143227,
+   "predicted_n": 128,
+   "predicted_per_second": 29.166644657715647,
+   "tokens_sha": "a27254ec52981956"
+  }
+ ]
+}

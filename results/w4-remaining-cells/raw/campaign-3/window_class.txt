@@ -1,0 +1,2 @@
+window_class_trigger=QUIET 2026-12-13T02:46:09Z
+window_cap=
