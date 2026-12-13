@@ -1,0 +1,80 @@
+# Battlemage (Xe2) capabilities — research + mapping to arc-infer
+
+Researched 2026-12-13 for the dispatch-bound B50 engine. Sources: Intel Arc B-Series
+launch briefing, Tom's Hardware / GamersNexus architecture deep-dives, arXiv 2508.06753
+("Pushing the Envelope of LLM Inference on AI-PC and Intel GPUs"), the llama.cpp SYCL
+backend docs, and PrismML PR #294 (measured on the Arc Pro B50 itself).
+
+## Execute Indirect (native on Battlemage)
+
+- **What:** native hardware support for indirect draw/dispatch — the command front-end
+  reads dispatch/draw parameters from a GPU buffer at execution time instead of the CPU
+  issuing each one. Alchemist (Xe1) *emulated* it; Battlemage does it in hardware, which
+  Intel credits with the **12.5× Draw-XI jump**.
+- **APIs:** Vulkan `vkCmdDispatchIndirect` / `vkCmdDrawIndirect`; DX12 `ExecuteIndirect`.
+  Mesa/ANV: `EXECUTE_INDIRECT_DISPATCH` (Gfx12.5+), `has_indirect_unroll`.
+- **Intel tuning note:** use high max counts, avoid size-0/1 buffers, batch argument
+  generation (one-arg-then-one-call in a loop is inefficient).
+- **Fit for us:** primarily a *graphics* win. For compute, indirect dispatch matters when
+  shapes are dynamic or you want GPU-driven batching to cut CPU dispatch overhead — our
+  dispatch-bound profile (~1,900 dispatches/tok). But: (a) the SYCL path doesn't expose it
+  (zero usage in ggml-sycl / ggml-vulkan), (b) LLM decode shapes are mostly static, and
+  (c) the persistent kernel already tried device-side queuing (NO-GO at B=1). **Verdict:
+  unexplored candidate, worth a cheap Vulkan-backend probe, not the headline lever.**
+
+## Capabilities we can exploit (ranked by fit)
+
+1. **Native INT2/INT4 DPAS — the biggest measured lever on B50.** The 2nd-gen XMX supports
+   INT2/INT4/INT8/FP16/BF16/TF32 via DPAS (dot-product-accumulate-systolic) instructions.
+   PrismML PR #294 fed 2-bit codes *straight* to DPAS (never widening to 8/16-bit) and
+   measured on **Arc Pro B50**: 27B model pp128 **2.33×**, tg64 **+33%**, batch-8 aggregate
+   **29 → 68.6 t/s**. arXiv 2508.06753 validates the same shape — int2×int8→int32 DPAS with
+   quant/dequant fused *inside* the GEMM, within 5-10% of the int8 roofline. Caveat: it wants
+   the packed 2-bit layout (PQ2_0/PTQ1_0); our IQ2_XXS is codebook-based and rides the XMX
+   dequant-GEMM path instead.
+2. **Fused quant/dequant in the GEMM — directly attacks dispatch-bound.** arXiv 2508.06753's
+   core insight matches ours: small matrices expose CPU scheduling/launch overhead, so fusing
+   activation-quant → GEMM → dequant into one kernel cuts launches. We partially use this
+   (llama.cpp XMX dequant-GEMM dequantizes weights straight into XMX tiles, ~+50% pp512 on a
+   B60 for IQ3_XXS MoE), but the expert path could go further.
+3. **DPAS flash-attention on quantized KV — the long-context lever.** `GGML_SYCL_FA_DPAS`
+   runs XMX attention reading a **q4_0/q8_0 KV cache directly** (never materializing an f16
+   copy) on Xe2, for decode + batches ≤31 tokens. That compresses KV — the binding constraint
+   at >64k — and would stack with sparse FA/W4.
+4. **3-way co-issue (FP + INT/EM + XMX per cycle).** Battlemage issues one float, one
+   int/extended-math, and one XMX instruction per cycle — more robustly than Alchemist.
+   Hardware-automatic; lean on it in the fused-gemm ESIMD kernels (no explicit co-issue
+   tuning in the guest tree yet).
+5. **TF32 + extended math/FP64 transcendentals.** XMX supports tf32 (8x16x8 combos) for a
+   precision middle-ground; the vector engines gained native SIN/COS/LOG/EXP — relevant if we
+   ever push attention math onto XMX.
+
+## Already exploited vs. new ground
+
+- **Already in use:** XMX/DPAS int8 (the expert path), IQ2_XXS XMX dequant-GEMM, 256KB SLM
+  (fused-gemm-esimd), 64b atomics (persistent-kernel queue), fusion call-count reduction,
+  sparse FA/W4.
+- **New/unexplored:** native INT2 DPAS (packed 2-bit), DPAS quantized-KV attention,
+  Execute Indirect, explicit co-issue tuning, TF32.
+
+## Recommendation
+
+Highest-value next probe: **native INT2 DPAS** — the one with a direct B50 measurement
+(2×+ prompt, +33% decode) targeting the exact ceiling we hit (the dequant/arithmetic tax,
+raw-load 217 GB/s vs the ~30-40 GB/s expert path). Open question: repack IQ2_XXS into the
+packed 2-bit DPAS layout, or evaluate the PQ2_0/PTQ1_0 (Ternary Bonsai) path? Second:
+**DPAS quantized-KV attention** for the >64k regime. Execute Indirect: cheap Vulkan probe,
+lower confidence.
+
+## Sources
+
+- Intel Arc B-Series launch briefing (hardwareand.co slides PDF): native Execute Indirect,
+  native SIMD16, XMX INT2/INT4/TF32, 3-way co-issue, 256KB SLM, 64b atomics, 18MB L2.
+- Tom's Hardware B580/B570 announcement: Execute Indirect native, SIMD32→SIMD16, INT2/TF32,
+  3-way co-issue.
+- GamersNexus Battlemage deep-dive: Execute Indirect native (12.5× Draw XI), SIMD16.
+- arXiv 2508.06753: int2×int8→int32 DPAS, fused quant/dequant, BMG B580 measurements.
+- PrismML PR #294: XMX DPAS path for PQ2_0/PTQ1_0, measured on Arc Pro B50.
+- llama.cpp SYCL backend docs: GGML_SYCL_FA_DPAS, GGML_SYCL_ENABLE_XMX_ESIMD,
+  GGML_SYCL_XMX_GATHER_TYPES / MMID_ESIMD.
+- llama.cpp issue #31195: IQ quantization optimization for Battlemage (open).
