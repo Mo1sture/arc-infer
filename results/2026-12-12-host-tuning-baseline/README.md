@@ -90,3 +90,26 @@ old-era "decode-depressed, prefill intact" signature is fully resolved.
 (`window_class.txt` = QUIET), the baseline index (`baseline_index.csv`), the
 smoke preflight (`smoke.log`), the suite logs (`suite-*.log`), and the
 stack/device stamps (`newera_*_stack.txt`, `newera_*_devices.txt`).
+
+---
+
+## Addendum (2026-12-13) — host CPU passthrough + AVX2 + F16 (new baseline: tg128 45.16 / pp512 741)
+
+After the guest's GPU-driver-timeout boot-hang + power-cycle, the VM was switched to
+`-cpu host` (N100 passthrough — the guest now reports `Intel(R) N100` + AVX2/FMA/BMI2
+instead of qemu64), and the SYCL tree was cleanly rebuilt with `-march=native`
+(GGML_NATIVE=ON) + **GGML_SYCL_F16=ON** (the old baseline's setting — FP16; the default
+FP32 cost ~39% on pp512).
+
+New baseline (QUIET window, build 653ee8573, B50 card1 xe):
+
+| metric | old (qemu64) | new (host + AVX2 + F16) | Δ |
+|---|---|---|---|
+| tg128 | 40.85 ± 0.41 | **45.16 ± 0.08** | **+10.6%** |
+| pp512 | 705.29 ± 9.83 | **741.44 ± 8.73** | **+5.1%** |
+
+Both metrics improved. The host passthrough removed the emulation tax and AVX2 sped the
+CPU dispatch path (libggml-cpu went 0 → 46,260 AVX2 instructions); F16=ON restored/improved
+prefill. The mid-investigation pp512 "regression" (705→432) was purely the FP32/FP16 flag
+(F16=OFF), not the build or the CPU. The decode headline is now **45.16 t/s**. Raw
+artifacts: guest `~/arc-infer-baseline-f16-avx2/` (tag `f16-avx2-baseline`).
