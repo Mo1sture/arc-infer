@@ -147,6 +147,16 @@ sibling resident), then acquired at ~00:06Z (2x QUIET + sibling free).
     window -> rc_load=1) -> cell INCOMPLETE, DEFER-stamped, re-measured as
     **R08_4C (OUT-remaining-5, launched 05:0xZ)** — machine QUIET again
     (probe 6.06), the stall was the sibling-teardown collision class.
+  - **GPU timeout + reboot (05:00-06:1xZ)**: the OUT-5 control bench died
+    rc=134 "can not find preferred GPU platform" — the kernel had logged
+    drm_sched_job_timedout (~05:00Z, the off_a2 fence stall's job) + an
+    xe_sched_job_set_error trace. The guest-side FLR reset completed ("reset
+    done") but the SYCL platform never returned (sycl-ls: CPU only); unbind +
+    module reload + PCI rescan did not restore it. `sudo reboot` at ~05:13Z;
+    the guest was still unreachable at PR time (~60 min — a boot hang; the
+    KVM host console may be needed). **Pending on GPU recovery**: R08_4C +
+    the lane np8 long probe (both queued; the record + PR stand on the
+    measured cells either way).
   - **Level note (honest, cross-build)**: the 8k-cell absolute aggregates
     (off ~23.5 @np8 / ~25.9 @np4) sit ~30-34% below #91's C_stack8/C_stack4
     (~35.7/~36.0) on the same geometry. The measured base differs: this lane
