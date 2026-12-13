@@ -12,6 +12,10 @@
 #   knobs default ON, mid-verification by the fusion lane; =0 keeps the eager
 #   gate + two-GEMV paths => the A/B isolates W4 on the #91 base).
 # - OUT default + HARD_STOP default for this lane.
+# - QUIET_RUNS knob (this commit, W4 follow-ups): acquisition requires QUIET_RUNS
+#   CONSECUTIVE QUIET probes (default 2 = the #91/#100 behavior, unchanged);
+#   the follow-up re-measures set QUIET_RUNS=12 (verdict-grade quiet = 12
+#   consecutive <= 6.2s probes — the host-tuning window-persistence rule).
 # Everything else (gates, arms, probe protocol, census, abort floors) unchanged.
 #
 # PRE-REGISTERED (results/sparse-fa-w4-ext/PREREG.md — frozen BEFORE data):
@@ -52,6 +56,7 @@ WAIT_MINUTES="${WAIT_MINUTES:-120}"
 STABLE_WAIT_MINUTES="${STABLE_WAIT_MINUTES:-15}"
 POLL_S="${POLL_S:-120}"
 QUIET_PROBE="${QUIET_PROBE:-6.2}"
+QUIET_RUNS="${QUIET_RUNS:-2}"                # consecutive QUIET probes for acquisition (2 = #91/#100 default; 12 = verdict-grade follow-up rule)
 STABLE_PROBE="${STABLE_PROBE:-12.0}"
 N_PREDICT="${N_PREDICT:-128}"
 CEN_PREDICT_TREAT="${CEN_PREDICT_TREAT:-16}"
@@ -216,6 +221,7 @@ BIN_DIR="${W4_BIN_OVERRIDE:-$BIN_DIR_DEFAULT}"
     echo "server_sha=$(sha256sum "$BIN_DIR/llama-server" 2>/dev/null | cut -c1-16) bench_sha=$(sha256sum "$BIN_DIR/llama-bench" 2>/dev/null | cut -c1-16) lib_sha=$(sha256sum "$BIN_DIR/libggml-sycl.so" 2>/dev/null | cut -c1-16)"
     echo "model_sha=$(sha256sum "$MODEL" | cut -c1-16) port=$PORT power_ok=$POWER_OK hmmon=${HWMON:-none}"
     echo "cells=$CELLS piggyback=$PIGGYBACK n_predict=$N_PREDICT hard_stop=$(date -u -d "@$HARD_STOP" +%FT%TZ)"
+    echo "quiet_runs=$QUIET_RUNS quiet_probe=$QUIET_PROBE poll_s=$POLL_S wait_minutes=$WAIT_MINUTES"
     echo "note=TREAT=zero-config (both sparse knobs UNSET, FEP2=0) CTRL=SPARSE_FA=0 explicit; FUSION pins SHEXP_FUSED=0 INDEXER_QK=0 every arm (#91 pre-fusion base parity); BIN=SNAPSHOT $BIN_DIR (RUNPATH pinned via LD_LIBRARY_PATH prepend); per-arm env capture; stricter all-arms-QUIET rule"
     echo "siblings_at_start=[$(sibling_check)]"
 } | tee "$OUT/stack.txt"
@@ -224,7 +230,7 @@ BIN_DIR="${W4_BIN_OVERRIDE:-$BIN_DIR_DEFAULT}"
 DEADLINE=$(( $(date +%s) + WAIT_MINUTES * 60 ))
 STABLE_DEADLINE=$(( DEADLINE + STABLE_WAIT_MINUTES * 60 ))
 consec=0; WINDOW_CLASS=""
-log "campaign start: hunt ${WAIT_MINUTES}min quiet<=${QUIET_PROBE}s x2 @${POLL_S}s, stable<=${STABLE_PROBE}s report-only else DEFER rc=3; cells=[$CELLS]"
+log "campaign start: hunt ${WAIT_MINUTES}min quiet<=${QUIET_PROBE}s x${QUIET_RUNS} @${POLL_S}s, stable<=${STABLE_PROBE}s report-only else DEFER rc=3; cells=[$CELLS]"
 while :; do
     if [ "$(date +%s)" -ge "$HARD_STOP" ]; then
         log "HARD-STOP reached during hunt — DEFER rc=3 (no window, no arms spent)"
@@ -236,10 +242,10 @@ while :; do
     echo "[$(date -u +%FT%TZ)] hunt-probe: ${p}s class=$cls consec=$consec siblings=[$sib_now]" >> "$OUT/probes.log"
     log "hunt-probe ${p}s class=$cls (consec_quiet=$consec) siblings=[$sib_now]"
     if awk "BEGIN{exit !($p <= $QUIET_PROBE)}"; then consec=$((consec + 1)); else consec=0; fi
-    if [ "$consec" -ge 2 ]; then
+    if [ "$consec" -ge "$QUIET_RUNS" ]; then
         if [ -z "$sib_now" ]; then
             WINDOW_CLASS=QUIET
-            log "QUIET WINDOW DETECTED (2x QUIET + no sibling GPU proc) — launching campaign"
+            log "QUIET WINDOW DETECTED (${QUIET_RUNS}x QUIET + no sibling GPU proc) — launching campaign"
             break
         fi
         log "QUIET probes but sibling GPU proc(s) [$sib_now] resident — holding (VRAM collision class; #91 control-fail lesson)"
