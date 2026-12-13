@@ -29,6 +29,11 @@
 // ============================================================================
 #include <sycl/sycl.hpp>
 #include "quant_common.h"
+// INT2 DPAS expert lane (2026-12-13): ESIMD XMX s2/s4 DPAS kernels — the lab
+// builds with icpx -fsycl only (tree precedent: ggml-sycl esimd.hpp).
+#ifdef __INTEL_LLVM_COMPILER
+#include <sycl/ext/intel/esimd.hpp>
+#endif
 // F-EP2-A expanded-sign table literal (generated: kernel-lab/tools/gen_ksigns_exp.py;
 // validity + runtime check in run_checks, IMPL-LOG D5/D6). Global scope: the dev::
 // kernels reference it exactly like the iq2xxs_grid/ksigns_iq2xs globals.
@@ -715,6 +720,246 @@ inline void row_fep2_v1_xs(const uint8_t* row, const int8_t* act8, const float* 
 }  // namespace dev
 
 // ============================================================================
+// INT2 DPAS expert lane (2026-12-13): ESIMD XMX s2/s4 DPAS gather kernels.
+// Native 2-bit (and 4-bit) codes straight to the Xe2 XMX DPAS — no widening
+// to 8/16-bit, no codebook grid loads / sign spreads. PR #294 structure
+// (measured on this exact GPU): one DPAS = 8 tokens × 16 rows × 32 k; the B
+// operand is the packed 2-bit code block (transposed 2D block load -> DPAS
+// layout [j*16+n] = dword j of row n); s2 stored value+1 is recovered with
+// the borrow-free per-field subtract-1 trick. B=1 decode: token lane 0 valid,
+// lanes 1..7 zero (the activation buffer carries 8 rows). K-split S threads
+// per tile + SLM reduce for occupancy (target ~4096 threads, PR #294 decode
+// target); scatter into the lab's ypart[bs*N*S + r*S + g] reduce layout.
+// ============================================================================
+#ifdef __INTEL_LLVM_COMPILER
+namespace int2x {
+using namespace sycl::ext::intel::esimd;
+namespace xmx = sycl::ext::intel::esimd::xmx;
+using dpas_arg = sycl::ext::intel::esimd::xmx::dpas_argument_type;
+
+// stored (value+1) -> s2, borrow-free per 2-bit field (PR #294)
+template <int N>
+ESIMD_INLINE simd<uint32_t, N> codes_to_s2(simd<uint32_t, N> x) {
+    constexpr uint32_t H = 0xAAAAAAAAu, L = 0x55555555u;
+    return ((x | H) - L) ^ (~x & H);
+}
+
+// ---- per-32-scale arm: s2 (DW=2, convert) or s4 (DW=4, direct signed) ----
+// Weights: codes SoA per row (nb32 groups × DW*4 bytes); scales [row][group]
+// fp16. Activation: q8_1-mirror int8 per 32 + fp32 ds per 32 (token 0 only,
+// B=1). One DPAS per 32-group; rescale per group (the baseline's structure —
+// activation ds varies per 32, so no int32 cross-group accumulation).
+template <dpas_arg PREC, int S>
+ESIMD_INLINE void r32_thread(const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                             const uint32_t* a8, const float* ads, float* ypart,
+                             int K, int N, int nb32, int n_row_tiles, int tile, int ks,
+                             size_t exp_codes_dw, size_t exp_scales) {
+    constexpr int DW = (PREC == dpas_arg::s2) ? 2 : 4;
+    if constexpr (S > 1) slm_init<S * 16 * sizeof(float)>();
+    const int slot = tile / n_row_tiles;
+    const int row0 = (tile % n_row_tiles) * 16;
+    const int e = eid[slot];
+    const uint32_t* wq_e = wq + (size_t)e * exp_codes_dw;
+    const uint16_t* wd_e = wd + (size_t)e * exp_scales;
+    const int b0 = (int)((int64_t)ks * nb32 / S);
+    const int b1 = (int)((int64_t)(ks + 1) * nb32 / S);
+    const unsigned wsurf_w = (unsigned)(nb32 * DW * 4) - 1;  // row bytes - 1
+    const unsigned wsurf_h = (unsigned)N - 1;
+    const unsigned asurf_w = (unsigned)K - 1;
+    const unsigned asurf_h = 7;  // 8 token rows (row 0 = the token; 1..7 zero)
+    simd<float, 16> acc = 0.0f;
+    for (int g = b0; g < b1; ++g) {
+        // B: 16 rows × 32 k codes, transposed -> DPAS B layout
+        simd<uint32_t, 16 * DW> bd = load_2d<uint32_t, DW, 16, 1, true, false>(
+            wq_e, wsurf_w, wsurf_h, wsurf_w, g * DW, row0);
+        simd<signed char, 16 * DW * 4> bm;
+        if constexpr (PREC == dpas_arg::s2) {
+            simd<uint32_t, 16 * DW> bs2 = codes_to_s2<16 * DW>(bd);
+            bm = bs2.template bit_cast_view<signed char>();
+        } else {
+            bm = bd.template bit_cast_view<signed char>();  // s4: signed 4-bit, direct
+        }
+        // A: 8 token rows × 32 k int8 (row 0 valid; rows 1..7 zero)
+        simd<uint32_t, 64> ad = load_2d<uint32_t, 8, 8, 1, false, false>(
+            a8, asurf_w, asurf_h, asurf_w, g * 8, 0);
+        const simd<signed char, 256> am = ad.template bit_cast_view<signed char>();
+        simd<int, 128> ci = 0;
+        ci = xmx::dpas<8, 8, int, int, signed char, signed char, PREC, dpas_arg::s8>(ci, bm, am);
+        // scales: 16 rows' fp16 group scale (byte-offset gather); ds = token-0 scale
+        const simd<uint32_t, 16> lane(0, 1);
+        const simd<uint32_t, 16> off = (row0 + lane) * (uint32_t)(nb32 * 2) + (uint32_t)(g * 2);
+        simd<uint16_t, 16> dbits = gather<uint16_t, 16>(wd_e, off);
+        const simd<sycl::half, 16> dh = dbits.template bit_cast_view<sycl::half>();
+        const simd<float, 16> dw = convert<float>(dh);
+        const float ds = ads[g];
+        const simd<int, 16> cit0 = ci.template select<16, 1>(0);
+        acc += convert<float>(cit0) * (dw * ds);
+    }
+    if constexpr (S > 1) {
+        slm_block_store<float, 16>((uint32_t)(ks * 16 * sizeof(float)), acc);
+        barrier();
+        if (ks != 0) return;
+        for (int o = 1; o < S; ++o)
+            acc += slm_block_load<float, 16>((uint32_t)(o * 16 * sizeof(float)));
+    }
+    const simd<uint32_t, 16> lane(0, 1);
+    const simd<uint32_t, 16> n = lane + (uint32_t)row0;
+    const simd_mask<16> ok = n < (uint32_t)N;
+    float* base = ypart + (size_t)slot * N * S + ks;
+    scatter<float, 16>(base, n * (uint32_t)(S * (int)sizeof(float)), acc, ok);
+}
+
+// ---- PQ2_0-native arm (PR #294 structure): per-128 scale + per-128 fp32
+// activation scale; the four DPAS of a 128 block accumulate in int32 before
+// a single rescale. Synthetic uniform 2-bit weights (Ternary Bonsai layout).
+template <int S>
+ESIMD_INLINE void p128_thread(const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                              const uint32_t* a8, const float* ads, float* ypart,
+                              int K, int N, int nb128, int n_row_tiles, int tile, int ks,
+                              size_t exp_codes_dw, size_t exp_scales) {
+    if constexpr (S > 1) slm_init<S * 16 * sizeof(float)>();
+    const int slot = tile / n_row_tiles;
+    const int row0 = (tile % n_row_tiles) * 16;
+    const int e = eid[slot];
+    const uint32_t* wq_e = wq + (size_t)e * exp_codes_dw;
+    const uint16_t* wd_e = wd + (size_t)e * exp_scales;
+    const int b0 = (int)((int64_t)ks * nb128 / S);
+    const int b1 = (int)((int64_t)(ks + 1) * nb128 / S);
+    const unsigned wsurf_w = (unsigned)(nb128 * 32) - 1;
+    const unsigned wsurf_h = (unsigned)N - 1;
+    const unsigned asurf_w = (unsigned)K - 1;
+    const unsigned asurf_h = 7;
+    simd<float, 16> acc = 0.0f;
+    for (int b = b0; b < b1; ++b) {
+        simd<uint32_t, 128> w = codes_to_s2<128>(load_2d<uint32_t, 8, 16, 1, true, false>(
+            wq_e, wsurf_w, wsurf_h, wsurf_w, b * 8, row0));
+        const simd<uint32_t, 16> lane(0, 1);
+        const simd<uint32_t, 16> off = (row0 + lane) * (uint32_t)(nb128 * 2) + (uint32_t)(b * 2);
+        simd<uint16_t, 16> dbits = gather<uint16_t, 16>(wd_e, off);
+        const simd<sycl::half, 16> dh = dbits.template bit_cast_view<sycl::half>();
+        const simd<float, 16> dw = convert<float>(dh);
+        simd<int, 128> ci = 0;
+        for (int c = 0; c < 4; ++c) {
+            simd<uint32_t, 64> ad = load_2d<uint32_t, 8, 8, 1, false, false>(
+                a8, asurf_w, asurf_h, asurf_w, b * 32 + 8 * c, 0);
+            const simd<signed char, 256> am = ad.template bit_cast_view<signed char>();
+            simd<uint32_t, 32> bds = w.template select<32, 1>(32 * c);
+            const simd<signed char, 128> bm = bds.template bit_cast_view<signed char>();
+            ci = xmx::dpas<8, 8, int, int, signed char, signed char, dpas_arg::s2, dpas_arg::s8>(ci, bm, am);
+        }
+        const float da = ads[b];  // token-0 per-128 activation scale
+        const simd<int, 16> cit0 = ci.template select<16, 1>(0);
+        acc += convert<float>(cit0) * (dw * da);
+    }
+    if constexpr (S > 1) {
+        slm_block_store<float, 16>((uint32_t)(ks * 16 * sizeof(float)), acc);
+        barrier();
+        if (ks != 0) return;
+        for (int o = 1; o < S; ++o)
+            acc += slm_block_load<float, 16>((uint32_t)(o * 16 * sizeof(float)));
+    }
+    const simd<uint32_t, 16> lane(0, 1);
+    const simd<uint32_t, 16> n = lane + (uint32_t)row0;
+    const simd_mask<16> ok = n < (uint32_t)N;
+    float* base = ypart + (size_t)slot * N * S + ks;
+    scatter<float, 16>(base, n * (uint32_t)(S * (int)sizeof(float)), acc, ok);
+}
+
+// K split: smallest power of two reaching the thread target, >= 4 groups per
+// thread (PR #294 decode target 4096; B50 runs 1024 hw threads)
+static inline int int2_pick_split(int n_tiles, int nb_blk, int target = 4096) {
+    int split = 1;
+    while (split < 16 && n_tiles * split < target && nb_blk >= 4 * split) split *= 2;
+    return split;
+}
+
+template <dpas_arg PREC, int S>
+static void int2_r32_h(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                       const uint32_t* a8, const float* ads, float* ypart,
+                       int K, int N, int nb32, int n_row_tiles, int n_tiles,
+                       size_t exp_codes_dw, size_t exp_scales) {
+    if constexpr (S > 1) {
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>((size_t)n_tiles * S), sycl::range<1>(S)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           r32_thread<PREC, S>(wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles,
+                                               (int)it.get_group(0), (int)it.get_local_id(0),
+                                               exp_codes_dw, exp_scales);
+                       });
+    } else {
+        const size_t global = (size_t)(((n_tiles + 15) / 16) * 16);
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>(global), sycl::range<1>(16)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           const int tile = (int)it.get_global_id(0);
+                           if (tile < n_tiles)
+                               r32_thread<PREC, 1>(wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles,
+                                                   tile, 0, exp_codes_dw, exp_scales);
+                       });
+    }
+}
+
+template <dpas_arg PREC>
+static void int2_r32_launch(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                            const uint32_t* a8, const float* ads, float* ypart,
+                            int K, int N, int S) {
+    const int nb32 = K / 32;
+    const int n_row_tiles = N / 16;
+    const int n_tiles = 8 * n_row_tiles;
+    const size_t exp_codes_dw = (size_t)N * nb32 * ((PREC == dpas_arg::s2) ? 2 : 4);
+    const size_t exp_scales = (size_t)N * nb32;
+    switch (S) {
+        case 1:  int2_r32_h<PREC, 1>(h, wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 2:  int2_r32_h<PREC, 2>(h, wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 4:  int2_r32_h<PREC, 4>(h, wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 8:  int2_r32_h<PREC, 8>(h, wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        default: int2_r32_h<PREC, 16>(h, wq, wd, eid, a8, ads, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+    }
+}
+
+template <int S>
+static void int2_p128_h(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                        const uint32_t* a8, const float* ads, float* ypart,
+                        int K, int N, int nb128, int n_row_tiles, int n_tiles,
+                        size_t exp_codes_dw, size_t exp_scales) {
+    if constexpr (S > 1) {
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>((size_t)n_tiles * S), sycl::range<1>(S)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           p128_thread<S>(wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles,
+                                          (int)it.get_group(0), (int)it.get_local_id(0),
+                                          exp_codes_dw, exp_scales);
+                       });
+    } else {
+        const size_t global = (size_t)(((n_tiles + 15) / 16) * 16);
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>(global), sycl::range<1>(16)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           const int tile = (int)it.get_global_id(0);
+                           if (tile < n_tiles)
+                               p128_thread<1>(wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles,
+                                              tile, 0, exp_codes_dw, exp_scales);
+                       });
+    }
+}
+
+static void int2_p128_launch(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                             const uint32_t* a8, const float* ads, float* ypart,
+                             int K, int N, int S) {
+    const int nb128 = K / 128;
+    const int n_row_tiles = N / 16;
+    const int n_tiles = 8 * n_row_tiles;
+    const size_t exp_codes_dw = (size_t)N * nb128 * 8;
+    const size_t exp_scales = (size_t)N * nb128;
+    switch (S) {
+        case 1:  int2_p128_h<1>(h, wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 2:  int2_p128_h<2>(h, wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 4:  int2_p128_h<4>(h, wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 8:  int2_p128_h<8>(h, wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        default: int2_p128_h<16>(h, wq, wd, eid, a8, ads, ypart, K, N, nb128, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+    }
+}
+
+}  // namespace int2x
+#endif  // __INTEL_LLVM_COMPILER
+
+// ============================================================================
 // Host: shape registry (docs/MODEL.md tensor inventory, decode GEMV shapes)
 // ============================================================================
 struct ShapeDef {
@@ -1061,6 +1306,172 @@ static void quantize_q81_mirror(const float* x, int K, q81_act& out) {
         const float d = (amax == 0.f) ? 1.f : amax / 127.f;
         out.ds[b] = (amax == 0.f) ? 0.f : fep2_f32_to_f16_rne_as_f32(d);
         for (int l = 0; l < 32; ++l) out.qs[32 * b + l] = (int8_t)std::lround(xb[l] / d);
+    }
+}
+
+// ============================================================================
+// INT2 DPAS expert lane (2026-12-13): host repack + synthetic PQ2_0 packer.
+// Layout question (a) vs (b): (a) repack the IQ2_XXS/IQ2_XS codebook weights
+// into a packed 2-bit DPAS layout — 4-level s2 {−2,−1,0,1} × per-32 scale
+// (lossy vs the {±8,±25,±43} codebook; the error is measured, not assumed);
+// (a') s4 near-lossless variant: codebook magnitudes {8,25,43} -> s4 {1,3,5}
+// (ratios 8:25:43 ≈ 1:3.125:5.375 vs 1:3:5, ≤ ~7% per-weight), per-group
+// least-squares scale; (b) PQ2_0-native synthetic weights (uniform 2-bit,
+// per-128 scale — the PR #294 / Ternary Bonsai layout, 34 B per 128 = 2.125
+// bpw). s2 stored = (value+1) & 3, LSB-first per 2-bit field: as a
+// little-endian dword this is already the DPAS 2-bit operand packing (PR
+// #294); the kernel recovers s2 with the borrow-free per-field subtract-1.
+// s4 stored = signed 4-bit two's complement, 2 per byte (low nibble = lower k).
+// ============================================================================
+struct repack_2bit {
+    std::vector<uint8_t>  codes;   // SoA per row: nb groups × bytes_per_group
+    std::vector<uint16_t> scales;  // [row][group] fp16 (RNE)
+};
+
+// (a) per-32-group best-fit: levels {−2,−1,0,1}×s; search s over a small
+// candidate grid (scale-relative to max|v|), nearest-level assignment, SSE.
+static float repack_s2_bestfit(const float* v, int32_t c[32]) {
+    float m = 0.f;
+    for (int i = 0; i < 32; ++i) m = std::max(m, std::fabs(v[i]));
+    if (m == 0.f) { for (int i = 0; i < 32; ++i) c[i] = 0; return 0.f; }
+    const float cands[5] = { m / 4.f, m / 3.f, m / 2.f, 2.f * m / 3.f, m };
+    float best_s = cands[0];
+    double best_sse = -1;
+    for (int ci = 0; ci < 5; ++ci) {
+        const float s = cands[ci];
+        double sse = 0;
+        for (int i = 0; i < 32; ++i) {
+            int cc = (int)std::lround(v[i] / s);
+            cc = std::max(-2, std::min(1, cc));
+            sse += (double)(v[i] - (float)cc * s) * (double)(v[i] - (float)cc * s);
+        }
+        if (best_sse < 0 || sse < best_sse) { best_sse = sse; best_s = s; }
+    }
+    for (int i = 0; i < 32; ++i) {
+        int cc = (int)std::lround(v[i] / best_s);
+        c[i] = std::max(-2, std::min(1, cc));
+    }
+    return best_s;
+}
+
+// (a) repack one expert matrix (IQ2_XXS/IQ2_XS source) -> s2 codes + fp16
+// scales, written at the expert slot (codes: N×nb32×8 B; scales: N×nb32 fp16).
+static void repack_iq2_s2(qbb::Fmt fmt, const uint8_t* W, int K, int N,
+                          uint8_t* codes_dst, uint16_t* scales_dst) {
+    const int nb32 = K / 32;
+    std::vector<float> scratch(K);
+    int32_t c[32];
+    for (int r = 0; r < N; ++r) {
+        ref_dequant_row(fmt, W + (size_t)r * row_bytes_of(fmt, K), scratch.data(), K);
+        for (int g = 0; g < nb32; ++g) {
+            const float s = repack_s2_bestfit(scratch.data() + 32 * g, c);
+            scales_dst[(size_t)r * nb32 + g] = fep2_f32_to_f16_rne(s);
+            uint8_t* cp = codes_dst + ((size_t)r * nb32 + g) * 8;
+            for (int i = 0; i < 32; ++i)
+                cp[i >> 2] |= (uint8_t)(((uint32_t)(c[i] + 1) & 3u) << (2 * (i & 3)));
+        }
+    }
+}
+
+// (a') s4 repack: codebook magnitude {8,25,43} -> s4 {1,3,5} (normalized
+// thresholds, db-invariant), per-group least-squares scale sum(v·c)/sum(c²).
+static void repack_iq2_s4(qbb::Fmt fmt, const uint8_t* W, int K, int N,
+                          uint8_t* codes_dst, uint16_t* scales_dst) {
+    const int nb32 = K / 32;
+    std::vector<float> scratch(K);
+    for (int r = 0; r < N; ++r) {
+        ref_dequant_row(fmt, W + (size_t)r * row_bytes_of(fmt, K), scratch.data(), K);
+        for (int g = 0; g < nb32; ++g) {
+            const float* v = scratch.data() + 32 * g;
+            float mx = 0.f;
+            for (int i = 0; i < 32; ++i) mx = std::max(mx, std::fabs(v[i]));
+            int32_t c[32];
+            double num = 0, den = 0;
+            for (int i = 0; i < 32; ++i) {
+                const float t = (mx > 0.f) ? std::fabs(v[i]) / mx : 0.f;
+                const int mag = (t < 0.38f) ? 1 : (t < 0.79f) ? 3 : 5;  // 8:25:43 ≈ 0.19:0.58:1
+                c[i] = (v[i] < 0.f) ? -mag : mag;
+                num += (double)v[i] * c[i];
+                den += (double)c[i] * c[i];
+            }
+            const float s = (den > 0) ? (float)(num / den) : 0.f;
+            scales_dst[(size_t)r * nb32 + g] = fep2_f32_to_f16_rne(s);
+            uint8_t* cp = codes_dst + ((size_t)r * nb32 + g) * 16;
+            for (int i = 0; i < 32; i += 2)
+                cp[i >> 1] = (uint8_t)((c[i] & 0xF) | ((c[i + 1] & 0xF) << 4));
+        }
+    }
+}
+
+// repack fidelity: repacked (fp16 scale × code) vs ORIGINAL dequant, sampled
+// rows (~16). bpg = 8 (s2) or 16 (s4).
+static void repack_err(qbb::Fmt fmt, const uint8_t* W, const repack_2bit& rp, int K, int N,
+                       int bpg, double& max_rel, double& mean_rel) {
+    const int nb32 = K / 32;
+    std::vector<float> scratch(K);
+    double max_r = 0, sum_r = 0;
+    long cnt = 0;
+    const int step = std::max(1, N / 16);
+    for (int r = 0; r < N; r += step) {
+        ref_dequant_row(fmt, W + (size_t)r * row_bytes_of(fmt, K), scratch.data(), K);
+        for (int g = 0; g < nb32; ++g) {
+            const float s = qbb::f16_to_f32(rp.scales[(size_t)r * nb32 + g]);
+            const uint8_t* cp = rp.codes.data() + ((size_t)r * nb32 + g) * bpg;
+            for (int i = 0; i < 32; ++i) {
+                float v_rep;
+                if (bpg == 8) {
+                    const int st = (cp[i >> 2] >> (2 * (i & 3))) & 3;
+                    const int val = (st == 3) ? -2 : st - 1;  // stored -> s2
+                    v_rep = s * (float)val;
+                } else {
+                    const int nib = (cp[i >> 1] >> (4 * (i & 1))) & 0xF;
+                    const int val = (nib & 8) ? nib - 16 : nib;  // signed 4-bit
+                    v_rep = s * (float)val;
+                }
+                const float v0 = scratch[32 * g + i];
+                if (std::fabs(v0) > 1e-9f) {
+                    const double rel = std::fabs((double)v0 - (double)v_rep) / (double)std::fabs(v0);
+                    max_r = std::max(max_r, rel);
+                    sum_r += rel;
+                    ++cnt;
+                }
+            }
+        }
+    }
+    max_rel = max_r;
+    mean_rel = cnt ? sum_r / (double)cnt : 0;
+}
+
+// (b) PQ2_0-native synthetic weights: uniform 2-bit values {−2,−1,0,1}
+// (stored = value+1), fp16 scale per 128 (normal-range, like pack_matrix).
+static void pack_pq2_0(int K, int N, repack_2bit& out, std::mt19937& rng) {
+    const int nb128 = K / 128;
+    out.codes.assign((size_t)N * nb128 * 32, 0);
+    out.scales.assign((size_t)N * nb128, 0);
+    std::uniform_int_distribution<int> uv(-2, 1);
+    for (int r = 0; r < N; ++r) {
+        for (int b = 0; b < nb128; ++b) {
+            out.scales[(size_t)r * nb128 + b] = rand_f16_normal(rng);
+            uint8_t* cp = out.codes.data() + ((size_t)r * nb128 + b) * 32;
+            for (int i = 0; i < 128; ++i)
+                cp[i >> 2] |= (uint8_t)(((uint32_t)(uv(rng) + 1) & 3u) << (2 * (i & 3)));
+        }
+    }
+}
+
+// per-128 activation quantization (PR #294: int8, one fp32 scale per 128).
+struct p128_act { std::vector<int8_t> qs; std::vector<float> ds; };
+static void quantize_p128(const float* x, int K, p128_act& out) {
+    const int nb = K / 128;
+    out.qs.assign(K, 0);
+    out.ds.assign(nb, 0.f);
+    for (int b = 0; b < nb; ++b) {
+        const float* xb = x + 128 * b;
+        float amax = 0.f;
+        for (int l = 0; l < 128; ++l) amax = std::max(amax, std::fabs(xb[l]));
+        const float d = (amax == 0.f) ? 1.f : amax / 127.f;
+        out.ds[b] = d;
+        for (int l = 0; l < 128; ++l) out.qs[128 * b + l] = (int8_t)std::lround(xb[l] / d);
     }
 }
 
@@ -2585,6 +2996,265 @@ int main(int argc, char** argv) {
                             print_bench(r);
                         }
                         free(ypart, q); free(yfin, q); free(act8d, q); free(actdsd, q);
+                    }
+                    // ---- INT2 DPAS arms (2026-12-13): native s2/s4 XMX DPAS
+                    // vs the F-EP2 v1b baseline (same window, same activations).
+                    // Layout (a) = IQ2 repack (per-32 scale: s2 lossy 4-level +
+                    // s4 near-lossless), (b) = PQ2_0-native (per-128, PR #294
+                    // structure). Gates: repack fidelity (evidence), kernel-vs-
+                    // repack-ref exactness (PASS/FAIL), warmup burn, then timing.
+                    {
+                        const int nb32 = sd.K / 32;
+                        const int nb128 = sd.K / 128;
+                        // host expert bytes — same rng chain as alloc_experts
+                        std::vector<uint8_t> Wh((size_t)mb * 256);
+                        {
+                            std::mt19937 rng0(424242u + (uint32_t)mb);
+                            pack_matrix(sd.fmt, Wh.data(), sd.K, sd.N, rng0);
+                            for (int e = 1; e < 256; ++e)
+                                pack_matrix(sd.fmt, Wh.data() + (size_t)e * mb, sd.K, sd.N, rng0);
+                        }
+                        // (a) s2 + (a') s4 repack, all 256 experts
+                        std::vector<uint8_t>  codes2((size_t)256 * sd.N * nb32 * 8, 0);
+                        std::vector<uint16_t> scal2((size_t)256 * sd.N * nb32, 0);
+                        std::vector<uint8_t>  codes4((size_t)256 * sd.N * nb32 * 16, 0);
+                        std::vector<uint16_t> scal4((size_t)256 * sd.N * nb32, 0);
+                        for (int e = 0; e < 256; ++e) {
+                            const uint8_t* We = Wh.data() + (size_t)e * mb;
+                            repack_iq2_s2(sd.fmt, We, sd.K, sd.N,
+                                          codes2.data() + (size_t)e * sd.N * nb32 * 8,
+                                          scal2.data() + (size_t)e * sd.N * nb32);
+                            repack_iq2_s4(sd.fmt, We, sd.K, sd.N,
+                                          codes4.data() + (size_t)e * sd.N * nb32 * 16,
+                                          scal4.data() + (size_t)e * sd.N * nb32);
+                        }
+                        // (b) PQ2_0-native synthetic (advancing rng chain)
+                        std::vector<uint8_t>  codesp((size_t)256 * sd.N * nb128 * 32, 0);
+                        std::vector<uint16_t> scalp((size_t)256 * sd.N * nb128, 0);
+                        {
+                            std::mt19937 rngp(31337u + (uint32_t)mb);
+                            repack_2bit tmp;
+                            for (int e = 0; e < 256; ++e) {
+                                pack_pq2_0(sd.K, sd.N, tmp, rngp);
+                                memcpy(codesp.data() + (size_t)e * sd.N * nb128 * 32,
+                                       tmp.codes.data(), tmp.codes.size());
+                                memcpy(scalp.data() + (size_t)e * sd.N * nb128,
+                                       tmp.scales.data(), tmp.scales.size() * sizeof(uint16_t));
+                            }
+                        }
+                        // device buffers
+                        uint8_t*  c2d = (uint8_t*)malloc_device(codes2.size(), q);
+                        uint16_t* s2d = (uint16_t*)malloc_device(scal2.size() * sizeof(uint16_t), q);
+                        uint8_t*  c4d = (uint8_t*)malloc_device(codes4.size(), q);
+                        uint16_t* s4d = (uint16_t*)malloc_device(scal4.size() * sizeof(uint16_t), q);
+                        uint8_t*  cpd = (uint8_t*)malloc_device(codesp.size(), q);
+                        uint16_t* spd = (uint16_t*)malloc_device(scalp.size() * sizeof(uint16_t), q);
+                        q.memcpy(c2d, codes2.data(), codes2.size()).wait();
+                        q.memcpy(s2d, scal2.data(), scal2.size() * sizeof(uint16_t)).wait();
+                        q.memcpy(c4d, codes4.data(), codes4.size()).wait();
+                        q.memcpy(s4d, scal4.data(), scal4.size() * sizeof(uint16_t)).wait();
+                        q.memcpy(cpd, codesp.data(), codesp.size()).wait();
+                        q.memcpy(spd, scalp.data(), scalp.size() * sizeof(uint16_t)).wait();
+                        // activations: q8_1 mirror (per-32, = the baseline's) + per-128 (PR #294)
+                        q81_act act;
+                        quantize_q81_mirror(xB1.data(), sd.K, act);
+                        p128_act actp;
+                        quantize_p128(xB1.data(), sd.K, actp);
+                        std::vector<int8_t> a8buf((size_t)8 * sd.K, 0);
+                        memcpy(a8buf.data(), act.qs.data(), (size_t)sd.K);
+                        int8_t* a8d = (int8_t*)malloc_device(a8buf.size(), q);
+                        q.memcpy(a8d, a8buf.data(), a8buf.size()).wait();
+                        float* dsd = (float*)malloc_device(act.ds.size() * sizeof(float), q);
+                        q.memcpy(dsd, act.ds.data(), act.ds.size() * sizeof(float)).wait();
+                        std::vector<int8_t> a8pbuf((size_t)8 * sd.K, 0);
+                        memcpy(a8pbuf.data(), actp.qs.data(), (size_t)sd.K);
+                        int8_t* a8pd = (int8_t*)malloc_device(a8pbuf.size(), q);
+                        q.memcpy(a8pd, a8pbuf.data(), a8pbuf.size()).wait();
+                        float* dspd = (float*)malloc_device(actp.ds.size() * sizeof(float), q);
+                        q.memcpy(dspd, actp.ds.data(), actp.ds.size() * sizeof(float)).wait();
+                        const int nout = 8 * sd.N;
+                        const int n_row_tiles = sd.N / 16;
+                        const int n_tiles = 8 * n_row_tiles;
+                        // (1) repack fidelity (evidence; sampled rows, expert 0)
+                        {
+                            repack_2bit rp2{codes2, scal2}, rp4{codes4, scal4};
+                            double mr2, me2, mr4, me4;
+                            repack_err(sd.fmt, Wh.data(), rp2, sd.K, sd.N, 8, mr2, me2);
+                            repack_err(sd.fmt, Wh.data(), rp4, sd.K, sd.N, 16, mr4, me4);
+                            printf("CHECK %-34s s2 max_rel=%.3e mean_rel=%.3e | s4 max_rel=%.3e mean_rel=%.3e (repack fidelity vs codebook, sampled rows)\n",
+                                   "int2-repack-err", mr2, me2, mr4, me4);
+                            fflush(stdout);
+                        }
+                        // (2) exactness gates: kernel vs repack CPU reference (double)
+                        auto run_arm = [&](int arm, std::vector<float>& out, int& S_out,
+                                           float* ypart, float* yfin) {
+                            int S;
+                            const uint32_t* wq; const uint16_t* wd;
+                            const uint32_t* a8; const float* ads;
+                            if (arm == 0) {
+                                S = int2x::int2_pick_split(n_tiles, nb32);
+                                wq = (const uint32_t*)c2d; wd = (const uint16_t*)s2d;
+                                a8 = (const uint32_t*)a8d; ads = dsd;
+                            } else if (arm == 1) {
+                                S = int2x::int2_pick_split(n_tiles, nb32);
+                                wq = (const uint32_t*)c4d; wd = (const uint16_t*)s4d;
+                                a8 = (const uint32_t*)a8d; ads = dsd;
+                            } else {
+                                S = int2x::int2_pick_split(n_tiles, nb128);
+                                wq = (const uint32_t*)cpd; wd = (const uint16_t*)spd;
+                                a8 = (const uint32_t*)a8pd; ads = dspd;
+                            }
+                            S_out = S;
+                            auto e1 = q.submit([&](handler& h) {
+                                if (arm == 2)      int2x::int2_p128_launch(h, wq, wd, eidd, a8, ads, ypart, sd.K, sd.N, S);
+                                else if (arm == 0) int2x::int2_r32_launch<int2x::dpas_arg::s2>(h, wq, wd, eidd, a8, ads, ypart, sd.K, sd.N, S);
+                                else               int2x::int2_r32_launch<int2x::dpas_arg::s4>(h, wq, wd, eidd, a8, ads, ypart, sd.K, sd.N, S);
+                            });
+                            auto e2 = q.submit([&](handler& h) {
+                                h.depends_on(e1);
+                                reduce_kernel_h(h, ypart, yfin, nout, S);
+                            });
+                            (void)e2;
+                            q.wait_and_throw();
+                            out.resize((size_t)nout);
+                            q.memcpy(out.data(), yfin, sizeof(float) * (size_t)nout).wait();
+                        };
+                        {
+                            std::vector<float> y2, y4, yp;
+                            int S2 = 0, S4 = 0, Sp = 0;
+                            float* ypb2 = (float*)malloc_device(sizeof(float) * (size_t)nout * 16, q);
+                            float* yfb2 = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                            run_arm(0, y2, S2, ypb2, yfb2);
+                            run_arm(1, y4, S4, ypb2, yfb2);
+                            run_arm(2, yp, Sp, ypb2, yfb2);
+                            free(ypb2, q); free(yfb2, q);
+                            // s2/s4 ref: per-32 groups, q8_1 activation (double)
+                            const int nsm = 8;
+                            double max_abs = 0, max_ref = 0, max_rel = 0;
+                            for (int t = 0; t < nsm; ++t) {
+                                const int slot = t;  // B=1: slots 0..7
+                                const int r = (t * 131 + 7) % sd.N;
+                                const int e = eid[slot];
+                                double a2 = 0, a4 = 0;
+                                for (int g = 0; g < nb32; ++g) {
+                                    const float s2v = qbb::f16_to_f32(scal2[(size_t)e * sd.N * nb32 + (size_t)r * nb32 + g]);
+                                    const float s4v = qbb::f16_to_f32(scal4[(size_t)e * sd.N * nb32 + (size_t)r * nb32 + g]);
+                                    const uint8_t* cp2 = codes2.data() + ((size_t)e * sd.N + r) * nb32 * 8 + (size_t)g * 8;
+                                    const uint8_t* cp4 = codes4.data() + ((size_t)e * sd.N + r) * nb32 * 16 + (size_t)g * 16;
+                                    double i2 = 0, i4 = 0;
+                                    for (int i = 0; i < 32; ++i) {
+                                        const int st = (cp2[i >> 2] >> (2 * (i & 3))) & 3;
+                                        const int v2 = (st == 3) ? -2 : st - 1;
+                                        const int nib = (cp4[i >> 1] >> (4 * (i & 1))) & 0xF;
+                                        const int v4 = (nib & 8) ? nib - 16 : nib;
+                                        const int a8v = act.qs[(size_t)32 * g + i];
+                                        i2 += (double)v2 * a8v;
+                                        i4 += (double)v4 * a8v;
+                                    }
+                                    a2 += (double)s2v * (double)act.ds[g] * i2;
+                                    a4 += (double)s4v * (double)act.ds[g] * i4;
+                                }
+                                const double got2 = (double)y2[(size_t)slot * sd.N + r];
+                                const double got4 = (double)y4[(size_t)slot * sd.N + r];
+                                max_abs = std::max(max_abs, std::max(std::fabs(a2 - got2), std::fabs(a4 - got4)));
+                                max_ref = std::max(max_ref, std::max(std::fabs(a2), std::fabs(a4)));
+                                if (std::fabs(a2) > 1e-9) max_rel = std::max(max_rel, std::fabs(a2 - got2) / std::fabs(a2));
+                                if (std::fabs(a4) > 1e-9) max_rel = std::max(max_rel, std::fabs(a4 - got4) / std::fabs(a4));
+                            }
+                            const bool ok = max_abs <= 1e-3 * max_ref + 1e-5;
+                            printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (s2+s4 vs repack ref, sampled %d)\n",
+                                   "int2-exact-r32[prod]", max_abs, max_ref, max_rel, 1e-3 * max_ref + 1e-5, ok ? "PASS" : "FAIL", nsm);
+                            fflush(stdout);
+                            // p128 ref: per-128 groups, per-128 activation (double)
+                            double mp_abs = 0, m_ref = 0, m_rel = 0;
+                            for (int t = 0; t < nsm; ++t) {
+                                const int slot = t;
+                                const int r = (t * 131 + 7) % sd.N;
+                                const int e = eid[slot];
+                                double a = 0;
+                                for (int b = 0; b < nb128; ++b) {
+                                    const float s = qbb::f16_to_f32(scalp[(size_t)e * sd.N * nb128 + (size_t)r * nb128 + b]);
+                                    const uint8_t* cp = codesp.data() + ((size_t)e * sd.N + r) * nb128 * 32 + (size_t)b * 32;
+                                    double inner = 0;
+                                    for (int i = 0; i < 128; ++i) {
+                                        const int st = (cp[i >> 2] >> (2 * (i & 3))) & 3;
+                                        const int v = (st == 3) ? -2 : st - 1;
+                                        inner += (double)v * (double)actp.qs[(size_t)128 * b + i];
+                                    }
+                                    a += (double)s * (double)actp.ds[b] * inner;
+                                }
+                                const double got = (double)yp[(size_t)slot * sd.N + r];
+                                mp_abs = std::max(mp_abs, std::fabs(a - got));
+                                m_ref = std::max(m_ref, std::fabs(a));
+                                if (std::fabs(a) > 1e-9) m_rel = std::max(m_rel, std::fabs(a - got) / std::fabs(a));
+                            }
+                            const bool okp = mp_abs <= 1e-3 * m_ref + 1e-5;
+                            printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (pq2-native vs ref, sampled %d)\n",
+                                   "int2-exact-p128[prod]", mp_abs, m_ref, m_rel, 1e-3 * m_ref + 1e-5, okp ? "PASS" : "FAIL", nsm);
+                            fflush(stdout);
+                        }
+                        // (3) warmup burn (D7 ramp-contamination guard) + timing
+                        {
+                            const int S_burn = int2x::int2_pick_split(n_tiles, nb32);
+                            float* ypb = (float*)malloc_device(sizeof(float) * (size_t)nout * S_burn, q);
+                            for (int i = 0; i < 3000; ++i) {
+                                q.submit([&](handler& h) {
+                                    int2x::int2_r32_launch<int2x::dpas_arg::s2>(
+                                        h, (const uint32_t*)c2d, (const uint16_t*)s2d, eidd,
+                                        (const uint32_t*)a8d, dsd, ypb, sd.K, sd.N, S_burn);
+                                });
+                            }
+                            q.wait_and_throw();
+                            free(ypb, q);
+                        }
+                        for (int arm = 0; arm < 3; ++arm) {
+                            int S = 0;
+                            const uint32_t* wq; const uint16_t* wd;
+                            const uint32_t* a8; const float* ads;
+                            uint64_t wb;
+                            const char* vname;
+                            if (arm == 0) {
+                                S = int2x::int2_pick_split(n_tiles, nb32);
+                                wq = (const uint32_t*)c2d; wd = (const uint16_t*)s2d;
+                                a8 = (const uint32_t*)a8d; ads = dsd;
+                                wb = (uint64_t)8 * sd.N * nb32 * 10;   // 8B codes + 2B fp16 scale / 32 w
+                                vname = "gatherB1int2r32";
+                            } else if (arm == 1) {
+                                S = int2x::int2_pick_split(n_tiles, nb32);
+                                wq = (const uint32_t*)c4d; wd = (const uint16_t*)s4d;
+                                a8 = (const uint32_t*)a8d; ads = dsd;
+                                wb = (uint64_t)8 * sd.N * nb32 * 18;   // 16B codes + 2B scale / 32 w
+                                vname = "gatherB1int2s4";
+                            } else {
+                                S = int2x::int2_pick_split(n_tiles, nb128);
+                                wq = (const uint32_t*)cpd; wd = (const uint16_t*)spd;
+                                a8 = (const uint32_t*)a8pd; ads = dspd;
+                                wb = (uint64_t)8 * sd.N * nb128 * 34;  // PQ2_0: 34 B / 128 w
+                                vname = "gatherB1int2p128";
+                            }
+                            float* ypart = (float*)malloc_device(sizeof(float) * (size_t)nout * S, q);
+                            float* yfin = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                            auto fn = [&, arm, wq, wd, a8, ads, ypart, yfin, S, vname](int rep) -> RepEvents {
+                                auto e1 = q.submit([&](handler& h) {
+                                    if (arm == 2)      int2x::int2_p128_launch(h, wq, wd, eidd, a8, ads, ypart, sd.K, sd.N, S);
+                                    else if (arm == 0) int2x::int2_r32_launch<int2x::dpas_arg::s2>(h, wq, wd, eidd, a8, ads, ypart, sd.K, sd.N, S);
+                                    else               int2x::int2_r32_launch<int2x::dpas_arg::s4>(h, wq, wd, eidd, a8, ads, ypart, sd.K, sd.N, S);
+                                });
+                                auto e2 = q.submit([&](handler& h) {
+                                    h.depends_on(e1);
+                                    reduce_kernel_h(h, ypart, yfin, nout, S);
+                                });
+                                return {e1, e2};
+                            };
+                            auto r = bench_config(q, sd.name, vname, device_str, dname, fn, 1, wb, fl1g, reps_ms);
+                            r.split = S;
+                            g_results.push_back(r);
+                            print_bench(r);
+                            free(ypart, q); free(yfin, q);
+                        }
+                        free(c2d, q); free(s2d, q); free(c4d, q); free(s4d, q);
+                        free(cpd, q); free(spd, q);
+                        free(a8d, q); free(dsd, q); free(a8pd, q); free(dspd, q);
                     }
                     free(xbd1, q);
                 }
