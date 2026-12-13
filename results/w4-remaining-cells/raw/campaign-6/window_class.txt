@@ -1,0 +1,2 @@
+window_class_trigger=QUIET 2026-12-13T06:53:11Z
+window_cap=REPORT-ONLY(control 26.40 < 34.9 healthy floor)

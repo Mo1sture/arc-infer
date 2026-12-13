@@ -1,0 +1,7 @@
+[2026-12-13T04:54:57Z] campaign start: hunt 60min quiet<=6.2s x2 @60s, stable<=12.0s report-only else DEFER rc=3; cells=[R08_4C:4:8192]
+[2026-12-13T04:55:04Z] hunt-probe 6.08s class=QUIET (consec_quiet=0) siblings=[]
+[2026-12-13T04:56:10Z] hunt-probe 6.10s class=QUIET (consec_quiet=1) siblings=[]
+[2026-12-13T04:56:10Z] QUIET WINDOW DETECTED (2x QUIET + no sibling GPU proc) — launching campaign
+[2026-12-13T04:56:10Z] control arm: W0-class anchor (-ngl 99 -fa 1 -p 512 -n 128 -r 3; quiet class 42-44, healthy >= 34.9)
+[2026-12-13T04:56:28Z] control rc=134 tg128=PARSE-FAIL probes=5.93/5.98s
+[2026-12-13T04:56:28Z] PREFLIGHT-FAIL: control arm rc=134 tg128='none' — device/protocol failure, NOT running cells (evidence kept)

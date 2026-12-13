@@ -1,0 +1,12 @@
+2026-12-13T06:53:11Z control-pre sibling=no pids='' anchor
+2026-12-13T06:54:29Z control-post sibling=no pids='' anchor
+2026-12-13T06:54:30Z cen_treat-pre sibling=no pids='' R08_4C
+2026-12-13T06:56:57Z cen_treat-post sibling=no pids='' R08_4C
+2026-12-13T06:56:58Z cen_ctrl-pre sibling=no pids='' R08_4C
+2026-12-13T06:59:27Z cen_ctrl-post sibling=no pids='' R08_4C
+2026-12-13T06:59:27Z off_a1_R08_4C-pre sibling=no pids='' R08_4C
+2026-12-13T07:02:10Z off_a1_R08_4C-post sibling=no pids='' R08_4C
+2026-12-13T07:02:10Z on_b_R08_4C-pre sibling=no pids='' R08_4C
+2026-12-13T07:04:57Z on_b_R08_4C-post sibling=no pids='' R08_4C
+2026-12-13T07:04:57Z off_a2_R08_4C-pre sibling=no pids='' R08_4C
+2026-12-13T07:07:39Z off_a2_R08_4C-post sibling=no pids='' R08_4C

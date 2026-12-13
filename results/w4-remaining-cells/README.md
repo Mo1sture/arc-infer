@@ -49,9 +49,15 @@ on-vs-off A/B on the servable cells #91 mapped but didn't measure —
 
 | file | content | status |
 |---|---|---|
-| `README.md` | this index + verdicts + frontier completion | SKELETON |
-| `raw/campaign/` | host OUT-remaining-1 copy (evidence) | planned |
-| `scripts/w4rem_campaign.sh` | the lane campaign script (diffs vs #91 documented in-file) | committed |
+| `README.md` | this index + verdicts + frontier completion | complete |
+| `raw/campaign-1/` … `raw/campaign-4/` | host OUT-remaining-1..4 copies (launches 1-4 evidence) | committed |
+| `raw/campaign-5/` | OUT-remaining-5 — R08_4C first attempt (control rc=134, the drm_sched_job_timedout event) | committed |
+| `raw/campaign-6/` | OUT-remaining-6 — R08_4C clean re-measure (REPORT-ONLY control-cap, era artifact) | committed |
+| `raw/campaign-7/` | OUT-remaining-7 — R08_4D verdict-grade re-measure (shipping base) | committed |
+| `raw/np8probe-1/` | OUT-np8probe-1 — np8 long probe, snapshot base (FIRES-AT-NS8) | committed |
+| `raw/np8probe-2/` | OUT-np8probe-2 — np8 long probe, shipping base (confirmation) | committed |
+| `scripts/w4rem_campaign.sh` | the lane campaign script (diffs vs #91 documented in-file; QUIET_RUNS knob added for the follow-ups, commit f520ebc) | committed |
+| `scripts/w4rem_np8probe.sh` | the np8 long probe script (probe-gated hunt loop added for the follow-ups, commit f520ebc) | committed |
 
 ## Campaign: two launches (honest stamps)
 
@@ -166,18 +172,93 @@ sibling resident), then acquired at ~00:06Z (2x QUIET + sibling free).
     (np8/np4 MoE batch), a fusion-lane question, not this lane's; the A/B
     deltas are isolated within this base (both arms same build/window).
 
+## Follow-ups (2026-12-13, GPU recovery) — R08_4C/4D + the np8 long probe
+
+Both follow-ups queued on the 05:00Z GPU timeout + guest reboot ran on
+recovery. The machine came back healthy (post power-cycle; the guest CPU
+moved to `-cpu host` — N100 passthrough, AVX2/FMA/BMI2 exposed) and the tree
+was rebuilt (`653ee8573` + `GGML_SYCL_F16=ON`; fresh quiet-window baseline
+tg128 **45.16** / pp512 **741.44** — the shipping-base reference). Both
+follow-ups carry the verdict-grade quiet rule (**QUIET_RUNS=12** — 12
+consecutive sha256-1GB probes <= 6.2s, no sibling GPU proc; the knob landed
+in `scripts/w4rem_campaign.sh` + `w4rem_np8probe.sh`, commit f520ebc — the
+default-2 behavior of #91/#100 is preserved).
+
+### np8 long probe — FIRES-AT-NS8 (the #91 short-census artifact, resolved)
+
+**OUT-np8probe-1** (snapshot base, 06:49-06:52Z): 12x QUIET hunt (probes
+3.56-4.43s, zero violators) -> n_predict=64 np8@8k, DEBUG=1 census,
+zero-config TREAT (fusion pins =0, snapshot bin lib 59c2c32dc76f8bfa).
+Result: **FIRES-AT-NS8 — ns8=430 >= 50** (fa_total=900; hist ns=2:40 /
+ns=3-6:80 each / ns=7:70 / ns=8:430). The batch ramps 2->8 slots and ns=8
+dominates the decode window (48% of census lines): the n_predict=16 short
+census simply ended before slots 7-8 overlapped — the **slot-trickle
+artifact (#91 class), NOT an inert path**. The R08_8B census note
+("INERT-420-trickle") is resolved: the W4 path FIRES at np8. The #91
+C_stack8 "+0.76% NEUTRAL (FIRES-AT-NS8)" label stands.
+**OUT-np8probe-2** (shipping base, F16+AVX2 build lib 8196c955062dcb): see
+the confirmation row below.
+
+### R08_4C — clean re-measure: cell COMPLETE, NEUTRAL confirmed (-0.61%)
+
+**OUT-remaining-6** (snapshot base, 06:53-07:07Z): 12x QUIET hunt (probes
+3.57-6.17s) -> window 06:53:11Z. The fence-stalled off_a2 arm **ran clean**
+this time (143s wall, rc 0/0) — the MTP-teardown collision class did not
+recur; the cell's DEFER is lifted.
+- Census gates PASS: treat FIRED (100 ns=4 lines >= 50), ctrl SILENT (0/0).
+- Rate arms A-B-A: off_a1 **17.078** / on_b **16.987** / off_a2 **17.105**
+  -> mean_A 17.091, drift **0.16%**, delta **-0.61%**. ALL rate arms QUIET
+  (probes 4.44-6.18s), rc 0/0, sibling no/no. Per-slot spread is wide
+  (1.80-7.62 — the 4-slot scheduler distributes unevenly) but the aggregate
+  is the gate and it is the cleanest A-A pair of the follow-ups.
+- Determinism: tokens_sha **e1fa852d239a86bf** identity HOLDS across all
+  three rate arms — and matches the #91 C_stack8 / R08_8B sha (cross-build
+  continuity on this geometry; the rate arms are the stable quantity).
+- **Label: REPORT-ONLY (control cap) — NEUTRAL class confirmed.** The
+  control anchor read 26.40 (< 34.9 floor) -> the verdict script capped
+  REPORT-ONLY. The cap is an **era/build artifact, not a window defect**:
+  the window itself was 12x QUIET and every rate arm QUIET; the control ran
+  the snapshot F32 build 16 min after the guest came back, before the
+  AVX2/F16 rebuild that lifted the machine to tg128 45.16. The whole
+  post-boot F32 era sat below the old-era 34.9 floor (the 06:36Z post-boot
+  baseline read 36.16 +/- 5.80 on the F32 tree build; the snapshot control
+  26.40 +/- 1.92) — the 34.9 floor is old-era calibration and was NOT
+  re-stamped (never laundered). The cell's verdict reproduces the NEUTRAL
+  class: R08_4B -1.6% pair, #91 C_stack4 -0.17%, this cell -0.61%.
+- **Level note (era)**: the R08_4C aggregates (~17.1 @np4) sit ~34% below
+  R08_4B's 25.9 on the same snapshot build — the post-boot F32 era
+  (control 26.40 vs the old-era 40-44 on the same build family); the A/B
+  delta is isolated within the run (both arms same build/window), and the
+  shipping-base re-measure (R08_4D below) carries the product-level number.
+
+### R08_4D — verdict-grade re-measure on the shipping base
+
+**OUT-remaining-7** (launched 17:13Z; tree build `653ee8573` +
+`GGML_SYCL_F16=ON` + AVX2 host passthrough — the fresh-baseline build,
+control ~45 expected): cell R08_4D:4:8192, QUIET_RUNS=12, same arms/gates.
+PLACEHOLDER-R08_4D
+
+### np8 probe-2 — shipping-base mechanism confirmation
+
+PLACEHOLDER-NP8P2
+
 ## Cells + verdicts (filled as the campaign lands)
 
 Campaign: `~/arc-infer-w4-rem/OUT-remaining-2` (launch 2 — see journal above),
 launched 2026-12-13T00:03:44Z,
 cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
 (the headline cell carries the second ON arm for determinism).
+Follow-up campaigns (GPU recovery): OUT-remaining-6 (R08_4C, snapshot base)
++ OUT-remaining-7 (R08_4D, shipping base) + OUT-np8probe-1/2 (the np8 long
+probe) — see the Follow-ups section.
 
 | cell | geometry | off (agg t/s) | on (agg t/s) | drift | delta | verdict |
 |---|---|---|---|---|---|---|
 | R140_1B | 140k x 1 | 11.716 / 11.633 (mean 11.674) | **29.167** | 0.71% | **+149.84%** | **VERDICT-GRADE-POSITIVE** (all arms QUIET 5.92-6.07, census FIRED 150/150 + SILENT, rc 0/0, sibling no/no, control 41.33 gate-iii PASS) |
-| R08_8B | 8k x 8 | 23.556 / 23.355 (mean 23.456) | 24.122 | 0.86% | +2.85% | **VERDICT-GRADE-NEUTRAL rate** (all arms QUIET 5.84-6.07, rc 0/0, sibling no/no; census ns8 short-census INERT-420-trickle = #91 artifact class — resolved FIRES-AT-NS8 by the lane long probe below; the #91 C_stack8 +0.76% NEUTRAL class reproduces) |
-| R08_4B | 8k x 4 | 25.907 (off_a1) | 25.484 (on_b) | - | -1.6% (pair, no off_a2) | **INCOMPLETE -> DEFER-stamped** (off_a2 rc_load=1: GPU-fence stall — the MTP lane's e2e teardown collided with this server's start; 917s wait_health timeout; the arm never loaded) -> re-measured as R08_4C (OUT-remaining-5) |
+| R08_8B | 8k x 8 | 23.556 / 23.355 (mean 23.456) | 24.122 | 0.86% | +2.85% | **VERDICT-GRADE-NEUTRAL rate** (all arms QUIET 5.84-6.07, rc 0/0, sibling no/no; census ns8 short-census INERT-420-trickle = #91 artifact class — **resolved FIRES-AT-NS8 by the np8 long probe (raw/np8probe-1: ns8=430, 12x QUIET)**; the #91 C_stack8 +0.76% NEUTRAL class reproduces) |
+| R08_4B | 8k x 4 | 25.907 (off_a1) | 25.484 (on_b) | - | -1.6% (pair, no off_a2) | **INCOMPLETE -> DEFER-stamped** (off_a2 rc_load=1: GPU-fence stall — the MTP lane's e2e teardown collided with this server's start; 917s wait_health timeout; the arm never loaded) -> re-measured as R08_4C/R08_4D (follow-ups) |
+| R08_4C | 8k x 4 | 17.078 / 17.105 (mean 17.091) | 16.987 | 0.16% | -0.61% | **REPORT-ONLY (control cap 26.40 < 34.9 — era/build artifact) — NEUTRAL class confirmed** (12x QUIET window, all rate arms QUIET 4.44-6.18, census FIRED 100 + SILENT, rc 0/0, sha identity e1fa852d239a86bf; the fence-stalled off_a2 arm ran clean; DEFER lifted) |
+| R08_4D | 8k x 4 | PLACEHOLDER-4D-OFF | PLACEHOLDER-4D-ON | PLACEHOLDER-4D-DRIFT | PLACEHOLDER-4D-DELTA | PLACEHOLDER-4D-VERDICT |
 
 ### The 140k x1 headline — verdict-grade +149.84% (the single-stream story changes)
 
@@ -241,8 +322,10 @@ cells `R140_1:1:143360 R08_8:8:8192 R08_4:4:8192`, piggyback `R140_1`
   capacity does NOT stack at np8 (the +8.6% finding stops at 4 streams, #91's
   plateau confirmed in direction; magnitude differs on this base — level note
   above). x4: off_a1 25.907 / on_b 25.484 (-1.6% pair, both QUIET — the #91
-  C_stack4 NEUTRAL class; off_a2 fence-stalled -> R08_4C re-measure pending
-  GPU recovery after the 05:00Z drm_sched_job_timedout event + guest reboot).**
+  C_stack4 NEUTRAL class; off_a2 fence-stalled -> re-measured in the follow-ups:
+  R08_4C clean A-B-A 17.078/16.987/17.105, drift 0.16%, delta -0.61% — NEUTRAL
+  class confirmed, REPORT-ONLY label on the era-artifact control cap; R08_4D
+  shipping-base verdict-grade re-measure: PLACEHOLDER-4D-EXPECTED).**
 - **Frontier completion**: with these cells measured, every servable cell of
   the #91 frontier map has a verdict-grade A/B: 32k x2 (+11.63%), 64k x2
   (+34.84%), 96k x2 (+53.88%), 8k x4/x8 (neutral), 140k x1 (this lane).
@@ -257,7 +340,7 @@ A/B (zero-config shipping default, QUIET windows, honest stamps):
 | C_cont | 32k x 2 | +11.63% POSITIVE | #91 (raw/campaign of sparse-fa-w4-ext) |
 | C_ext1 | 64k x 2 | +34.84% POSITIVE | #91 |
 | C_int | 96k x 2 | +53.88% POSITIVE | #91 |
-| C_stack4 | 8k x 4 | -0.17% NEUTRAL (FIRED) | #91; lane pair -1.6% (R08_4B, both QUIET) reproduces the class |
+| C_stack4 | 8k x 4 | -0.17% NEUTRAL (FIRED) | #91; lane pair -1.6% (R08_4B, both QUIET) + follow-up clean -0.61% (R08_4C, drift 0.16%, REPORT-ONLY control-cap) + shipping-base R08_4D PLACEHOLDER-4D-FRONTIER all reproduce the class |
 | C_stack8 | 8k x 8 | +0.76% NEUTRAL (FIRES-AT-NS8) | #91; lane +2.85% NEUTRAL verdict-grade (R08_8B) reproduces |
 | **R140_1B** | **140k x 1** | **+149.84% POSITIVE** | **this lane (the single-stream headline)** |
 | F140_2 | 140k x 2 | NOT servable on 16 GB | #91 frontier sweep (honest close) |

@@ -1,0 +1,25 @@
+[2026-12-13T06:40:19Z] hunt-probe: 4.03s class=QUIET consec=0 siblings=[]
+[2026-12-13T06:41:23Z] hunt-probe: 3.61s class=QUIET consec=1 siblings=[]
+[2026-12-13T06:42:26Z] hunt-probe: 3.64s class=QUIET consec=2 siblings=[]
+[2026-12-13T06:43:30Z] hunt-probe: 3.74s class=QUIET consec=3 siblings=[]
+[2026-12-13T06:44:34Z] hunt-probe: 3.62s class=QUIET consec=4 siblings=[]
+[2026-12-13T06:45:38Z] hunt-probe: 3.63s class=QUIET consec=5 siblings=[]
+[2026-12-13T06:46:41Z] hunt-probe: 3.58s class=QUIET consec=6 siblings=[]
+[2026-12-13T06:47:45Z] hunt-probe: 3.64s class=QUIET consec=7 siblings=[]
+[2026-12-13T06:48:49Z] hunt-probe: 3.57s class=QUIET consec=8 siblings=[]
+[2026-12-13T06:49:53Z] hunt-probe: 4.34s class=QUIET consec=9 siblings=[9905,10081]
+[2026-12-13T06:50:58Z] hunt-probe: 4.99s class=QUIET consec=10 siblings=[9905,10081]
+[2026-12-13T06:52:04Z] hunt-probe: 5.91s class=QUIET consec=11 siblings=[9905,10081]
+[2026-12-13T06:53:11Z] hunt-probe: 6.17s class=QUIET consec=12 siblings=[]
+[2026-12-13T06:53:16Z] control probe-pre=5.17s class=QUIET
+[2026-12-13T06:54:29Z] control probe-post=4.73s class=QUIET
+[2026-12-13T06:54:35Z] cen_treat probe-pre=5.09s class=QUIET
+[2026-12-13T06:56:57Z] cen_treat probe-post=4.84s class=QUIET
+[2026-12-13T06:57:04Z] cen_ctrl probe-pre=6.18s class=QUIET
+[2026-12-13T06:59:27Z] cen_ctrl probe-post=4.79s class=QUIET
+[2026-12-13T06:59:32Z] off_a1_R08_4C probe-pre=4.44s class=QUIET
+[2026-12-13T07:02:09Z] off_a1_R08_4C probe-post=4.85s class=QUIET
+[2026-12-13T07:02:16Z] on_b_R08_4C probe-pre=5.82s class=QUIET
+[2026-12-13T07:04:57Z] on_b_R08_4C probe-post=5.85s class=QUIET
+[2026-12-13T07:05:03Z] off_a2_R08_4C probe-pre=5.57s class=QUIET
+[2026-12-13T07:07:39Z] off_a2_R08_4C probe-post=5.61s class=QUIET

@@ -1,0 +1,4 @@
+=== w4ext-np8probe stamp host=ubuntuai date=2026-12-13T06:37:17Z
+lib_sha=59c2c32dc76f8bfa np=8 ctxs=8192 predict=64 port=8209
+quiet_runs=12 quiet_probe=6.2 poll_s=60 wait_minutes=60
+siblings_at_start=[3986,3990]
