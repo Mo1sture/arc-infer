@@ -232,17 +232,21 @@ while :; do
         exit 3
     fi
     p="$(probe)"; cls="$(classify "$p")"
-    echo "[$(date -u +%FT%TZ)] hunt-probe: ${p}s class=$cls consec=$consec" >> "$OUT/probes.log"
-    log "hunt-probe ${p}s class=$cls (consec_quiet=$consec)"
+    sib_now="$(sibling_check)"
+    echo "[$(date -u +%FT%TZ)] hunt-probe: ${p}s class=$cls consec=$consec siblings=[$sib_now]" >> "$OUT/probes.log"
+    log "hunt-probe ${p}s class=$cls (consec_quiet=$consec) siblings=[$sib_now]"
     if awk "BEGIN{exit !($p <= $QUIET_PROBE)}"; then consec=$((consec + 1)); else consec=0; fi
     if [ "$consec" -ge 2 ]; then
-        WINDOW_CLASS=QUIET
-        log "QUIET WINDOW DETECTED — launching campaign"
-        break
+        if [ -z "$sib_now" ]; then
+            WINDOW_CLASS=QUIET
+            log "QUIET WINDOW DETECTED (2x QUIET + no sibling GPU proc) — launching campaign"
+            break
+        fi
+        log "QUIET probes but sibling GPU proc(s) [$sib_now] resident — holding (VRAM collision class; #91 control-fail lesson)"
     fi
     now=$(date +%s)
     if [ "$now" -ge "$DEADLINE" ]; then
-        if awk "BEGIN{exit !($p <= $STABLE_PROBE)}"; then
+        if awk "BEGIN{exit !($p <= $STABLE_PROBE)}" && [ -z "$sib_now" ]; then
             WINDOW_CLASS="STABLE-REPORT-ONLY"
             log "deadline; probe ${p}s <= ${STABLE_PROBE}s => REPORT-ONLY campaign (class stamped per arm)"
             break
@@ -292,6 +296,11 @@ run_arm() { # $1=cell $2=label $3=arm $4=mode $5=np $6=ctx_slot $7=predict $8=pr
     local ctxarg=$(( np * ctxs ))
     local AD="$OUT/$cell"; mkdir -p "$AD"
     local sib pre post lrc crc ncs agg per ratio sha envk tj nsnp fatot cstate wall t0 t1
+    # GPU-free wait: a sibling llama- proc resident blocks the 11 GB model load
+    # (VRAM collision class — OUT-remaining-1 control-fail lesson). Wait <= 300s.
+    local gw=0
+    while [ -n "$(sibling_check)" ] && [ "$gw" -lt 30 ]; do sleep 10; gw=$((gw+1)); done
+    [ "$gw" -ge 30 ] && log "GPU-WAIT: sibling still resident after 300s at $label — starting anyway (honest stamp)"
     sib="$(sibling_stamp "$label-pre" "$cell")"
     pre="$(probe)"; echo "[$(date -u +%FT%TZ)] $label probe-pre=${pre}s class=$(classify "$pre")" >> "$OUT/probes.log"
     t0=$(date +%s.%N)
