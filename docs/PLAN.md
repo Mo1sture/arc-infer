@@ -1963,3 +1963,13 @@ in-repo.
   ~/arc-infer-wt/docs-current), deliverable: the updated README +
   the outdated related docs (assess + update; honest, no overclaim). PR
   opened, NOT self-merged.
+- **2026-12-13 (02:3xZ) — DOCS UPDATE lane LANDED**: PR #97 merged (34c251b)
+  — the README + 12 related docs brought to current. README full rewrite
+  (stale "Phase 0 — engine not yet started" -> current state: ~41-45 t/s
+  single-stream exit anchor reached, W4 batch win +11.63/+34.84/+53.88%,
+  staged roadmap, Q3_K tier, repo map). QUANT-CO-DESIGN recommendation #7
+  flipped to CLOSED (Q3_K sweet spot). Status addenda: SPARSE-FA (§11),
+  KERNEL-FUSION (§15 — fusion stage 1 honest GATE-FAIL), MTP-DRAFT-VERIFY
+  (§11), CONVERTER, SERVING (graph-capture REFUTED), ENGINE-SLICE, BASELINE +
+  engine-patches READMEs. 13 files +374/-23; measured numbers stamped,
+  modelled labelled. Docs-only (no code).
