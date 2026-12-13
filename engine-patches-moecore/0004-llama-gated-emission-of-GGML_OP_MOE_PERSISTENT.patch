@@ -1,0 +1,213 @@
+From af1f8115590cffa44724e8f1c8dcfea6606a14c6 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 02:21:42 +0000
+Subject: [PATCH 4/5] llama: gated emission of GGML_OP_MOE_PERSISTENT
+
+build_moe_ffn emits the persistent core when the contract holds (the
+fused-router contract minus the router op + separate IQ2_XXS gate/up +
+IQ2_XS down device-resident + swiglu without clamp + decode B=1 +
+w_scale in {0,1}); resolve_fused_ops disables emission on device
+mismatch; GGML_MOE_PERSISTENT=0 forces the per-call path for A/B
+(the router_fused/shexp knob pattern).
+---
+ src/llama-context.cpp   | 21 ++++++++++++++
+ src/llama-cparams.h     |  2 ++
+ src/llama-graph.cpp     | 63 +++++++++++++++++++++++++++++++++++++++++
+ src/llama-graph.h       |  1 +
+ src/models/qwen4exp.cpp | 28 ++++++++++++++----
+ 5 files changed, 109 insertions(+), 6 deletions(-)
+
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 03b8a9127..ce89c2579 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -166,6 +166,12 @@ static const llm_fused_op_probe llm_fused_op_router_fused_probe = {
+     /*.n_tokens_per_seq =*/ 1,
+ };
+ 
++static const llm_fused_op_probe llm_fused_op_moe_persistent_probe = {
++    /*.op               =*/ LLM_FUSED_OP_MOE_PERSISTENT,
++    /*.name             =*/ "persistent MoE decode core",
++    /*.n_tokens_per_seq =*/ 1,
++};
++
+ llama_context::llama_context(
+         const llama_model & model,
+               llama_context_params params) :
+@@ -331,6 +337,15 @@ llama_context::llama_context(
+     }
+     cparams.auto_frouter = hparams.n_expert > 0 && hparams.n_expert_used() > 0;
+ 
++    // stage 3: per-layer persistent MoE decode core (GGML_OP_MOE_PERSISTENT;
++    // gated emission in build_moe_ffn). GGML_MOE_PERSISTENT=0 forces the
++    // per-call path for A/B (the router_fused/shexp pattern).
++    cparams.moe_persistent = true;
++    if (const char * env_mp = getenv("GGML_MOE_PERSISTENT")) {
++        cparams.moe_persistent = atoi(env_mp) != 0;
++    }
++    cparams.auto_mpersistent = hparams.n_expert > 0 && hparams.n_expert_used() > 0;
++
+     // fusion stage 1: shared-expert gate row rides the fused router op (gated
+     // emission in build_moe_ffn); GGML_SHEXP_FUSED=0 keeps the eager gate for A/B.
+     cparams.fused_shexp_gate = true;
+@@ -751,6 +766,12 @@ void llama_context::resolve_fused_ops(const llama_memory_context_i * mctx, uint3
+         resolve(llm_fused_op_router_fused_probe, cparams.fused_router);
+         cparams.auto_frouter = false;
+     }
++
++    if (cparams.auto_mpersistent) {
++        LLAMA_LOG_INFO("%s: resolving persistent MoE decode core support:\n", func);
++        resolve(llm_fused_op_moe_persistent_probe, cparams.moe_persistent);
++        cparams.auto_mpersistent = false;
++    }
+ }
+ 
+ static int llama_graph_n_input_tensors(ggml_cgraph * gf) {
+diff --git a/src/llama-cparams.h b/src/llama-cparams.h
+index 360382791..d38283f78 100644
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -48,6 +48,8 @@ struct llama_cparams {
+     bool auto_ftkm;
+     bool fused_router;       // fused MoE router chain op (engine-op step B; GGML_ROUTER_FUSED=0 forces eager)
+     bool auto_frouter;
++    bool moe_persistent;     // per-layer persistent MoE decode core (stage 3; GGML_MOE_PERSISTENT=0 forces the per-call path)
++    bool auto_mpersistent;
+     bool fused_shexp_gate;   // shared-expert gate row fused into GGML_OP_ROUTER_FUSED (GGML_SHEXP_FUSED=0 forces the eager gate)
+     bool fused_indexer_qk;   // indexer q/k merged into one GEMV weight (GGML_INDEXER_QK=0 forces the two-GEMV path)
+     bool fused_kv_rows;      // unified cache: attend to the cells of each sequence only (ggml_flash_attn_ext_rows)
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index dc9c8ddd6..aec038b01 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2452,6 +2452,69 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     //   bench random routing. The op is implemented on CPU too (router_ref
+     //   golden semantics); resolve_fused_ops disables emission on device
+     //   mismatch; GGML_ROUTER_FUSED=0 forces the eager path for A/B.
++    // ---- stage 3: per-layer persistent MoE decode core (gated emission) ----
++    // ONE resident work-group-loop op node replaces the router op + 3x
++    // MUL_MAT_ID + SWIGLU + MUL + add-chain (the prototype's 1.81x/1.83x
++    // in-graph result, results/persistent-kernel-proto, scaled to the
++    // production decode graph). Contract pins: the fused-router contract minus
++    // the router op (the core absorbs the router chain), plus separate IQ2_XXS
++    // gate/up + IQ2_XS down expert tensors (device-resident), swiglu without
++    // the clamp path, decode B=1. resolve_fused_ops disables emission on
++    // device mismatch; GGML_MOE_PERSISTENT=0 forces the per-call path for A/B.
++    const bool moe_persistent_ok =
++            cparams.moe_persistent && il >= 0 && !cparams.moe_random_routing &&
++            probs_in == nullptr && gate_inp_b == nullptr &&
++            up_exps_b == nullptr && gate_exps_b == nullptr && down_exps_b == nullptr &&
++            gate_up_exps_b == nullptr && exp_probs_b == nullptr &&
++            selected_experts_in == nullptr && post_exp_norm == nullptr &&
++            gate_up_exps == nullptr &&
++            gating_op == LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX &&
++            norm_w && hparams.expert_weights_norm_eps <= 0.0f &&
++            hparams.n_expert_groups <= 1 &&
++            (w_scale == 0.0f || w_scale == 1.0f) &&
++            !weight_before_ffn &&
++            type_op == LLM_FFN_SILU && hparams.swiglu_clamp_exp[il] <= 1e-6f &&
++            n_tokens == 1 &&
++            cur->type == GGML_TYPE_F32 && ggml_is_contiguous(cur) &&
++            gate_inp != nullptr && gate_inp->type == GGML_TYPE_F32 && ggml_is_contiguous(gate_inp) &&
++            gate_inp->ne[0] == n_embd && gate_inp->ne[1] == n_expert &&
++            n_expert == 256 && n_expert_used == 8 &&
++            gate_exps != nullptr && up_exps != nullptr && down_exps != nullptr &&
++            gate_exps->type == GGML_TYPE_IQ2_XXS && up_exps->type == GGML_TYPE_IQ2_XXS &&
++            down_exps->type == GGML_TYPE_IQ2_XS &&
++            ggml_is_contiguous(gate_exps) && ggml_is_contiguous(up_exps) && ggml_is_contiguous(down_exps) &&
++            gate_exps->ne[0] == n_embd && gate_exps->ne[1] == 512 && gate_exps->ne[2] == n_expert &&
++            down_exps->ne[0] == 512 && down_exps->ne[1] == n_embd && down_exps->ne[2] == n_expert &&
++            gate_exps->buffer != nullptr && !ggml_backend_buffer_is_host(gate_exps->buffer) &&
++            down_exps->buffer != nullptr && !ggml_backend_buffer_is_host(down_exps->buffer);
++
++    if (moe_persistent_ok) {
++        // persistent core: ids + the optional shexp gate row are producer-less
++        // leaves written in place by the op (scheduler pass-4 "4.cur"); the op
++        // dst is the weighted expert sum (the add-chain's output) — the graph
++        // continues with the shared-expert add exactly as before.
++        ggml_tensor * ids = ggml_new_tensor_2d(ctx0, GGML_TYPE_I32, n_expert_used, n_tokens);
++        cb(ids, "ffn_moe_topk", il);
++        ggml_tensor * shexp_gate = nullptr;
++        ggml_tensor * wsh = nullptr;
++        if (cparams.fused_shexp_gate && gate_inp_shexp != nullptr &&
++                gate_inp_shexp->type == GGML_TYPE_F32 && ggml_is_contiguous(gate_inp_shexp) &&
++                gate_inp_shexp->ne[0] == n_embd && gate_inp_shexp->ne[1] == 1) {
++            wsh = gate_inp_shexp;
++            shexp_gate = ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, 1, n_tokens);
++            cb(shexp_gate, "shared_expert_gate", il);
++        }
++        ggml_tensor * moe_out =
++            ggml_moe_persistent(ctx0, cur, gate_inp, ids, wsh, shexp_gate, gate_exps, up_exps, down_exps);
++        cb(moe_out, "ffn_moe_out", il);
++        res->add_fused_node({LLM_FUSED_OP_MOE_PERSISTENT, moe_out, il});
++        ggml_build_forward_expand(gf, moe_out);
++        if (shexp_gate_out != nullptr) {
++            *shexp_gate_out = shexp_gate;
++        }
++        return moe_out;
++    }
++
+     const bool fused_router_ok =
+             cparams.fused_router && il >= 0 && !cparams.moe_random_routing &&
+             probs_in == nullptr && gate_inp_b == nullptr &&
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+index 77e0fd390..7d25cfa0d 100644
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -55,6 +55,7 @@ enum llm_fused_op {
+     LLM_FUSED_OP_DSV4_HC_POST,
+     LLM_FUSED_OP_TOP_K_MASK,
+     LLM_FUSED_OP_ROUTER_FUSED,
++    LLM_FUSED_OP_MOE_PERSISTENT,
+ };
+ 
+ enum llm_ffn_op_type : int {
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index c2c73d373..d850c9083 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -615,9 +615,17 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+     cb(cur, "result_norm", -1);
+     res->t_embd = cur;
+ 
+-    cur = build_lora_mm(model.output, cur);
+-    cb(cur, "result_output", -1);
+-    res->t_logits = cur;
++    // MTP fused-DV lane (stage 2): skip the LM head when the ubatch carries no
++    // output token. The MTP catch-up decode (speculative process()) marks every
++    // token output=false and never samples, so its 333.4 MiB output.weight read
++    // was pure waste (the design record's "biggest lever"). Graph-cache safe:
++    // n_outputs is part of the graph equality key (llama-graph.h params compare),
++    // so head / no-head graphs never mix.
++    if (params.n_outputs > 0) {
++        cur = build_lora_mm(model.output, cur);
++        cb(cur, "result_output", -1);
++        res->t_logits = cur;
++    }
+ }
+ 
+ llama_model_qwen4exp::graph_mtp::graph_mtp(const llm_graph_params & params) :
+@@ -706,9 +714,17 @@ llama_model_qwen4exp::graph_mtp::graph_mtp(const llm_graph_params & params) :
+     cb(cur, "result_norm", -1);
+     res->t_embd = cur;
+ 
+-    cur = build_lora_mm(model.output, cur);
+-    cb(cur, "result_output", -1);
+-    res->t_logits = cur;
++    // MTP fused-DV lane (stage 2): skip the LM head when the ubatch carries no
++    // output token. The MTP catch-up decode (speculative process()) marks every
++    // token output=false and never samples, so its 333.4 MiB output.weight read
++    // was pure waste (the design record's "biggest lever"). Graph-cache safe:
++    // n_outputs is part of the graph equality key (llama-graph.h params compare),
++    // so head / no-head graphs never mix.
++    if (params.n_outputs > 0) {
++        cur = build_lora_mm(model.output, cur);
++        cb(cur, "result_output", -1);
++        res->t_logits = cur;
++    }
+ }
+ 
+ std::pair<ggml_tensor *, ggml_tensor *> llama_model_qwen4exp::graph::build_qkvz(
+-- 
+2.53.0
+

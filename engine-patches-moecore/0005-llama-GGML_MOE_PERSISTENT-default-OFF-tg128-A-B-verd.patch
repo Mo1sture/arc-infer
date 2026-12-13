@@ -1,0 +1,40 @@
+From 653ee857321abd1b366dc99528dee358ca47a207 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 03:03:07 +0000
+Subject: [PATCH 5/5] llama: GGML_MOE_PERSISTENT default OFF (tg128 A/B verdict
+ NO-GO)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The persistent core measured 37.65 vs 40.34 t/s (-6.7%, QUIET-window
+A-B-A-B, drift 1.1%) — the dispatch elimination does not convert at B=1
+in the production graph (the F-EP2-optimized per-call MMVQ anchor is
+already efficient; the persistent kernel phase serialization + spin gaps
++ item-queue overhead cost more). E2E greedy output is IDENTICAL both
+arms. Variants measured: 16-lane MMVQ mapping -14.3%, G=4x cu -9.9%.
+The op + knob stay for the MTP batch-first lane (B>1 amortizes the
+expert gather differently).
+---
+ src/llama-context.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index ce89c2579..f0a55ced4 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -340,7 +340,10 @@ llama_context::llama_context(
+     // stage 3: per-layer persistent MoE decode core (GGML_OP_MOE_PERSISTENT;
+     // gated emission in build_moe_ffn). GGML_MOE_PERSISTENT=0 forces the
+     // per-call path for A/B (the router_fused/shexp pattern).
+-    cparams.moe_persistent = true;
++    // default OFF: the tg128 A/B verdict is NO-GO (37.65 vs 40.34 t/s, -6.7%,
++    // QUIET-window A-B-A-B) — the persistent core does not convert at B=1 in
++    // the production graph; the knob stays for the MTP batch-first lane (B>1).
++    cparams.moe_persistent = false;
+     if (const char * env_mp = getenv("GGML_MOE_PERSISTENT")) {
+         cparams.moe_persistent = atoi(env_mp) != 0;
+     }
+-- 
+2.53.0
+

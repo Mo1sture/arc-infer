@@ -1,0 +1,629 @@
+From a972153d225fda7c1ac56ec9ad5e6f54107ed551 Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Sun, 13 Dec 2026 02:21:42 +0000
+Subject: [PATCH 3/5] ggml-sycl: GGML_OP_MOE_PERSISTENT persistent kernel
+
+Resident work-group-loop kernel with the device-side atomic work queue
+(kernel-lab/src/persistent_proto.cpp protocol: monotonic counter, epoch
+trick, finisher pattern). Per-layer item census (305): xq(1) + router
+k-slices(32, finisher runs the chain tail inline) + gate/up row-groups
+(128, 4 threads/row, slot finisher quantizes act) + down row-groups
+(128) + weighted-sum(16). Cross-phase deps spin on monotonic counters
+(thread-0 spin + group barrier). Per-context zero-initialized state
+(moe_persist_state, never reset). G = max_compute_units workgroups x 128
+threads. Expert arithmetic = the production F-EP2 int8 codebook dots on
+q8_1 activations; the gu K-split re-associates the fp epilogue only.
+---
+ ggml/src/ggml-sycl/common.hpp         |   5 +
+ ggml/src/ggml-sycl/ggml-sycl.cpp      |  20 +
+ ggml/src/ggml-sycl/moe-persistent.cpp | 507 ++++++++++++++++++++++++++
+ ggml/src/ggml-sycl/moe-persistent.hpp |  20 +
+ 4 files changed, 552 insertions(+)
+ create mode 100644 ggml/src/ggml-sycl/moe-persistent.cpp
+ create mode 100644 ggml/src/ggml-sycl/moe-persistent.hpp
+
+diff --git a/ggml/src/ggml-sycl/common.hpp b/ggml/src/ggml-sycl/common.hpp
+index 45df1f60a..78a3dab20 100644
+--- a/ggml/src/ggml-sycl/common.hpp
++++ b/ggml/src/ggml-sycl/common.hpp
+@@ -506,6 +506,11 @@ struct ggml_backend_sycl_context {
+ 
+     queue_ptr qptrs[GGML_SYCL_MAX_DEVICES][GGML_SYCL_MAX_STREAMS] = { { nullptr } };
+ 
++    // stage 3 (GGML_OP_MOE_PERSISTENT): per-context monotonic work-queue/done
++    // counters (zero-initialized on first use; never reset — the proto epoch
++    // protocol). Device allocation, stream-0 owned (the op runs on ctx.stream()).
++    void * moe_persist_state = nullptr;
++
+     explicit ggml_backend_sycl_context(int device) :
+         device(device),
+         name(GGML_SYCL_NAME + std::to_string(device)) {
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index b9eb52f05..0caa2eebf 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -69,6 +69,7 @@
+ #include "ggml-sycl/element_wise.hpp"
+ #include "ggml-sycl/fwht.hpp"
+ #include "ggml-sycl/fused-gemm.hpp"
++#include "ggml-sycl/moe-persistent.hpp"
+ #include "ggml-sycl/mtp-dv.hpp"
+ #include "ggml-sycl/gemm.hpp"
+ #include "ggml-sycl/getrows.hpp"
+@@ -6200,6 +6201,9 @@ static bool ggml_sycl_compute_forward(ggml_backend_sycl_context & ctx, struct gg
+         case GGML_OP_ROUTER_FUSED:
+             ggml_sycl_op_router_fused(ctx, dst);
+             break;
++        case GGML_OP_MOE_PERSISTENT:
++            ggml_sycl_op_moe_persistent(ctx, dst);
++            break;
+         case GGML_OP_LIGHTNING_INDEXER:
+             ggml_sycl_op_lightning_indexer(ctx, dst);
+             break;
+@@ -7705,6 +7709,22 @@ static bool do_ggml_backend_sycl_device_supports_op(ggml_backend_dev_t dev, cons
+                 op->src[2]->type == GGML_TYPE_F32 &&
+                 (op->src[3] == nullptr || op->src[3]->type == GGML_TYPE_F32) &&
+                 op->type == GGML_TYPE_F32;
++        case GGML_OP_MOE_PERSISTENT:
++            // production contract (ggml_moe_persistent ctor): K=2048, n_ff=512,
++            // N=256, topk=8, T=1; gate/up [2048,512,256] IQ2_XXS, down [512,2048,256] IQ2_XS
++            return op->src[0] && op->src[0]->type == GGML_TYPE_F32 &&
++                   op->src[1] && op->src[1]->type == GGML_TYPE_F32 &&
++                   op->src[2] && op->src[2]->type == GGML_TYPE_I32 &&
++                   op->type == GGML_TYPE_F32 &&
++                   op->src[5] && op->src[5]->type == GGML_TYPE_IQ2_XXS &&
++                   op->src[6] && op->src[6]->type == GGML_TYPE_IQ2_XXS &&
++                   op->src[7] && op->src[7]->type == GGML_TYPE_IQ2_XS &&
++                   op->src[0]->ne[0] == 2048 && op->src[0]->ne[1] == 1 &&
++                   op->src[1]->ne[0] == 2048 && op->src[1]->ne[1] == 256 &&
++                   op->src[5]->ne[0] == 2048 && op->src[5]->ne[1] == 512 && op->src[5]->ne[2] == 256 &&
++                   op->src[7]->ne[0] == 512 && op->src[7]->ne[1] == 2048 && op->src[7]->ne[2] == 256 &&
++                   (op->src[3] == nullptr || (op->src[3]->type == GGML_TYPE_F32 && op->src[3]->ne[0] == 2048)) &&
++                   (op->src[4] == nullptr || op->src[4]->type == GGML_TYPE_F32);
+         case GGML_OP_ROUTER_FUSED:
+             // production contract shapes (ggml_router_fused ctor): K=2048, N=256, topk=8, T=1
+             return op->src[0] && op->src[0]->type == GGML_TYPE_F32 &&
+diff --git a/ggml/src/ggml-sycl/moe-persistent.cpp b/ggml/src/ggml-sycl/moe-persistent.cpp
+new file mode 100644
+index 000000000..d7e88ec8a
+--- /dev/null
++++ b/ggml/src/ggml-sycl/moe-persistent.cpp
+@@ -0,0 +1,507 @@
++// ============================================================================
++// moe-persistent.cpp — per-layer persistent MoE decode core (stage 3).
++//
++// The production decode graph's MoE FFN (router chain + gate/up gather +
++// swiglu + down gather + weighted sum = ~13 dispatches/layer) collapses into
++// ONE resident work-group-loop kernel per layer. Protocol + design: the
++// kernel-lab prototype (kernel-lab/src/persistent_proto.cpp; GO verdict
++// results/persistent-kernel-proto — combined in-graph 1.81x/1.83x):
++//   - device-side atomic queue, monotonic counter, no reset: item index =
++//     pull % (n_items + G); the last G pulls of each epoch are exhaustions;
++//     launch index L = pull / (n_items + G).
++//   - done counters with the epoch trick (a tail fires when the counter's
++//     prev % count == count-1); cross-phase dependencies spin on monotonic
++//     counters (thread-0 spin + group barrier).
++//   - finisher pattern: the workgroup completing an item's last slice runs
++//     the chain tail inline (no global barrier).
++//
++// Per-layer item census (B=1, K=2048, n_ff=512, 256 experts, top-8):
++//   xq(1)      quantize x -> 64 q8_1 blocks (production quantize_q8_1
++//              arithmetic: amax/127, round, amax==0 -> d=0; 16-lane subgroup
++//              amax/sum reduce — bitwise the production functor's structure)
++//   rtr(32)    router k-slices (ksplit=64): 2 rows/thread split-K partials +
++//              shexp partial; the 32nd slice's workgroup runs the chain tail
++//              inline: partial reduce -> softmax tree -> rank top-8 (value
++//              DESC / index ASC) -> weight-norm clamp 2^-14 -> shexp sigmoid
++//              gate; writes ids + wts + gate, bumps ids_done
++//   gu(128)    gate/up gather: 8 slots x 16 row-groups of 32 rows; 4 threads
++//              per row (K split 512 each, 2 IQ2 blocks x 8 sub-dots), 4-thread
++//              combine, act = silu(gate)*up (op_silu); the slot's 16th item
++//              quantizes act (512 -> 16 q8_1 blocks) inline (finisher)
++//   down(128)  down gather: 8 slots x 16 row-groups of 128 rows; 1 thread per
++//              row (2 IQ2_XS blocks x 8 sub-dots, serial K); writes
++//              wts[s] * acc to down_out
++//   wsum(16)   weighted sum: out[n] = sum_s down_out[s][n] ascending (the
++//              production add-chain order v0 + v1 + ... )
++//   total 305 items/layer; 41 launches/token (vs ~533 dispatches/token).
++//
++// Arithmetic: F-EP2 int8 codebook dots (vecdotq.hpp helpers, verbatim) on
++// q8_1 activations — the production MMVQ path's exact group arithmetic
++// (int accumulation exact + order-free; the fp epilogue byte-identical). The
++// gu K-split (4 threads/row) re-associates the per-row fp epilogue sum vs the
++// 16-lane MMVQ mapping => tolerance-gated vs per-call (~1e-6 class), E2E
++// greedy identity checked. The dequant arithmetic tax caps the expert ceiling
++// (raw-load ceiling 217 GB/s; results/kernel-expert-path) — noted, not chased.
++// ============================================================================
++#include "moe-persistent.hpp"
++
++#include "common.hpp"
++#include "element_wise.hpp"
++#include "presets.hpp"
++#include "quants.hpp"
++#include "vecdotq.hpp"
++
++#include "ggml.h"
++
++using namespace sycl;
++
++namespace mp {
++
++// production contract constants (ggml_moe_persistent ctor pins these)
++static constexpr int k      = 2048;   // n_embd
++static constexpr int nff    = 512;    // n_ff_exp
++static constexpr int nexp   = 256;    // n_expert
++static constexpr int topk   = 8;      // n_expert_used
++static constexpr int dn     = 2048;   // down N (= n_embd)
++static constexpr int wg     = 128;    // threads per workgroup
++static constexpr int rsplit = 32;     // router k-slices
++static constexpr int ksplit = k / rsplit;  // 64
++// item census
++static constexpr int gu_groups  = nff / 32;   // 16 row-groups per slot (32 rows/item)
++static constexpr int gu_items   = topk * gu_groups;          // 128
++static constexpr int down_groups = dn / 128;                 // 16 row-groups per slot
++static constexpr int down_items  = topk * down_groups;       // 128
++static constexpr int wsum_groups = dn / 128;                 // 16
++static constexpr int n_items = 1 + rsplit + gu_items + down_items + wsum_groups;  // 305
++// state layout (ints): [0]=queue ctr, [1]=rtr_done, [2]=ids_done, [3]=xq_done,
++// [4..11]=act_done[8], [12..19]=actq_done[8], [20]=down_done
++static constexpr int st_ctr = 0, st_rtr = 1, st_ids = 2, st_xq = 3;
++static constexpr int st_act = 4, st_actq = 12, st_down = 20;
++// scratch layout (bytes): xq | rpart | shpart | act | actq | down_out | wts
++static constexpr int sz_xq     = 64 * (int) sizeof(block_q8_1);          // 2304
++static constexpr int sz_rpart = rsplit * nexp * 4;                        // 32768
++static constexpr int sz_shpart = rsplit * ksplit * 4;                     // 8192
++static constexpr int sz_act   = topk * nff * 4;                           // 16384
++static constexpr int sz_actq  = topk * (nff / 32) * (int) sizeof(block_q8_1);  // 4608
++static constexpr int sz_down  = topk * dn * 4;                            // 65536
++static constexpr int sz_wts   = topk * 4;                                 // 32
++static constexpr int off_rpart  = sz_xq;
++static constexpr int off_shpart = off_rpart + sz_rpart;
++static constexpr int off_act    = off_shpart + sz_shpart;
++static constexpr int off_actq   = off_act + sz_act;
++static constexpr int off_down   = off_actq + sz_actq;
++static constexpr int off_wts    = off_down + sz_down;
++static constexpr int sz_total   = off_wts + sz_wts;
++static constexpr float wsum_eps = 6.103515625e-5f;  // 2^-14 clamp floor (llama-graph.cpp)
++
++}  // namespace mp
++
++using atom_i = atomic_ref<int, memory_order::seq_cst, memory_scope::device>;
++
++namespace {
++
++struct mp_params {
++    const float * x;        // [k, 1] f32
++    const float * wr;       // [k, nexp] f32 router weights (MUL_MAT layout)
++    int32_t * ids;          // [topk, 1] i32 in-place leaf
++    const float * wsh;      // nullable [k] f32 shared-expert gate weight
++    float * gate;           // nullable [1, 1] f32 in-place gate leaf
++    const char * gate_exps; // [k, nff, nexp] IQ2_XXS
++    const char * up_exps;   // [k, nff, nexp] IQ2_XXS
++    const char * down_exps; // [nff, dn, nexp] IQ2_XS
++    int64_t ge_stride;      // gate/up expert stride (nb[2])
++    int64_t ge_row;         // gate/up row stride (nb[1])
++    int64_t de_stride;      // down expert stride (nb[2])
++    int64_t de_row;         // down row stride (nb[1])
++    float * dst;            // [dn, 1] f32 weighted expert sum
++    char * scratch;         // pool scratch (mp::off_* layout)
++    int * state;            // per-context monotonic counters (mp::st_*)
++};
++
++}  // namespace
++
++static void moe_persistent_f32_sycl(const mp_params & p, queue_ptr stream, int G) {
++    const int epoch = mp::n_items + G;
++
++    stream->submit([&](handler & cgh) {
++        local_accessor<int, 1> lidx(range<1>(1), cgh);
++        local_accessor<int, 1> lflag(range<1>(1), cgh);
++        local_accessor<float, 1> llogits(range<1>(mp::nexp), cgh);
++        local_accessor<float, 1> lprobs(range<1>(mp::nexp), cgh);
++        local_accessor<float, 1> lred(range<1>(mp::nexp), cgh);
++        local_accessor<float, 1> lsel(range<1>(mp::topk), cgh);
++        local_accessor<float, 1> lsh(range<1>(mp::ksplit), cgh);
++        local_accessor<float, 1> lpg(range<1>(4 * 32), cgh);
++        local_accessor<float, 1> lpu(range<1>(4 * 32), cgh);
++
++        cgh.parallel_for(
++            nd_range<1>(range<1>(G * mp::wg), range<1>(mp::wg)),
++            [=](nd_item<1> it) [[sycl::reqd_sub_group_size(WARP_SIZE)]] {
++                const int tid = it.get_local_id(0);
++                atom_i c(p.state[mp::st_ctr]);
++                while (true) {
++                    if (tid == 0) lidx[0] = c.fetch_add(1);
++                    group_barrier(it.get_group());
++                    const int pull = lidx[0];
++                    const int idx = pull % epoch;
++                    const int L = pull / epoch;  // launch index (monotonic)
++                    group_barrier(it.get_group());
++                    if (idx >= mp::n_items) break;
++
++                    if (idx == 0) {
++                        // ---- xq item: quantize x -> 64 q8_1 blocks ----
++                        const int sg = tid / WARP_SIZE;    // 0..7
++                        const int lane = tid % WARP_SIZE;  // 0..15
++                        block_q8_1 * xq = (block_q8_1 *) p.scratch;
++                        for (int pass = 0; pass < 8; ++pass) {
++                            const int b = pass * 8 + sg;  // 0..63
++                            const float * xb = p.x + b * 32 + lane * 2;
++                            const float v0 = xb[0], v1 = xb[1];
++                            float amax = sycl::fmax(sycl::fabs(v0), sycl::fabs(v1));
++                            float sum = v0 + v1;
++                            amax = sycl::reduce_over_group(it.get_sub_group(), amax, sycl::maximum<float>());
++                            sum = sycl::reduce_over_group(it.get_sub_group(), sum, sycl::plus<float>());
++                            const float d = amax == 0.0f ? 1.0f : amax / 127.0f;
++                            block_q8_1 * blk = xq + b;
++                            blk->qs[lane * 2] = (int8_t) sycl::round(v0 / d);
++                            blk->qs[lane * 2 + 1] = (int8_t) sycl::round(v1 / d);
++                            if (lane == 0) {
++                                blk->ds = sycl::half2(sycl::half(amax == 0.0f ? 0.0f : d), sycl::half(sum));
++                            }
++                        }
++                        group_barrier(it.get_group());
++                        if (tid == 0) {
++                            atom_i xd(p.state[mp::st_xq]);
++                            xd.fetch_add(1);
++                        }
++                    } else if (idx <= mp::rsplit) {
++                        // ---- router k-slice item (finisher on the last) ----
++                        const int s = idx - 1;             // 0..31
++                        const int k0 = s * mp::ksplit;
++                        {
++                            const float * row0 = p.wr + (size_t) tid * mp::k + k0;
++                            const float * row1 = p.wr + (size_t) (tid + 128) * mp::k + k0;
++                            const float * xs = p.x + k0;
++                            // 4 independent accumulator chains per row (ILP;
++                            // the lab-proven gemv row pattern)
++                            float a0 = 0.f, a1 = 0.f, a2 = 0.f, a3 = 0.f;
++                            float b0 = 0.f, b1 = 0.f, b2 = 0.f, b3 = 0.f;
++                            for (int kk = 0; kk + 3 < mp::ksplit; kk += 4) {
++                                a0 += row0[kk] * xs[kk];
++                                a1 += row0[kk + 1] * xs[kk + 1];
++                                a2 += row0[kk + 2] * xs[kk + 2];
++                                a3 += row0[kk + 3] * xs[kk + 3];
++                                b0 += row1[kk] * xs[kk];
++                                b1 += row1[kk + 1] * xs[kk + 1];
++                                b2 += row1[kk + 2] * xs[kk + 2];
++                                b3 += row1[kk + 3] * xs[kk + 3];
++                            }
++                            float * rpart = (float *) (p.scratch + mp::off_rpart);
++                            rpart[(size_t) s * 256 + tid] = (a0 + a1) + (a2 + a3);
++                            rpart[(size_t) s * 256 + tid + 128] = (b0 + b1) + (b2 + b3);
++                        }
++                        if (tid < mp::ksplit) {
++                            float * shpart = (float *) (p.scratch + mp::off_shpart);
++                            shpart[(size_t) s * mp::ksplit + tid] =
++                                p.wsh[k0 + tid] * p.x[k0 + tid];
++                        }
++                        group_barrier(it.get_group());
++                        if (tid == 0) {
++                            atom_i rd(p.state[mp::st_rtr]);
++                            const int prev = rd.fetch_add(1);
++                            lflag[0] = (prev % mp::rsplit == mp::rsplit - 1) ? 1 : 0;
++                        }
++                        group_barrier(it.get_group());
++                        if (lflag[0] == 1) {
++                            // ---- finisher: chain tail inline (proto pattern) ----
++                            atom_i rd2(p.state[mp::st_rtr]);
++                            (void) rd2.load();  // acquire: all slice writers visible
++                            const float * rpart = (const float *) (p.scratch + mp::off_rpart);
++                            // logits: 2 rows/thread, ascending slice reduce
++                            {
++                                float s0 = 0.f, s1 = 0.f;
++                                for (int sp = 0; sp < mp::rsplit; ++sp) {
++                                    s0 += rpart[(size_t) sp * 256 + tid];
++                                    s1 += rpart[(size_t) sp * 256 + tid + 128];
++                                }
++                                llogits[tid] = s0;
++                                llogits[tid + 128] = s1;
++                            }
++                            // shexp: thread < ksplit reduces its slice partials,
++                            // then a tree over ksplit (tolerance class vs the
++                            // production 256x8 partial order — the proto gate
++                            // passed at 2.38e-7 with the same structure)
++                            if (tid < mp::ksplit) {
++                                const float * shpart = (const float *) (p.scratch + mp::off_shpart);
++                                float s0 = 0.f;
++                                for (int sp = 0; sp < mp::rsplit; ++sp) {
++                                    s0 += shpart[(size_t) sp * mp::ksplit + tid];
++                                }
++                                lsh[tid] = s0;
++                            }
++                            group_barrier(it.get_group());
++                            for (int st = mp::ksplit / 2; st >= 1; st >>= 1) {
++                                if (tid < st) lsh[tid] += lsh[tid + st];
++                                group_barrier(it.get_group());
++                            }
++                            if (tid == 0 && p.gate != nullptr) {
++                                p.gate[0] = 1.0f / (1.0f + sycl::exp(-lsh[0]));
++                            }
++                            // softmax: max tree over 256 (2 values/thread:
++                            // fold the upper half, then a 128-slot tree)
++                            lred[tid] = llogits[tid];
++                            lred[tid + 128] = llogits[tid + 128];
++                            group_barrier(it.get_group());
++                            lred[tid] = sycl::max(lred[tid], lred[tid + 128]);
++                            group_barrier(it.get_group());
++                            for (int st = 64; st >= 1; st >>= 1) {
++                                if (tid < st) lred[tid] = sycl::max(lred[tid], lred[tid + st]);
++                                group_barrier(it.get_group());
++                            }
++                            const float mx = lred[0];
++                            group_barrier(it.get_group());
++                            lprobs[tid] = sycl::exp(llogits[tid] - mx);
++                            lprobs[tid + 128] = sycl::exp(llogits[tid + 128] - mx);
++                            group_barrier(it.get_group());
++                            lred[tid] = lprobs[tid];
++                            lred[tid + 128] = lprobs[tid + 128];
++                            group_barrier(it.get_group());
++                            lred[tid] = lred[tid] + lred[tid + 128];
++                            group_barrier(it.get_group());
++                            for (int st = 64; st >= 1; st >>= 1) {
++                                if (tid < st) lred[tid] += lred[tid + st];
++                                group_barrier(it.get_group());
++                            }
++                            const float sum = lred[0];
++                            group_barrier(it.get_group());
++                            lprobs[tid] /= sum;
++                            lprobs[tid + 128] /= sum;
++                            group_barrier(it.get_group());
++                            // rank-based top-8 (value DESC, index ASC; the
++                            // fused_1wg tie-break) + weight-norm clamp 2^-14
++                            {
++                                const float p0 = lprobs[tid], p1 = lprobs[tid + 128];
++                                int rank0 = 0, rank1 = 0;
++                                for (int j = 0; j < 256; ++j) {
++                                    const float q = lprobs[j];
++                                    if (q > p0 || (q == p0 && j < tid)) ++rank0;
++                                    if (q > p1 || (q == p1 && j < tid + 128)) ++rank1;
++                                }
++                                if (rank0 < mp::topk) { p.ids[rank0] = tid; lsel[rank0] = p0; }
++                                if (rank1 < mp::topk) { p.ids[rank1] = tid + 128; lsel[rank1] = p1; }
++                            }
++                            group_barrier(it.get_group());
++                            if (tid == 0) {
++                                float sm = 0.f;
++                                for (int r = 0; r < mp::topk; ++r) sm += lsel[r];
++                                const float denom = sm > mp::wsum_eps ? sm : mp::wsum_eps;
++                                float * wts = (float *) (p.scratch + mp::off_wts);
++                                for (int r = 0; r < mp::topk; ++r) wts[r] = lsel[r] / denom;
++                                atom_i id_done(p.state[mp::st_ids]);
++                                id_done.fetch_add(1);
++                            }
++                        }
++                    } else if (idx <= mp::rsplit + mp::gu_items) {
++                        // ---- gate/up gather item ----
++                        const int u = idx - mp::rsplit - 1;  // 0..127
++                        const int s = u / mp::gu_groups, g = u % mp::gu_groups;
++                        // spin: xq + ids ready (thread-0 spin + barrier)
++                        if (tid == 0) {
++                            atom_i xq_a(p.state[mp::st_xq]);
++                            atom_i id_a(p.state[mp::st_ids]);
++                            while (xq_a.load(memory_order::acquire) < L + 1 ||
++                                   id_a.load(memory_order::acquire) < L + 1) {}
++                        }
++                        group_barrier(it.get_group());
++                        const int e = p.ids[s];
++                        const int rl = tid / 4, j = tid % 4;
++                        const int r = g * 32 + rl;
++                        const char * wg_row = p.gate_exps + (size_t) e * p.ge_stride + (size_t) r * p.ge_row;
++                        const char * wu_row = p.up_exps + (size_t) e * p.ge_stride + (size_t) r * p.ge_row;
++                        const block_q8_1 * xq = (const block_q8_1 *) p.scratch;
++                        float tg = 0.f, tu = 0.f;
++                        for (int b = j * 2; b < j * 2 + 2; ++b) {
++                            const block_iq2_xxs * bg = (const block_iq2_xxs *) (wg_row + b * 66);
++                            const block_iq2_xxs * bu = (const block_iq2_xxs *) (wu_row + b * 66);
++                            for (int ib32 = 0; ib32 < 8; ++ib32) {
++                                tg += vec_dot_iq2_xxs_q8_1_fep2(
++                                    bg, xq + b * 8, ib32,
++                                    iq2xxs_grid, ksigns_iq2xs, kmask_iq2xs);
++                                tu += vec_dot_iq2_xxs_q8_1_fep2(
++                                    bu, xq + b * 8, ib32,
++                                    iq2xxs_grid, ksigns_iq2xs, kmask_iq2xs);
++                            }
++                        }
++                        lpg[j * 32 + rl] = tg;
++                        lpu[j * 32 + rl] = tu;
++                        group_barrier(it.get_group());
++                        if (j == 0) {
++                            // 4-thread combine (ascending j == the serial K
++                            // order within each 16-dot partial)
++                            const float gv = ((lpg[rl] + lpg[32 + rl]) + lpg[64 + rl]) + lpg[96 + rl];
++                            const float uv = ((lpu[rl] + lpu[32 + rl]) + lpu[64 + rl]) + lpu[96 + rl];
++                            float * act = (float *) (p.scratch + mp::off_act);
++                            act[s * 512 + r] = op_silu(gv) * uv;
++                        }
++                        group_barrier(it.get_group());
++                        if (tid == 0) {
++                            atom_i ad(p.state[mp::st_act + s]);
++                            const int prev = ad.fetch_add(1);
++                            lflag[0] = (prev % mp::gu_groups == mp::gu_groups - 1) ? 1 : 0;
++                        }
++                        group_barrier(it.get_group());
++                        if (lflag[0] == 1) {
++                            // slot finisher: quantize act (512 -> 16 q8_1 blocks)
++                            atom_i ad2(p.state[mp::st_act + s]);
++                            (void) ad2.load();
++                            const int sg = tid / WARP_SIZE, lane = tid % WARP_SIZE;
++                            const float * act = (const float *) (p.scratch + mp::off_act);
++                            block_q8_1 * actq = (block_q8_1 *) (p.scratch + mp::off_actq);
++                            for (int pass = 0; pass < 2; ++pass) {
++                                const int b = pass * 8 + sg;  // 0..15
++                                const float * ab = act + s * 512 + b * 32 + lane * 2;
++                                const float v0 = ab[0], v1 = ab[1];
++                                float amax = sycl::fmax(sycl::fabs(v0), sycl::fabs(v1));
++                                float sum = v0 + v1;
++                                amax = sycl::reduce_over_group(it.get_sub_group(), amax, sycl::maximum<float>());
++                                sum = sycl::reduce_over_group(it.get_sub_group(), sum, sycl::plus<float>());
++                                const float d = amax == 0.0f ? 1.0f : amax / 127.0f;
++                                block_q8_1 * blk = actq + s * 16 + b;
++                                blk->qs[lane * 2] = (int8_t) sycl::round(v0 / d);
++                                blk->qs[lane * 2 + 1] = (int8_t) sycl::round(v1 / d);
++                                if (lane == 0) {
++                                    blk->ds = sycl::half2(sycl::half(amax == 0.0f ? 0.0f : d), sycl::half(sum));
++                                }
++                            }
++                            group_barrier(it.get_group());
++                            if (tid == 0) {
++                                atom_i aq(p.state[mp::st_actq + s]);
++                                aq.fetch_add(1);
++                            }
++                        }
++                    } else if (idx <= mp::rsplit + mp::gu_items + mp::down_items) {
++                        // ---- down gather item ----
++                        const int u = idx - mp::rsplit - mp::gu_items - 1;  // 0..127
++                        const int s = u / mp::down_groups, g = u % mp::down_groups;
++                        if (tid == 0) {
++                            atom_i aq(p.state[mp::st_actq + s]);
++                            while (aq.load(memory_order::acquire) < L + 1) {}
++                        }
++                        group_barrier(it.get_group());
++                        const int e = p.ids[s];
++                        const int r = g * 128 + tid;
++                        const char * wrow = p.down_exps + (size_t) e * p.de_stride + (size_t) r * p.de_row;
++                        const block_q8_1 * actq = (const block_q8_1 *) (p.scratch + mp::off_actq);
++                        float acc = 0.f;
++                        for (int b = 0; b < 2; ++b) {
++                            const block_iq2_xs * bb = (const block_iq2_xs *) (wrow + b * 74);
++                            for (int ib32 = 0; ib32 < 8; ++ib32) {
++                                acc += vec_dot_iq2_xs_q8_1_fep2(
++                                    bb, actq + s * 16 + b * 8, ib32, iq2xs_grid);
++                            }
++                        }
++                        const float * wts = (const float *) (p.scratch + mp::off_wts);
++                        float * down_out = (float *) (p.scratch + mp::off_down);
++                        down_out[s * 2048 + r] = wts[s] * acc;
++                        group_barrier(it.get_group());
++                        if (tid == 0) {
++                            atom_i dd(p.state[mp::st_down]);
++                            dd.fetch_add(1);
++                        }
++                    } else {
++                        // ---- weighted-sum item (production add-chain order) ----
++                        const int g = idx - mp::rsplit - mp::gu_items - mp::down_items - 1;
++                        if (tid == 0) {
++                            atom_i dd(p.state[mp::st_down]);
++                            while (dd.load(memory_order::acquire) < mp::down_items * (L + 1)) {}
++                        }
++                        group_barrier(it.get_group());
++                        const int n = g * 128 + tid;
++                        const float * down_out = (const float *) (p.scratch + mp::off_down);
++                        float acc = 0.f;
++                        for (int s = 0; s < mp::topk; ++s) acc += down_out[s * 2048 + n];
++                        p.dst[n] = acc;
++                    }
++                    group_barrier(it.get_group());
++                }
++            });
++    });
++}
++
++void ggml_sycl_op_moe_persistent(ggml_backend_sycl_context & ctx, ggml_tensor * dst) {
++    scope_op_debug_print scope_dbg_print(__func__, dst, /*num_src=*/8);
++
++    const ggml_tensor * x         = dst->src[0];
++    const ggml_tensor * wr        = dst->src[1];
++    ggml_tensor * ids_tensor     = dst->src[2];   // written IN-PLACE by the kernel
++    const ggml_tensor * wsh      = dst->src[3];   // nullable shexp gate weight
++    ggml_tensor * gate_tensor    = dst->src[4];   // nullable in-place gate leaf
++    const ggml_tensor * gate_exps = dst->src[5];
++    const ggml_tensor * up_exps   = dst->src[6];
++    const ggml_tensor * down_exps = dst->src[7];
++
++    GGML_ASSERT(x->type == GGML_TYPE_F32);
++    GGML_ASSERT(wr->type == GGML_TYPE_F32);
++    GGML_ASSERT(ids_tensor->type == GGML_TYPE_I32);
++    GGML_ASSERT(dst->type == GGML_TYPE_F32);
++    GGML_ASSERT(gate_exps->type == GGML_TYPE_IQ2_XXS);
++    GGML_ASSERT(up_exps->type == GGML_TYPE_IQ2_XXS);
++    GGML_ASSERT(down_exps->type == GGML_TYPE_IQ2_XS);
++
++    // production contract (ggml_moe_persistent ctor): K=2048, n_ff=512,
++    // N=256, topk=8, T=1; gate/up [2048,512,256] IQ2_XXS, down [512,2048,256] IQ2_XS
++    const int64_t K = x->ne[0];
++    const int64_t T = x->ne[1];
++    GGML_ASSERT(K == mp::k && T == 1);
++    GGML_ASSERT(wr->ne[0] == K && wr->ne[1] == mp::nexp);
++    GGML_ASSERT(ids_tensor->ne[0] == mp::topk && ids_tensor->ne[1] == T);
++    GGML_ASSERT(ggml_is_contiguous(x) && ggml_is_contiguous(wr) && ggml_is_contiguous(ids_tensor));
++    GGML_ASSERT(gate_exps->ne[0] == K && gate_exps->ne[1] == mp::nff && gate_exps->ne[2] == mp::nexp);
++    GGML_ASSERT(up_exps->ne[0] == K && up_exps->ne[1] == mp::nff && up_exps->ne[2] == mp::nexp);
++    GGML_ASSERT(down_exps->ne[0] == mp::nff && down_exps->ne[1] == mp::dn && down_exps->ne[2] == mp::nexp);
++    GGML_ASSERT(ggml_is_contiguous(gate_exps) && ggml_is_contiguous(up_exps) && ggml_is_contiguous(down_exps));
++    GGML_ASSERT(dst->ne[0] == mp::dn && dst->ne[1] == T);
++    if (wsh != nullptr) {
++        GGML_ASSERT(wsh->type == GGML_TYPE_F32 && ggml_is_contiguous(wsh));
++        GGML_ASSERT(wsh->ne[0] == K && wsh->ne[1] == 1 && wsh->ne[2] == 1 && wsh->ne[3] == 1);
++        GGML_ASSERT(gate_tensor != nullptr && gate_tensor->type == GGML_TYPE_F32);
++        GGML_ASSERT(ggml_is_contiguous(gate_tensor));
++        GGML_ASSERT(gate_tensor->ne[0] == 1 && gate_tensor->ne[1] == T);
++    }
++
++    queue_ptr stream = ctx.stream();
++    ggml_sycl_set_device(ctx.device);
++
++    const int G = (int) dpct::get_device(ctx.device).get_info<info::device::max_compute_units>();
++
++    // per-context monotonic state (zero-initialized once; the epoch counters
++    // never reset — the proto protocol tolerates any starting value)
++    int * state = (int *) ctx.moe_persist_state;
++    if (state == nullptr) {
++        state = (int *) ggml_sycl_malloc_device(32 * sizeof(int), *stream);
++        stream->memset(state, 0, 32 * sizeof(int)).wait();
++        ctx.moe_persist_state = state;
++    }
++
++    ggml_sycl_pool_alloc<char> scratch(ctx.pool(), mp::sz_total);
++    char * sp = scratch.get();
++
++    mp_params p;
++    p.x         = (const float *) x->data;
++    p.wr        = (const float *) wr->data;
++    p.ids       = (int32_t *) ids_tensor->data;
++    p.wsh       = wsh != nullptr ? (const float *) wsh->data : nullptr;
++    p.gate      = gate_tensor != nullptr ? (float *) gate_tensor->data : nullptr;
++    p.gate_exps = (const char *) gate_exps->data;
++    p.up_exps   = (const char *) up_exps->data;
++    p.down_exps = (const char *) down_exps->data;
++    p.ge_stride = gate_exps->nb[2];
++    p.ge_row    = gate_exps->nb[1];
++    p.de_stride = down_exps->nb[2];
++    p.de_row    = down_exps->nb[1];
++    p.dst       = (float *) dst->data;
++    p.scratch   = sp;
++    p.state     = state;
++
++    moe_persistent_f32_sycl(p, stream, G);
++}
+\ No newline at end of file
+diff --git a/ggml/src/ggml-sycl/moe-persistent.hpp b/ggml/src/ggml-sycl/moe-persistent.hpp
+new file mode 100644
+index 000000000..7ce52e783
+--- /dev/null
++++ b/ggml/src/ggml-sycl/moe-persistent.hpp
+@@ -0,0 +1,20 @@
++#ifndef GGML_SYCL_MOE_PERSISTENT_HPP
++#define GGML_SYCL_MOE_PERSISTENT_HPP
++
++#include "common.hpp"
++
++// Per-layer persistent MoE decode core (stage 3; results/persistent-engine-core).
++// One resident work-group-loop kernel per MoE layer replaces the router op +
++// 3x MUL_MAT_ID + SWIGLU + MUL + add-chain (the prototype's 1.81x/1.83x
++// in-graph result, kernel-lab/src/persistent_proto.cpp, scaled to the
++// production decode graph). Device-side atomic work queue + monotonic epoch
++// counters (proto protocol: item index = pull % (n_items + G); done counters
++// fire on prev % count == count-1). Expert arithmetic = the production MMVQ
++// F-EP2 int8 codebook dots on q8_1 activations (bitwise-exact group dots);
++// the K-split across 4 threads/row re-associates the fp epilogue only
++// (tolerance-gated vs the per-call path, E2E greedy-identity checked).
++// In-place leaves: ids (i32 [topk, T]) + gate (f32 [1, T], fusion-stage-1
++// shared-expert gate row). dst = the weighted expert sum [n_embd, T] f32.
++void ggml_sycl_op_moe_persistent(ggml_backend_sycl_context & ctx, ggml_tensor * dst);
++
++#endif  // GGML_SYCL_MOE_PERSISTENT_HPP
+\ No newline at end of file
+-- 
+2.53.0
+
