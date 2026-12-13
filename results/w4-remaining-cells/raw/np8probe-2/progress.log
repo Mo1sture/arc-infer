@@ -1,0 +1,15 @@
+[2026-12-13T17:13:17Z] hunt: 60min quiet<=6.2s x12 @60s, stable<=12.0s report-only else DEFER rc=3
+[2026-12-13T17:13:22Z] hunt-probe 4.49s class=QUIET (consec_quiet=0) siblings=[]
+[2026-12-13T17:14:25Z] hunt-probe 3.30s class=QUIET (consec_quiet=1) siblings=[]
+[2026-12-13T17:15:28Z] hunt-probe 3.20s class=QUIET (consec_quiet=2) siblings=[]
+[2026-12-13T17:16:32Z] hunt-probe 3.25s class=QUIET (consec_quiet=3) siblings=[]
+[2026-12-13T17:17:35Z] hunt-probe 3.26s class=QUIET (consec_quiet=4) siblings=[]
+[2026-12-13T17:18:38Z] hunt-probe 3.27s class=QUIET (consec_quiet=5) siblings=[]
+[2026-12-13T17:19:42Z] hunt-probe 3.24s class=QUIET (consec_quiet=6) siblings=[]
+[2026-12-13T17:20:45Z] hunt-probe 3.22s class=QUIET (consec_quiet=7) siblings=[]
+[2026-12-13T17:21:48Z] hunt-probe 3.22s class=QUIET (consec_quiet=8) siblings=[]
+[2026-12-13T17:22:52Z] hunt-probe 3.20s class=QUIET (consec_quiet=9) siblings=[]
+[2026-12-13T17:23:55Z] hunt-probe 3.23s class=QUIET (consec_quiet=10) siblings=[]
+[2026-12-13T17:24:58Z] hunt-probe 3.25s class=QUIET (consec_quiet=11) siblings=[]
+[2026-12-13T17:24:58Z] QUIET WINDOW DETECTED (12x QUIET + no sibling GPU proc) — running probe
+[2026-12-13T17:28:32Z] NP8-PROBE COMPLETE verdict=FIRES-AT-NS8 (ns8=430 >= 50) fa_total=900 ns8=430 hist=[     40 ns=2;     80 ns=3;     80 ns=4;     80 ns=5;     80 ns=6;     70 ns=7;    430 ns=8;] probes=3.30/3.22
