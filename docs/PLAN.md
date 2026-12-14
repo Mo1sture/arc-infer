@@ -2070,3 +2070,21 @@ in-repo.
   build-sycl rebuild absorbed via the snapshot). Sibling coordination: KV lane's
   98304 arms got a SIGSTOP-paused build tree (its -b2 re-ran clean 43.64). PR
   opened, NOT self-merged. Record: results/build-knobs/.
+- **2026-12-14 (11:2xZ) — kv-q4 lane: q4_0 capacity tier VERIFIED — ceiling
+  tightened to 1.5× (393,216 tokens single-stream FEASIBLE; 458,752 INFEASIBLE;
+  the PR #107 "2.0×/524,288" upper bound refuted — 524,288 INFEASIBLE in three
+  slot configs np1/np2/np8 = total-KV wall, not per-slot SSM overhead), decode
+  NEUTRAL at 64k AND 140k (clean-subset ratios vs f16: 64k q8_0 −0.41% / q4_0
+  −0.09%; 140k q8_0 −0.18% / q4_0 +0.76% — the A100 55%-of-f16@64K per-step-
+  dequant penalty does NOT reproduce on Xe2 FA_DPAS), long-ctx quality pending
+  the GPU power cycle** (verdict-grade QUIET acquisition 06:06Z, 22/22 bench
+  arms inside the QUIET band — zero violators, zero -b2 re-runs; two external
+  kills (~08:10Z, ~08:55Z) + two SIGSTOP window-pauses absorbed via skip-if-done
+  resume scripts — no arm lost; greedy 22k-ctx completion diverges early across
+  tiers (char 1269) vs PR #107's identical 512-ctx outputs — expected for
+  quantized KV at depth; the B50 hard-wedged ~10:17Z during the first PPL32K
+  chunk — PCI config 0xFF / "unknown header type 7f", guest reboot futile,
+  Proxmox host-side QEMU power cycle = the user lever (host not ssh-reachable);
+  guest-side auto-resume watcher armed — PPL32k ×3 + PPL140k ×2 + S425_1 +
+  the -v DPAS census run on recovery, completion notice handed to the parent).
+  Record: results/kv-q4/. PR opened, NOT self-merged.

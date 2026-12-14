@@ -55,6 +55,31 @@ for form in ("w0", "d64k", "d140k"):
             "max": max(xs) if xs else None,
             "samples": xs,
         }
+    # clean subset: sibling stamp exactly "no/no" (both pre and post)
+    clean = {t: [] for t in tiers}
+    for r in rows:
+        if r["form"] == form and r["rc"] == "0" and r["sibling"] == "no/no":
+            v = fnum(r["tg128"])
+            if v is not None:
+                clean[r["tier"]].append(v)
+    cstats = {}
+    for t in tiers:
+        xs = clean[t]
+        cstats[t] = {
+            "n": len(xs),
+            "mean": round(statistics.mean(xs), 2) if xs else None,
+            "stdev": round(statistics.stdev(xs), 2) if len(xs) > 1 else 0.0,
+            "samples": xs,
+        }
+    cratios = {}
+    for t in ("q8_0", "q4_0"):
+        if cstats["f16"]["mean"] and cstats[t]["mean"]:
+            pr = [round((a / b - 1) * 100, 2) for a, b in zip(clean[t], clean["f16"]) if b]
+            cratios[t] = {
+                "clean_mean_ratio_pct": round((cstats[t]["mean"] / cstats["f16"]["mean"] - 1) * 100, 2),
+                "clean_worst_pct": min(pr) if pr else None,
+                "clean_per_sample_pct": pr,
+            }
     ratios = {}
     for t in ("q8_0", "q4_0"):
         if stats["f16"]["mean"] and stats[t]["mean"]:
@@ -68,7 +93,8 @@ for form in ("w0", "d64k", "d140k"):
                 "worst_round_pct": min(per_round) if per_round else None,
                 "per_round_pct": per_round,
             }
-    decode[form] = {"stats": stats, "ratios_vs_f16": ratios}
+    decode[form] = {"stats": stats, "clean_stats": cstats, "clean_ratios_vs_f16": cratios, "ratios_vs_f16": ratios}
+
 
 # --- capacity ladder ---
 cap_rows = list(csv.DictReader(open(f"{OUT}/frontier_index.csv")))
