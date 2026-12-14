@@ -145,8 +145,8 @@ gates["q8_0_recommend_on"] = bool(
 gates["q4_0_capacity_option"] = bool(
     (min_depth["q4_0"] is None or min_depth["q4_0"] >= -20.0)
     and (ppl.get("q4_0", {}).get("delta_pct") is None or ppl["q4_0"]["delta_pct"] <= 1.5)
-    and (frontier.get("T96_8", {}).get("verdict") == "FEASIBLE"
-         or frontier.get("T140_4", {}).get("verdict") == "FEASIBLE")
+    and (frontier.get("T96_4", {}).get("verdict") == "FEASIBLE"
+         or frontier.get("T140_2", {}).get("verdict") == "FEASIBLE")
 )
 
 result = {
