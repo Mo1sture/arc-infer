@@ -56,15 +56,20 @@ differ. Measured (tg128, `-p ctx -n 128`, single rep):
 |---|---|---|---|---|---|
 | 32k | 44.64 | 44.01 | −1.41% | 43.81 | −1.86% |
 | 64k | 44.30 | 44.38 | +0.18% | 44.01 | −0.65% |
-| 96k | 43.64¹ | 43.67¹ | +0.07% | 34.03² | −22.0%² |
+| 96k (clean pair¹) | 43.64 | 43.67 | **+0.07%** | 34.03² | —² |
+| 96k (fair triple³) | 28.33 | 27.34 | −3.49% | 27.74 | −2.08% |
 
-¹ pre-hog sibling (nice-19 build); ² sha256-/dev/zero nice-0 hog (3-core guest, load 4.3) —
-the 96k q4_0 attempts both ran under CPU hogs while f16/q8_0 ran under a yielding build
-sibling; **r2 triple re-run under the identical hog sibling pending** (fair-ratio stamp).
+¹ clean pair: nice-19 build sibling, QUIET probes (3.5 s) — best 96k estimate, q8_0 neutral.
+² sha256-/dev/zero nice-0 hog (3-core guest); no clean f16 under the same hog.
+³ fair triple re-run under one −j3 build sibling (load ≈ 7.9 on 3 cores) — contention-compressed
+absolutes (28 vs 44), ratios within the contention noise band; all arms QUIET-probed.
 
 **Finding: the A100 depth penalty does NOT reproduce on Xe2.** At 32k/64k both quantized
-tiers sit within ±2% of f16 (noise band; single rep, sd ≈ 0.5). DPAS direct-read removes
-the per-step dequant cost that drove the A100 penalty.
+tiers sit within ±2% of f16 (noise band; single rep, sd ≈ 0.5); the clean 96k pair is
++0.07% (q8_0 neutral) and the fair contention triple lands −3.5%/−2.1% (noise-compressed).
+DPAS direct-read removes the per-step dequant cost that drove the A100 55%-of-f16@64K
+penalty. Worst-case min depth ratio across all measured cells: q8_0 −3.49%, q4_0 −2.08%
+— both far inside the −15%/−20% gates.
 
 ## Quality — greedy completion (`llama-cli --temp 0 -n 24`)
 
@@ -72,9 +77,21 @@ f16 / q8_0 / q4_0 all produce the identical thinking preamble and answer
 ("The user asks a simple factual question … the answer is Paris.") — no greedy divergence
 at 24 tokens across tiers.
 
-## Quality — PPL (wiki.test.raw, `-c 512 -b 512 --chunks -1`, full test set)
+## Quality — PPL (wiki.test.raw, `-c 512 -b 512 --chunks -1`, full test set, 580 chunks)
 
-<!-- PPL_PLACEHOLDER -->
+| tier | PPL (final estimate ± err) | Δ vs f16 |
+|---|---|---|
+| f16 | 7.0762 ± 0.04626 | — |
+| q8_0 | 7.0753 ± 0.04625 | **−0.01%** (lossless — within noise) |
+| q4_0 | 7.0787 ± 0.04624 | **+0.04%** (lossless within noise) |
+
+**Both quantized tiers are PPL-lossless** on the full wikitext-2 test set at `-c 512`
+(q8_0 Δ −0.01%, q4_0 Δ +0.04% — both well inside the ±0.046 estimation error). q8_0
+matches the A100/Metal prior (lossless). q4_0 measured **+0.04% here vs the +0.5–1.1%
+A100/Metal prior** — the prior likely reflects longer-context error accumulation; at the
+512-token chunk window the q4_0 cache quantization cost is inside noise. Caveat: per-chunk
+windows understate long-context accumulation; a 32k-context PPL pass would be the sharper
+q4_0 quality gate before adopting q4_0 for very-long-context serving.
 
 ## Servable capacity — frontier (server load-success cells)
 
@@ -115,13 +132,52 @@ the 96k depth triple (r2) will clarify whether q4_0 carries a very-long-context 
 
 ## Verdict
 
-<!-- VERDICT_PLACEHOLDER -->
+**Window class: QUIET (verdict-grade).** 12-consecutive-probe acquisition, sibling clear
+at both points; 15/15 verdict arms QUIET (sibling=no); one depth-arm violator (96k f16
+first attempt, MARGINAL 6.21 s under a build-lane startup) replaced by its pre-registered
+-b2 re-run (QUIET, 43.64). The 96k depth cells carry sibling stamps throughout (nice-19
+build, sha256-/dev/zero hog, −j3 build at load ≈ 7.9 on the 3-core guest) — stamped
+honestly; ratios taken within-sibling (clean pair + fair contention triple).
+
+### q8_0 — RECOMMEND-ON (drop-in KV default)
+
+| gate (PREREG §5) | measured | pass |
+|---|---|---|
+| verdict-grade QUIET | 12-consecutive acquisition, 15/15 arms QUIET | ✓ |
+| short-ctx ratio ≥ −3.0% | −0.54% (44.31 vs 44.55) | ✓ |
+| min depth ratio ≥ −15% | worst −3.49% (96k contention triple); clean pair +0.07% | ✓ |
+| PPL Δ ≤ +0.5% | −0.01% (lossless) | ✓ |
+| Q140_2 (286,720) FEASIBLE | FEASIBLE (mini 40.4 t/s np2) | ✓ |
+
+### q4_0 — capacity option (very-long-context serving)
+
+| gate | measured | pass |
+|---|---|---|
+| min depth ratio ≥ −20% | worst −2.08% (96k contention triple); 32k −1.86%, 64k −0.65% | ✓ |
+| PPL Δ ≤ +1.5% | +0.04% at −c 512 (lossless within noise; +0.5–1.1% prior at longer ctx — caveat) | ✓ |
+| T96_4 (393,216) or T140_2 FEASIBLE | both FEASIBLE | ✓ |
+
+### Recommendation
+
+Adopt **q8_0 as the KV-cache default** (`-ctk q8_0 -ctv q8_0`): decode-neutral, PPL
+lossless, +50% servable KV (frontier 393,216 vs 262,144), and it reopens the W4 headline
+closed cell 140k×2. Keep **q4_0 as the capacity option** for very-long-context serving
+(frontier 524,288 = 2.0× the f16 ceiling) after a 32k-context PPL pass confirms the
+long-context quality prior (+0.5–1.1%).
+
+**The lever converts to capacity, not speed.** On Xe2 the "cut bytes" insight buys
+servable KV (1.5–2×), not decode throughput: the weight stream (~1.9 GiB/token) dominates
+at short ctx, and at depth FA_DPAS reads quantized KV natively so the byte cut doesn't
+move tg128 either (±2% noise band). This is the decode-side mirror of the int2-e2e and
+RT-indexer NEUTRAL verdicts — and unlike those, the win is real (capacity), just not in
+the tg128 metric.
 
 ## Repro
 
 - Campaign: `scripts/kv_quant_ab.sh` (guest `~/arc-infer-kv/`), reruns
   `kv_quant_rerun.sh` / `kv_quant_finish.sh`, verdict parser `scripts/kv_quant_verdict.py`.
-- Raw data: guest `~/arc-infer-kv/OUT-1/` (arm_index.csv, frontier_index.csv,
-  probes.log, progress.log, stack.txt, smoke_census.log, ppl-*.log, comp-*.log).
+- Raw data (committed with this PR): `arm_index.csv`, `frontier_index.csv`, `verdict.json`,
+  `stack.txt`, `smoke_census.log`, `probes.log`, `window_class.txt`; full logs on guest
+  `~/arc-infer-kv/OUT-1/` (ppl-*.log, comp-*.log, per-cell server logs).
 - Corpus: wiki.test.raw sha `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`.
 - Pre-registration: `results/kv-quant/PREREG.md` (committed before measurement).

@@ -1,0 +1,236 @@
+{
+  "window_class": "QUIET",
+  "verdict_grade": "QUIET (12-consecutive acquisition)",
+  "tg128_stats": {
+    "f16": {
+      "n": 5,
+      "mean": 44.55,
+      "stdev": 0.55,
+      "min": 43.63,
+      "max": 45.08,
+      "samples": [
+        43.63,
+        44.6,
+        44.79,
+        45.08,
+        44.65
+      ]
+    },
+    "q8_0": {
+      "n": 5,
+      "mean": 44.31,
+      "stdev": 0.46,
+      "min": 43.68,
+      "max": 44.69,
+      "samples": [
+        43.68,
+        44.56,
+        43.97,
+        44.67,
+        44.69
+      ]
+    },
+    "q4_0": {
+      "n": 5,
+      "mean": 43.96,
+      "stdev": 0.71,
+      "min": 42.9,
+      "max": 44.77,
+      "samples": [
+        42.9,
+        44.77,
+        44.24,
+        43.7,
+        44.21
+      ]
+    }
+  },
+  "short_ctx_ratios_pct": {
+    "q8_0": {
+      "short_ctx_ratio_pct": -0.54,
+      "per_round_pct": [
+        0.11,
+        -0.09,
+        -1.83,
+        -0.91,
+        0.09
+      ]
+    },
+    "q4_0": {
+      "short_ctx_ratio_pct": -1.32,
+      "per_round_pct": [
+        -1.67,
+        0.38,
+        -1.23,
+        -3.06,
+        -0.99
+      ]
+    }
+  },
+  "depth_tg128": {
+    "32768": {
+      "f16": 44.64,
+      "q8_0": 44.01,
+      "q4_0": 43.81
+    },
+    "65536": {
+      "f16": 44.3,
+      "q8_0": 44.38,
+      "q4_0": 44.01
+    },
+    "98304": {
+      "f16": 28.33,
+      "q8_0": 27.34,
+      "q4_0": 27.74
+    }
+  },
+  "depth_ratios_pct": {
+    "32768": {
+      "q8_0": -1.41,
+      "q4_0": -1.86
+    },
+    "65536": {
+      "q8_0": 0.18,
+      "q4_0": -0.65
+    },
+    "98304": {
+      "q8_0": -3.49,
+      "q4_0": -2.08
+    }
+  },
+  "min_depth_ratio_pct": {
+    "q8_0": -3.49,
+    "q4_0": -2.08
+  },
+  "ppl": {
+    "f16": {
+      "ppl": 7.0762,
+      "err": "0.04626",
+      "chunks": 580,
+      "delta_pct": 0.0
+    },
+    "q8_0": {
+      "ppl": 7.0753,
+      "err": "0.04625",
+      "chunks": 580,
+      "delta_pct": -0.01
+    },
+    "q4_0": {
+      "ppl": 7.0787,
+      "err": "0.04624",
+      "chunks": 580,
+      "delta_pct": 0.04
+    }
+  },
+  "completion": {
+    "f16": "[Start thinking]",
+    "q8_0": "[Start thinking]",
+    "q4_0": "[Start thinking]"
+  },
+  "completion_prefix_agreement": {
+    "q8_0": true,
+    "q4_0": true
+  },
+  "frontier": {
+    "F140_2": {
+      "type": "f16",
+      "total_kv_tokens": 286720,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "Q32_8": {
+      "type": "q8_0",
+      "total_kv_tokens": 262144,
+      "verdict": "FEASIBLE",
+      "rc_load": "0",
+      "rc_mini": "0"
+    },
+    "Q140_2": {
+      "type": "q8_0",
+      "total_kv_tokens": 286720,
+      "verdict": "FEASIBLE",
+      "rc_load": "0",
+      "rc_mini": "0"
+    },
+    "Q64_8": {
+      "type": "q8_0",
+      "total_kv_tokens": 524288,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "T140_2": {
+      "type": "q4_0",
+      "total_kv_tokens": 286720,
+      "verdict": "FEASIBLE",
+      "rc_load": "0",
+      "rc_mini": "0"
+    },
+    "T64_8": {
+      "type": "q4_0",
+      "total_kv_tokens": 524288,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "T140_4": {
+      "type": "q4_0",
+      "total_kv_tokens": 573440,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "T96_8": {
+      "type": "q4_0",
+      "total_kv_tokens": 786432,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "T64_16": {
+      "type": "q4_0",
+      "total_kv_tokens": 1048576,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "T140_8": {
+      "type": "q4_0",
+      "total_kv_tokens": 1146880,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "P0": {
+      "type": "f16",
+      "total_kv_tokens": 8192,
+      "verdict": "FEASIBLE",
+      "rc_load": "0",
+      "rc_mini": "0"
+    },
+    "Q96_4": {
+      "type": "q8_0",
+      "total_kv_tokens": 393216,
+      "verdict": "INFEASIBLE(load rc=1)",
+      "rc_load": "1",
+      "rc_mini": "NA"
+    },
+    "T96_4": {
+      "type": "q4_0",
+      "total_kv_tokens": 393216,
+      "verdict": "FEASIBLE",
+      "rc_load": "0",
+      "rc_mini": "0"
+    }
+  },
+  "servable_total_kv_tokens": {
+    "f16": 8192,
+    "q8_0": 286720,
+    "q4_0": 393216
+  },
+  "gates": {
+    "q8_0_recommend_on": true,
+    "q4_0_capacity_option": true
+  }
+}
