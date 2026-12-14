@@ -121,9 +121,13 @@ log "campaign start: jit=$BIN_JIT aot=$BIN_AOT head=$head branch=$branch (stack.
 
 # --- wait for the AOT build to land (the aot arm needs it; non-fatal: the
 #     campaign preflight smoke decides AOT_OK either way) ---
+# cap 180 min: the spir64_gen AOT link (llvm-foreach -> ocloc device-image
+# merge, ~4 images/min on this box) ran ~40+ min for ggml-sycl alone — the
+# 90-min cap of the first attempts nearly expired mid-link.
 BUILD_LOG="$HOME/arc-infer-build-knobs/build_aot_driver.log"
+BUILD_WAIT_SECONDS=$(( ${BUILD_WAIT_MINUTES:-180} * 60 ))
 bwait=0
-while ! grep -q "^DONE" "$BUILD_LOG" 2>/dev/null && [ "$bwait" -lt 5400 ]; do
+while ! grep -q "^DONE" "$BUILD_LOG" 2>/dev/null && [ "$bwait" -lt "$BUILD_WAIT_SECONDS" ]; do
     sleep 60; bwait=$((bwait + 60))
 done
 grep -E "^(configure rc|build rc|smoke rc|DONE)" "$BUILD_LOG" 2>/dev/null | tail -4 | sed 's/^/  build: /' | tee -a "$OUT/progress.log"
