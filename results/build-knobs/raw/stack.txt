@@ -1,0 +1,8 @@
+host=ubuntuai date_utc=2026-12-14T03:32:48Z tree-pin=b12992-24-g3fa2d131d tree-head=3fa2d131d tree-branch=fused/latency-roles compute-runtime=1.34.0-1~26.04~ppa1
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+bin_jit=~/arc-infer-build-knobs/bin-snapshot-jit bench_sha=0a58d1fe7e905727 lib_sha=6cfcaf1b416650a5
+bin_aot=~/llama.cpp_mainline/build-aot/bin bench_sha= lib_sha=
+ocloc=26.40.40196.15-1~26.04~ppa1 aot_cmake_evidence: -- spir64_gen AOT: -ze-intel-greater-than-4GB-buffer-required passed to ocloc -- GGML_SYCL_DEVICE_ARCH: XMX dequant-GEMM sub-group size 16 (
+arms: w0(-p 512 -n 128 -r 3 anchor form) | aot/maxcols0/immcmd/immcmdrelax x3 rounds | d32k pair | w0-2 drift
+knobs: maxcols0=GGML_SYCL_XMX_MAX_COLS=*** | immcmd=SYCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLISTS=*** | immcmdrelax=immcmd+UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS=*** | aot=build-aot binary (spir64_gen bmg-g21)
+gates: controls>=15 AND drift<=10% AND w0>=40; QUIET<=6.2s; acquisition 12-consecutive QUIET + sibling clear; all-arms-QUIET => verdict-grade; one -b2 re-run per violator (max 2)

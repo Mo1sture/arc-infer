@@ -2047,3 +2047,26 @@ in-repo.
   MUL_MAT_ID (−123 c/tok incl. GLU), hc_inject UNARY fusion (−76 c/tok).
   Series engine-patches/0007 (guest branch gate-up-merge @ 3fa2d131d, base
   ad7df428f). PR opened, NOT self-merged. Record: results/dispatch-ceiling/.
+- **2026-12-14 (04:3xZ) — build-knobs lane COMPLETE — lever #4: 0 of 3 knobs
+  convert (verdict-grade QUIET, all 18 arms QUIET, zero violators)**: (a) AOT
+  spir64_gen bmg-g21 large-GRF build (tree CMakeLists path + intel-ocloc apt pkg
+  + llvm-foreach PATH fix on this box): decode NEUTRAL -0.25% (modelled +0-10%
+  did NOT convert — the graph is dispatch/bandwidth-bound, not ESIMD-compute-
+  bound); prefill +1.50% (3/3 samples above w0, ~1σ, report-only); the real AOT
+  effect is first-run JIT-compile elimination (single-rep smoke tg8 44.37 vs
+  31.42 JIT) → cold-start serving win; ADOPTION: JIT stays default, AOT =
+  optional cold-start build, no engine change. (b) GGML_SYCL_XMX_MAX_COLS=0:
+  NEUTRAL — B70 #31068's +55% did NOT convert because the multi-column XMX MMVQ
+  type list is Q2_K..Q8_0 only and this model's routed experts are IQ2_XXS/XXS
+  (source-verified; the path never fires); the B70-comparable 32K depth pair
+  reads +4.87% (584.79→613.26, single pair — the honest upside note). (c)
+  SYCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLISTS=1: decode NEGATIVE-lean -5.91%
+  mean (4 samples, high variance; modelled +0-5% did not convert); +
+  UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS=1: decode neutral but 16 GB
+  memory-pressure symptoms (1 transient OOM crash rc=134 + 1 outlier arm).
+  Window: w0 44.52±0.11 (drift 0.36%; the 45.16 anchor = 653ee8573, this build
+  state reads 43.76-45.09 across lanes). Control = frozen pre-ne00-fix snapshot
+  (6cfcaf1b416650a5 — the KV lane's binary; the ne00-fix lane's mid-campaign
+  build-sycl rebuild absorbed via the snapshot). Sibling coordination: KV lane's
+  98304 arms got a SIGSTOP-paused build tree (its -b2 re-ran clean 43.64). PR
+  opened, NOT self-merged. Record: results/build-knobs/.
