@@ -1,0 +1,67 @@
+[2026-12-14T01:07:20Z] campaign start: jit=~/llama.cpp_mainline/build-sycl/bin aot=~/llama.cpp_mainline/build-aot/bin head=3fa2d131d branch=gate-up-merge (stack.txt stamped)
+[2026-12-14T02:16:06Z] campaign start: jit=~/llama.cpp_mainline/build-sycl/bin aot=~/llama.cpp_mainline/build-aot/bin head=3fa2d131d branch=gate-up-merge (stack.txt stamped)
+[2026-12-14T02:38:09Z] campaign start: jit=~/llama.cpp_mainline/build-sycl/bin aot=~/llama.cpp_mainline/build-aot/bin head=3fa2d131d branch=fused/latency-roles (stack.txt stamped)
+[2026-12-14T03:08:22Z] campaign start: jit=~/arc-infer-build-knobs/bin-snapshot-jit aot=~/llama.cpp_mainline/build-aot/bin head=3fa2d131d branch=fused/latency-roles (stack.txt stamped)
+[2026-12-14T03:32:49Z] campaign start: jit=~/arc-infer-build-knobs/bin-snapshot-jit aot=~/llama.cpp_mainline/build-aot/bin head=3fa2d131d branch=fused/latency-roles (stack.txt stamped)
+  build: configure rc=0 2026-12-14T02:22:22Z
+  build: build rc=0 2026-12-14T03:40:23Z
+  build: smoke rc=0 2026-12-14T03:40:51Z
+  build: DONE 2026-12-14T03:40:51Z
+[2026-12-14T03:44:49Z] preflight: sibling wait 180s (final yes(320061_bash_-c_cd))
+[2026-12-14T03:45:51Z] preflight OK (JIT rc=0; AOT rc=0 -> AOT arms ARMED)
+  smoke_jit: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |        656.41 ± 0.00 |
+  smoke_jit: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |             tg8 |         31.42 ± 0.00 |
+  smoke_aot: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |        770.94 ± 0.00 |
+  smoke_aot: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |             tg8 |         44.37 ± 0.00 |
+[2026-12-14T03:45:51Z] wait-phase: 12 consecutive <= 6.2s + sibling clear at both points (poll 30s), hunt cap 240 min => deadline 2026-12-14T07:45:51Z, else DEFER rc=2
+[2026-12-14T03:45:55Z] wait-probe 3.52s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-14T03:46:28Z] wait-probe 3.50s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-14T03:47:02Z] wait-probe 3.51s class=QUIET (consec=2 dips=3/3) sibling=no archgate=no
+[2026-12-14T03:47:36Z] wait-probe 3.53s class=QUIET (consec=3 dips=4/4) sibling=no archgate=no
+[2026-12-14T03:48:09Z] wait-probe 3.57s class=QUIET (consec=4 dips=5/5) sibling=no archgate=no
+[2026-12-14T03:48:43Z] wait-probe 3.47s class=QUIET (consec=5 dips=6/6) sibling=no archgate=no
+[2026-12-14T03:49:16Z] wait-probe 3.51s class=QUIET (consec=6 dips=7/7) sibling=no archgate=no
+[2026-12-14T03:49:50Z] wait-probe 3.54s class=QUIET (consec=7 dips=8/8) sibling=no archgate=no
+[2026-12-14T03:50:24Z] wait-probe 3.58s class=QUIET (consec=8 dips=9/9) sibling=no archgate=no
+[2026-12-14T03:50:57Z] wait-probe 3.54s class=QUIET (consec=9 dips=10/10) sibling=no archgate=no
+[2026-12-14T03:51:31Z] wait-probe 3.49s class=QUIET (consec=10 dips=11/11) sibling=no archgate=no
+[2026-12-14T03:52:05Z] wait-probe 4.26s class=QUIET (consec=11 dips=12/12) sibling=no archgate=no
+[2026-12-14T03:52:05Z] CLEAN OPPORTUNITY acquired (12-consecutive <=6.2s + sibling clear; dips=12/12 sib_waits=0) — launching campaign
+[2026-12-14T03:52:10Z] ARM w0-ctrl (w0 -p 512 -n 128) start probe-pre=4.29s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:52:54Z] ARM w0-ctrl end rc=0 tg128=44.44 pp512=746.62 probe-post=3.53s class-post=QUIET sibling=no/no
+[2026-12-14T03:52:54Z] W0 anchor: 44.44 t/s tg128 (healthy quiet class ~45; floor >=40; 45.16 anchor = 653ee8573, ngram w0 45.09 on this build state)
+[2026-12-14T03:52:57Z] ARM aot-1 (aot -p 512 -n 128) start probe-pre=3.49s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:53:34Z] ARM aot-1 end rc=0 tg128=44.97 pp512=759.33 probe-post=4.39s class-post=QUIET sibling=no/no
+[2026-12-14T03:53:37Z] ARM maxcols0-1 (maxcols0 -p 512 -n 128) start probe-pre=3.57s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:54:20Z] ARM maxcols0-1 end rc=0 tg128=43.76 pp512=743.75 probe-post=3.87s class-post=QUIET sibling=no/no
+[2026-12-14T03:54:25Z] ARM immcmd-1 (immcmd -p 512 -n 128) start probe-pre=4.15s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:55:07Z] ARM immcmd-1 end rc=0 tg128=41.09 pp512=743.68 probe-post=3.55s class-post=QUIET sibling=no/no
+[2026-12-14T03:55:11Z] ARM immcmdrelax-1 (immcmdrelax -p 512 -n 128) start probe-pre=3.46s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:57:44Z] ARM immcmdrelax-1 end rc=0 tg128=44.11 pp512=478.15 probe-post=3.50s class-post=QUIET sibling=no/no
+[2026-12-14T03:57:47Z] ARM immcmdrelax-2 (immcmdrelax -p 512 -n 128) start probe-pre=3.75s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:58:31Z] ARM immcmdrelax-2 end rc=0 tg128=44.89 pp512=735.71 probe-post=3.60s class-post=QUIET sibling=no/no
+[2026-12-14T03:58:35Z] ARM immcmd-2 (immcmd -p 512 -n 128) start probe-pre=3.52s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T03:59:20Z] ARM immcmd-2 end rc=0 tg128=38.03 pp512=753.93 probe-post=3.89s class-post=QUIET sibling=no/no
+[2026-12-14T03:59:23Z] ARM maxcols0-2 (maxcols0 -p 512 -n 128) start probe-pre=3.75s class-pre=QUIET sibling=no archgate=yes(procs:352454_bash_-c_cd)
+[2026-12-14T04:00:10Z] ARM maxcols0-2 end rc=0 tg128=43.78 pp512=726.83 probe-post=3.62s class-post=QUIET sibling=no/no
+[2026-12-14T04:00:14Z] ARM aot-2 (aot -p 512 -n 128) start probe-pre=3.54s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:00:51Z] ARM aot-2 end rc=0 tg128=43.38 pp512=761.55 probe-post=3.61s class-post=QUIET sibling=no/no
+[2026-12-14T04:00:55Z] ARM aot-3 (aot -p 512 -n 128) start probe-pre=3.50s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:01:31Z] ARM aot-3 end rc=0 tg128=44.88 pp512=750.81 probe-post=3.61s class-post=QUIET sibling=no/no
+[2026-12-14T04:01:35Z] ARM maxcols0-3 (maxcols0 -p 512 -n 128) start probe-pre=3.50s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:02:33Z] ARM maxcols0-3 end rc=0 tg128=39.65 pp512=735.62 probe-post=4.82s class-post=QUIET sibling=no/yes(356900_timeout_900_~/llama.cpp_mainline/build-s)
+[2026-12-14T04:03:03Z] ARM immcmd-3: pre-arm sibling wait 30s (final no)
+[2026-12-14T04:03:07Z] ARM immcmd-3 (immcmd -p 512 -n 128) start probe-pre=3.55s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:03:50Z] ARM immcmd-3 end rc=0 tg128=44.95 pp512=720.85 probe-post=3.60s class-post=QUIET sibling=no/no
+[2026-12-14T04:03:53Z] ARM immcmdrelax-3 (immcmdrelax -p 512 -n 128) start probe-pre=3.58s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:04:27Z] ARM immcmdrelax-3 end rc=134 tg128=NONE pp512=NONE probe-post=4.45s class-post=QUIET sibling=no/yes(360838_timeout_300_~/llama.cpp_mainline/build-s)
+[2026-12-14T04:04:27Z] WARNING: ARM immcmdrelax-3 rc=134 (arm log carries the failure text)
+[2026-12-14T04:04:57Z] ARM d32k-ctrl: pre-arm sibling wait 30s (final no)
+[2026-12-14T04:05:01Z] ARM d32k-ctrl (ctrl -p 32768 -n 128) start probe-pre=3.59s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:09:23Z] ARM d32k-ctrl end rc=0 tg128=44.45 pp32768=584.79 probe-post=3.56s class-post=QUIET sibling=no/no
+[2026-12-14T04:09:27Z] ARM d32k-maxcols0 (maxcols0 -p 32768 -n 128) start probe-pre=3.60s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:13:53Z] ARM d32k-maxcols0 end rc=0 tg128=43.39 pp32768=613.26 probe-post=3.57s class-post=QUIET sibling=no/no
+[2026-12-14T04:13:56Z] ARM w0-ctrl-2 (w0 -p 512 -n 128) start probe-pre=3.48s class-pre=QUIET sibling=no archgate=no
+[2026-12-14T04:14:39Z] ARM w0-ctrl-2 end rc=0 tg128=44.60 pp512=745.52 probe-post=3.62s class-post=QUIET sibling=no/no
+[2026-12-14T04:14:39Z] campaign complete rc=0 (all final arms QUIET band, violators=0)
+[2026-12-14T04:23:36Z] MANUAL re-runs (campaign rc=0 complete; post-campaign samples): immcmd-4 + immcmdrelax-3b (crash confirm) — quiet probes 3.52-3.67s, no sibling activity
