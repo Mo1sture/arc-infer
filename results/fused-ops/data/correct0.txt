@@ -1,0 +1,44 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b13016-3fa2d131d
+model      : ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+ftype      : IQ2_XXS - 2.0625 bpw
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> The capital of France is
+
+[Start thinking]
+
+The user asks a simple factual question: "The capital of France is". Answer: Paris.
+
+I should just answer concisely. Maybe add a touch of context but keep it short.
+[End thinking]
+
+Paris.
+
+It's been France's
+
+[ Prompt: 71.5 t/s | Generation: 25.7 t/s ]
+
+> 
+
+Exiting...

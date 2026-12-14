@@ -59,10 +59,21 @@ sibling_check() { # other llama procs OR active build compilers (self excluded)?
     ps -eo pid,comm,args --no-headers | grep -E "llama-(bench|cli|server|perplexity)|cc1plus|clang -cc1|icpx" | grep -v grep | head -3
 }
 
+wait_sibling() { # block until no sibling llama/build proc (cap $1 s); multi-lane coexistence
+    local swait=0 cap="${1:-600}" sb
+    while true; do
+        sb="$(sibling_check)"
+        [ -z "$sb" ] && return 0
+        [ "$swait" -ge "$cap" ] && { log "sibling wait cap hit — proceeding anyway"; return 1; }
+        sleep 20; swait=$((swait + 20))
+    done
+}
+
 run_arm() { # $1=label $2=knob(0=ctrl,1=treat) $3=-p $4=-n
     local label="$1" knob="$2" p="$3" n="$4"
     local k_stream k_ba
     if [ "$knob" = "1" ]; then k_stream=1; k_ba=1; else k_stream=0; k_ba=0; fi
+    wait_sibling 600 || true
     log "arm $label start (STREAM_GEMV=$k_stream SSM_BA_FUSED=$k_ba -p $p -n $n)"
     probe_mark "${label}-pre"
     local rc=0
@@ -80,6 +91,7 @@ run_arm() { # $1=label $2=knob(0=ctrl,1=treat) $3=-p $4=-n
 tg_of() { awk -F'|' '/tg128/ {gsub(/ /,"",$9); split($9,a,"±"); print a[1]}' "$OUT/$1.log" 2>/dev/null | head -1; }
 
 log "preflight: smoke both knobs (-p 0 -n 8) + greedy-text correctness (ctrl vs treat)"
+wait_sibling 900 || true
 sha256sum "$BIN/llama-bench" "$BIN/llama-cli" "$BIN/libggml-sycl.so.1.2.0" 2>/dev/null >> "$OUT/progress.log"
 ( export LD_LIBRARY_PATH="$BIN:$ONEAPI_LD" GGML_SYCL_STREAM_GEMV=1 GGML_SSM_BA_FUSED=1
   timeout 300 "$BIN/llama-bench" -m "$MODEL" -r 1 -ngl 99 -fa 1 -p 0 -n 8 ) > "$OUT/smoke1.log" 2>&1

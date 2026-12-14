@@ -1,0 +1,79 @@
+[2026-12-14T04:11:27Z] preflight: smoke both knobs (-p 0 -n 8) + greedy-text correctness (ctrl vs treat)
+0a58d1fe7e905727e8369ff8c4b45c5f08fa6d1d0633070b22a9e9b876841b09  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+af0734ec163ebe72f63a10a715d8cdcae9a0a40ff39d0fab130f208f62f4937f  ~/llama.cpp_mainline/build-sycl/bin/llama-cli
+59d339a724969c96782db15bf791df2a3f98a64df1032546cec554039e283d01  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1.2.0
+[2026-12-14T04:16:45Z] wait-phase: 12 consecutive <= 6.2s + sibling clear (poll 30s, cap 180 min)
+[2026-12-14T04:21:48Z] wait-sibling active — waiting
+[2026-12-14T04:22:52Z] wait-sibling active — waiting
+[2026-12-14T04:24:00Z] acquisition OK: 12 probes, 12 consecutive QUIET
+[2026-12-14T04:24:00Z] arm w0 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 512 -n 128)
+[2026-12-14T04:24:04Z] probe w0-pre 3.69s QUIET
+[2026-12-14T04:24:43Z] probe w0-post 3.50s QUIET
+[2026-12-14T04:24:43Z] arm w0 rc=0 tg=44.53 probe-post=3.50s QUIET
+[2026-12-14T04:24:43Z] arm ctrl-1 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 0 -n 128)
+[2026-12-14T04:24:46Z] probe ctrl-1-pre 3.49s QUIET
+[2026-12-14T04:25:21Z] probe ctrl-1-post 3.51s QUIET
+[2026-12-14T04:25:21Z] arm ctrl-1 rc=0 tg=41.01 probe-post=3.51s QUIET
+[2026-12-14T04:25:21Z] arm treat-1 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 0 -n 128)
+[2026-12-14T04:25:24Z] probe treat-1-pre 3.56s QUIET
+[2026-12-14T04:25:58Z] probe treat-1-post 3.50s QUIET
+[2026-12-14T04:25:58Z] arm treat-1 rc=0 tg=43.67 probe-post=3.50s QUIET
+[2026-12-14T04:25:58Z] arm ctrl-2 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 0 -n 128)
+[2026-12-14T04:26:02Z] probe ctrl-2-pre 3.50s QUIET
+[2026-12-14T04:26:36Z] probe ctrl-2-post 3.50s QUIET
+[2026-12-14T04:26:36Z] arm ctrl-2 rc=0 tg=43.49 probe-post=3.50s QUIET
+[2026-12-14T04:26:36Z] arm treat-2 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 0 -n 128)
+[2026-12-14T04:26:39Z] probe treat-2-pre 3.51s QUIET
+[2026-12-14T04:27:12Z] probe treat-2-post 3.51s QUIET
+[2026-12-14T04:27:12Z] arm treat-2 rc=0 tg=44.20 probe-post=3.51s QUIET
+[2026-12-14T04:27:12Z] arm ctrl-3 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 0 -n 128)
+[2026-12-14T04:27:16Z] probe ctrl-3-pre 3.49s QUIET
+[2026-12-14T04:27:51Z] probe ctrl-3-post 3.68s QUIET
+[2026-12-14T04:27:51Z] arm ctrl-3 rc=0 tg=43.80 probe-post=3.68s QUIET
+[2026-12-14T04:27:51Z] arm treat-3 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 0 -n 128)
+[2026-12-14T04:27:54Z] probe treat-3-pre 3.52s QUIET
+[2026-12-14T04:28:28Z] probe treat-3-post 3.50s QUIET
+[2026-12-14T04:28:28Z] arm treat-3 rc=0 tg=43.82 probe-post=3.50s QUIET
+[2026-12-14T04:28:29Z] arm ctrl-4 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 0 -n 128)
+[2026-12-14T04:28:32Z] probe ctrl-4-pre 3.64s QUIET
+[2026-12-14T04:29:06Z] probe ctrl-4-post 3.49s QUIET
+[2026-12-14T04:29:06Z] arm ctrl-4 rc=0 tg=43.92 probe-post=3.49s QUIET
+[2026-12-14T04:29:06Z] arm treat-4 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 0 -n 128)
+[2026-12-14T04:29:09Z] probe treat-4-pre 3.51s QUIET
+[2026-12-14T04:29:46Z] probe treat-4-post 4.11s QUIET
+[2026-12-14T04:29:46Z] arm treat-4 rc=0 tg=36.65 probe-post=4.11s QUIET
+[2026-12-14T04:29:46Z] arm ctrl-5 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 0 -n 128)
+[2026-12-14T04:29:50Z] probe ctrl-5-pre 3.82s QUIET
+[2026-12-14T04:30:27Z] probe ctrl-5-post 3.66s QUIET
+[2026-12-14T04:30:27Z] arm ctrl-5 rc=0 tg=39.49 probe-post=3.66s QUIET
+[2026-12-14T04:30:27Z] arm treat-5 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 0 -n 128)
+[2026-12-14T04:30:30Z] probe treat-5-pre 3.51s QUIET
+[2026-12-14T04:31:04Z] probe treat-5-post 3.57s QUIET
+[2026-12-14T04:31:04Z] arm treat-5 rc=0 tg=43.54 probe-post=3.57s QUIET
+[2026-12-14T04:31:04Z] arm sc-1 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 128 -n 128)
+[2026-12-14T04:31:08Z] probe sc-1-pre 3.46s QUIET
+[2026-12-14T04:31:43Z] probe sc-1-post 3.51s QUIET
+[2026-12-14T04:31:43Z] arm sc-1 rc=0 tg=43.88 probe-post=3.51s QUIET
+[2026-12-14T04:31:43Z] arm st-1 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 128 -n 128)
+[2026-12-14T04:31:47Z] probe st-1-pre 3.45s QUIET
+[2026-12-14T04:32:22Z] probe st-1-post 3.70s QUIET
+[2026-12-14T04:32:22Z] arm st-1 rc=0 tg=44.12 probe-post=3.70s QUIET
+[2026-12-14T04:32:22Z] arm sc-2 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 128 -n 128)
+[2026-12-14T04:32:26Z] probe sc-2-pre 3.47s QUIET
+[2026-12-14T04:33:01Z] probe sc-2-post 3.54s QUIET
+[2026-12-14T04:33:01Z] arm sc-2 rc=0 tg=43.78 probe-post=3.54s QUIET
+[2026-12-14T04:33:01Z] arm st-2 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 128 -n 128)
+[2026-12-14T04:33:05Z] probe st-2-pre 3.72s QUIET
+[2026-12-14T04:33:40Z] probe st-2-post 3.58s QUIET
+[2026-12-14T04:33:40Z] arm st-2 rc=0 tg=42.80 probe-post=3.58s QUIET
+[2026-12-14T04:33:40Z] arm sc-3 start (STREAM_GEMV=0 SSM_BA_FUSED=0 -p 128 -n 128)
+[2026-12-14T04:33:44Z] probe sc-3-pre 3.49s QUIET
+[2026-12-14T04:34:19Z] probe sc-3-post 3.62s QUIET
+[2026-12-14T04:34:19Z] arm sc-3 rc=0 tg=43.39 probe-post=3.62s QUIET
+[2026-12-14T04:34:19Z] arm st-3 start (STREAM_GEMV=1 SSM_BA_FUSED=1 -p 128 -n 128)
+[2026-12-14T04:34:23Z] probe st-3-pre 3.59s QUIET
+[2026-12-14T04:34:58Z] probe st-3-post 3.52s QUIET
+[2026-12-14T04:34:58Z] arm st-3 rc=0 tg=43.54 probe-post=3.52s QUIET
+[2026-12-14T04:34:58Z] ctrl vals: 39.49 41.01 43.39 43.49 43.78 43.80 43.88 43.92 
+[2026-12-14T04:34:58Z] treat vals: 36.65 42.80 43.54 43.54 43.67 43.82 44.12 44.20 
+[2026-12-14T04:34:59Z] done

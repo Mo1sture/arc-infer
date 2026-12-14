@@ -83,7 +83,7 @@ static void gemv_q4_k_golden(const block_q4_K * w, const float * x, double * y, 
                 if (is + 1 < 4) { sc1 = B->scales[is + 1] & 63; m1 = B->scales[is + 5] & 63; }
                 else {
                     sc1 = (B->scales[is + 5] & 0xF) | ((B->scales[is - 3] >> 6) << 4);
-                    m1  = (B->scales[is + 5] >> 4) | ((B->scales[is - 2] >> 6) << 4);
+                    m1  = (B->scales[is + 5] >> 4) | ((B->scales[is + 1] >> 6) << 4);
                 }
                 const double d1 = d * (double) sc0, f1 = mn * (double) m0;
                 const double d2 = d * (double) sc1, f2 = mn * (double) m1;
@@ -98,6 +98,42 @@ static void gemv_q4_k_golden(const block_q4_K * w, const float * x, double * y, 
         }
         y[row] = acc;
     }
+}
+
+// one arm: fresh ctx + tensors + graph + sched (the router-test pattern —
+// reusing tensors/graph across two scheds leaves stale backend state and the
+// scheduler aborts in backend_id_from_cur / tensor_set)
+static void run_arm(ggml_backend_t * backends, int n_backends,
+                    const std::vector<block_q4_K> & wq, const std::vector<float> & hx,
+                    int64_t K, int64_t N, std::vector<float> & out, const char * tag) {
+    struct ggml_init_params ip = {};
+    ip.mem_size = 8 * 1024 * 1024;
+    ip.mem_buffer = nullptr;
+    ip.no_alloc = true;
+    struct ggml_context * ctx = ggml_init(ip);
+    if (!ctx) { fprintf(stderr, "FAIL: ggml_init %s\n", tag); exit(2); }
+
+    struct ggml_tensor * x = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, K, 1);
+    struct ggml_tensor * w = ggml_new_tensor_2d(ctx, GGML_TYPE_Q4_K, K, N);
+    struct ggml_tensor * y = ggml_mul_mat(ctx, w, x);
+    struct ggml_cgraph * gf = ggml_new_graph(ctx);
+    ggml_build_forward_expand(gf, y);
+
+    ggml_backend_sched_t sched = ggml_backend_sched_new(backends, nullptr, n_backends, 4096, false, true);
+    if (!ggml_backend_sched_alloc_graph(sched, gf)) {
+        fprintf(stderr, "FAIL: alloc_graph %s\n", tag); exit(2);
+    }
+    if (!w->data || !x->data || !y->data) {
+        fprintf(stderr, "FAIL: null data after alloc %s\n", tag); exit(2);
+    }
+    ggml_backend_tensor_set(w, wq.data(), 0, ggml_nbytes(w));
+    ggml_backend_tensor_set(x, hx.data(), 0, ggml_nbytes(x));
+    ggml_backend_sched_graph_compute(sched, gf);
+    ggml_backend_sched_synchronize(sched);
+    out.assign((size_t) N, 0.0f);
+    ggml_backend_tensor_get(y, out.data(), 0, ggml_nbytes(y));
+    ggml_backend_sched_free(sched);
+    ggml_free(ctx);
 }
 
 int main() {
@@ -131,49 +167,15 @@ int main() {
         std::vector<double> gold((size_t) N);
         gemv_q4_k_golden(wq.data(), hx.data(), gold.data(), K, N);
 
-        struct ggml_init_params ip = {};
-        ip.mem_size = 8 * 1024 * 1024;
-        ip.mem_buffer = nullptr;
-        ip.no_alloc = true;
-        struct ggml_context * ctx = ggml_init(ip);
-        if (!ctx) { fprintf(stderr, "FAIL: ggml_init inst=%d\n", inst); return 2; }
-
-        struct ggml_tensor * x = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, K, 1);
-        struct ggml_tensor * w = ggml_new_tensor_2d(ctx, GGML_TYPE_Q4_K, K, N);
-        struct ggml_tensor * y = ggml_mul_mat(ctx, w, x);
-        struct ggml_cgraph * gf = ggml_new_graph(ctx);
-        ggml_build_forward_expand(gf, y);
-
-        // SYCL arm (stream kernel: Q4_K + ncols <= 512 + no reorder)
-        ggml_backend_sched_t sched_s = ggml_backend_sched_new(&sycl, nullptr, 1, 4096, false, true);
-        if (!ggml_backend_sched_alloc_graph(sched_s, gf)) {
-            fprintf(stderr, "FAIL: alloc_graph sycl inst=%d\n", inst); return 2;
-        }
-        if (!w->data || !x->data || !y->data) {
-            fprintf(stderr, "FAIL: null data after alloc sycl inst=%d\n", inst); return 2;
-        }
-        ggml_backend_tensor_set(w, wq.data(), 0, ggml_nbytes(w));
-        ggml_backend_tensor_set(x, hx.data(), 0, ggml_nbytes(x));
-        ggml_backend_sched_graph_compute(sched_s, gf);
-        ggml_backend_sched_synchronize(sched_s);
-        std::vector<float> ys((size_t) N);
-        ggml_backend_tensor_get(y, ys.data(), 0, ggml_nbytes(y));
-        ggml_backend_sched_free(sched_s);
-
+        // SYCL arm (stream kernel: Q4_K + ncols <= 512 + no reorder); the
+        // scheduler asserts the last backend is CPU — pass {sycl, cpu} and
+        // op_offload keeps the GEMV on SYCL (the router-test pattern).
+        std::vector<float> ys, yc;
+        ggml_backend_t backends_s[2] = { sycl, cpu };
+        run_arm(backends_s, 2, wq, hx, K, N, ys, "sycl");
         // CPU arm (reference — q8_1 activation quantization, reported not gated)
-        ggml_backend_sched_t sched_c = ggml_backend_sched_new(&cpu, nullptr, 1, 4096, false, true);
-        if (!ggml_backend_sched_alloc_graph(sched_c, gf)) {
-            fprintf(stderr, "FAIL: alloc_graph cpu inst=%d\n", inst); return 2;
-        }
-        ggml_backend_tensor_set(w, wq.data(), 0, ggml_nbytes(w));
-        ggml_backend_tensor_set(x, hx.data(), 0, ggml_nbytes(x));
-        ggml_backend_sched_graph_compute(sched_c, gf);
-        ggml_backend_sched_synchronize(sched_c);
-        std::vector<float> yc((size_t) N);
-        ggml_backend_tensor_get(y, yc.data(), 0, ggml_nbytes(y));
-        ggml_backend_sched_free(sched_c);
-
-        ggml_free(ctx);
+        ggml_backend_t backends_c[1] = { cpu };
+        run_arm(backends_c, 1, wq, hx, K, N, yc, "cpu");
 
         double inst_max = 0.0, inst_max_cpu = 0.0;
         for (int64_t n = 0; n < N; ++n) {
