@@ -66,11 +66,12 @@ classify() { # $1=probe s -> QUIET | MARGINAL | DEGRADED | CONTENDED
 }
 
 # sibling mesh: KV-quant lane (llama-bench/server/cli/perplexity from arc-infer-kv),
-# any build lane (ninja/cc1plus/cmake --build), sha256 probes.
+# the ne00-fix lane (make -j2 + clang -cc1 on build-sycl — its argv carries the
+# build-sycl path, NOT self-excluded), any build lane, sha256 probes.
 # SELF-EXCLUSION: argv containing build-aot / build_knobs / arc-infer-build-knobs.
 sibling_check() {
   local procs ev
-  procs="$(ps aux | grep -E "[l]lama-|[n]gram|[s]pec|[w]4|[f]ep2|[k]nob_ab|[s]parse_fa|[i]nt2|[q]uantize|[n]inja|[c]c1plus|[c]make --build|[s]ha256" 2>/dev/null | grep -v grep | grep -v "build-aot\|build_knobs\|arc-infer-build-knobs" | head -2)"
+  procs="$(ps aux | grep -E "[l]lama-|[n]gram|[s]pec|[w]4|[f]ep2|[k]nob_ab|[s]parse_fa|[i]nt2|[q]uantize|[n]inja|[c]c1plus|[c]make --build|[c]lang -cc1|[i]cpx|[m]ake -j2|[s]ha256" 2>/dev/null | grep -v grep | grep -v "build-aot\|build_knobs\|arc-infer-build-knobs" | head -2)"
   if [ -n "$procs" ]; then
     ev="$(echo "$procs" | head -1 | awk '{print $2, $11, $12, $13}' | tr ' ' '_' | cut -c1-60)"
     echo "yes($ev)"
