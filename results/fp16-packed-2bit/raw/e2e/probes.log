@@ -1,0 +1,98 @@
+[2026-12-14T08:20:53Z] wait-probe 3.58s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-14T08:21:27Z] wait-probe 3.56s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-14T08:22:01Z] wait-probe 3.53s class=QUIET (consec=2 dips=3/3) sibling=no archgate=no
+[2026-12-14T08:22:31Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=1)
+[2026-12-14T08:23:01Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=2)
+[2026-12-14T08:23:31Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=3)
+[2026-12-14T08:24:01Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=4)
+[2026-12-14T08:24:31Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=5)
+[2026-12-14T08:25:01Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=6)
+[2026-12-14T08:25:31Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=7)
+[2026-12-14T08:26:01Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=8)
+[2026-12-14T08:26:31Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=9)
+[2026-12-14T08:27:01Z] wait-sibling active (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — waiting (sib_waits=10)
+[2026-12-14T08:27:31Z] wait-sibling active (yes(486039_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=11)
+[2026-12-14T08:28:02Z] wait-sibling active (yes(486409_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=12)
+[2026-12-14T08:28:32Z] wait-sibling active (yes(486776_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=13)
+[2026-12-14T08:29:03Z] wait-sibling active (yes(487067_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=14)
+[2026-12-14T08:29:34Z] wait-sibling active (yes(487424_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=15)
+[2026-12-14T08:30:04Z] wait-sibling active (yes(487940_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=16)
+[2026-12-14T08:30:34Z] wait-sibling active (yes(488231_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=17)
+[2026-12-14T08:31:04Z] wait-sibling active (yes(488520_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=18)
+[2026-12-14T08:31:34Z] wait-sibling active (yes(488800_~/arc-infer-kv-q4/bin-snapshot/llama-ser)) — waiting (sib_waits=19)
+[2026-12-14T08:32:04Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=20)
+[2026-12-14T08:32:34Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=21)
+[2026-12-14T08:33:04Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=22)
+[2026-12-14T08:33:34Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=23)
+[2026-12-14T08:34:04Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=24)
+[2026-12-14T08:34:34Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=25)
+[2026-12-14T08:35:04Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=26)
+[2026-12-14T08:35:34Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=27)
+[2026-12-14T08:36:04Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=28)
+[2026-12-14T08:36:34Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=29)
+[2026-12-14T08:37:04Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=30)
+[2026-12-14T08:37:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=31)
+[2026-12-14T08:38:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=32)
+[2026-12-14T08:38:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=33)
+[2026-12-14T08:39:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=34)
+[2026-12-14T08:39:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=35)
+[2026-12-14T08:40:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=36)
+[2026-12-14T08:40:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=37)
+[2026-12-14T08:41:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=38)
+[2026-12-14T08:41:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=39)
+[2026-12-14T08:42:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=40)
+[2026-12-14T08:42:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=41)
+[2026-12-14T08:43:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=42)
+[2026-12-14T08:43:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=43)
+[2026-12-14T08:44:05Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=44)
+[2026-12-14T08:44:35Z] wait-sibling active (yes(489098_timeout_1200_~/arc-infer-kv-q4/bin-snaps)) — waiting (sib_waits=45)
+[2026-12-14T08:45:09Z] wait-probe 3.93s class=QUIET (consec=0 dips=4/4) sibling=no archgate=no
+[2026-12-14T08:45:43Z] wait-probe 3.97s class=QUIET (consec=1 dips=5/5) sibling=no archgate=no
+[2026-12-14T08:46:17Z] wait-probe 3.76s class=QUIET (consec=2 dips=6/6) sibling=no archgate=yes(procs:495477_bash_-c_cd)
+[2026-12-14T08:46:51Z] wait-probe 3.59s class=QUIET (consec=3 dips=7/7) sibling=no archgate=no
+[2026-12-14T08:47:25Z] wait-probe 3.58s class=QUIET (consec=4 dips=8/8) sibling=no archgate=no
+[2026-12-14T08:47:58Z] wait-probe 3.52s class=QUIET (consec=5 dips=9/9) sibling=no archgate=no
+[2026-12-14T08:48:32Z] wait-probe 3.57s class=QUIET (consec=6 dips=10/10) sibling=no archgate=no
+[2026-12-14T08:49:06Z] wait-probe 3.53s class=QUIET (consec=7 dips=11/11) sibling=no archgate=no
+[2026-12-14T08:49:39Z] wait-probe 3.50s class=QUIET (consec=8 dips=12/12) sibling=no archgate=no
+[2026-12-14T08:50:13Z] wait-probe 3.40s class=QUIET (consec=9 dips=13/13) sibling=no archgate=no
+[2026-12-14T08:50:46Z] wait-probe 3.48s class=QUIET (consec=10 dips=14/14) sibling=no archgate=no
+[2026-12-14T08:51:20Z] wait-probe 3.44s class=QUIET (consec=11 dips=15/15) sibling=no archgate=no
+[2026-12-14T08:51:23Z] ARM w0-ctrl (w0) start probe-pre=3.46s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:52:01Z] ARM w0-ctrl probe-post=3.41s sibling=no/no archgate=no/no
+[2026-12-14T08:52:04Z] ARM ctrl-1 (ctrl) start probe-pre=3.36s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:52:37Z] ARM ctrl-1 probe-post=3.42s sibling=no/no archgate=no/no
+[2026-12-14T08:52:41Z] ARM treat-1 (treat) start probe-pre=3.41s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T08:53:15Z] ARM treat-1 probe-post=3.33s sibling=no/no archgate=no/no
+[2026-12-14T08:53:18Z] ARM ctrl-2 (ctrl) start probe-pre=3.32s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:53:51Z] ARM ctrl-2 probe-post=3.39s sibling=no/no archgate=no/no
+[2026-12-14T08:53:55Z] ARM treat-2 (treat) start probe-pre=3.34s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T08:54:29Z] ARM treat-2 probe-post=3.41s sibling=no/no archgate=no/no
+[2026-12-14T08:54:32Z] ARM ctrl-3 (ctrl) start probe-pre=3.34s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:55:05Z] ARM ctrl-3 probe-post=3.57s sibling=no/no archgate=no/no
+[2026-12-14T08:55:08Z] ARM treat-3 (treat) start probe-pre=3.38s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T08:55:42Z] ARM treat-3 probe-post=3.38s sibling=no/no archgate=no/no
+[2026-12-14T08:55:45Z] ARM ctrl-4 (ctrl) start probe-pre=3.50s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:56:18Z] ARM ctrl-4 probe-post=3.47s sibling=no/no archgate=no/no
+[2026-12-14T08:56:22Z] ARM treat-4 (treat) start probe-pre=3.38s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T08:56:56Z] ARM treat-4 probe-post=3.34s sibling=no/no archgate=no/no
+[2026-12-14T08:56:59Z] ARM ctrl-5 (ctrl) start probe-pre=3.41s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:57:32Z] ARM ctrl-5 probe-post=3.33s sibling=no/no archgate=no/no
+[2026-12-14T08:57:35Z] ARM treat-5 (treat) start probe-pre=3.30s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T08:58:08Z] ARM treat-5 probe-post=3.35s sibling=no/no archgate=no/no
+[2026-12-14T08:58:11Z] ARM sc-1 (sc) start probe-pre=3.31s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T08:58:47Z] ARM sc-1 probe-post=3.40s sibling=no/no archgate=no/no
+[2026-12-14T08:58:50Z] ARM st-1 (st) start probe-pre=3.48s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T08:59:26Z] ARM st-1 probe-post=3.41s sibling=no/no archgate=no/no
+[2026-12-14T08:59:29Z] ARM sc-2 (sc) start probe-pre=3.35s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T09:00:03Z] ARM sc-2 probe-post=3.62s sibling=no/no archgate=no/no
+[2026-12-14T09:00:07Z] ARM st-2 (st) start probe-pre=3.41s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T09:00:43Z] ARM st-2 probe-post=3.46s sibling=no/no archgate=no/no
+[2026-12-14T09:00:47Z] ARM sc-3 (sc) start probe-pre=3.39s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=*** sibling=no archgate=no
+[2026-12-14T09:01:22Z] ARM sc-3 probe-post=3.53s sibling=no/no archgate=no/no
+[2026-12-14T09:01:25Z] ARM st-3 (st) start probe-pre=3.37s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_FP16M=1 sibling=no archgate=no
+[2026-12-14T09:02:00Z] ARM st-3 probe-post=3.40s sibling=no/no archgate=no/no
+[2026-12-14T09:02:04Z] ARM int2ref-1 (ref) start probe-pre=3.36s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_INT2=*** sibling=no archgate=no
+[2026-12-14T09:02:38Z] ARM int2ref-1 probe-post=3.33s sibling=no/no archgate=no/no
+[2026-12-14T09:02:41Z] ARM int2ref-2 (ref) start probe-pre=3.35s bin=~/llama.cpp_mainline/build-sycl/bin env=GGML_SYCL_INT2=*** sibling=no archgate=no
+[2026-12-14T09:03:13Z] ARM int2ref-2 probe-post=3.43s sibling=no/no archgate=no/no

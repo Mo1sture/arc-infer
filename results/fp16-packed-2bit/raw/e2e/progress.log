@@ -1,0 +1,69 @@
+[2026-12-14T08:19:54Z] campaign start: bin=~/llama.cpp_mainline/build-sycl/bin head=ec56d6506 branch=fp16/packed-2bit (stack.txt stamped)
+[2026-12-14T08:19:54Z] preflight smoke: GGML_SYCL_FP16M=1 -p 0 -n 8 (repack + fp16-mingled DPAS kernel + device)
+[2026-12-14T08:20:50Z] preflight OK (fp16m rc=0, ctrl rc=0) — repack-cost probe: smoke0 vs smoke1 wall/tg below
+  smoke0: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |             tg8 |         39.03 ± 0.00 |
+  smoke1: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |             tg8 |         36.08 ± 0.00 |
+[2026-12-14T08:20:50Z] wait-phase: 12 consecutive <= 6.2s + sibling clear at both points (poll 30s), hunt cap 150 min => deadline 2026-12-14T10:50:50Z, else DEFER rc=2
+[2026-12-14T08:20:53Z] wait-probe 3.58s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-14T08:21:27Z] wait-probe 3.56s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-14T08:22:01Z] wait-probe 3.53s class=QUIET (consec=2 dips=3/3) sibling=no archgate=no
+[2026-12-14T08:22:31Z] sibling interruption (yes(485470_timeout_600_~/arc-infer-kv-q4/bin-snapsh)) — consecutive count reset (3->0)
+[2026-12-14T08:45:09Z] wait-probe 3.93s class=QUIET (consec=0 dips=4/4) sibling=no archgate=no
+[2026-12-14T08:45:43Z] wait-probe 3.97s class=QUIET (consec=1 dips=5/5) sibling=no archgate=no
+[2026-12-14T08:46:17Z] wait-probe 3.76s class=QUIET (consec=2 dips=6/6) sibling=no archgate=yes(procs:495477_bash_-c_cd)
+[2026-12-14T08:46:51Z] wait-probe 3.59s class=QUIET (consec=3 dips=7/7) sibling=no archgate=no
+[2026-12-14T08:47:25Z] wait-probe 3.58s class=QUIET (consec=4 dips=8/8) sibling=no archgate=no
+[2026-12-14T08:47:58Z] wait-probe 3.52s class=QUIET (consec=5 dips=9/9) sibling=no archgate=no
+[2026-12-14T08:48:32Z] wait-probe 3.57s class=QUIET (consec=6 dips=10/10) sibling=no archgate=no
+[2026-12-14T08:49:06Z] wait-probe 3.53s class=QUIET (consec=7 dips=11/11) sibling=no archgate=no
+[2026-12-14T08:49:39Z] wait-probe 3.50s class=QUIET (consec=8 dips=12/12) sibling=no archgate=no
+[2026-12-14T08:50:13Z] wait-probe 3.40s class=QUIET (consec=9 dips=13/13) sibling=no archgate=no
+[2026-12-14T08:50:46Z] wait-probe 3.48s class=QUIET (consec=10 dips=14/14) sibling=no archgate=no
+[2026-12-14T08:51:20Z] wait-probe 3.44s class=QUIET (consec=11 dips=15/15) sibling=no archgate=no
+[2026-12-14T08:51:20Z] CLEAN OPPORTUNITY acquired (12-consecutive <=6.2s + sibling clear; dips=15/15 sib_waits=45) — launching campaign (archgate=no)
+[2026-12-14T08:51:23Z] ARM w0-ctrl (w0) start probe-pre=3.46s sibling=no archgate=no
+[2026-12-14T08:52:01Z] ARM w0-ctrl end rc=0 probe-post=3.41s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.56
+[2026-12-14T08:52:01Z] W0 anchor: 44.56 t/s tg128 (healthy quiet class ~45 post host-tuning, floor >=40)
+[2026-12-14T08:52:04Z] ARM ctrl-1 (ctrl) start probe-pre=3.36s sibling=no archgate=no
+[2026-12-14T08:52:37Z] ARM ctrl-1 end rc=0 probe-post=3.42s class-post=QUIET sibling=no/no archgate=no/no tg128 |         41.80
+[2026-12-14T08:52:41Z] ARM treat-1 (treat) start probe-pre=3.41s sibling=no archgate=no
+[2026-12-14T08:53:15Z] ARM treat-1 end rc=0 probe-post=3.33s class-post=QUIET sibling=no/no archgate=no/no tg128 |         40.58
+[2026-12-14T08:53:18Z] ARM ctrl-2 (ctrl) start probe-pre=3.32s sibling=no archgate=no
+[2026-12-14T08:53:51Z] ARM ctrl-2 end rc=0 probe-post=3.39s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.40
+[2026-12-14T08:53:55Z] ARM treat-2 (treat) start probe-pre=3.34s sibling=no archgate=no
+[2026-12-14T08:54:29Z] ARM treat-2 end rc=0 probe-post=3.41s class-post=QUIET sibling=no/no archgate=no/no tg128 |         41.94
+[2026-12-14T08:54:32Z] ARM ctrl-3 (ctrl) start probe-pre=3.34s sibling=no archgate=no
+[2026-12-14T08:55:05Z] ARM ctrl-3 end rc=0 probe-post=3.57s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.27
+[2026-12-14T08:55:08Z] ARM treat-3 (treat) start probe-pre=3.38s sibling=no archgate=no
+[2026-12-14T08:55:42Z] ARM treat-3 end rc=0 probe-post=3.38s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.56
+[2026-12-14T08:55:45Z] ARM ctrl-4 (ctrl) start probe-pre=3.50s sibling=no archgate=no
+[2026-12-14T08:56:18Z] ARM ctrl-4 end rc=0 probe-post=3.47s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.44
+[2026-12-14T08:56:22Z] ARM treat-4 (treat) start probe-pre=3.38s sibling=no archgate=no
+[2026-12-14T08:56:56Z] ARM treat-4 end rc=0 probe-post=3.34s class-post=QUIET sibling=no/no archgate=no/no tg128 |         41.80
+[2026-12-14T08:56:59Z] ARM ctrl-5 (ctrl) start probe-pre=3.41s sibling=no archgate=no
+[2026-12-14T08:57:32Z] ARM ctrl-5 end rc=0 probe-post=3.33s class-post=QUIET sibling=no/no archgate=no/no tg128 |         43.48
+[2026-12-14T08:57:35Z] ARM treat-5 (treat) start probe-pre=3.30s sibling=no archgate=no
+[2026-12-14T08:58:08Z] ARM treat-5 end rc=0 probe-post=3.35s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.75
+[2026-12-14T08:58:11Z] ARM sc-1 (sc) start probe-pre=3.31s sibling=no archgate=no
+[2026-12-14T08:58:47Z] ARM sc-1 end rc=0 probe-post=3.40s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.30
+[2026-12-14T08:58:50Z] ARM st-1 (st) start probe-pre=3.48s sibling=no archgate=no
+[2026-12-14T08:59:26Z] ARM st-1 end rc=0 probe-post=3.41s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.69
+[2026-12-14T08:59:29Z] ARM sc-2 (sc) start probe-pre=3.35s sibling=no archgate=no
+[2026-12-14T09:00:03Z] ARM sc-2 end rc=0 probe-post=3.62s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.26
+[2026-12-14T09:00:07Z] ARM st-2 (st) start probe-pre=3.41s sibling=no archgate=no
+[2026-12-14T09:00:43Z] ARM st-2 end rc=0 probe-post=3.46s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.64
+[2026-12-14T09:00:47Z] ARM sc-3 (sc) start probe-pre=3.39s sibling=no archgate=no
+[2026-12-14T09:01:22Z] ARM sc-3 end rc=0 probe-post=3.53s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.28
+[2026-12-14T09:01:25Z] ARM st-3 (st) start probe-pre=3.37s sibling=no archgate=no
+[2026-12-14T09:02:00Z] ARM st-3 end rc=0 probe-post=3.40s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.76
+[2026-12-14T09:02:04Z] ARM int2ref-1 (ref) start probe-pre=3.36s sibling=no archgate=no
+[2026-12-14T09:02:38Z] ARM int2ref-1 end rc=0 probe-post=3.33s class-post=QUIET sibling=no/no archgate=no/no tg128 |         42.82
+[2026-12-14T09:02:41Z] ARM int2ref-2 (ref) start probe-pre=3.35s sibling=no archgate=no
+[2026-12-14T09:03:13Z] ARM int2ref-2 end rc=0 probe-post=3.43s class-post=QUIET sibling=no/no archgate=no/no tg128 |         44.27
+arm_band_check: OK (every final arm QUIET)
+controls(-p0): 41.80 43.40 44.27 43.44 43.48  treat(-p0): 40.58 41.94 42.56 41.80 42.75  sc(-p128): 44.30 44.26 44.28  st(-p128): 42.69 42.64 42.76  int2ref: 42.82 44.27  window=QUIET w0=44.56
+p0-baseline-match (first-token lazy-repack cost included): mean_ctrl=43.28 ctrl=[41.8, 43.4, 44.27, 43.44, 43.48] drift=5.7% mean_treat=41.93 ratio=-3.1% min-ctrl-exclusion=-3.94% => VERDICT-GRADE
+p128-steady (repack in pp; real decode): mean_ctrl=44.28 ctrl=[44.3, 44.26, 44.28] drift=0.1% mean_treat=42.70 ratio=-3.6% min-ctrl-exclusion=-3.60% => VERDICT-GRADE
+int2ref (INT2=*** -p0): [42.82, 44.27] mean=43.55
+FLIP-GATE (steady set): ratio -3.58% >= +3.0% FAIL; robust min-ctrl-exclusion -3.60% >= +3.0% FAIL; verdict-grade PASS; w0-anchor PASS => STAYS-OFF (~neutral/negative) (report-only; parent/user decides)
+NOTE: p0 set ratio -3.1% includes the one-time lazy repack in the first token (per-process); the steady set is the real-decode number

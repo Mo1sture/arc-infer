@@ -110,7 +110,44 @@ the E2E A-B below measures it; the knob lands default-OFF either way.
 
 ## E2E tg128 (verdict-grade quiet)
 
-_FILL: w0 anchor, p0 set, p128 steady set, flip gate, int2ref arms._
+_CAMPAIGN: `~/arc-infer-fp16m/e2e` (raw/e2e/ copy) — same-binary knob A-B
+(GGML_SYCL_FP16M default OFF), 12-consecutive-QUIET acquisition, w0 anchor,
+p0 baseline-match set + p128 steady set (flip gate), int2ref report-only arm.
+**Window: QUIET, verdict-grade** (w0 anchor 44.56 ≥ 40 floor; all final arms
+QUIET per arm_band_check; steady-ctrl drift 0.1%)._
+
+### tg128 (t/s; mean, +vs ctrl)
+
+| set | ctrl (FP16M=*** | treat (FP16M=*** | ratio | min-ctrl-excl | grade |
+|---|---|---|---|---|---|
+| p0 baseline-match (first-token lazy-repack incl.) | 43.28 (41.8/43.4/44.27/43.44/43.48) | 41.93 | **−3.1%** | −3.94% | VERDICT-GRADE |
+| p128 steady (repack in pp; real decode) | 44.28 (44.3/44.26/44.28, drift 0.1%) | 42.70 | **−3.6%** | −3.60% | VERDICT-GRADE |
+| int2ref (INT2=*** p0, report-only) | — | 43.55 (42.82/44.27) | — | — | reference |
+
+**FLIP-GATE (steady set): ratio −3.58% < +3.0% FAIL; min-ctrl-exclusion −3.60%
+< +3.0% FAIL; verdict-grade PASS; w0-anchor PASS → STAYS-OFF** (report-only;
+parent/user decides). The knob lands default-OFF (same-binary, instant rollback).
+
+### The conversion band, measured
+
+The fp16-mingled routes lose −30-42% at kernel level but convert to only **−3.6%
+E2E** (steady) — the expert role is ~17% of decode traffic and the dispatch wall
+absorbs most of the kernel delta (modelled ceiling ~−5-6%; measured −3.6%,
+direction consistent). Same lesson as PR #101/#102 (int2r32's +123-151% kernel →
++0.73% E2E): expert-GEMV kernel deltas convert only partially to the dispatch-bound E2E.
+
+## Final verdict
+
+**Kernel level: the fp16-mingled approach LOSES — honest negative.** Packing 8 2-bit
+values into one fp16 word is free (the s2 repack already is that packing), but the
+compute paths pay it back: ESIMD route per-k extraction + mapping + mingle + FMA and
+DPAS route ESIMD VNNI B-operand build are ESIMD-bound at ~65-78 GB/s — below the F-EP2
+v1b codebook control (85-108) and ~2.2-2.6× below the int2 DPAS route (242-289) that
+feeds codes straight to the XMX. The "no dequant / no per-group rescale" identity does
+not pay for the unpack tax. **E2E: −3.6% steady (verdict-grade) → STAYS-OFF.** The
+knob (GGML_SYCL_FP16M, default OFF) lands same-binary; the INT2 DPAS route (PR #101)
+stays the expert kernel of record. A clean negative: the dispatch-bound wall caps both
+the int2 win (+0.73%) and the fp16 loss (−3.6%).
 
 ## Evidence
 
