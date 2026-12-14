@@ -985,7 +985,9 @@ template <int S>
 ESIMD_INLINE void esimd_thread(const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
                                const float* a32, float* ypart,
                                int K, int N, int nb32, int n_row_tiles, int tile, int ks,
-                               size_t exp_codes_dw, size_t exp_scales) {
+                               size_t exp_codes_dw, size_t exp_scales,
+                               float* dbg = nullptr, uint32_t* dbg4 = nullptr,
+                               float* dbg3 = nullptr) {
     if constexpr (S > 1) slm_init<S * 16 * sizeof(float)>();
     const int slot = tile / n_row_tiles;
     const int row0 = (tile % n_row_tiles) * 16;
@@ -1007,8 +1009,11 @@ ESIMD_INLINE void esimd_thread(const uint32_t* wq, const uint16_t* wd, const int
 #pragma unroll
         for (int hh = 0; hh < 2; ++hh) {  // the 32-group's two k16 halves
             const int h = g * 2 + hh;    // dword within the row = 16 codes
-            const simd<uint32_t, 16> d = load_2d<uint32_t, 1, 16, 1, true, false>(
-                wq_e, wsurf_w, wsurf_h, wsurf_w, h, row0);
+            // per-row dword gather (row stride nb32*8 B, dword h at byte h*4) —
+            // the load_2d DW=1 transposed load misreads some (row, dword) pairs
+            // at the 512 B pitch (verified: per-row gather exact, load_2d off)
+            const simd<uint32_t, 16> d = gather<uint32_t, 16>(
+                wq_e, (row0 + lane) * (uint32_t)(nb32 * 8) + (uint32_t)(h * 4));
             const simd<float, 16> xf = block_load<float, 16>(a32 + h * 16);
 #pragma unroll
             for (int i = 0; i < 16; ++i) {
@@ -1071,8 +1076,8 @@ ESIMD_INLINE void dpas_thread(const uint32_t* wq, const uint16_t* wd, const int3
 #pragma unroll
         for (int hh = 0; hh < 2; ++hh) {
             const int h = g * 2 + hh;
-            const simd<uint32_t, 16> d = load_2d<uint32_t, 1, 16, 1, true, false>(
-                wq_e, wsurf_w, wsurf_h, wsurf_w, h, row0);
+            const simd<uint32_t, 16> d = gather<uint32_t, 16>(
+                wq_e, (row0 + lane) * (uint32_t)(nb32 * 8) + (uint32_t)(h * 4));
             simd<uint32_t, 128> b32 = 0;                    // VNNI B: [K/2][N][2] halves
             simd<sycl::half, 128> ah = 0.0f;                // A: 8 rows x 16 k (row 0 = token)
             ah.template select<16, 1>(0) = block_load<sycl::half, 16>(a16 + h * 16);
@@ -1121,13 +1126,15 @@ ESIMD_INLINE void dpas_thread(const uint32_t* wq, const uint16_t* wd, const int3
 template <int S>
 static void esimd_h(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
                     const float* a32, float* ypart, int K, int N, int nb32, int n_row_tiles,
-                    int n_tiles, size_t exp_codes_dw, size_t exp_scales) {
+                    int n_tiles, size_t exp_codes_dw, size_t exp_scales,
+                    float* dbg = nullptr, uint32_t* dbg4 = nullptr,
+                    float* dbg3 = nullptr) {
     if constexpr (S > 1) {
         h.parallel_for(sycl::nd_range<1>(sycl::range<1>((size_t)n_tiles * S), sycl::range<1>(S)),
                        [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
                            esimd_thread<S>(wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles,
                                            (int)it.get_group(0), (int)it.get_local_id(0),
-                                           exp_codes_dw, exp_scales);
+                                           exp_codes_dw, exp_scales, dbg, dbg4, dbg3);
                        });
     } else {
         const size_t global = (size_t)(((n_tiles + 15) / 16) * 16);
@@ -1136,24 +1143,26 @@ static void esimd_h(handler& h, const uint32_t* wq, const uint16_t* wd, const in
                            const int tile = (int)it.get_global_id(0);
                            if (tile < n_tiles)
                                esimd_thread<1>(wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles,
-                                               tile, 0, exp_codes_dw, exp_scales);
+                                               tile, 0, exp_codes_dw, exp_scales, dbg, dbg4, dbg3);
                        });
     }
 }
 
 static void esimd_launch(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
-                         const float* a32, float* ypart, int K, int N, int S) {
+                         const float* a32, float* ypart, int K, int N, int S,
+                         float* dbg = nullptr, uint32_t* dbg4 = nullptr,
+                         float* dbg3 = nullptr) {
     const int nb32 = K / 32;
     const int n_row_tiles = N / 16;
     const int n_tiles = 8 * n_row_tiles;
     const size_t exp_codes_dw = (size_t)N * nb32 * 2;
     const size_t exp_scales = (size_t)N * nb32;
     switch (S) {
-        case 1:  esimd_h<1>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
-        case 2:  esimd_h<2>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
-        case 4:  esimd_h<4>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
-        case 8:  esimd_h<8>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
-        default: esimd_h<16>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 1:  esimd_h<1>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        case 2:  esimd_h<2>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        case 4:  esimd_h<4>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        case 8:  esimd_h<8>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        default: esimd_h<16>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
     }
 }
 
@@ -3524,9 +3533,18 @@ int main(int argc, char** argv) {
                                 {
                                     float* yp = (float*)malloc_device(sizeof(float) * (size_t)nout * S_f, q);
                                     float* yf = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                                    // the kernel writes only the ks==0 slot (the SLM reduce lands there);
+                                    // zero the split-K buffer so the reduce's stale-slot sum is exact
+                                    q.memset(yp, 0, sizeof(float) * (size_t)nout * S_f).wait();
+                                    float* dbgp = (float*)malloc_device(sizeof(float) * (size_t)16 * nb32, q);
+                                    q.memset(dbgp, 0, sizeof(float) * (size_t)16 * nb32).wait();
+                                    uint32_t* dbg4p = (uint32_t*)malloc_device(sizeof(uint32_t) * (size_t)16 * 128, q);
+                                    q.memset(dbg4p, 0, sizeof(uint32_t) * (size_t)16 * 128).wait();
+                                    float* dbg3p = (float*)malloc_device(sizeof(float) * (size_t)16 * nb32, q);
+                                    q.memset(dbg3p, 0, sizeof(float) * (size_t)16 * nb32).wait();
                                     auto e1 = q.submit([&](handler& h) {
                                         fp16x::esimd_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
-                                                            eidd, a32d, yp, sd.K, sd.N, S_f);
+                                                            eidd, a32d, yp, sd.K, sd.N, S_f, dbgp, dbg4p, dbg3p);
                                     });
                                     auto e2 = q.submit([&](handler& h) {
                                         h.depends_on(e1);
@@ -3535,11 +3553,12 @@ int main(int argc, char** argv) {
                                     (void)e2;
                                     q.wait_and_throw();
                                     q.memcpy(y2.data(), yf, sizeof(float) * (size_t)nout).wait();
-                                    free(yp, q); free(yf, q);
+                                    free(yp, q); free(yf, q); free(dbgp, q); free(dbg4p, q); free(dbg3p, q);
                                 }
                                 {
                                     float* yp = (float*)malloc_device(sizeof(float) * (size_t)nout * S_f, q);
                                     float* yf = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                                    q.memset(yp, 0, sizeof(float) * (size_t)nout * S_f).wait();  // stale-slot guard
                                     auto e1 = q.submit([&](handler& h) {
                                         fp16x::dpas_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
                                                            eidd, a16d, yp, sd.K, sd.N, S_f);
