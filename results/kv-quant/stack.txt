@@ -1,0 +1,8 @@
+host=ubuntuai date_utc=2026-12-14T00:22:47Z tree-pin=b12992-24-g3fa2d131d tree-head=3fa2d131d tree-branch=gate-up-merge compute-runtime=1.34.0-1~26.04~ppa1
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+wiki=~/llama.cpp_mainline/wikitext-2-raw/wiki.test.raw sha=173c87a53759e020
+bin=~/arc-infer-kv/bin-snapshot bench_sha=0a58d1fe7e905727 lib_sha=6cfcaf1b416650a5
+tiers=f16 q8_0 q4_0 | verdict=-p 512 -n 128 x5 rounds | depths=32768 65536 98304 | w0 floor=40
+gates: VERDICT-GRADE = 12-consecutive QUIET(<=6.2s)+sibling clear both points; all-arms-QUIET band, one -b2 re-run per violator (max 2); w0>=40 AND control drift<=10%
+cells=P0:1:8192:f16 F140_2:2:143360:f16 Q32_8:8:32768:q8_0 Q140_2:2:143360:q8_0 Q96_4:4:98304:q8_0 Q64_8:8:65536:q8_0 T140_2:2:143360:q4_0 T64_8:8:65536:q4_0 T140_4:4:143360:q4_0 T96_8:8:98304:q4_0 T64_16:16:65536:q4_0 T140_8:8:143360:q4_0
+siblings_at_start=[yes(215678)]

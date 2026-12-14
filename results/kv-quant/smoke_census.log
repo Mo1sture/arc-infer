@@ -1,0 +1,9 @@
+FA kernel census (GGML_SYCL_MKL_FA_DEBUG=1, llama-bench -v -p 512 -n 8, tree 3fa2d131d, frozen snapshot):
+q8_0: 90x DPAS n_kv=256 (decode) + 20x TILE n_kv=512 (prefill)
+q4_0: 90x DPAS n_kv=256 (decode) + 20x TILE n_kv=512 (prefill)
+f16:  90x VEC  n_kv=256 (decode) + 20x ONEDNN n_kv=512 (prefill)
+=> quantized KV decode reads the cache directly via XMX DPAS (no F16 copy);
+   f16 KV decode runs the VEC single-query vector kernel. Prefill dequantizes
+   to F16 GEMM either way (TILE for q8/q4, ONEDNN for f16) — pp-side confound
+   noted; tg128 verdict is the clean decode comparison (DPAS vs VEC).
+   (captured 2026-12-14T00:2xZ manual run — campaign smoke predated the -v flag)
