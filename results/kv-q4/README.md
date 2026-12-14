@@ -97,9 +97,13 @@ q8_0 43.21 ± 0.09 (n=3: 43.11/43.22/43.29) → **−0.41%**; q4_0 43.35 ± 0.47
 | r1 | 43.43 | 43.22 | 43.78 | −0.48% | +0.81% |
 | r2 | 43.47 | 43.57 | 43.83 | +0.23% | +0.83% |
 
-**All six arms clean (no sibling), all within ±1% of f16.** q8_0 mean −0.13%,
-q4_0 mean +0.82%. Prefill secondary: pp143360 ≈ 370-380 t/s (vs 64k ≈ 469-531,
-512 ≈ 720 — the long-ctx prefill cost, recorded not gated).
+**All six arms QUIET-probed (post ≤ 4.51 s); r1-f16's post-check caught a
+sibling appearing at arm-end (no/yes stamp — no visible compression: 43.43 vs
+r2's clean 43.47); all within ±1% of f16.** Within-round ratio means: q8_0
+−0.13%, q4_0 +0.82%; clean-subset (verdict.json): q8_0 −0.18%, q4_0 +0.76%
+(f16 clean n=1 — r1-f16's post-sibling excludes it from the strict subset).
+Prefill secondary: pp143360 ≈ 370-380 t/s (vs 64k ≈ 469-531, 512 ≈ 720 — the
+long-ctx prefill cost, recorded not gated).
 
 ### Verdict — the A100 penalty does NOT reproduce on Xe2
 
