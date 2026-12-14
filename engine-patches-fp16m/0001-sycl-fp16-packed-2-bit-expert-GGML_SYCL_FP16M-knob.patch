@@ -1,0 +1,377 @@
+From ec56d6506de7d931402ddfcc486688d39b3fad1b Mon Sep 17 00:00:00 2001
+From: x <t@x>
+Date: Mon, 14 Dec 2026 05:54:22 +0000
+Subject: [PATCH] =?UTF-8?q?feat(sycl):=20fp16-packed=202-bit=20expert=20?=
+ =?UTF-8?q?=E2=80=94=20GGML=5FSYCL=5FFP16M=20knob=20(fp16-mingled=20DPAS:?=
+ =?UTF-8?q?=208=202-bit=20codes=20per=20fp16=20word,=20scale=20mingled=20i?=
+ =?UTF-8?q?nto=20the=20fp16=20weight=20operand,=20fp16xfp16->fp32,=20no=20?=
+ =?UTF-8?q?dequant/no=20per-group=20rescale;=20same=20lazy=20s2=20repack?=
+ =?UTF-8?q?=20as=20GGML=5FSYCL=5FINT2)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ ggml/src/ggml-sycl/common.hpp    |  12 +++
+ ggml/src/ggml-sycl/fp16mix.hpp   | 179 +++++++++++++++++++++++++++++++
+ ggml/src/ggml-sycl/ggml-sycl.cpp |  32 +++++-
+ ggml/src/ggml-sycl/mmvq.cpp      |  45 ++++++++
+ ggml/src/ggml-sycl/mmvq.hpp      |  20 ++++
+ 5 files changed, 287 insertions(+), 1 deletion(-)
+ create mode 100644 ggml/src/ggml-sycl/fp16mix.hpp
+
+diff --git a/ggml/src/ggml-sycl/common.hpp b/ggml/src/ggml-sycl/common.hpp
+index a6f2e183c..7544049cf 100644
+--- a/ggml/src/ggml-sycl/common.hpp
++++ b/ggml/src/ggml-sycl/common.hpp
+@@ -869,6 +869,18 @@ static inline bool ggml_sycl_int2_enabled() {
+     return v != 0;
+ }
+ 
++// fp16-packed 2-bit expert (results/fp16-packed-2bit, 2026-12-14): the fp16-mingled
++// DPAS expert GEMV selector — 8 2-bit codes per fp16 (16-bit) word, the per-32 scale
++// mingled into the fp16 weight operand (fp16 x fp16 -> fp32 DPAS, no dequant, no
++// per-group rescale). Default OFF; GGML_SYCL_FP16M=1 switches the MMVQ MoE expert
++// path to the fp16-mingled kernel over the SAME lazy s2 repack as GGML_SYCL_INT2
++// (same-binary A/B + instant rollback — the GGML_SYCL_FEP2 dispatch-level pattern).
++// FP16M takes precedence when both knobs are on.
++static inline bool ggml_sycl_fp16m_enabled() {
++    static const int v = ggml_sycl_get_env("GGML_SYCL_FP16M", 0);
++    return v != 0;
++}
++
+ template <int N, class T> std::string debug_get_array_str(const std::string & prefix, const T array[N]) {
+     if (LIKELY(!g_ggml_sycl_debug)) {
+         return "";
+diff --git a/ggml/src/ggml-sycl/fp16mix.hpp b/ggml/src/ggml-sycl/fp16mix.hpp
+new file mode 100644
+index 000000000..6cdefc4ca
+--- /dev/null
++++ b/ggml/src/ggml-sycl/fp16mix.hpp
+@@ -0,0 +1,179 @@
++//
++// fp16-packed 2-bit expert lane (results/fp16-packed-2bit, 2026-12-14, branch
++// kernel/fp16-packed-2bit): pack 8 2-bit values into one fp16 (16-bit) word —
++// the s2-repack layout of the INT2 DPAS lane (PR #101) is already that packing
++// (value+1, 2-bit LSB-first, 8 B per 32-group = 4 fp16 words). The fp16-mingled
++// compute route: the 2-bit ternary weight is mingled with its per-32 fp16 scale
++// at unpack time (fp32 product RNE'd to fp16 — bit-identical to one fp16
++// multiply; the 13-bit product is exact), so the XMX DPAS runs fp16 x fp16 ->
++// fp32 with NO dequant and NO per-group rescale (the scale rides in the weight
++// operand); the fp32 accumulator carries the whole K.
++//
++// Layout: identical to the int2x lane — the s2 codes in place over the source
++// blocks (16B LSC-aligned rows) or the compact side buffer, the per-32 fp16
++// scales on the tensor extra, the SoA q8_1 activation (qs row + half2 ds at
++// +K; row 0 of the DPAS A operand = qs x ds dequantized to fp16, rows 1..7
++// zero — B=1 decode). Skipped slots (id == -1) write zeros (mul_mat_vec_q_moe
++// parity). Output scatters straight to dst.
++//
++// The B operand is built in ESIMD in the XMX fp16 VNNI layout [K/2][N][2]
++// halves (k-pair interleaved: int32 kp*16+n = even-k bits | odd-k bits << 16);
++// one dpas<8, 8, float, float> per k16 half (SystolicDepth 8 x 2 fp16 ops per
++// channel = 16 k — the fused-gemm-esimd pattern).
++//
++#ifndef GGML_SYCL_FP16MIX_HPP
++#define GGML_SYCL_FP16MIX_HPP
++
++#include "common.hpp"
++
++#ifdef GGML_SYCL_MMVQ_HAS_XMX
++#include "esimd.hpp"
++#include "int2x.hpp"  // int2_pick_split (the K-split heuristic)
++#endif
++
++#ifdef GGML_SYCL_MMVQ_HAS_XMX
++
++namespace ggml_sycl_fp16mix {
++using namespace sycl::ext::intel::esimd;
++namespace xmx = sycl::ext::intel::esimd::xmx;
++
++// one thread: 16 output rows of one expert slot, K-split slice [b0, b1).
++// wq: the s2 codes (in-place over the source blocks, or the compact side
++// buffer); wd: the side scales; eid: the routed expert ids (slot -> expert,
++// -1 = skipped); vy: the SoA q8_1 activation of this slot; dst: the per-expert
++// output rows (row stride 4 B, expert stride dst_row_stride).
++template <int S>
++ESIMD_INLINE void fp16mix_thread(const uint32_t * wq, const uint16_t * wd, const int32_t * eid,
++                                 const char * vy, float * dst,
++                                 int K, int N, int nb32, int n_row_tiles, int tile, int ks,
++                                 size_t row_bytes, size_t expert_stride_bytes, size_t dst_row_stride,
++                                 size_t act_stride_bytes) {
++    if constexpr (S > 1) slm_init<S * 128 * sizeof(float)>();
++    const int slot    = tile / n_row_tiles;
++    const int row0    = (tile % n_row_tiles) * 16;
++    const int e_raw   = eid[slot];
++    const int e       = e_raw < 0 ? 0 : e_raw;
++    const uint32_t * wq_e = wq + (size_t) e * (expert_stride_bytes / sizeof(uint32_t));
++    const uint16_t * wd_e = wd + (size_t) e * ((size_t) N * nb32);
++    const char *    vy_s  = vy + (size_t) slot * act_stride_bytes;
++    const unsigned  wsurf_w = (unsigned) row_bytes - 1;  // row bytes - 1 (source or compact pitch)
++    const unsigned  wsurf_h = (unsigned) N - 1;
++    const uint32_t *  a8  = (const uint32_t *) vy_s;
++    const sycl::half * ads = (const sycl::half *) (vy_s + K);  // half2(d, sum) per 32; d = [2g]
++    const int b0 = (int) ((int64_t) ks * nb32 / S);
++    const int b1 = (int) ((int64_t) (ks + 1) * nb32 / S);
++    const simd<uint32_t, 16> lane(0, 1);
++    simd<float, 128> acc = 0.0f;  // C = 8 token rows x 16 output rows (rows 1..7 stay zero)
++    for (int g = b0; g < b1; ++g) {
++        // the row's fp16 group scale (byte-offset gather, the int2x pattern)
++        const simd<uint32_t, 16> off = (row0 + lane) * (uint32_t) (nb32 * 2) + (uint32_t) (g * 2);
++        simd<uint16_t, 16> dbits = gather<uint16_t, 16>(wd_e, off);
++        const simd<sycl::half, 16> sh = dbits.template bit_cast_view<sycl::half>();
++        const simd<float, 16> sf = convert<float>(sh);
++        const float ds = (float) ads[2 * g];  // the stored half promoted (the lab's q8_1 mirror)
++#pragma unroll
++        for (int hh = 0; hh < 2; ++hh) {  // the 32-group's two k16 halves
++            const int h = g * 2 + hh;    // dword within the row = 16 codes
++            const simd<uint32_t, 16> d = load_2d<uint32_t, 1, 16, 1, true, false>(
++                wq_e, wsurf_w, wsurf_h, wsurf_w, h, row0);
++            simd<uint32_t, 128> b32 = 0;  // VNNI B: [K/2][N][2] halves
++            // A: 8 token rows x 16 k fp16 — row 0 = the qs x ds dequant, rows 1..7 zero
++            simd<sycl::half, 128> ah = 0.0f;
++            {
++                simd<uint32_t, 4> qd = block_load<uint32_t, 4>(a8 + 4 * h);  // 16 int8 qs
++                const simd<signed char, 16> qs16 = qd.template bit_cast_view<signed char>();
++                const simd<float, 16> qf = convert<float>(qs16);
++                ah.template select<16, 1>(0) = qf * ds;  // implicit f32->f16 RNE (the scale_half pattern)
++            }
++#pragma unroll
++            for (int i = 0; i < 16; ++i) {
++                const simd<uint32_t, 16> st = (d >> (2 * i)) & 3u;  // per-lane 2-bit field
++                const simd<uint32_t, 16> vp = (st + 3u) & 3u;       // value+1 -> 2-bit pattern
++                const simd<uint32_t, 16> odd = vp & 1u;
++                const simd<uint32_t, 16> neg = vp >> 1;             // 0: {0,1}  1: {2,3}
++                // fp16 bits of the 2-bit signed value {0,1,-2,-1}, arithmetically
++                // (no int->half conversion): pos = vp*0x3C00 for vp<2;
++                // neg = 0xC000 - odd*0x400 for vp>=2 (2 -> 0xC000, 3 -> 0xBC00)
++                const simd<uint32_t, 16> vb32 =
++                    (vp * 0x3C00u) * (neg ^ 1u) + (0xC000u - odd * 0x400u) * neg;
++                // narrow to the 16 half bits (values 0x0000/0x3C00/0xC000/0xBC00 fit);
++                // non-const: bit_cast_view is &-qualified, and the half view of a
++                // uint32 lane-pair doubles the lane count — narrow first, then cast
++                simd<uint16_t, 16> vb = convert<uint16_t>(vb32);
++                const simd<sycl::half, 16> vh = vb.template bit_cast_view<sycl::half>();
++                const simd<float, 16> wf = convert<float>(vh) * sf;  // mingled product (exact in fp32)
++                simd<sycl::half, 16> wh = wf;                        // RNE to fp16 (the mingle rounding)
++                const simd<uint16_t, 16> wb = wh.template bit_cast_view<uint16_t>();
++                const simd<uint32_t, 16> wu = convert<uint32_t>(wb);  // zero-extended half bits
++                if (i & 1) {  // odd k: high half of the pair's int32
++                    const simd<uint32_t, 16> cur = b32.template select<16, 1>((i >> 1) * 16);
++                    b32.template select<16, 1>((i >> 1) * 16) = cur | (wu << 16);
++                } else {
++                    b32.template select<16, 1>((i >> 1) * 16) = wu;
++                }
++            }
++            const simd<sycl::half, 256> bh = b32.template bit_cast_view<sycl::half>();  // materialized: dpas takes simd, not simd_view
++            acc = xmx::dpas<8, 8, float, float>(acc, bh, ah);
++        }
++    }
++    if constexpr (S > 1) {
++        slm_block_store<float, 128>((uint32_t) (ks * 128 * sizeof(float)), acc);
++        barrier();
++        if (ks != 0) return;
++        for (int o = 1; o < S; ++o)
++            acc += slm_block_load<float, 128>((uint32_t) (o * 128 * sizeof(float)));
++    }
++    if (e_raw < 0) acc = 0.0f;  // skipped slot -> zeros (mul_mat_vec_q_moe parity)
++    const simd<float, 16> cit0 = acc.template select<16, 1>(0);  // row 0 = the 16 outputs
++    const simd<uint32_t, 16> n = lane + (uint32_t) row0;
++    const simd_mask<16> ok = n < (uint32_t) N;
++    float * base = (float *) dst + (size_t) slot * (dst_row_stride / sizeof(float));
++    scatter<float, 16>(base, n * (uint32_t) sizeof(float), cit0, ok);
++}
++
++template <int S>
++static void fp16mix_h(sycl::handler & h, const uint32_t * wq, const uint16_t * wd, const int32_t * eid,
++                      const char * vy, float * dst, int K, int N, int nb32, int n_row_tiles, int n_tiles,
++                      size_t row_bytes, size_t expert_stride_bytes, size_t dst_row_stride,
++                      size_t act_stride_bytes) {
++    if constexpr (S > 1) {
++        h.parallel_for(sycl::nd_range<1>(sycl::range<1>((size_t) n_tiles * S), sycl::range<1>(S)),
++                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
++                           fp16mix_thread<S>(wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles,
++                                             (int) it.get_group(0), (int) it.get_local_id(0),
++                                             row_bytes, expert_stride_bytes, dst_row_stride, act_stride_bytes);
++                       });
++    } else {
++        const size_t global = (size_t) (((n_tiles + 15) / 16) * 16);
++        h.parallel_for(sycl::nd_range<1>(sycl::range<1>(global), sycl::range<1>(16)),
++                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
++                           const int tile = (int) it.get_global_id(0);
++                           if (tile < n_tiles)
++                               fp16mix_thread<1>(wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles,
++                                                 tile, 0, row_bytes, expert_stride_bytes, dst_row_stride,
++                                                 act_stride_bytes);
++                       });
++    }
++}
++
++static void fp16mix_launch(sycl::handler & h, const uint32_t * wq, const uint16_t * wd, const int32_t * eid,
++                           const char * vy, float * dst, int K, int N, int n_experts, int S,
++                           size_t row_bytes, size_t expert_stride_bytes, size_t dst_row_stride,
++                           size_t act_stride_bytes) {
++    const int nb32        = K / 32;
++    const int n_row_tiles = N / 16;
++    const int n_tiles     = n_experts * n_row_tiles;
++    switch (S) {
++        case 1:  fp16mix_h<1>(h, wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles, n_tiles, row_bytes, expert_stride_bytes, dst_row_stride, act_stride_bytes); break;
++        case 2:  fp16mix_h<2>(h, wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles, n_tiles, row_bytes, expert_stride_bytes, dst_row_stride, act_stride_bytes); break;
++        case 4:  fp16mix_h<4>(h, wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles, n_tiles, row_bytes, expert_stride_bytes, dst_row_stride, act_stride_bytes); break;
++        case 8:  fp16mix_h<8>(h, wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles, n_tiles, row_bytes, expert_stride_bytes, dst_row_stride, act_stride_bytes); break;
++        default: fp16mix_h<16>(h, wq, wd, eid, vy, dst, K, N, nb32, n_row_tiles, n_tiles, row_bytes, expert_stride_bytes, dst_row_stride, act_stride_bytes); break;
++    }
++}
++
++}  // namespace ggml_sycl_fp16mix
++
++#endif  // GGML_SYCL_MMVQ_HAS_XMX
++
++#endif  // GGML_SYCL_FP16MIX_HPP
+diff --git a/ggml/src/ggml-sycl/ggml-sycl.cpp b/ggml/src/ggml-sycl/ggml-sycl.cpp
+index 34b0b359e..23c165997 100644
+--- a/ggml/src/ggml-sycl/ggml-sycl.cpp
++++ b/ggml/src/ggml-sycl/ggml-sycl.cpp
+@@ -5179,7 +5179,9 @@ static void opt_for_reorder_id(ggml_backend_sycl_context * ctx, const ggml_tenso
+ // per row fits the source row bytes), the scales go to a side buffer on the tensor
+ // extra. Mirrors opt_for_reorder_id; the GGML_SYCL_INT2 knob (default OFF) gates it.
+ static void opt_for_int2_id(ggml_backend_sycl_context * ctx, const ggml_tensor * src0) {
+-    if (!ggml_sycl_int2_enabled()) {
++    // The repack serves both 2-bit expert kernels: GGML_SYCL_INT2 (s2 int2 DPAS)
++    // and GGML_SYCL_FP16M (fp16-mingled DPAS) — same codes + scales.
++    if (!ggml_sycl_int2_enabled() && !ggml_sycl_fp16m_enabled()) {
+         return;
+     }
+     if (src0->type != GGML_TYPE_IQ2_XXS && src0->type != GGML_TYPE_IQ2_XS) {
+@@ -5785,6 +5787,34 @@ static bool ggml_sycl_mul_mat_id_mmvq_fused(
+     const size_t bytes_per_qrow = (size_t) src1_padded_cols * sizeof(block_q8_1) / QK8_1;
+     const size_t src1_row_stride = (ne11 == 1) ? 0 : bytes_per_qrow;
+ 
++    // fp16-packed 2-bit expert (GGML_SYCL_FP16M knob, default OFF): the fp16-mingled
++    // DPAS path — 8 2-bit codes per fp16 (16-bit) word, the per-32 scale mingled into
++    // the fp16 weight operand (fp16 x fp16 -> fp32, no dequant, no per-group rescale).
++    // Same lazy s2 repack as GGML_SYCL_INT2 (FP16M takes precedence when both are on);
++    // falls through to the standard path when the repack is not ready.
++    if (ggml_sycl_fp16m_enabled() && !use_reorder && nrows % 16 == 0 &&
++        (src0->type == GGML_TYPE_IQ2_XXS || src0->type == GGML_TYPE_IQ2_XS)) {
++        opt_for_int2_id(&ctx, src0);
++        const ggml_tensor_extra_gpu * src0_x =
++            static_cast<const ggml_tensor_extra_gpu *>(src0->extra);
++        if (src0_x && src0_x->int2_scales) {
++            quantize_row_q8_1_sycl<quantize_and_reorder_q8_1_soa>(
++                (const float *) src1->data, src1_ddq, (int) ne10, (int) ne11,
++                src1_padded_cols, stream);
++            // codes: in place over the weights, or the compact side buffer (16B LSC pitch)
++            const void * vx = src0_x->int2_codes ? src0_x->int2_codes : (const void *) src0->data;
++            const size_t exp_stride = src0_x->int2_codes
++                ? (size_t) src0->ne[1] * ((size_t) src0->ne[0] / 32) * 8
++                : src0->nb[2];
++            return ggml_sycl_mul_mat_vec_q_id_fp16mix(
++                vx, src1_ddq, src0_x->int2_scales, (const int32_t *) ids->data,
++                (float *) dst->data, (int) ne10, nrows, n_experts_used,
++                /*expert_weight_stride=*/ exp_stride,
++                /*dst_row_stride=*/ dst->nb[1],
++                src1_row_stride, stream);
++        }
++    }
++
+     // INT2 DPAS expert (GGML_SYCL_INT2 knob, default OFF): the native 2-bit XMX DPAS path
+     // for the IQ2_XXS/IQ2_XS routed experts (results/int2-dpas-expert). Lazy s2 repack on
+     // first dispatch (the codes go in place over the source blocks, the scales to a side
+diff --git a/ggml/src/ggml-sycl/mmvq.cpp b/ggml/src/ggml-sycl/mmvq.cpp
+index d486d2e04..5a89f8bcd 100644
+--- a/ggml/src/ggml-sycl/mmvq.cpp
++++ b/ggml/src/ggml-sycl/mmvq.cpp
+@@ -9,6 +9,7 @@
+ #ifdef GGML_SYCL_MMVQ_HAS_XMX
+ #    include "esimd.hpp"
+ #    include "int2x.hpp"
++#    include "fp16mix.hpp"
+ #endif // GGML_SYCL_MMVQ_HAS_XMX
+ 
+ // vec_dot_q_sycl_t adapters for the IQ vec_dots that take their codebook tables as extra
+@@ -2843,6 +2844,50 @@ bool ggml_sycl_mul_mat_vec_q_id_int2(
+ #endif
+ }
+ 
++// fp16-packed 2-bit expert (results/fp16-packed-2bit, 2026-12-14): the fp16-mingled DPAS
++// expert GEMV for the s2-repacked IQ2_XXS/IQ2_XS routed experts (the GGML_SYCL_FP16M knob,
++// default OFF). 8 2-bit codes per fp16 (16-bit) word; the per-32 scale is mingled into the
++// fp16 weight operand at unpack time (fp32 product RNE'd to fp16 — bit-identical to one
++// fp16 multiply), so the DPAS runs fp16 x fp16 -> fp32 with no dequant and no per-group
++// rescale (the fp32 accumulator carries the whole K). Same weights/activation/scales layout
++// as ggml_sycl_mul_mat_vec_q_id_int2. Returns false when the shape is not dispatchable or
++// XMX is unavailable (the caller falls back to the standard MMVQ path).
++bool ggml_sycl_mul_mat_vec_q_id_fp16mix(
++        const void *       vx_base,
++        const void *       vy,
++        const void *       scales,
++        const int32_t *    ids_dev,
++        float *            dst_base,
++        int                ncols,
++        int                nrows,
++        int                n_experts_used,
++        size_t             expert_weight_stride,
++        size_t             dst_row_stride,
++        size_t             src1_row_stride,
++        dpct::queue_ptr    stream) {
++#ifdef GGML_SYCL_MMVQ_HAS_XMX
++    const int nb32        = ncols / 32;
++    const int n_row_tiles = nrows / 16;
++    if (nb32 <= 0 || n_row_tiles <= 0 || n_experts_used <= 0) {
++        return false;
++    }
++    const size_t row_bytes = expert_weight_stride / (size_t) nrows;  // source row bytes
++    const int    n_tiles   = n_experts_used * n_row_tiles;
++    const int    S         = ggml_sycl_int2::int2_pick_split(n_tiles, nb32);
++    stream->submit([&](sycl::handler & cgh) {
++        ggml_sycl_fp16mix::fp16mix_launch(cgh, (const uint32_t *) vx_base, (const uint16_t *) scales,
++                                          ids_dev, (const char *) vy, dst_base, ncols, nrows,
++                                          n_experts_used, S, row_bytes, expert_weight_stride,
++                                          dst_row_stride, src1_row_stride);
++    });
++    return true;
++#else
++    GGML_UNUSED_VARS(vx_base, vy, scales, ids_dev, dst_base, ncols, nrows, n_experts_used,
++                     expert_weight_stride, dst_row_stride, src1_row_stride, stream);
++    return false;
++#endif
++}
++
+ // Lazy s2 repack (results/int2-dpas-expert): best-fit 4-level {−2,−1,0,1} × per-32 fp16
+ // scale from the IQ2 codebook; the codes (value+1, 2-bit LSB-first) go to `codes`
+ // (in place over the source blocks when the source row stride is 16B LSC-aligned, else
+diff --git a/ggml/src/ggml-sycl/mmvq.hpp b/ggml/src/ggml-sycl/mmvq.hpp
+index 40584df3a..5e8fadc0f 100644
+--- a/ggml/src/ggml-sycl/mmvq.hpp
++++ b/ggml/src/ggml-sycl/mmvq.hpp
+@@ -140,6 +140,26 @@ bool ggml_sycl_mul_mat_vec_q_id_int2(
+     size_t             src1_row_stride,
+     dpct::queue_ptr    stream);
+ 
++// fp16-packed 2-bit expert (results/fp16-packed-2bit, 2026-12-14): the fp16-mingled
++// DPAS expert GEMV for the s2-repacked IQ2_XXS/IQ2_XS routed experts (the
++// GGML_SYCL_FP16M knob, default OFF). Same layout as ggml_sycl_mul_mat_vec_q_id_int2;
++// the per-32 scale rides in the fp16 weight operand (fp16 x fp16 -> fp32 DPAS, no
++// dequant, no per-group rescale). Returns false when the shape is not dispatchable
++// or XMX is unavailable.
++bool ggml_sycl_mul_mat_vec_q_id_fp16mix(
++    const void *       vx_base,
++    const void *       vy,
++    const void *       scales,
++    const int32_t *    ids_dev,
++    float *            dst_base,
++    int                ncols,
++    int                nrows,
++    int                n_experts_used,
++    size_t             expert_weight_stride,
++    size_t             dst_row_stride,
++    size_t             src1_row_stride,
++    dpct::queue_ptr    stream);
++
+ // Lazy s2 repack: best-fit 4-level {−2,−1,0,1} × per-32 fp16 scale from the IQ2
+ // codebook; the codes (value+1, 2-bit LSB-first) go to `codes` (in place over the
+ // source blocks when the source row stride is 16B LSC-aligned, else to the compact
+-- 
+2.53.0
+

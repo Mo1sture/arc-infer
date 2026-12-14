@@ -957,6 +957,255 @@ static void int2_p128_launch(handler& h, const uint32_t* wq, const uint16_t* wd,
 }
 
 }  // namespace int2x
+
+// ============================================================================
+// fp16-packed 2-bit lane (2026-12-14, kernel/fp16-packed-2bit): pack 8 2-bit
+// values into one fp16 (16-bit) word. The s2-repack layout of the INT2 DPAS
+// lane (PR #101) is already that packing (value+1, 2-bit LSB-first, 8 B per
+// 32-group = 4 fp16 words), so all three compute routes read the same bytes:
+//   (1) int2 DPAS          — int2x::r32 (the precedent arm, re-measured here)
+//   (2) ESIMD SIMD16       — below: per-k 2-bit field extraction -> 2-bit
+//       signed -> fp16 bits, mingled with the row's per-32 scale (fp32 product
+//       RNE'd to fp16 — bit-identical to one fp16 multiply; the product is
+//       13-bit exact), widened to fp32, FMA-accumulated against the q8_1-mirror
+//       activation widened host-side. lane = output row (16 rows/tile).
+//   (3) fp16-mingled DPAS  — below: same unpack + mingle to fp16, placed in
+//       the XMX fp16 VNNI layout [K/2][N][2] halves (k-pair interleaved:
+//       int32 kp*16+n = even-k bits | odd-k bits << 16), A = 8 token rows x
+//       16 k fp16 (row 0 = the RNE-rounded q8_1-mirror activation), fp16 x
+//       fp16 -> fp32 DPAS accumulated across all K/16 halves — no per-group
+//       rescale: the scale rides in the weight operand (no dequant).
+// ============================================================================
+namespace fp16x {
+using namespace sycl::ext::intel::esimd;
+namespace xmx = sycl::ext::intel::esimd::xmx;
+
+// ---- route 2: ESIMD SIMD16 (no DPAS) ----
+template <int S>
+ESIMD_INLINE void esimd_thread(const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                               const float* a32, float* ypart,
+                               int K, int N, int nb32, int n_row_tiles, int tile, int ks,
+                               size_t exp_codes_dw, size_t exp_scales,
+                               float* dbg = nullptr, uint32_t* dbg4 = nullptr,
+                               float* dbg3 = nullptr) {
+    if constexpr (S > 1) slm_init<S * 16 * sizeof(float)>();
+    const int slot = tile / n_row_tiles;
+    const int row0 = (tile % n_row_tiles) * 16;
+    const int e = eid[slot];
+    const uint32_t* wq_e = wq + (size_t)e * exp_codes_dw;
+    const uint16_t* wd_e = wd + (size_t)e * exp_scales;
+    const int b0 = (int)((int64_t)ks * nb32 / S);
+    const int b1 = (int)((int64_t)(ks + 1) * nb32 / S);
+    const unsigned wsurf_w = (unsigned)(nb32 * 8) - 1;  // compact-code row bytes - 1
+    const unsigned wsurf_h = (unsigned)N - 1;
+    const simd<uint32_t, 16> lane(0, 1);
+    simd<float, 16> acc = 0.0f;
+    for (int g = b0; g < b1; ++g) {
+        // the row's fp16 group scale (byte-offset gather, the int2x pattern)
+        const simd<uint32_t, 16> off = (row0 + lane) * (uint32_t)(nb32 * 2) + (uint32_t)(g * 2);
+        simd<uint16_t, 16> dbits = gather<uint16_t, 16>(wd_e, off);
+        const simd<sycl::half, 16> sh = dbits.template bit_cast_view<sycl::half>();
+        const simd<float, 16> sf = convert<float>(sh);
+#pragma unroll
+        for (int hh = 0; hh < 2; ++hh) {  // the 32-group's two k16 halves
+            const int h = g * 2 + hh;    // dword within the row = 16 codes
+            // per-row dword gather (row stride nb32*8 B, dword h at byte h*4) —
+            // the load_2d DW=1 transposed load misreads some (row, dword) pairs
+            // at the 512 B pitch (verified: per-row gather exact, load_2d off)
+            const simd<uint32_t, 16> d = gather<uint32_t, 16>(
+                wq_e, (row0 + lane) * (uint32_t)(nb32 * 8) + (uint32_t)(h * 4));
+            const simd<float, 16> xf = block_load<float, 16>(a32 + h * 16);
+#pragma unroll
+            for (int i = 0; i < 16; ++i) {
+                const simd<uint32_t, 16> st = (d >> (2 * i)) & 3u;  // per-lane 2-bit field
+                const simd<uint32_t, 16> vp = (st + 3u) & 3u;       // value+1 -> 2-bit pattern
+                const simd<uint32_t, 16> odd = vp & 1u;
+                const simd<uint32_t, 16> neg = vp >> 1;             // 0: {0,1}  1: {2,3}
+                // fp16 bits of the 2-bit signed value {0,1,-2,-1}, arithmetically
+                // (no int->half conversion): pos = vp*0x3C00 for vp<2;
+                // neg = 0xC000 - odd*0x400 for vp>=2 (2 -> 0xC000, 3 -> 0xBC00)
+                const simd<uint32_t, 16> vb32 =
+                    (vp * 0x3C00u) * (neg ^ 1u) + (0xC000u - odd * 0x400u) * neg;
+                // narrow to the 16 half bits (values 0x0000/0x3C00/0xC000/0xBC00 fit);
+                // non-const: bit_cast_view is &-qualified, and the half view of a
+                // uint32 lane-pair doubles the lane count — narrow first, then cast
+                simd<uint16_t, 16> vb = convert<uint16_t>(vb32);
+                const simd<sycl::half, 16> vh = vb.template bit_cast_view<sycl::half>();
+                const simd<float, 16> wf = convert<float>(vh) * sf;  // mingled product (exact in fp32)
+                simd<sycl::half, 16> wh = wf;                        // RNE to fp16 (the mingle rounding)
+                acc += convert<float>(wh) * xf[i];                   // fp32 FMA
+            }
+        }
+    }
+    if constexpr (S > 1) {
+        slm_block_store<float, 16>((uint32_t)(ks * 16 * sizeof(float)), acc);
+        barrier();
+        if (ks != 0) return;
+        for (int o = 1; o < S; ++o)
+            acc += slm_block_load<float, 16>((uint32_t)(o * 16 * sizeof(float)));
+    }
+    const simd<uint32_t, 16> n = lane + (uint32_t)row0;
+    const simd_mask<16> ok = n < (uint32_t)N;
+    float* base = ypart + (size_t)slot * N * S + ks;
+    scatter<float, 16>(base, n * (uint32_t)(S * (int)sizeof(float)), acc, ok);
+}
+
+// ---- route 3: fp16-mingled DPAS (fp16 x fp16 -> fp32, no per-group rescale) ----
+template <int S>
+ESIMD_INLINE void dpas_thread(const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                              const sycl::half* a16, float* ypart,
+                              int K, int N, int nb32, int n_row_tiles, int tile, int ks,
+                              size_t exp_codes_dw, size_t exp_scales) {
+    if constexpr (S > 1) slm_init<S * 128 * sizeof(float)>();
+    const int slot = tile / n_row_tiles;
+    const int row0 = (tile % n_row_tiles) * 16;
+    const int e = eid[slot];
+    const uint32_t* wq_e = wq + (size_t)e * exp_codes_dw;
+    const uint16_t* wd_e = wd + (size_t)e * exp_scales;
+    const int b0 = (int)((int64_t)ks * nb32 / S);
+    const int b1 = (int)((int64_t)(ks + 1) * nb32 / S);
+    const unsigned wsurf_w = (unsigned)(nb32 * 8) - 1;
+    const unsigned wsurf_h = (unsigned)N - 1;
+    const simd<uint32_t, 16> lane(0, 1);
+    simd<float, 128> acc = 0.0f;  // C = 8 token rows x 16 output rows (rows 1..7 stay zero)
+    for (int g = b0; g < b1; ++g) {
+        const simd<uint32_t, 16> off = (row0 + lane) * (uint32_t)(nb32 * 2) + (uint32_t)(g * 2);
+        simd<uint16_t, 16> dbits = gather<uint16_t, 16>(wd_e, off);
+        const simd<sycl::half, 16> sh = dbits.template bit_cast_view<sycl::half>();
+        const simd<float, 16> sf = convert<float>(sh);
+#pragma unroll
+        for (int hh = 0; hh < 2; ++hh) {
+            const int h = g * 2 + hh;
+            const simd<uint32_t, 16> d = gather<uint32_t, 16>(
+                wq_e, (row0 + lane) * (uint32_t)(nb32 * 8) + (uint32_t)(h * 4));
+            simd<uint32_t, 128> b32 = 0;                    // VNNI B: [K/2][N][2] halves
+            simd<sycl::half, 128> ah = 0.0f;                // A: 8 rows x 16 k (row 0 = token)
+            ah.template select<16, 1>(0) = block_load<sycl::half, 16>(a16 + h * 16);
+#pragma unroll
+            for (int i = 0; i < 16; ++i) {
+                const simd<uint32_t, 16> st = (d >> (2 * i)) & 3u;
+                const simd<uint32_t, 16> vp = (st + 3u) & 3u;
+                const simd<uint32_t, 16> odd = vp & 1u;
+                const simd<uint32_t, 16> neg = vp >> 1;
+                const simd<uint32_t, 16> vb32 =
+                    (vp * 0x3C00u) * (neg ^ 1u) + (0xC000u - odd * 0x400u) * neg;
+                // narrow to the 16 half bits (values 0x0000/0x3C00/0xC000/0xBC00 fit);
+                // non-const: bit_cast_view is &-qualified, and the half view of a
+                // uint32 lane-pair doubles the lane count — narrow first, then cast
+                simd<uint16_t, 16> vb = convert<uint16_t>(vb32);
+                const simd<sycl::half, 16> vh = vb.template bit_cast_view<sycl::half>();
+                const simd<float, 16> wf = convert<float>(vh) * sf;  // mingled product (exact)
+                simd<sycl::half, 16> wh = wf;                        // RNE to fp16
+                const simd<uint16_t, 16> wb = wh.template bit_cast_view<uint16_t>();
+                const simd<uint32_t, 16> wu = convert<uint32_t>(wb); // zero-extended half bits
+                if (i & 1) {  // odd k: high half of the pair's int32
+                    const simd<uint32_t, 16> cur = b32.template select<16, 1>((i >> 1) * 16);
+                    b32.template select<16, 1>((i >> 1) * 16) = cur | (wu << 16);
+                } else {
+                    b32.template select<16, 1>((i >> 1) * 16) = wu;
+                }
+            }
+            const simd<sycl::half, 256> bh = b32.template bit_cast_view<sycl::half>();  // materialized: dpas takes simd, not simd_view
+            acc = xmx::dpas<8, 8, float, float>(acc, bh, ah);
+        }
+    }
+    if constexpr (S > 1) {
+        slm_block_store<float, 128>((uint32_t)(ks * 128 * sizeof(float)), acc);
+        barrier();
+        if (ks != 0) return;
+        for (int o = 1; o < S; ++o)
+            acc += slm_block_load<float, 128>((uint32_t)(o * 128 * sizeof(float)));
+    }
+    const simd<float, 16> cit0 = acc.template select<16, 1>(0);  // row 0 = the 16 outputs
+    const simd<uint32_t, 16> n = lane + (uint32_t)row0;
+    const simd_mask<16> ok = n < (uint32_t)N;
+    float* base = ypart + (size_t)slot * N * S + ks;
+    scatter<float, 16>(base, n * (uint32_t)(S * (int)sizeof(float)), cit0, ok);
+}
+
+template <int S>
+static void esimd_h(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                    const float* a32, float* ypart, int K, int N, int nb32, int n_row_tiles,
+                    int n_tiles, size_t exp_codes_dw, size_t exp_scales,
+                    float* dbg = nullptr, uint32_t* dbg4 = nullptr,
+                    float* dbg3 = nullptr) {
+    if constexpr (S > 1) {
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>((size_t)n_tiles * S), sycl::range<1>(S)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           esimd_thread<S>(wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles,
+                                           (int)it.get_group(0), (int)it.get_local_id(0),
+                                           exp_codes_dw, exp_scales, dbg, dbg4, dbg3);
+                       });
+    } else {
+        const size_t global = (size_t)(((n_tiles + 15) / 16) * 16);
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>(global), sycl::range<1>(16)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           const int tile = (int)it.get_global_id(0);
+                           if (tile < n_tiles)
+                               esimd_thread<1>(wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles,
+                                               tile, 0, exp_codes_dw, exp_scales, dbg, dbg4, dbg3);
+                       });
+    }
+}
+
+static void esimd_launch(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                         const float* a32, float* ypart, int K, int N, int S,
+                         float* dbg = nullptr, uint32_t* dbg4 = nullptr,
+                         float* dbg3 = nullptr) {
+    const int nb32 = K / 32;
+    const int n_row_tiles = N / 16;
+    const int n_tiles = 8 * n_row_tiles;
+    const size_t exp_codes_dw = (size_t)N * nb32 * 2;
+    const size_t exp_scales = (size_t)N * nb32;
+    switch (S) {
+        case 1:  esimd_h<1>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        case 2:  esimd_h<2>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        case 4:  esimd_h<4>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        case 8:  esimd_h<8>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+        default: esimd_h<16>(h, wq, wd, eid, a32, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales, dbg, dbg4, dbg3); break;
+    }
+}
+
+template <int S>
+static void dpas_h(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                   const sycl::half* a16, float* ypart, int K, int N, int nb32, int n_row_tiles,
+                   int n_tiles, size_t exp_codes_dw, size_t exp_scales) {
+    if constexpr (S > 1) {
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>((size_t)n_tiles * S), sycl::range<1>(S)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           dpas_thread<S>(wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles,
+                                          (int)it.get_group(0), (int)it.get_local_id(0),
+                                          exp_codes_dw, exp_scales);
+                       });
+    } else {
+        const size_t global = (size_t)(((n_tiles + 15) / 16) * 16);
+        h.parallel_for(sycl::nd_range<1>(sycl::range<1>(global), sycl::range<1>(16)),
+                       [=](sycl::nd_item<1> it) [[intel::sycl_explicit_simd]] {
+                           const int tile = (int)it.get_global_id(0);
+                           if (tile < n_tiles)
+                               dpas_thread<1>(wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles,
+                                              tile, 0, exp_codes_dw, exp_scales);
+                       });
+    }
+}
+
+static void dpas_launch(handler& h, const uint32_t* wq, const uint16_t* wd, const int32_t* eid,
+                        const sycl::half* a16, float* ypart, int K, int N, int S) {
+    const int nb32 = K / 32;
+    const int n_row_tiles = N / 16;
+    const int n_tiles = 8 * n_row_tiles;
+    const size_t exp_codes_dw = (size_t)N * nb32 * 2;
+    const size_t exp_scales = (size_t)N * nb32;
+    switch (S) {
+        case 1:  dpas_h<1>(h, wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 2:  dpas_h<2>(h, wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 4:  dpas_h<4>(h, wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        case 8:  dpas_h<8>(h, wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+        default: dpas_h<16>(h, wq, wd, eid, a16, ypart, K, N, nb32, n_row_tiles, n_tiles, exp_codes_dw, exp_scales); break;
+    }
+}
+
+}  // namespace fp16x
 #endif  // __INTEL_LLVM_COMPILER
 
 // ============================================================================
@@ -3251,6 +3500,152 @@ int main(int argc, char** argv) {
                             g_results.push_back(r);
                             print_bench(r);
                             free(ypart, q); free(yfin, q);
+                        }
+                        // ---- fp16-packed 2-bit lane (2026-12-14): routes 2+3 ----
+                        // The same s2-repack bytes (c2d/s2d — 8 codes per fp16
+                        // word) + the q8_1-mirror activation: route 2 (ESIMD
+                        // SIMD16) consumes the mirror widened to fp32 (host-side,
+                        // exact), route 3 (fp16-mingled DPAS) the mirror RNE-
+                        // rounded to fp16 (the DPAS A operand). CHECKs vs the
+                        // repack reference (double) carry the same fp16 mingled-
+                        // weight bits (RNE of the exact 13-bit product); the
+                        // tol (1e-3, the int2-exact form) stamps the fp32-
+                        // accumulation-vs-double delta — measured ~1e-7.
+                        {
+                            std::vector<float> a32((size_t)sd.K);
+                            std::vector<sycl::half> a16((size_t)sd.K);
+                            for (int k = 0; k < sd.K; ++k) {
+                                const float v = (float)act.qs[k] * act.ds[k / 32];
+                                a32[k] = v;
+                                a16[k] = sycl::half(v);
+                            }
+                            float* a32d = (float*)malloc_device(a32.size() * sizeof(float), q);
+                            q.memcpy(a32d, a32.data(), a32.size() * sizeof(float)).wait();
+                            sycl::half* a16d = (sycl::half*)malloc_device(a16.size() * sizeof(sycl::half), q);
+                            q.memcpy(a16d, a16.data(), a16.size() * sizeof(sycl::half)).wait();
+                            const int S_f = int2x::int2_pick_split(n_tiles, nb32);
+                            const uint64_t wb_f = (uint64_t)8 * sd.N * nb32 * 10;  // same bytes as int2r32
+                            // (1) correctness: kernel vs repack reference (sampled rows)
+                            {
+                                const int nsm = 8;
+                                double m2 = 0, r2 = 0, mr2 = 0, m3 = 0, r3 = 0, mr3 = 0;
+                                std::vector<float> y2((size_t)nout, 0.f), y3((size_t)nout, 0.f);
+                                {
+                                    float* yp = (float*)malloc_device(sizeof(float) * (size_t)nout * S_f, q);
+                                    float* yf = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                                    // the kernel writes only the ks==0 slot (the SLM reduce lands there);
+                                    // zero the split-K buffer so the reduce's stale-slot sum is exact
+                                    q.memset(yp, 0, sizeof(float) * (size_t)nout * S_f).wait();
+                                    float* dbgp = (float*)malloc_device(sizeof(float) * (size_t)16 * nb32, q);
+                                    q.memset(dbgp, 0, sizeof(float) * (size_t)16 * nb32).wait();
+                                    uint32_t* dbg4p = (uint32_t*)malloc_device(sizeof(uint32_t) * (size_t)16 * 128, q);
+                                    q.memset(dbg4p, 0, sizeof(uint32_t) * (size_t)16 * 128).wait();
+                                    float* dbg3p = (float*)malloc_device(sizeof(float) * (size_t)16 * nb32, q);
+                                    q.memset(dbg3p, 0, sizeof(float) * (size_t)16 * nb32).wait();
+                                    auto e1 = q.submit([&](handler& h) {
+                                        fp16x::esimd_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
+                                                            eidd, a32d, yp, sd.K, sd.N, S_f, dbgp, dbg4p, dbg3p);
+                                    });
+                                    auto e2 = q.submit([&](handler& h) {
+                                        h.depends_on(e1);
+                                        reduce_kernel_h(h, yp, yf, nout, S_f);
+                                    });
+                                    (void)e2;
+                                    q.wait_and_throw();
+                                    q.memcpy(y2.data(), yf, sizeof(float) * (size_t)nout).wait();
+                                    free(yp, q); free(yf, q); free(dbgp, q); free(dbg4p, q); free(dbg3p, q);
+                                }
+                                {
+                                    float* yp = (float*)malloc_device(sizeof(float) * (size_t)nout * S_f, q);
+                                    float* yf = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                                    q.memset(yp, 0, sizeof(float) * (size_t)nout * S_f).wait();  // stale-slot guard
+                                    auto e1 = q.submit([&](handler& h) {
+                                        fp16x::dpas_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
+                                                           eidd, a16d, yp, sd.K, sd.N, S_f);
+                                    });
+                                    auto e2 = q.submit([&](handler& h) {
+                                        h.depends_on(e1);
+                                        reduce_kernel_h(h, yp, yf, nout, S_f);
+                                    });
+                                    (void)e2;
+                                    q.wait_and_throw();
+                                    q.memcpy(y3.data(), yf, sizeof(float) * (size_t)nout).wait();
+                                    free(yp, q); free(yf, q);
+                                }
+                                for (int t = 0; t < nsm; ++t) {
+                                    const int slot = t;
+                                    const int r = (t * 131 + 7) % sd.N;
+                                    const int e = eid[slot];
+                                    double a2 = 0, a3 = 0;
+                                    for (int g = 0; g < nb32; ++g) {
+                                        const float s = qbb::f16_to_f32(scal2[(size_t)e * sd.N * nb32 + (size_t)r * nb32 + g]);
+                                        const uint8_t* cp = codes2.data() + ((size_t)e * sd.N + r) * nb32 * 8 + (size_t)g * 8;
+                                        for (int i = 0; i < 32; ++i) {
+                                            const int st = (cp[i >> 2] >> (2 * (i & 3))) & 3;
+                                            const int v = (st == 3) ? -2 : st - 1;
+                                            // kernel mingled-weight bits: RNE_half(v x s),
+                                            // widened back to f32 for the double reference
+                                            const double wh = (double)qbb::f16_to_f32(
+                                                sycl::bit_cast<uint16_t>(sycl::half((float)v * s)));
+                                            a2 += wh * (double)a32[32 * g + i];
+                                            a3 += wh * (double)a16[32 * g + i];
+                                        }
+                                    }
+                                    const double g2 = (double)y2[(size_t)slot * sd.N + r];
+                                    const double g3 = (double)y3[(size_t)slot * sd.N + r];
+                                    m2 = std::max(m2, std::fabs(a2 - g2)); r2 = std::max(r2, std::fabs(a2));
+                                    if (std::fabs(a2) > 1e-9) mr2 = std::max(mr2, std::fabs(a2 - g2) / std::fabs(a2));
+                                    m3 = std::max(m3, std::fabs(a3 - g3)); r3 = std::max(r3, std::fabs(a3));
+                                    if (std::fabs(a3) > 1e-9) mr3 = std::max(mr3, std::fabs(a3 - g3) / std::fabs(a3));
+                                }
+                                const double tol2 = 1e-3 * r2 + 1e-5;
+                                const double tol3 = 1e-3 * r3 + 1e-5;
+                                printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (fp16-esimd vs repack ref, sampled %d)\n",
+                                       "fp16-exact-esimd[prod]", m2, r2, mr2, tol2, m2 <= tol2 ? "PASS" : "FAIL", nsm);
+                                fflush(stdout);
+                                printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (fp16-dpas vs repack ref, sampled %d)\n",
+                                       "fp16-exact-dpas[prod]", m3, r3, mr3, tol3, m3 <= tol3 ? "PASS" : "FAIL", nsm);
+                                fflush(stdout);
+                            }
+                            // (2) warmup burn (D7 ramp-contamination guard)
+                            {
+                                float* ypb = (float*)malloc_device(sizeof(float) * (size_t)nout * S_f, q);
+                                for (int i = 0; i < 1500; ++i) {
+                                    q.submit([&](handler& h) {
+                                        fp16x::esimd_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
+                                                            eidd, a32d, ypb, sd.K, sd.N, S_f);
+                                    });
+                                }
+                                q.wait_and_throw();
+                                free(ypb, q);
+                            }
+                            // (3) timing arms
+                            for (int arm = 0; arm < 2; ++arm) {
+                                const char* vname = (arm == 0) ? "gatherB1fp16esimd" : "gatherB1fp16dpas";
+                                float* ypart = (float*)malloc_device(sizeof(float) * (size_t)nout * S_f, q);
+                                float* yfin = (float*)malloc_device(sizeof(float) * (size_t)nout, q);
+                                auto fn = [&, arm, ypart, yfin](int rep) -> RepEvents {
+                                    auto e1 = q.submit([&](handler& h) {
+                                        if (arm == 0)
+                                            fp16x::esimd_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
+                                                                eidd, a32d, ypart, sd.K, sd.N, S_f);
+                                        else
+                                            fp16x::dpas_launch(h, (const uint32_t*)c2d, (const uint16_t*)s2d,
+                                                               eidd, a16d, ypart, sd.K, sd.N, S_f);
+                                    });
+                                    auto e2 = q.submit([&](handler& h) {
+                                        h.depends_on(e1);
+                                        reduce_kernel_h(h, ypart, yfin, nout, S_f);
+                                    });
+                                    return {e1, e2};
+                                };
+                                auto r = bench_config(q, sd.name, vname, device_str, dname, fn, 1, wb_f, fl1g, reps_ms);
+                                r.split = S_f;
+                                g_results.push_back(r);
+                                print_bench(r);
+                                free(ypart, q); free(yfin, q);
+                            }
+                            free(a32d, q); free(a16d, q);
                         }
                         free(c2d, q); free(s2d, q); free(c4d, q); free(s4d, q);
                         free(cpd, q); free(spd, q);

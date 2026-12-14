@@ -2070,3 +2070,17 @@ in-repo.
   build-sycl rebuild absorbed via the snapshot). Sibling coordination: KV lane's
   98304 arms got a SIGSTOP-paused build tree (its -b2 re-ran clean 43.64). PR
   opened, NOT self-merged. Record: results/build-knobs/.
+- **2026-12-14 — fp16-packed-2bit expert kernel (kernel/fp16-packed-2bit)**: OUTCOME —
+  honest negative. Pack 8 2-bit codes per fp16 word (the s2 repack already is that
+  packing) + mingle the per-32 scale into the fp16 weight operand → fp16×fp16→fp32 XMX
+  DPAS with no dequant and no per-group rescale. Lab (verdict-grade QUIET, 224 CHECK /
+  0 FAIL; esimd max_rel 3.3e-06, dpas 2.5e-07): both fp16 routes LOSE vs the v1b control
+  (esimd −30-38%, dpas −32-42%; ~65-78 GB/s vs control 85-108 and int2r32 242-289 —
+  ESIMD-bound unpack+mingle+VNNI-build tax); int2r32 re-measured +123-151% (the PR #101
+  band). E2E tg128 (verdict-grade QUIET, w0 44.56): FP16M=1 steady **−3.6%** (p0 −3.1%;
+  flip-gate FAIL both bars) → **STAYS-OFF**; knob GGML_SYCL_FP16M lands default-OFF
+  same-binary. The dispatch-bound wall caps both the int2 win (+0.73%) and the fp16 loss
+  (−3.6%) — expert-GEMV kernel deltas convert only partially. INT2 DPAS (PR #101) stays
+  the expert kernel of record. PR opened, NOT self-merged. Record:
+  results/fp16-packed-2bit/. Sibling coordination: KV lane's 64k/140k campaign paused
+  (~08:46Z, kv_q4_resume2.sh relaunched by its session) for the E2E window.

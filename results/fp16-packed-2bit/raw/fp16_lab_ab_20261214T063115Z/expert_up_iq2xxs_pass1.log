@@ -1,0 +1,84 @@
+== gemv_bench (arc-infer kernel lab) ==
+selector=level_zero:gpu:0 device="Intel(R) Arc(TM) Pro B50 Graphics" driver=1.18.40196+15 cu=128 gmem=17.1GB lmem=0MB ssg=[16,32]
+build: icx=2026.1.1 Dec 14 2026 06:29:50 | roofline=224 GB/s | reps_ms=400
+
+== CORRECTNESS (small instances, kernel vs CPU ref) ==
+CHECK stream[Q8_0 512x64]                max_abs_err=9.155e-05 max_ref=6.006e+02 tol=6.007e-01 PASS
+CHECK stream[Q4_K 512x64]                max_abs_err=1.709e-03 max_ref=3.429e+03 tol=3.429e+00 PASS
+CHECK stream[Q5_K 512x64]                max_abs_err=3.418e-03 max_ref=4.487e+03 tol=4.487e+00 PASS
+CHECK stream[Q6_K 512x64]                max_abs_err=3.906e-03 max_ref=1.409e+04 tol=1.409e+01 PASS
+CHECK stream[IQ2_XXS 512x64]             max_abs_err=4.272e-04 max_ref=6.803e+02 tol=6.803e-01 PASS
+CHECK stream[IQ2_XS 512x64]              max_abs_err=3.967e-04 max_ref=6.579e+02 tol=6.579e-01 PASS
+CHECK stream[IQ3_S 512x64]               max_abs_err=3.662e-04 max_ref=1.577e+03 tol=1.577e+00 PASS
+CHECK stream[FP32 512x64]                max_abs_err=7.153e-07 max_ref=1.137e+00 tol=1.147e-03 PASS
+CHECK int8[Q8_0 512x64]                  max_abs_err=6.104e-05 max_ref=5.528e+02 tol=5.529e-01 PASS
+CHECK gather[iq2xxs mini]                max_abs_err=6.153e-05 max_ref=3.007e+02 PASS
+CHECK gather-v2k[iq2xxs mini]            max_abs_err=1.252e-04 max_ref=6.727e+02 PASS
+CHECK gather-v3[iq2xxs mini] bitwise     PASS (bitwise vs baseline, 2048 floats)
+CHECK gather-v2kv3[iq2xxs mini] bitwise  PASS (bitwise vs v2k mode0, 4096 partials)
+CHECK gather-v3b[iq2xxs mini]            max_abs_err=1.190e-04 max_ref=6.727e+02 PASS
+CHECK gather-v2kv3b[iq2xxs mini]         max_abs_err=5.009e-05 max_ref=3.425e+02 PASS
+CHECK fused[iq2xxs B=4 mini]             max_abs_err=1.881e-04 max_ref=3.695e+02 PASS
+CHECK fep2-ksigns_exp[table]             PASS (ksigns_exp literal vs computed spread, 128 entries, 0 bad)
+CHECK v1a                                PASS (bitwise vs v0prodxxs[mini xxs], 2048 outputs, 0 differ)
+CHECK v1b                                PASS (bitwise vs v0prodxxs[mini xxs], 2048 outputs, 0 differ)
+CHECK v1c                                PASS (bitwise vs v0prodxxs[mini xxs], 2048 outputs, 0 differ)
+CHECK v1d                                PASS (bitwise vs v0prodxxs[mini xxs], 2048 outputs, 0 differ)
+CHECK v1e                                PASS (bitwise vs v0prodxxs[mini xxs], 2048 outputs, 0 differ)
+CHECK fep2-exact-xxs[mini]               max_abs=4.266e-05 max_ref=5.707e+02 max_rel=2.855e-06 tol=5.707e-01 PASS (sampled 64/2048, double-ref, same q8_1 bytes)
+CHECK v1b-xs                             PASS (bitwise vs v0prodxs[mini xs], 2048 outputs, 0 differ)
+CHECK v1c-xs                             PASS (bitwise vs v0prodxs[mini xs], 2048 outputs, 0 differ)
+CHECK v1e-xs                             PASS (bitwise vs v0prodxs[mini xs], 2048 outputs, 0 differ)
+CHECK fep2-exact-xs[mini]                max_abs=2.351e-05 max_ref=5.869e+02 max_rel=7.354e-07 tol=5.869e-01 PASS (sampled 64/2048, double-ref, same q8_1 bytes)
+
+== SHAPE expert_up_iq2xxs [IQ2_XXS 2048->512] ffn_up_exps [2048,512]x256 x41L ==
+expert_up_iq2xxs       stream   reps=4096   split=8   cpy=8  dev  med=     9.58us mean=    20.32 sd=  104.37 p5=     7.92 p95=    18.85 wall=    38.36us      28.2 GB/s ( 12.6% roof)     218.8 GFLOPS  wbytes=0.26MB
+expert_up_iq2xxs       ceil     reps=2023   split=8   cpy=8  dev  med=     8.96us mean=    17.92 sd=   98.46 p5=     8.54 p95=    10.31 wall=    20.39us      30.2 GB/s ( 13.5% roof)     234.1 GFLOPS  wbytes=0.26MB
+expert_up_iq2xxs       gatherB1 reps=365    split=1   cpy=1  dev  med=    48.44us mean=    49.45 sd=    6.45 p5=    46.77 p95=    52.19 wall=   101.67us      44.6 GB/s ( 19.9% roof)     346.4 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB8 reps=152    split=1   cpy=1  dev  med=   288.02us mean=   517.85 sd=  467.37 p5=   268.85 p95=  1529.48 wall=   616.12us      60.1 GB/s ( 26.8% roof)     466.0 GFLOPS  wbytes=16.50MB
+expert_up_iq2xxs       gatherB1ceil reps=370    split=1   cpy=1  dev  med=    41.35us mean=    42.49 sd=    6.35 p5=    38.75 p95=    57.08 wall=    84.60us      52.3 GB/s ( 23.3% roof)     405.7 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1raw reps=624    split=1   cpy=1  dev  med=    33.02us mean=    33.82 sd=    3.88 p5=    29.06 p95=    35.21 wall=    69.96us      65.5 GB/s ( 29.2% roof)     508.1 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v2k reps=254    split=8   cpy=1  dev  med=    39.17us mean=    87.24 sd=  218.52 p5=    38.75 p95=    58.44 wall=    91.82us      55.2 GB/s ( 24.7% roof)     428.4 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v2kceil reps=302    split=8   cpy=1  dev  med=    35.52us mean=    69.83 sd=  190.77 p5=    35.21 p95=    53.85 wall=    84.43us      60.9 GB/s ( 27.2% roof)     472.3 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v2kraw reps=247    split=8   cpy=1  dev  med=    19.38us mean=    43.23 sd=  164.31 p5=    19.27 p95=    19.69 wall=    52.17us     111.6 GB/s ( 49.8% roof)     865.9 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v3 reps=744    split=1   cpy=1  dev  med=    51.25us mean=    50.10 sd=    6.63 p5=    42.71 p95=    54.17 wall=   101.30us      42.2 GB/s ( 18.8% roof)     327.4 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v3b reps=1062   split=1   cpy=1  dev  med=    49.17us mean=    48.29 sd=    5.77 p5=    42.29 p95=    54.06 wall=    98.45us      44.0 GB/s ( 19.6% roof)     341.2 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v2kv3 reps=248    split=8   cpy=1  dev  med=    36.88us mean=    80.51 sd=  212.25 p5=    33.44 p95=    55.00 wall=    85.83us      58.6 GB/s ( 26.2% roof)     455.0 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v2kv3b reps=212    split=8   cpy=1  dev  med=    41.67us mean=    95.07 sd=  239.54 p5=    37.81 p95=    62.40 wall=   100.49us      51.9 GB/s ( 23.2% roof)     402.7 GFLOPS  wbytes=2.06MB
+CHECK gatherB1v1a                        PASS (bitwise vs gatherB1v0prodxxs, 4096 floats, production shape)
+CHECK gatherB1v1b                        PASS (bitwise vs gatherB1v0prodxxs, 4096 floats, production shape)
+CHECK gatherB1v1c                        PASS (bitwise vs gatherB1v0prodxxs, 4096 floats, production shape)
+CHECK gatherB1v1d                        PASS (bitwise vs gatherB1v0prodxxs, 4096 floats, production shape)
+CHECK gatherB1v1e                        PASS (bitwise vs gatherB1v0prodxxs, 4096 floats, production shape)
+CHECK fep2-exact-xxs[prod]               max_abs=7.419e-05 max_ref=6.462e+02 max_rel=9.845e-06 tol=6.462e-01 PASS (sampled 8, production shape)
+expert_up_iq2xxs       gatherB1v0prodxxs reps=203    split=8   cpy=1  dev  med=    30.62us mean=    73.59 sd=  205.87 p5=    30.31 p95=    54.90 wall=    76.60us      70.6 GB/s ( 31.5% roof)     547.8 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v1a reps=281    split=8   cpy=1  dev  med=    28.85us mean=    68.09 sd=  199.75 p5=    28.75 p95=    50.31 wall=    72.48us      75.0 GB/s ( 33.5% roof)     581.5 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v1b reps=322    split=8   cpy=1  dev  med=    23.96us mean=    49.80 sd=  161.58 p5=    23.75 p95=    24.38 wall=    54.17us      90.3 GB/s ( 40.3% roof)     700.2 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v1c reps=223    split=8   cpy=1  dev  med=    25.94us mean=    59.06 sd=  194.14 p5=    25.31 p95=    40.73 wall=    70.37us      83.4 GB/s ( 37.2% roof)     646.8 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v1d reps=217    split=8   cpy=1  dev  med=    23.96us mean=    63.05 sd=  210.90 p5=    23.64 p95=    39.48 wall=    69.07us      90.3 GB/s ( 40.3% roof)     700.2 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       gatherB1v1e reps=246    split=8   cpy=1  dev  med=    29.69us mean=    59.87 sd=  179.21 p5=    26.98 p95=    44.27 wall=    68.86us      72.8 GB/s ( 32.5% roof)     565.1 GFLOPS  wbytes=2.06MB
+CHECK int2-repack-err                    s2 max_rel=1.000e+00 mean_rel=6.359e-01 | s4 max_rel=3.348e-01 mean_rel=3.866e-02 (repack fidelity vs codebook, sampled rows)
+CHECK int2-exact-r32[prod]               max_abs=8.083e-05 max_ref=6.600e+02 max_rel=3.540e-06 tol=6.600e-01 PASS (s2+s4 vs repack ref, sampled 8)
+CHECK int2-exact-p128[prod]              max_abs=1.112e-06 max_ref=1.746e+01 max_rel=7.007e-08 tol=1.747e-02 PASS (pq2-native vs ref, sampled 8)
+expert_up_iq2xxs       gatherB1int2r32 reps=4096   split=16  cpy=1  dev  med=    10.73us mean=    13.38 sd=   48.83 p5=     9.79 p95=    13.54 wall=    28.80us     244.3 GB/s (109.1% roof)    1563.7 GFLOPS  wbytes=2.50MB
+expert_up_iq2xxs       gatherB1int2s4 reps=320    split=16  cpy=1  dev  med=    12.08us mean=    28.60 sd=  128.96 p5=    11.88 p95=    12.40 wall=    32.79us     390.5 GB/s (174.3% roof)    1388.5 GFLOPS  wbytes=4.50MB
+expert_up_iq2xxs       gatherB1int2p128 reps=447    split=8   cpy=1  dev  med=     5.94us mean=    14.15 sd=   97.92 p5=     5.83 p95=     6.04 wall=    19.82us     375.2 GB/s (167.5% roof)    2825.4 GFLOPS  wbytes=2.12MB
+CHECK fp16-exact-esimd[prod]             max_abs=1.349e-04 max_ref=4.747e+02 max_rel=1.757e-06 tol=4.747e-01 PASS (fp16-esimd vs repack ref, sampled 8)
+CHECK fp16-exact-dpas[prod]              max_abs=2.880e-05 max_ref=4.748e+02 max_rel=5.751e-07 tol=4.748e-01 PASS (fp16-dpas vs repack ref, sampled 8)
+expert_up_iq2xxs       gatherB1fp16esimd reps=200    split=16  cpy=1  dev  med=    34.06us mean=    78.43 sd=  213.17 p5=    33.85 p95=    53.54 wall=    89.17us      77.0 GB/s ( 34.4% roof)     492.5 GFLOPS  wbytes=2.50MB
+expert_up_iq2xxs       gatherB1fp16dpas reps=126    split=16  cpy=1  dev  med=    39.90us mean=   101.10 sd=  286.98 p5=    37.60 p95=    53.44 wall=   118.67us      65.7 GB/s ( 29.3% roof)     420.5 GFLOPS  wbytes=2.50MB
+expert_up_iq2xxs       fusedB2  reps=354    split=1   cpy=1  dev  med=    52.19us mean=    53.64 sd=    8.36 p5=    50.31 p95=    70.42 wall=   106.86us      41.4 GB/s ( 18.5% roof)     643.0 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       fusedB4  reps=356    split=1   cpy=1  dev  med=    68.54us mean=    71.27 sd=    9.15 p5=    66.77 p95=    99.69 wall=   145.49us      31.6 GB/s ( 14.1% roof)     979.1 GFLOPS  wbytes=2.06MB
+expert_up_iq2xxs       fusedB8  reps=136    split=1   cpy=1  dev  med=   214.06us mean=   335.30 sd=  341.58 p5=   175.00 p95=  1291.46 wall=   430.81us      10.1 GB/s (  4.5% roof)     627.0 GFLOPS  wbytes=2.06MB
+
+== PROBES (level_zero:gpu:0 / Intel(R) Arc(TM) Pro B50 Graphics) ==
+memcpy d2d        95.0 GB/s (4 x 256 MB)
+memcpy h2d pin     1.7 GB/s (4 x 64 MB)
+memcpy h2d page    1.6 GB/s (4 x 64 MB)
+memcpy d2h pin     1.8 GB/s (4 x 64 MB)
+fma32 probe      13.37 TFLOPS (13.11 GFLOP in 1.0 ms)
+launch overhead  26.38 us/empty-kernel (submit+wait, 200 reps)
+
+== SUMMARY (level_zero:gpu:0) ==
+best achieved: 390.5 GB/s (expert_up_iq2xxs/gatherB1int2s4) — 174.3% of 224 GB/s roofline
+rows=27 csv=~/arc-infer-campaign/fp16_lab_ab_20261214T063115Z/expert_up_iq2xxs_pass1.csv
