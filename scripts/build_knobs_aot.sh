@@ -55,8 +55,12 @@ echo "configure rc=$rc $(date -u +%FT%TZ)"
 [ "$rc" != 0 ] && { tail -5 "$LOG"; exit "$rc"; }
 grep -m2 "spir64_gen AOT\|XMX dequant-GEMM sub-group" "$LOG" || true
 
-echo "=== build $(date -u +%FT%TZ) (nice 19, -j3)"
-nice -n 19 cmake --build "$OUT" -j 3 >> "$LOG" 2>&1
+echo "=== build $(date -u +%FT%TZ) (nice 19, -j${BUILD_JOBS:-2})"
+# -j2 not -j3: the first attempt (-j3) OOM-killed mmvq.cpp.o at 01:49Z (9.1G
+# box, the KV-quant lane's llama-bench holding ~3.1G; the AOT SPIR-V+ocloc
+# peak of the ESIMD-heavy mmvq.cpp exceeds the remainder). ninja resumes from
+# the cached objects; BUILD_JOBS=1 if OOM recurs.
+nice -n 19 cmake --build "$OUT" -j "${BUILD_JOBS:-2}" >> "$LOG" 2>&1
 rc=$?
 echo "build rc=$rc $(date -u +%FT%TZ)"
 [ "$rc" != 0 ] && { tail -8 "$LOG"; exit "$rc"; }
