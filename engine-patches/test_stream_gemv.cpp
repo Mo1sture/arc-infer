@@ -141,24 +141,34 @@ int main() {
         struct ggml_tensor * x = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, K, 1);
         struct ggml_tensor * w = ggml_new_tensor_2d(ctx, GGML_TYPE_Q4_K, K, N);
         struct ggml_tensor * y = ggml_mul_mat(ctx, w, x);
-        ggml_build_forward_expand(ctx, y);
+        struct ggml_cgraph * gf = ggml_new_graph(ctx);
+        ggml_build_forward_expand(gf, y);
 
         // SYCL arm (stream kernel: Q4_K + ncols <= 512 + no reorder)
         ggml_backend_sched_t sched_s = ggml_backend_sched_new(&sycl, nullptr, 1, 4096, false, true);
-        ggml_backend_sched_alloc_graph(sched_s, ctx);
+        if (!ggml_backend_sched_alloc_graph(sched_s, gf)) {
+            fprintf(stderr, "FAIL: alloc_graph sycl inst=%d\n", inst); return 2;
+        }
+        if (!w->data || !x->data || !y->data) {
+            fprintf(stderr, "FAIL: null data after alloc sycl inst=%d\n", inst); return 2;
+        }
         ggml_backend_tensor_set(w, wq.data(), 0, ggml_nbytes(w));
         ggml_backend_tensor_set(x, hx.data(), 0, ggml_nbytes(x));
-        ggml_backend_sched_graph_compute(sched_s, ggml_backend_sched_get_graph(sched_s));
+        ggml_backend_sched_graph_compute(sched_s, gf);
+        ggml_backend_sched_synchronize(sched_s);
         std::vector<float> ys((size_t) N);
         ggml_backend_tensor_get(y, ys.data(), 0, ggml_nbytes(y));
         ggml_backend_sched_free(sched_s);
 
         // CPU arm (reference — q8_1 activation quantization, reported not gated)
         ggml_backend_sched_t sched_c = ggml_backend_sched_new(&cpu, nullptr, 1, 4096, false, true);
-        ggml_backend_sched_alloc_graph(sched_c, ctx);
+        if (!ggml_backend_sched_alloc_graph(sched_c, gf)) {
+            fprintf(stderr, "FAIL: alloc_graph cpu inst=%d\n", inst); return 2;
+        }
         ggml_backend_tensor_set(w, wq.data(), 0, ggml_nbytes(w));
         ggml_backend_tensor_set(x, hx.data(), 0, ggml_nbytes(x));
-        ggml_backend_sched_graph_compute(sched_c, ggml_backend_sched_get_graph(sched_c));
+        ggml_backend_sched_graph_compute(sched_c, gf);
+        ggml_backend_sched_synchronize(sched_c);
         std::vector<float> yc((size_t) N);
         ggml_backend_tensor_get(y, yc.data(), 0, ggml_nbytes(y));
         ggml_backend_sched_free(sched_c);
