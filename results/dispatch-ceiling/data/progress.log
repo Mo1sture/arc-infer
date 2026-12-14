@@ -1,0 +1,77 @@
+[2026-12-13T23:36:43Z] preflight: smoke both knobs (-p 0 -n 8) + greedy-text correctness (ctrl vs treat)
+0a58d1fe7e905727e8369ff8c4b45c5f08fa6d1d0633070b22a9e9b876841b09  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+af0734ec163ebe72f63a10a715d8cdcae9a0a40ff39d0fab130f208f62f4937f  ~/llama.cpp_mainline/build-sycl/bin/llama-cli
+6cfcaf1b416650a5e7b236e689545aebd3eec15248891ce98920ece68a5f2722  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1.2.0
+[2026-12-13T23:38:30Z] wait-phase: 12 consecutive <= 6.2s + sibling clear (poll 30s, cap 150 min)
+[2026-12-13T23:44:41Z] acquisition OK: 12 probes, 12 consecutive QUIET
+[2026-12-13T23:44:41Z] arm w0 start (GGML_FUSE_GATE_UP=1 -p 512 -n 128)
+[2026-12-13T23:44:44Z] probe w0-pre 3.38s QUIET
+[2026-12-13T23:45:19Z] probe w0-post 3.50s QUIET
+[2026-12-13T23:45:19Z] arm w0 rc=0 tg=44.86 probe-post=3.50s QUIET
+[2026-12-13T23:45:19Z] arm ctrl-1 start (GGML_FUSE_GATE_UP=0 -p 0 -n 128)
+[2026-12-13T23:45:22Z] probe ctrl-1-pre 3.48s QUIET
+[2026-12-13T23:45:55Z] probe ctrl-1-post 3.37s QUIET
+[2026-12-13T23:45:55Z] arm ctrl-1 rc=0 tg=42.59 probe-post=3.37s QUIET
+[2026-12-13T23:45:55Z] arm treat-1 start (GGML_FUSE_GATE_UP=1 -p 0 -n 128)
+[2026-12-13T23:45:58Z] probe treat-1-pre 3.47s QUIET
+[2026-12-13T23:46:30Z] probe treat-1-post 3.40s QUIET
+[2026-12-13T23:46:30Z] arm treat-1 rc=0 tg=44.49 probe-post=3.40s QUIET
+[2026-12-13T23:46:30Z] arm ctrl-2 start (GGML_FUSE_GATE_UP=0 -p 0 -n 128)
+[2026-12-13T23:46:33Z] probe ctrl-2-pre 3.38s QUIET
+[2026-12-13T23:47:04Z] probe ctrl-2-post 3.42s QUIET
+[2026-12-13T23:47:04Z] arm ctrl-2 rc=0 tg=44.22 probe-post=3.42s QUIET
+[2026-12-13T23:47:04Z] arm treat-2 start (GGML_FUSE_GATE_UP=1 -p 0 -n 128)
+[2026-12-13T23:47:07Z] probe treat-2-pre 3.36s QUIET
+[2026-12-13T23:47:40Z] probe treat-2-post 3.34s QUIET
+[2026-12-13T23:47:40Z] arm treat-2 rc=0 tg=44.46 probe-post=3.34s QUIET
+[2026-12-13T23:47:40Z] arm ctrl-3 start (GGML_FUSE_GATE_UP=0 -p 0 -n 128)
+[2026-12-13T23:47:43Z] probe ctrl-3-pre 3.39s QUIET
+[2026-12-13T23:48:17Z] probe ctrl-3-post 3.45s QUIET
+[2026-12-13T23:48:17Z] arm ctrl-3 rc=0 tg=37.16 probe-post=3.45s QUIET
+[2026-12-13T23:48:17Z] arm treat-3 start (GGML_FUSE_GATE_UP=1 -p 0 -n 128)
+[2026-12-13T23:48:20Z] probe treat-3-pre 3.36s QUIET
+[2026-12-13T23:48:55Z] probe treat-3-post 3.99s QUIET
+[2026-12-13T23:48:55Z] arm treat-3 rc=0 tg=40.47 probe-post=3.99s QUIET
+[2026-12-13T23:48:55Z] arm ctrl-4 start (GGML_FUSE_GATE_UP=0 -p 0 -n 128)
+[2026-12-13T23:48:59Z] probe ctrl-4-pre 4.02s QUIET
+[2026-12-13T23:49:31Z] probe ctrl-4-post 3.92s QUIET
+[2026-12-13T23:49:31Z] arm ctrl-4 rc=0 tg=40.45 probe-post=3.92s QUIET
+[2026-12-13T23:49:31Z] arm treat-4 start (GGML_FUSE_GATE_UP=1 -p 0 -n 128)
+[2026-12-13T23:49:35Z] probe treat-4-pre 3.80s QUIET
+[2026-12-13T23:50:11Z] probe treat-4-post 3.84s QUIET
+[2026-12-13T23:50:11Z] arm treat-4 rc=0 tg=40.15 probe-post=3.84s QUIET
+[2026-12-13T23:50:11Z] arm ctrl-5 start (GGML_FUSE_GATE_UP=0 -p 0 -n 128)
+[2026-12-13T23:50:15Z] probe ctrl-5-pre 3.84s QUIET
+[2026-12-13T23:50:49Z] probe ctrl-5-post 3.42s QUIET
+[2026-12-13T23:50:49Z] arm ctrl-5 rc=0 tg=42.04 probe-post=3.42s QUIET
+[2026-12-13T23:50:49Z] arm treat-5 start (GGML_FUSE_GATE_UP=1 -p 0 -n 128)
+[2026-12-13T23:50:52Z] probe treat-5-pre 3.43s QUIET
+[2026-12-13T23:51:23Z] probe treat-5-post 3.41s QUIET
+[2026-12-13T23:51:23Z] arm treat-5 rc=0 tg=43.83 probe-post=3.41s QUIET
+[2026-12-13T23:51:23Z] arm sc-1 start (GGML_FUSE_GATE_UP=0 -p 128 -n 128)
+[2026-12-13T23:51:27Z] probe sc-1-pre 3.35s QUIET
+[2026-12-13T23:52:00Z] probe sc-1-post 3.47s QUIET
+[2026-12-13T23:52:00Z] arm sc-1 rc=0 tg=44.08 probe-post=3.47s QUIET
+[2026-12-13T23:52:00Z] arm st-1 start (GGML_FUSE_GATE_UP=1 -p 128 -n 128)
+[2026-12-13T23:52:03Z] probe st-1-pre 3.55s QUIET
+[2026-12-13T23:52:37Z] probe st-1-post 3.39s QUIET
+[2026-12-13T23:52:37Z] arm st-1 rc=0 tg=45.13 probe-post=3.39s QUIET
+[2026-12-13T23:52:37Z] arm sc-2 start (GGML_FUSE_GATE_UP=0 -p 128 -n 128)
+[2026-12-13T23:52:40Z] probe sc-2-pre 3.34s QUIET
+[2026-12-13T23:53:13Z] probe sc-2-post 3.34s QUIET
+[2026-12-13T23:53:13Z] arm sc-2 rc=0 tg=43.11 probe-post=3.34s QUIET
+[2026-12-13T23:53:13Z] arm st-2 start (GGML_FUSE_GATE_UP=1 -p 128 -n 128)
+[2026-12-13T23:53:16Z] probe st-2-pre 3.45s QUIET
+[2026-12-13T23:53:49Z] probe st-2-post 3.36s QUIET
+[2026-12-13T23:53:49Z] arm st-2 rc=0 tg=45.12 probe-post=3.36s QUIET
+[2026-12-13T23:53:49Z] arm sc-3 start (GGML_FUSE_GATE_UP=0 -p 128 -n 128)
+[2026-12-13T23:53:53Z] probe sc-3-pre 3.39s QUIET
+[2026-12-13T23:54:26Z] probe sc-3-post 3.39s QUIET
+[2026-12-13T23:54:26Z] arm sc-3 rc=0 tg=44.21 probe-post=3.39s QUIET
+[2026-12-13T23:54:26Z] arm st-3 start (GGML_FUSE_GATE_UP=1 -p 128 -n 128)
+[2026-12-13T23:54:29Z] probe st-3-pre 3.41s QUIET
+[2026-12-13T23:55:03Z] probe st-3-post 3.51s QUIET
+[2026-12-13T23:55:03Z] arm st-3 rc=0 tg=44.04 probe-post=3.51s QUIET
+[2026-12-13T23:55:03Z] ctrl vals: 37.16 40.45 42.04 42.59 43.11 44.08 44.21 44.22 
+[2026-12-13T23:55:03Z] treat vals: 40.15 40.47 43.83 44.04 44.46 44.49 45.12 45.13 
+[2026-12-13T23:55:03Z] done

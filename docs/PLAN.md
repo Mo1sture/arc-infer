@@ -2028,3 +2028,22 @@ in-repo.
   engine-patches-rtindexer/ (3 patches, guest branch rt/sparse-attn @ f847b39b1,
   base 2a926d27f on 653ee8573). PR opened, NOT self-merged. Record:
   results/rt-sparse-attn-engine/.
+- **2026-12-13 (23:5xZ) — dispatch-ceiling lane COMPLETE — expert gate+up merge
+  (GGML_FUSE_GATE_UP), NEUTRAL-lean-ON at tg128 (verdict-grade)**: the dispatch
+  wall re-stamped precisely (2,103.2 ops/tok census × 12.47 µs empty-kernel ≈
+  26.2 ms modelled ≈ the token period — dispatch-bound confirmed). Highest-ROI
+  fusion prototyped with zero kernel work: the loader now composes ONE merged
+  [n_embd, 2*n_ff, n_expert] expert weight per layer (per-expert gate|up row
+  concat, composed-tensor segments) so the two latency-bound MUL_MAT_ID GEMVs
+  (75+61 µs med) become one dispatch + one activation quantization (−80.6
+  c/tok, −3.8% of the census); VRAM/RAM-neutral (post-load copy would OOM:
+  ~5.7 GiB vs ~5.3 GiB headroom). Graph view-splits as before (upstream merged
+  path). Quality PASS (fp-reordering only, long identical greedy prefix).
+  Verdict-grade QUIET A-B (12/12 QUIET acquisition, all 17 arms QUIET):
+  verdict set +3.36%, steady +2.20%, combined +2.91% (ctrl μ 42.23 vs treat
+  μ 43.46) — below the pre-registered +3.0% flip bar → NEUTRAL, kept default
+  ON (structurally free; =0 reverts). Conversion ~50-75% of the modelled ~4.5%
+  (the serial loop overlaps device work). Follow-ups: fused dual-weight+swiglu
+  MUL_MAT_ID (−123 c/tok incl. GLU), hc_inject UNARY fusion (−76 c/tok).
+  Series engine-patches/0007 (guest branch gate-up-merge @ 3fa2d131d, base
+  ad7df428f). PR opened, NOT self-merged. Record: results/dispatch-ceiling/.

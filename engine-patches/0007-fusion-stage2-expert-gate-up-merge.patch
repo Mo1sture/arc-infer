@@ -1,0 +1,178 @@
+From 3fa2d131d171704e8fd6f807923d9cd3c678ec89 Mon Sep 17 00:00:00 2001
+From: mo1sture <mo1sture@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 23:38:18 +0000
+Subject: [PATCH] feat(qwen4exp): expert gate+up weight merge - one MUL_MAT_ID
+ + one activation quantization per layer
+
+The GGUF ships separate gate + up expert weights; the loader now composes
+ONE merged [n_embd, 2*n_ff, n_expert] weight per layer (per-expert row
+concat: gate rows [0, n_ff), up rows [n_ff, 2*n_ff)) via a new composed-
+tensor segment mechanism, so the two latency-bound MUL_MAT_ID GEMVs (75 us
++ 61 us med, optime census) become a single dispatch and the activation is
+quantized once instead of twice. VRAM/RAM-neutral (merged replaces gate+up;
+same total bytes; device headroom after load is only ~5.3 GiB vs the ~5.7 GiB
+a post-load copy would need). The graph view-splits the GEMV output and
+swiglu-s as before (build_moe_ffn merged path, upstream-tested).
+
+Cuts ~80.6 dispatches/tok (40.3 MUL_MAT_ID + 40.3 quantize kernels) of the
+2103.2 c/tok census - the dispatch-bound ceiling lane (12.47 us empty-kernel
+re-stamp, QUIET). GGML_FUSE_GATE_UP=0 keeps the two-GEMV path for A/B.
+---
+ src/llama-model-loader.cpp | 45 ++++++++++++++++++++++++++++++++++----
+ src/llama-model-loader.h   | 19 ++++++++++++++++
+ src/models/qwen4exp.cpp    | 37 ++++++++++++++++++++++++++++++-
+ 3 files changed, 96 insertions(+), 5 deletions(-)
+
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+index ca75d5830..0aef719ad 100644
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1571,12 +1571,22 @@ void llama_model_loader::done_getting_tensors(bool partial) const {
+         }
+     }
+ 
+-    if (n_created > n_tensors) {
+-        throw std::runtime_error(format("%s: too many tensors created; expected %d, got %d", __func__, n_tensors, n_created));
++    // composed tensors consume several GGUF sources but create one ctx tensor each
++    int n_expected = n_tensors;
++    for (const auto & it : composed_tensors) {
++        std::unordered_set<std::string> srcs;
++        for (const auto & seg : it.second) {
++            srcs.insert(seg.src);
++        }
++        n_expected -= (int) srcs.size() - 1;
++    }
++
++    if (n_created > n_expected) {
++        throw std::runtime_error(format("%s: too many tensors created; expected %d, got %d", __func__, n_expected, n_created));
+     }
+-    if (n_created < n_tensors) {
++    if (n_created < n_expected) {
+         if (!partial) {
+-            throw std::runtime_error(format("%s: wrong number of tensors; expected %d, got %d", __func__, n_tensors, n_created));
++            throw std::runtime_error(format("%s: wrong number of tensors; expected %d, got %d", __func__, n_expected, n_created));
+         }
+         LLAMA_LOG_INFO("%s: partial load — used %d of %d tensors in the file (rest belong to a sibling model on the same .gguf)\n",
+                 __func__, n_created, n_tensors);
+@@ -1730,6 +1740,26 @@ const void * llama_model_loader::load_data_range(const llama_tensor_weight & w,
+     return data;
+ }
+ 
++void llama_model_loader::fill_composed_tensor(ggml_tensor * dst, const std::vector<composed_segment> & segments) {
++    // stage each source segment through a small reused buffer (the segments are
++    // per-expert blocks, a few hundred KiB); works for device and host dst buffers
++    size_t max_seg = 0;
++    for (const auto & seg : segments) {
++        max_seg = std::max(max_seg, seg.size);
++    }
++    std::vector<uint8_t> staging(max_seg);
++
++    for (const auto & seg : segments) {
++        const auto it = weights_map.find(seg.src);
++        GGML_ASSERT(it != weights_map.end());
++        const llama_tensor_weight & w = it->second;
++        const auto & file = files.at(w.idx);
++        file->seek(w.offs + seg.src_off, SEEK_SET);
++        file->read_raw(staging.data(), seg.size);
++        ggml_backend_tensor_set(dst, staging.data(), seg.dst_off, seg.size);
++    }
++}
++
+ bool llama_model_loader::load_all_data(
+         struct ggml_context * ctx,
+         std::vector<ggml_backend_buffer_t> & bufs,
+@@ -1865,6 +1895,13 @@ bool llama_model_loader::load_all_data(
+     // allocated from the CPU buffer type, which uses vm_allocate on Apple platforms, so freeing it returns its pages to the OS right away
+     ggml_backend_buffer_ptr read_buf;
+     for (struct ggml_tensor * cur : tensors) {
++        const auto it_composed = composed_tensors.find(ggml_get_name(cur));
++        if (it_composed != composed_tensors.end()) {
++            fill_composed_tensor(cur, it_composed->second);
++            size_done += ggml_nbytes(cur);
++            continue;
++        }
++
+         const auto * weight = get_weight(ggml_get_name(cur));
+         if (weight == nullptr) {
+             // this can happen with split experts models
+diff --git a/src/llama-model-loader.h b/src/llama-model-loader.h
+index e2db7395b..989dc502e 100644
+--- a/src/llama-model-loader.h
++++ b/src/llama-model-loader.h
+@@ -270,6 +270,25 @@ struct llama_model_loader {
+             llama_progress_callback progress_callback,
+             void * progress_callback_user_data);
+ 
++    // composed tensors: one ctx tensor filled from byte segments of several GGUF
++    // source tensors - the fused expert gate_up merge (per expert: gate rows, then
++    // up rows). The model registers the segments after creating the destination
++    // tensor; the fill loop writes each segment from its source at the offsets.
++    struct composed_segment {
++        std::string src;     // GGUF source tensor name
++        size_t      src_off; // byte offset within the source tensor data
++        size_t      dst_off; // byte offset within the destination tensor
++        size_t      size;    // bytes
++    };
++
++    void add_composed_tensor(const std::string & dst_name, std::vector<composed_segment> segments) {
++        composed_tensors.emplace(dst_name, std::move(segments));
++    }
++
++    std::unordered_map<std::string, std::vector<composed_segment>> composed_tensors;
++
++    void fill_composed_tensor(ggml_tensor * dst, const std::vector<composed_segment> & segments);
++
+     std::string ftype_name() const;
+ 
+     void print_info() const;
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index 88b03be69..d814a7b26 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -307,7 +307,42 @@ void llama_model_qwen4exp::load_arch_tensors(llama_model_loader & ml) {
+ 
+         layer.ffn_gate_inp  = create_tensor(tn(LLM_TENSOR_FFN_GATE_INP,  "weight", il), { n_embd, n_expert }, flags);
+         layer.ffn_down_exps = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", il), { n_ff_exp, n_embd, n_expert }, flags);
+-        create_tensor_gate_up_exps(layer, il, n_embd, n_ff_exp, n_expert, flags);
++        // fusion stage 2 (dispatch ceiling): the GGUF ships separate gate + up expert
++        // weights; create ONE merged [n_embd, 2*n_ff, n_expert] weight instead (per-
++        // expert row concat: gate rows [0, n_ff), up rows [n_ff, 2*n_ff)) so the two
++        // latency-bound MUL_MAT_ID GEMVs (75 us + 61 us med, optime census) become a
++        // single dispatch and the activation is quantized once instead of twice. The
++        // loader fills the merged tensor from the two sources through the composed
++        // segments; the graph view-splits the GEMV output (build_moe_ffn merged path).
++        // GGML_FUSE_GATE_UP=0 keeps the two-GEMV path.
++        const char * env_fuse_gate_up = getenv("GGML_FUSE_GATE_UP");
++        if ((env_fuse_gate_up == nullptr || atoi(env_fuse_gate_up) != 0) && !(flags & TENSOR_SKIP)) {
++            // the merged name is not in the GGUF: create it with the gate metadata
++            // (type + buft + the gate shape passes the dims check), then widen the
++            // row dim to the merged [n_embd, 2*n_ff, n_expert] layout and rename it
++            // so the fill loop takes the composed path
++            layer.ffn_gate_up_exps = create_tensor(tn(LLM_TENSOR_FFN_GATE_EXPS, "weight", il), { n_embd, n_ff_exp, n_expert }, flags);
++            ggml_tensor * t = layer.ffn_gate_up_exps;
++            t->ne[1] *= 2;
++            for (int d = 2; d < GGML_MAX_DIMS; ++d) {
++                t->nb[d] = t->nb[d - 1] * t->ne[d - 1];
++            }
++            const std::string merged_name = "blk." + std::to_string(il) + ".ffn_gate_up_exps.weight";
++            ggml_set_name(t, merged_name.c_str());
++
++            const size_t expert_bytes = (size_t) n_ff_exp * (size_t) ggml_row_size(t->type, n_embd); // one expert block of gate (or up)
++            std::vector<llama_model_loader::composed_segment> segments;
++            segments.reserve(2 * (size_t) n_expert);
++            for (int64_t e = 0; e < n_expert; ++e) {
++                segments.push_back({"blk." + std::to_string(il) + ".ffn_gate_exps.weight",
++                        (size_t) e * expert_bytes, (size_t) e * 2 * expert_bytes, expert_bytes});
++                segments.push_back({"blk." + std::to_string(il) + ".ffn_up_exps.weight",
++                        (size_t) e * expert_bytes, (size_t) e * 2 * expert_bytes + expert_bytes, expert_bytes});
++            }
++            ml.add_composed_tensor(merged_name, std::move(segments));
++        } else {
++            create_tensor_gate_up_exps(layer, il, n_embd, n_ff_exp, n_expert, flags);
++        }
+ 
+         layer.ffn_gate_inp_shexp = create_tensor(tn(LLM_TENSOR_FFN_GATE_INP_SHEXP, "weight", il), { n_embd }, flags);
+         layer.ffn_gate_shexp     = create_tensor(tn(LLM_TENSOR_FFN_GATE_SHEXP,     "weight", il), { n_embd, n_ff_shexp }, flags);
+-- 
+2.53.0
+
