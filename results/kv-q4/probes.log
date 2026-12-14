@@ -1,0 +1,146 @@
+[2026-12-14T05:46:25Z] wait-probe 3.68s class=QUIET (consec=0 dips=1/1) sibling=no archgate=no
+[2026-12-14T05:46:59Z] wait-probe 3.49s class=QUIET (consec=1 dips=2/2) sibling=no archgate=no
+[2026-12-14T05:47:32Z] wait-probe 3.51s class=QUIET (consec=2 dips=3/3) sibling=no archgate=no
+[2026-12-14T05:48:06Z] wait-probe 3.52s class=QUIET (consec=3 dips=4/4) sibling=no archgate=no
+[2026-12-14T05:48:39Z] wait-probe 3.53s class=QUIET (consec=4 dips=5/5) sibling=no archgate=no
+[2026-12-14T05:49:13Z] wait-probe 3.51s class=QUIET (consec=5 dips=6/6) sibling=no archgate=no
+[2026-12-14T05:49:47Z] wait-probe 3.51s class=QUIET (consec=6 dips=7/7) sibling=no archgate=no
+[2026-12-14T05:50:20Z] wait-probe 3.52s class=QUIET (consec=7 dips=8/8) sibling=no archgate=no
+[2026-12-14T05:50:54Z] wait-probe 3.61s class=QUIET (consec=8 dips=9/9) sibling=no archgate=no
+[2026-12-14T05:51:27Z] wait-probe 3.52s class=QUIET (consec=9 dips=10/10) sibling=no archgate=no
+[2026-12-14T05:51:58Z] wait-sibling active (yes(423160)) — waiting (sib_waits=1)
+[2026-12-14T05:52:31Z] wait-probe 3.62s class=QUIET (consec=0 dips=11/11) sibling=no archgate=no
+[2026-12-14T05:53:05Z] wait-probe 3.84s class=QUIET (consec=1 dips=12/12) sibling=no archgate=no
+[2026-12-14T05:53:39Z] wait-probe 3.48s class=QUIET (consec=2 dips=13/13) sibling=no archgate=no
+[2026-12-14T05:54:09Z] wait-sibling active (yes(424021)) — waiting (sib_waits=2)
+[2026-12-14T05:54:39Z] wait-sibling active (yes(424021)) — waiting (sib_waits=3)
+[2026-12-14T05:55:09Z] wait-sibling active (yes(424021)) — waiting (sib_waits=4)
+[2026-12-14T05:55:39Z] wait-sibling active (yes(424021)) — waiting (sib_waits=5)
+[2026-12-14T05:56:09Z] wait-sibling active (yes(424021)) — waiting (sib_waits=6)
+[2026-12-14T05:56:43Z] wait-probe 3.60s class=QUIET (consec=0 dips=14/14) sibling=no archgate=no
+[2026-12-14T05:57:17Z] wait-probe 4.05s class=QUIET (consec=1 dips=15/15) sibling=no archgate=no
+[2026-12-14T05:57:50Z] wait-probe 3.65s class=QUIET (consec=2 dips=16/16) sibling=no archgate=no
+[2026-12-14T05:58:20Z] wait-sibling active (yes(428146)) — waiting (sib_waits=7)
+[2026-12-14T05:58:54Z] wait-probe 3.52s class=QUIET (consec=0 dips=17/17) sibling=no archgate=no
+[2026-12-14T05:59:28Z] wait-probe 3.48s class=QUIET (consec=1 dips=18/18) sibling=no archgate=no
+[2026-12-14T06:00:01Z] wait-probe 3.55s class=QUIET (consec=2 dips=19/19) sibling=no archgate=no
+[2026-12-14T06:00:35Z] wait-probe 3.61s class=QUIET (consec=3 dips=20/20) sibling=no archgate=no
+[2026-12-14T06:01:09Z] wait-probe 3.55s class=QUIET (consec=4 dips=21/21) sibling=no archgate=no
+[2026-12-14T06:01:42Z] wait-probe 3.56s class=QUIET (consec=5 dips=22/22) sibling=no archgate=no
+[2026-12-14T06:02:16Z] wait-probe 4.12s class=QUIET (consec=6 dips=23/23) sibling=no archgate=no
+[2026-12-14T06:02:50Z] wait-probe 3.89s class=QUIET (consec=7 dips=24/24) sibling=no archgate=no
+[2026-12-14T06:03:24Z] wait-probe 3.55s class=QUIET (consec=8 dips=25/25) sibling=no archgate=no
+[2026-12-14T06:03:58Z] wait-probe 3.88s class=QUIET (consec=9 dips=26/26) sibling=no archgate=no
+[2026-12-14T06:04:28Z] wait-sibling active (yes(431706)) — waiting (sib_waits=8)
+[2026-12-14T06:04:58Z] wait-sibling active (yes(431952)) — waiting (sib_waits=9)
+[2026-12-14T06:05:28Z] wait-sibling active (yes(431973)) — waiting (sib_waits=10)
+[2026-12-14T06:05:58Z] wait-sibling active (yes(431973)) — waiting (sib_waits=11)
+[2026-12-14T06:06:28Z] wait-sibling active (yes(431973)) — waiting (sib_waits=12)
+[2026-12-14T06:06:58Z] wait-sibling active (yes(431973)) — waiting (sib_waits=13)
+[2026-12-14T06:07:28Z] wait-sibling active (yes(431973)) — waiting (sib_waits=14)
+[2026-12-14T06:08:02Z] wait-probe 3.53s class=QUIET (consec=0 dips=27/27) sibling=no archgate=no
+[2026-12-14T06:08:36Z] wait-probe 3.85s class=QUIET (consec=1 dips=28/28) sibling=no archgate=yes(procs:434620)
+[2026-12-14T06:09:06Z] wait-sibling active (yes(437991)) — waiting (sib_waits=15)
+[2026-12-14T06:09:39Z] wait-probe 3.44s class=QUIET (consec=0 dips=29/29) sibling=no archgate=no
+[2026-12-14T06:10:13Z] wait-probe 3.66s class=QUIET (consec=1 dips=30/30) sibling=no archgate=no
+[2026-12-14T06:10:47Z] wait-probe 3.51s class=QUIET (consec=2 dips=31/31) sibling=no archgate=no
+[2026-12-14T06:11:20Z] wait-probe 3.53s class=QUIET (consec=3 dips=32/32) sibling=no archgate=no
+[2026-12-14T06:11:50Z] wait-sibling active (yes(439954)) — waiting (sib_waits=16)
+[2026-12-14T06:12:24Z] wait-probe 3.55s class=QUIET (consec=0 dips=33/33) sibling=no archgate=no
+[2026-12-14T06:12:58Z] wait-probe 3.52s class=QUIET (consec=1 dips=34/34) sibling=no archgate=no
+[2026-12-14T06:13:32Z] wait-probe 3.97s class=QUIET (consec=2 dips=35/35) sibling=no archgate=no
+[2026-12-14T06:14:05Z] wait-probe 3.57s class=QUIET (consec=3 dips=36/36) sibling=no archgate=no
+[2026-12-14T06:14:39Z] wait-probe 3.56s class=QUIET (consec=4 dips=37/37) sibling=no archgate=no
+[2026-12-14T06:15:13Z] wait-probe 3.57s class=QUIET (consec=5 dips=38/38) sibling=no archgate=no
+[2026-12-14T06:15:46Z] wait-probe 3.63s class=QUIET (consec=6 dips=39/39) sibling=no archgate=no
+[2026-12-14T06:16:20Z] wait-probe 3.60s class=QUIET (consec=7 dips=40/40) sibling=no archgate=no
+[2026-12-14T06:16:54Z] wait-probe 3.61s class=QUIET (consec=8 dips=41/41) sibling=no archgate=no
+[2026-12-14T06:17:24Z] wait-sibling active (yes(443644)) — waiting (sib_waits=17)
+[2026-12-14T06:17:58Z] wait-probe 4.12s class=QUIET (consec=0 dips=42/42) sibling=no archgate=no
+[2026-12-14T06:18:32Z] wait-probe 3.53s class=QUIET (consec=1 dips=43/43) sibling=no archgate=no
+[2026-12-14T06:19:05Z] wait-probe 3.58s class=QUIET (consec=2 dips=44/44) sibling=no archgate=no
+[2026-12-14T06:19:39Z] wait-probe 3.90s class=QUIET (consec=3 dips=45/45) sibling=no archgate=no
+[2026-12-14T06:20:13Z] wait-probe 3.93s class=QUIET (consec=4 dips=46/46) sibling=no archgate=no
+[2026-12-14T06:20:47Z] wait-probe 4.06s class=QUIET (consec=5 dips=47/47) sibling=no archgate=no
+[2026-12-14T06:21:22Z] wait-probe 4.12s class=QUIET (consec=6 dips=48/48) sibling=no archgate=no
+[2026-12-14T06:21:55Z] wait-probe 3.79s class=QUIET (consec=7 dips=49/49) sibling=no archgate=no
+[2026-12-14T06:22:29Z] wait-probe 3.59s class=QUIET (consec=8 dips=50/50) sibling=no archgate=no
+[2026-12-14T06:23:03Z] wait-probe 3.54s class=QUIET (consec=9 dips=51/51) sibling=no archgate=no
+[2026-12-14T06:23:36Z] wait-probe 3.53s class=QUIET (consec=10 dips=52/52) sibling=no archgate=no
+[2026-12-14T06:24:10Z] wait-probe 3.54s class=QUIET (consec=11 dips=53/53) sibling=no archgate=no
+[2026-12-14T06:24:14Z] ARM w0-ctrl (f16 w0 -p 512 -n 128) start probe-pre=3.83s sibling=no archgate=no
+[2026-12-14T06:24:57Z] ARM w0-ctrl probe-post=4.43s sibling=no/yes(450162) archgate=no/no
+[2026-12-14T06:25:30Z] ARM d64k-r1-f16 (f16 d64k -p 65536 -n 128) start probe-pre=3.53s sibling=no archgate=no
+[2026-12-14T06:30:28Z] ARM d64k-r1-f16 probe-post=3.61s sibling=no/no archgate=no/no
+[2026-12-14T06:30:31Z] ARM d64k-r1-q8_0 (q8_0 d64k -p 65536 -n 128) start probe-pre=3.47s sibling=no archgate=no
+[2026-12-14T06:35:34Z] ARM d64k-r1-q8_0 probe-post=4.69s sibling=no/yes(457576) archgate=no/no
+[2026-12-14T06:40:39Z] ARM d64k-r1-q4_0 (q4_0 d64k -p 65536 -n 128) start probe-pre=4.38s sibling=yes(457576) archgate=no
+[2026-12-14T06:46:01Z] ARM d64k-r1-q4_0 probe-post=4.66s sibling=yes(457576)/yes(457576) archgate=no/no
+[2026-12-14T06:51:07Z] ARM d64k-r2-f16 (f16 d64k -p 65536 -n 128) start probe-pre=4.99s sibling=yes(457576) archgate=no
+[2026-12-14T06:56:26Z] ARM d64k-r2-f16 probe-post=4.77s sibling=yes(457576)/yes(457576) archgate=no/no
+[2026-12-14T07:01:32Z] ARM d64k-r2-q8_0 (q8_0 d64k -p 65536 -n 128) start probe-pre=4.83s sibling=yes(457576) archgate=no
+[2026-12-14T07:06:51Z] ARM d64k-r2-q8_0 probe-post=4.65s sibling=yes(457576)/yes(457576) archgate=no/no
+[2026-12-14T07:11:25Z] ARM d64k-r2-q4_0 (q4_0 d64k -p 65536 -n 128) start probe-pre=3.56s sibling=no archgate=no
+[2026-12-14T07:16:27Z] ARM d64k-r2-q4_0 probe-post=3.52s sibling=no/no archgate=no/no
+[2026-12-14T07:16:31Z] ARM d64k-r3-f16 (f16 d64k -p 65536 -n 128) start probe-pre=3.46s sibling=no archgate=no
+[2026-12-14T07:21:34Z] ARM d64k-r3-f16 probe-post=3.54s sibling=no/no archgate=no/no
+[2026-12-14T07:21:37Z] ARM d64k-r3-q8_0 (q8_0 d64k -p 65536 -n 128) start probe-pre=3.63s sibling=no archgate=no
+[2026-12-14T07:26:25Z] ARM d64k-r3-q8_0 probe-post=3.59s sibling=no/no archgate=no/no
+[2026-12-14T07:26:29Z] ARM d64k-r3-q4_0 (q4_0 d64k -p 65536 -n 128) start probe-pre=3.52s sibling=no archgate=no
+[2026-12-14T07:31:17Z] ARM d64k-r3-q4_0 probe-post=3.56s sibling=no/no archgate=no/no
+[2026-12-14T07:31:20Z] ARM d64k-r4-f16 (f16 d64k -p 65536 -n 128) start probe-pre=3.49s sibling=no archgate=no
+[2026-12-14T07:36:08Z] ARM d64k-r4-f16 probe-post=3.55s sibling=no/no archgate=no/no
+[2026-12-14T07:36:12Z] ARM d64k-r4-q8_0 (q8_0 d64k -p 65536 -n 128) start probe-pre=3.47s sibling=no archgate=no
+[2026-12-14T07:41:01Z] ARM d64k-r4-q8_0 probe-post=3.57s sibling=no/no archgate=no/no
+[2026-12-14T07:41:05Z] ARM d64k-r4-q4_0 (q4_0 d64k -p 65536 -n 128) start probe-pre=3.80s sibling=no archgate=no
+[2026-12-14T07:52:18Z] ARM d64k-r4-q4_0 probe-post=3.54s sibling=no/no archgate=no/no
+[2026-12-14T07:52:21Z] ARM d64k-r5-f16 (f16 d64k -p 65536 -n 128) start probe-pre=3.62s sibling=no archgate=no
+[2026-12-14T08:02:27Z] ARM d64k-r5-f16 probe-post=4.31s sibling=no/yes(477468) archgate=no/no
+[2026-12-14T08:03:00Z] ARM d64k-r5-q8_0 (q8_0 d64k -p 65536 -n 128) start probe-pre=3.50s sibling=no archgate=no
+[2026-12-14T08:07:49Z] ARM d64k-r5-q8_0 probe-post=3.51s sibling=no/no archgate=no/no
+[2026-12-14T08:07:53Z] ARM d64k-r5-q4_0 (q4_0 d64k -p 65536 -n 128) start probe-pre=3.52s sibling=no archgate=no
+[2026-12-14T08:22:17Z] ARM d64k-r5-q4_0 (q4_0 d64k -p 65536 -n 128) start probe-pre=3.55s sibling=no archgate=no
+[2026-12-14T08:27:06Z] ARM d64k-r5-q4_0 probe-post=3.59s sibling=no/no archgate=no/no
+[2026-12-14T08:27:09Z] S140_1 probe-pre=3.50s class=QUIET
+[2026-12-14T08:27:45Z] S140_1 probe-post=3.60s class=QUIET
+[2026-12-14T08:27:49Z] S393_1 probe-pre=3.54s class=QUIET
+[2026-12-14T08:28:25Z] S393_1 probe-post=3.54s class=QUIET
+[2026-12-14T08:28:28Z] S458_1 probe-pre=3.49s class=QUIET
+[2026-12-14T08:28:54Z] S458_1 probe-post=3.54s class=QUIET
+[2026-12-14T08:28:58Z] S524_1 probe-pre=3.54s class=QUIET
+[2026-12-14T08:29:24Z] S524_1 probe-post=3.66s class=QUIET
+[2026-12-14T08:29:28Z] N2_262_2 probe-pre=3.58s class=QUIET
+[2026-12-14T08:29:52Z] N2_262_2 probe-post=3.57s class=QUIET
+[2026-12-14T08:29:55Z] T64_8_rs probe-pre=3.57s class=QUIET
+[2026-12-14T08:30:19Z] T64_8_rs probe-post=3.52s class=QUIET
+[2026-12-14T08:30:23Z] S589_1 probe-pre=3.49s class=QUIET
+[2026-12-14T08:30:49Z] S589_1 probe-post=3.49s class=QUIET
+[2026-12-14T08:30:53Z] S655_1 probe-pre=3.50s class=QUIET
+[2026-12-14T08:31:17Z] S655_1 probe-post=3.55s class=QUIET
+[2026-12-14T08:31:20Z] S786_1 probe-pre=3.51s class=QUIET
+[2026-12-14T08:31:46Z] S786_1 probe-post=3.52s class=QUIET
+[2026-12-14T08:31:50Z] ARM d140k-r1-f16 (f16 d140k -p 143360 -n 128) start probe-pre=3.50s sibling=no archgate=no
+[2026-12-14T08:45:09Z] ARM d140k-r1-f16 probe-post=4.51s sibling=no/yes(494179) archgate=no/no
+[2026-12-14T08:45:44Z] ARM d140k-r1-q8_0 (q8_0 d140k -p 143360 -n 128) start probe-pre=4.40s sibling=no archgate=no
+[2026-12-14T09:05:02Z] ARM d140k-r1-q8_0 (q8_0 d140k -p 143360 -n 128) start probe-pre=3.44s sibling=no archgate=no
+[2026-12-14T09:18:26Z] ARM d140k-r1-q8_0 probe-post=3.52s sibling=no/no archgate=no/no
+[2026-12-14T09:18:30Z] ARM d140k-r1-q4_0 (q4_0 d140k -p 143360 -n 128) start probe-pre=3.42s sibling=no archgate=no
+[2026-12-14T09:32:07Z] ARM d140k-r1-q4_0 probe-post=3.43s sibling=no/no archgate=no/no
+[2026-12-14T09:32:10Z] ARM d140k-r2-f16 (f16 d140k -p 143360 -n 128) start probe-pre=3.52s sibling=no archgate=no
+[2026-12-14T09:45:29Z] ARM d140k-r2-f16 probe-post=3.40s sibling=no/no archgate=no/no
+[2026-12-14T09:45:32Z] ARM d140k-r2-q8_0 (q8_0 d140k -p 143360 -n 128) start probe-pre=3.35s sibling=no archgate=no
+[2026-12-14T09:58:51Z] ARM d140k-r2-q8_0 probe-post=3.42s sibling=no/no archgate=no/no
+[2026-12-14T09:58:54Z] ARM d140k-r2-q4_0 (q4_0 d140k -p 143360 -n 128) start probe-pre=3.38s sibling=no archgate=no
+[2026-12-14T10:12:22Z] ARM d140k-r2-q4_0 probe-post=3.44s sibling=no/no archgate=no/no
+[2026-12-14T10:17:07Z] PPL32K f16 start probe-pre=3.42s class=QUIET sibling=no
+[2026-12-14T10:19:10Z] PPL32K f16 end rc=134 probe-post=4.48s class=QUIET chunks=0 NO-LINE
+[2026-12-14T10:20:44Z] PPL32K q8_0 start probe-pre=3.43s class=QUIET sibling=no
+[2026-12-14T10:20:48Z] PPL32K q8_0 end rc=1 probe-post=3.49s class=QUIET chunks=0 NO-LINE
+[2026-12-14T10:22:21Z] PPL32K q4_0 start probe-pre=3.39s class=QUIET sibling=no
+[2026-12-14T10:22:25Z] PPL32K q4_0 end rc=1 probe-post=3.35s class=QUIET chunks=0 NO-LINE
+[2026-12-14T10:23:58Z] PPL140K f16 start probe-pre=3.36s class=QUIET sibling=no
+[2026-12-14T10:24:02Z] PPL140K f16 end rc=1 probe-post=3.39s class=QUIET chunks=0 NO-LINE
+[2026-12-14T10:25:35Z] PPL140K q4_0 start probe-pre=3.46s class=QUIET sibling=no
+[2026-12-14T10:25:39Z] PPL140K q4_0 end rc=1 probe-post=3.39s class=QUIET chunks=0 NO-LINE
+[2026-12-14T10:25:42Z] S425_1 probe-pre=3.33s class=QUIET
+[2026-12-14T10:25:49Z] S425_1 probe-post=3.44s class=QUIET

@@ -1,0 +1,10 @@
+host=ubuntuai date_utc=2026-12-14T05:42:58Z tree-head=3fd18f83e tree-branch=fused/latency-roles
+bin=~/arc-infer-kv-q4/bin-snapshot (frozen copy of build-sycl/bin; lib built 2026-12-14T03:44Z)
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+wiki=~/llama.cpp_mainline/wikitext-2-raw/wiki.test.raw sha=173c87a53759e020
+lib_sha=59d339a724969c96 bench_sha=0a58d1fe7e905727
+knobs: SPARSE_FA=1 SPARSE_FA_T=1 (defaults, ggml-sycl.cpp:505/507); FEP2=0 (common.hpp:856 default; server cells pin explicit)
+gates: VERDICT-GRADE=12-consecutive QUIET(<=6.2s)+sibling clear both points; all-arms-QUIET band, one -b2 re-run per violator (max 2); w0>=40
+depths: 64k x5 rounds + 140k x2 rounds (f16/q8_0/q4_0) | ppl: 32k window x3 tiers + 140k window f16/q4_0 | comp: 32k greedy x3 tiers
+cells=S140_1:1:143360:q4_0 S393_1:1:393216:q4_0 S458_1:1:458752:q4_0 S524_1:1:524288:q4_0 N2_262_2:2:262144:q4_0 T64_8_rs:8:65536:q4_0 S589_1:1:589824:q4_0 S655_1:1:655360:q4_0 S786_1:1:786432:q4_0
+siblings_at_start=[no]
