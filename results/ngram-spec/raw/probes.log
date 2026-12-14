@@ -1,0 +1,59 @@
+[2026-12-13T23:55:46Z] w0-ctrl-pre: 3.45s class=QUIET
+[2026-12-13T23:56:20Z] w0-ctrl-post: 3.36s class=QUIET
+[2026-12-13T23:56:24Z] wait-probe 3.38s class=QUIET (consec=0 dips=1/1) sibling=no
+[2026-12-13T23:56:57Z] wait-probe 3.35s class=QUIET (consec=1 dips=2/2) sibling=no
+[2026-12-13T23:57:30Z] wait-probe 3.45s class=QUIET (consec=2 dips=3/3) sibling=no
+[2026-12-13T23:58:04Z] wait-probe 3.48s class=QUIET (consec=3 dips=4/4) sibling=no
+[2026-12-13T23:58:38Z] wait-probe 3.52s class=QUIET (consec=4 dips=5/5) sibling=no
+[2026-12-13T23:59:11Z] wait-probe 3.46s class=QUIET (consec=5 dips=6/6) sibling=no
+[2026-12-13T23:59:45Z] wait-probe 3.43s class=QUIET (consec=6 dips=7/7) sibling=no
+[2026-12-14T00:00:18Z] wait-probe 3.53s class=QUIET (consec=7 dips=8/8) sibling=no
+[2026-12-14T00:00:52Z] wait-probe 3.53s class=QUIET (consec=8 dips=9/9) sibling=no
+[2026-12-14T00:01:25Z] wait-probe 3.46s class=QUIET (consec=9 dips=10/10) sibling=no
+[2026-12-14T00:01:59Z] wait-probe 3.46s class=QUIET (consec=10 dips=11/11) sibling=no
+[2026-12-14T00:02:32Z] wait-probe 3.45s class=QUIET (consec=11 dips=12/12) sibling=no
+[2026-12-14T00:02:36Z] p1-ctrl-1-pre: 3.37s class=QUIET
+[2026-12-14T00:03:17Z] p1-ctrl-1-post: 3.52s class=QUIET
+[2026-12-14T00:03:20Z] p1-def-1-pre: 3.32s class=QUIET
+[2026-12-14T00:04:03Z] p1-def-1-post: 3.42s class=QUIET
+[2026-12-14T00:04:06Z] p1-short-1-pre: 3.33s class=QUIET
+[2026-12-14T00:04:47Z] p1-short-1-post: 3.42s class=QUIET
+[2026-12-14T00:04:51Z] p1-treo-1-pre: 3.32s class=QUIET
+[2026-12-14T00:05:33Z] p1-treo-1-post: 3.48s class=QUIET
+[2026-12-14T00:05:36Z] p1-k4v-1-pre: 3.31s class=QUIET
+[2026-12-14T00:06:19Z] p1-k4v-1-post: 3.67s class=QUIET
+[2026-12-14T00:06:23Z] p2-ctrl-1-pre: 3.60s class=QUIET
+[2026-12-14T00:07:09Z] p2-ctrl-1-post: 3.70s class=QUIET
+[2026-12-14T00:07:13Z] p2-def-1-pre: 3.92s class=QUIET
+[2026-12-14T00:07:53Z] p2-def-1-post: 3.69s class=QUIET
+[2026-12-14T00:07:56Z] p2-short-1-pre: 3.59s class=QUIET
+[2026-12-14T00:08:37Z] p2-short-1-post: 3.59s class=QUIET
+[2026-12-14T00:08:40Z] p2-treo-1-pre: 3.37s class=QUIET
+[2026-12-14T00:09:22Z] p2-treo-1-post: 3.46s class=QUIET
+[2026-12-14T00:09:26Z] p2-k4v-1-pre: 3.50s class=QUIET
+[2026-12-14T00:10:04Z] p2-k4v-1-post: 3.54s class=QUIET
+[2026-12-14T00:10:08Z] p3-ctrl-1-pre: 3.55s class=QUIET
+[2026-12-14T00:10:51Z] p3-ctrl-1-post: 3.67s class=QUIET
+[2026-12-14T00:10:55Z] p3-def-1-pre: 3.52s class=QUIET
+[2026-12-14T00:11:39Z] p3-def-1-post: 3.58s class=QUIET
+[2026-12-14T00:11:42Z] p2-k4v-2-pre: 3.47s class=QUIET
+[2026-12-14T00:12:20Z] p2-k4v-2-post: 3.52s class=QUIET
+[2026-12-14T00:12:23Z] p2-treo-2-pre: 3.50s class=QUIET
+[2026-12-14T00:13:07Z] p2-treo-2-post: 3.54s class=QUIET
+[2026-12-14T00:13:10Z] p2-short-2-pre: 3.38s class=QUIET
+[2026-12-14T00:13:50Z] p2-short-2-post: 3.46s class=QUIET
+[2026-12-14T00:13:54Z] p2-def-2-pre: 3.55s class=QUIET
+[2026-12-14T00:14:31Z] p2-def-2-post: 3.53s class=QUIET
+[2026-12-14T00:14:35Z] p2-ctrl-2-pre: 3.47s class=QUIET
+[2026-12-14T00:15:19Z] p2-ctrl-2-post: 3.49s class=QUIET
+[2026-12-14T00:15:23Z] p1-k4v-2-pre: 3.44s class=QUIET
+[2026-12-14T00:16:06Z] p1-k4v-2-post: 3.47s class=QUIET
+[2026-12-14T00:16:09Z] p1-treo-2-pre: 3.50s class=QUIET
+[2026-12-14T00:16:52Z] p1-treo-2-post: 3.53s class=QUIET
+[2026-12-14T00:16:56Z] p1-short-2-pre: 3.44s class=QUIET
+[2026-12-14T00:17:39Z] p1-short-2-post: 3.54s class=QUIET
+[2026-12-14T00:17:43Z] p1-def-2-pre: 3.51s class=QUIET
+[2026-12-14T00:22:16Z] p1-ctrl-2-pre: 3.55s class=QUIET
+[2026-12-14T00:23:01Z] p1-ctrl-2-post: 3.58s class=QUIET
+[2026-12-14T00:24:14Z] p1-def-2-pre(resume): 3.97s
+[2026-12-14T00:25:03Z] p1-def-2-post(resume): 3.54s
