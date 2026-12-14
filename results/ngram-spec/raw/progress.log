@@ -1,0 +1,116 @@
+[2026-12-13T23:48:12Z] campaign start: bin=~/llama.cpp_mainline/build-sycl/bin head=3fa2d131d branch=gate-up-merge (stack.txt stamped)
+[2026-12-13T23:55:13Z] preflight: sibling wait 420s (final no)
+[2026-12-13T23:55:13Z] preflight smoke: short config (ngram-mod 16/4/7) + MTP_DV_DEBUG=1 + STATS_VERBOSE=1, n_predict=16 (fused-kernel firing proof)
+  smoke: draft-acceptance lines: 1
+  smoke: [mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=16 distinct=16 realized=1.000x
+  smoke: [mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=32 distinct=32 realized=1.000x
+  smoke: gen t/s = 16.19
+[2026-12-13T23:55:43Z] preflight OK (smoke rc=0) — fused-path proof in smoke-server.log
+[2026-12-13T23:55:46Z] w0-ctrl-pre: 3.45s class=QUIET
+[2026-12-13T23:56:20Z] w0-ctrl-post: 3.36s class=QUIET
+[2026-12-13T23:56:20Z] W0 anchor: 45.09 t/s tg128 (rc=0, healthy quiet class ~45, floor >=40)
+[2026-12-13T23:56:20Z] wait-phase: 12 consecutive <= 6.2s + sibling clear (poll 30s, cap 200 min) => deadline 2026-12-14T03:16:20Z, else DEFER rc=2
+[2026-12-13T23:56:24Z] wait-probe 3.38s class=QUIET (consec=0 dips=1/1) sibling=no
+[2026-12-13T23:56:57Z] wait-probe 3.35s class=QUIET (consec=1 dips=2/2) sibling=no
+[2026-12-13T23:57:30Z] wait-probe 3.45s class=QUIET (consec=2 dips=3/3) sibling=no
+[2026-12-13T23:58:04Z] wait-probe 3.48s class=QUIET (consec=3 dips=4/4) sibling=no
+[2026-12-13T23:58:38Z] wait-probe 3.52s class=QUIET (consec=4 dips=5/5) sibling=no
+[2026-12-13T23:59:11Z] wait-probe 3.46s class=QUIET (consec=5 dips=6/6) sibling=no
+[2026-12-13T23:59:45Z] wait-probe 3.43s class=QUIET (consec=6 dips=7/7) sibling=no
+[2026-12-14T00:00:18Z] wait-probe 3.53s class=QUIET (consec=7 dips=8/8) sibling=no
+[2026-12-14T00:00:52Z] wait-probe 3.53s class=QUIET (consec=8 dips=9/9) sibling=no
+[2026-12-14T00:01:25Z] wait-probe 3.46s class=QUIET (consec=9 dips=10/10) sibling=no
+[2026-12-14T00:01:59Z] wait-probe 3.46s class=QUIET (consec=10 dips=11/11) sibling=no
+[2026-12-14T00:02:32Z] wait-probe 3.45s class=QUIET (consec=11 dips=12/12) sibling=no
+[2026-12-14T00:02:32Z] CLEAN OPPORTUNITY acquired (12-consecutive <=6.2s + sibling clear; dips=12/12 sib_waits=0) — launching campaign
+[2026-12-14T00:02:36Z] p1-ctrl-1-pre: 3.37s class=QUIET
+[2026-12-14T00:02:36Z] ARM p1-ctrl-1 (p1/ctrl: ) start probe-pre=3.37s sibling=no
+[2026-12-14T00:03:17Z] p1-ctrl-1-post: 3.52s class=QUIET
+[2026-12-14T00:03:17Z] ARM p1-ctrl-1 done rc_last=0 wall_s=35 probe-post=3.52s class-post=QUIET sibling=no/no
+[2026-12-14T00:03:20Z] p1-def-1-pre: 3.32s class=QUIET
+[2026-12-14T00:03:20Z] ARM p1-def-1 (p1/def: --spec-type ngram-mod) start probe-pre=3.32s sibling=no
+[2026-12-14T00:04:03Z] p1-def-1-post: 3.42s class=QUIET
+[2026-12-14T00:04:03Z] ARM p1-def-1 done rc_last=0 wall_s=37 probe-post=3.42s class-post=QUIET sibling=no/no
+[2026-12-14T00:04:06Z] p1-short-1-pre: 3.33s class=QUIET
+[2026-12-14T00:04:06Z] ARM p1-short-1 (p1/short: --spec-type ngram-mod --spec-ngram-mod-n-match 16 --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 7) start probe-pre=3.33s sibling=no
+[2026-12-14T00:04:47Z] p1-short-1-post: 3.42s class=QUIET
+[2026-12-14T00:04:47Z] ARM p1-short-1 done rc_last=0 wall_s=36 probe-post=3.42s class-post=QUIET sibling=no/no
+[2026-12-14T00:04:51Z] p1-treo-1-pre: 3.32s class=QUIET
+[2026-12-14T00:04:51Z] ARM p1-treo-1 (p1/treo: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128) start probe-pre=3.32s sibling=no
+[2026-12-14T00:05:33Z] p1-treo-1-post: 3.48s class=QUIET
+[2026-12-14T00:05:33Z] ARM p1-treo-1 done rc_last=0 wall_s=36 probe-post=3.48s class-post=QUIET sibling=no/no
+[2026-12-14T00:05:36Z] p1-k4v-1-pre: 3.31s class=QUIET
+[2026-12-14T00:05:36Z] ARM p1-k4v-1 (p1/k4v: --spec-type ngram-map-k4v) start probe-pre=3.31s sibling=no
+[2026-12-14T00:06:19Z] p1-k4v-1-post: 3.67s class=QUIET
+[2026-12-14T00:06:19Z] ARM p1-k4v-1 done rc_last=0 wall_s=38 probe-post=3.67s class-post=QUIET sibling=no/no
+[2026-12-14T00:06:23Z] p2-ctrl-1-pre: 3.60s class=QUIET
+[2026-12-14T00:06:23Z] ARM p2-ctrl-1 (p2/ctrl: ) start probe-pre=3.60s sibling=no
+[2026-12-14T00:07:09Z] p2-ctrl-1-post: 3.70s class=QUIET
+[2026-12-14T00:07:09Z] ARM p2-ctrl-1 done rc_last=0 wall_s=40 probe-post=3.70s class-post=QUIET sibling=no/no
+[2026-12-14T00:07:13Z] p2-def-1-pre: 3.92s class=QUIET
+[2026-12-14T00:07:13Z] ARM p2-def-1 (p2/def: --spec-type ngram-mod) start probe-pre=3.92s sibling=no
+[2026-12-14T00:07:53Z] p2-def-1-post: 3.69s class=QUIET
+[2026-12-14T00:07:53Z] ARM p2-def-1 done rc_last=0 wall_s=34 probe-post=3.69s class-post=QUIET sibling=no/no
+[2026-12-14T00:07:56Z] p2-short-1-pre: 3.59s class=QUIET
+[2026-12-14T00:07:57Z] ARM p2-short-1 (p2/short: --spec-type ngram-mod --spec-ngram-mod-n-match 16 --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 7) start probe-pre=3.59s sibling=no
+[2026-12-14T00:08:37Z] p2-short-1-post: 3.59s class=QUIET
+[2026-12-14T00:08:37Z] ARM p2-short-1 done rc_last=0 wall_s=34 probe-post=3.59s class-post=QUIET sibling=no/no
+[2026-12-14T00:08:40Z] p2-treo-1-pre: 3.37s class=QUIET
+[2026-12-14T00:08:40Z] ARM p2-treo-1 (p2/treo: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128) start probe-pre=3.37s sibling=no
+[2026-12-14T00:09:22Z] p2-treo-1-post: 3.46s class=QUIET
+[2026-12-14T00:09:22Z] ARM p2-treo-1 done rc_last=0 wall_s=37 probe-post=3.46s class-post=QUIET sibling=no/no
+[2026-12-14T00:09:26Z] p2-k4v-1-pre: 3.50s class=QUIET
+[2026-12-14T00:09:26Z] ARM p2-k4v-1 (p2/k4v: --spec-type ngram-map-k4v) start probe-pre=3.50s sibling=no
+[2026-12-14T00:10:04Z] p2-k4v-1-post: 3.54s class=QUIET
+[2026-12-14T00:10:04Z] ARM p2-k4v-1 done rc_last=0 wall_s=32 probe-post=3.54s class-post=QUIET sibling=no/no
+[2026-12-14T00:10:08Z] p3-ctrl-1-pre: 3.55s class=QUIET
+[2026-12-14T00:10:08Z] ARM p3-ctrl-1 (p3/ctrl: ) start probe-pre=3.55s sibling=no
+[2026-12-14T00:10:51Z] p3-ctrl-1-post: 3.67s class=QUIET
+[2026-12-14T00:10:51Z] ARM p3-ctrl-1 done rc_last=0 wall_s=37 probe-post=3.67s class-post=QUIET sibling=no/no
+[2026-12-14T00:10:55Z] p3-def-1-pre: 3.52s class=QUIET
+[2026-12-14T00:10:55Z] ARM p3-def-1 (p3/def: --spec-type ngram-mod) start probe-pre=3.52s sibling=no
+[2026-12-14T00:11:39Z] p3-def-1-post: 3.58s class=QUIET
+[2026-12-14T00:11:39Z] ARM p3-def-1 done rc_last=0 wall_s=38 probe-post=3.58s class-post=QUIET sibling=no/no
+[2026-12-14T00:11:42Z] p2-k4v-2-pre: 3.47s class=QUIET
+[2026-12-14T00:11:42Z] ARM p2-k4v-2 (p2/k4v: --spec-type ngram-map-k4v) start probe-pre=3.47s sibling=no
+[2026-12-14T00:12:20Z] p2-k4v-2-post: 3.52s class=QUIET
+[2026-12-14T00:12:20Z] ARM p2-k4v-2 done rc_last=0 wall_s=32 probe-post=3.52s class-post=QUIET sibling=no/no
+[2026-12-14T00:12:23Z] p2-treo-2-pre: 3.50s class=QUIET
+[2026-12-14T00:12:23Z] ARM p2-treo-2 (p2/treo: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128) start probe-pre=3.50s sibling=no
+[2026-12-14T00:13:07Z] p2-treo-2-post: 3.54s class=QUIET
+[2026-12-14T00:13:07Z] ARM p2-treo-2 done rc_last=0 wall_s=38 probe-post=3.54s class-post=QUIET sibling=no/no
+[2026-12-14T00:13:10Z] p2-short-2-pre: 3.38s class=QUIET
+[2026-12-14T00:13:10Z] ARM p2-short-2 (p2/short: --spec-type ngram-mod --spec-ngram-mod-n-match 16 --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 7) start probe-pre=3.38s sibling=no
+[2026-12-14T00:13:50Z] p2-short-2-post: 3.46s class=QUIET
+[2026-12-14T00:13:50Z] ARM p2-short-2 done rc_last=0 wall_s=35 probe-post=3.46s class-post=QUIET sibling=no/no
+[2026-12-14T00:13:54Z] p2-def-2-pre: 3.55s class=QUIET
+[2026-12-14T00:13:54Z] ARM p2-def-2 (p2/def: --spec-type ngram-mod) start probe-pre=3.55s sibling=no
+[2026-12-14T00:14:31Z] p2-def-2-post: 3.53s class=QUIET
+[2026-12-14T00:14:31Z] ARM p2-def-2 done rc_last=0 wall_s=32 probe-post=3.53s class-post=QUIET sibling=no/no
+[2026-12-14T00:14:35Z] p2-ctrl-2-pre: 3.47s class=QUIET
+[2026-12-14T00:14:35Z] ARM p2-ctrl-2 (p2/ctrl: ) start probe-pre=3.47s sibling=no
+[2026-12-14T00:15:19Z] p2-ctrl-2-post: 3.49s class=QUIET
+[2026-12-14T00:15:19Z] ARM p2-ctrl-2 done rc_last=0 wall_s=38 probe-post=3.49s class-post=QUIET sibling=no/no
+[2026-12-14T00:15:23Z] p1-k4v-2-pre: 3.44s class=QUIET
+[2026-12-14T00:15:23Z] ARM p1-k4v-2 (p1/k4v: --spec-type ngram-map-k4v) start probe-pre=3.44s sibling=no
+[2026-12-14T00:16:06Z] p1-k4v-2-post: 3.47s class=QUIET
+[2026-12-14T00:16:06Z] ARM p1-k4v-2 done rc_last=0 wall_s=37 probe-post=3.47s class-post=QUIET sibling=no/no
+[2026-12-14T00:16:09Z] p1-treo-2-pre: 3.50s class=QUIET
+[2026-12-14T00:16:09Z] ARM p1-treo-2 (p1/treo: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128) start probe-pre=3.50s sibling=no
+[2026-12-14T00:16:52Z] p1-treo-2-post: 3.53s class=QUIET
+[2026-12-14T00:16:52Z] ARM p1-treo-2 done rc_last=0 wall_s=38 probe-post=3.53s class-post=QUIET sibling=no/no
+[2026-12-14T00:16:56Z] p1-short-2-pre: 3.44s class=QUIET
+[2026-12-14T00:16:56Z] ARM p1-short-2 (p1/short: --spec-type ngram-mod --spec-ngram-mod-n-match 16 --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 7) start probe-pre=3.44s sibling=no
+[2026-12-14T00:17:39Z] p1-short-2-post: 3.54s class=QUIET
+[2026-12-14T00:17:39Z] ARM p1-short-2 done rc_last=0 wall_s=37 probe-post=3.54s class-post=QUIET sibling=no/no
+[2026-12-14T00:17:43Z] p1-def-2-pre: 3.51s class=QUIET
+[2026-12-14T00:17:43Z] ARM p1-def-2 (p1/def: --spec-type ngram-mod) start probe-pre=3.51s sibling=no
+[2026-12-14T00:17:43Z] ARM p1-def-2: PID resolve FAIL
+[2026-12-14T00:22:13Z] ARM p1-ctrl-2: pre-arm sibling wait 270s (final no)
+[2026-12-14T00:22:16Z] p1-ctrl-2-pre: 3.55s class=QUIET
+[2026-12-14T00:22:16Z] ARM p1-ctrl-2 (p1/ctrl: ) start probe-pre=3.55s sibling=no
+[2026-12-14T00:23:01Z] p1-ctrl-2-post: 3.58s class=QUIET
+[2026-12-14T00:23:01Z] ARM p1-ctrl-2 done rc_last=0 wall_s=39 probe-post=3.58s class-post=QUIET sibling=no/no
+=== arm_band_check: OK (every final arm QUIET)
+[2026-12-14T00:24:14Z] ARM p1-def-2 (p1/def: --spec-type ngram-mod) start probe-pre=3.97s (resume)
+[2026-12-14T00:25:03Z] ARM p1-def-2 done rc_last=0 wall_s=44 probe-post=3.54s (resume)

@@ -1,0 +1,277 @@
+{
+ "window_class": "QUIET",
+ "violators": [],
+ "workloads": {
+  "p1": {
+   "ctrl": {
+    "overall": 40.54206716210436,
+    "reps": [
+     35.56912122317762,
+     45.02837491187806,
+     45.243398882063886,
+     30.638824273417036,
+     44.175663144002655,
+     42.597020538086895
+    ],
+    "drift": 6.698448116143993,
+    "acc_lines": 0,
+    "acc_pooled": null,
+    "accepted": 0,
+    "generated": 0,
+    "dv_last": null,
+    "bail_last": null
+   },
+   "def": {
+    "overall": 41.58261182869577,
+    "reps": [
+     35.80477669288061,
+     44.05193861224692,
+     47.56817020485901,
+     33.60920009841194,
+     42.544889012682695,
+     45.91669635109341
+    ],
+    "drift": 4.201769557312172,
+    "acc_lines": 4,
+    "acc_pooled": 0.5234375,
+    "accepted": 134,
+    "generated": 256,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 2.566580195407586,
+     "min_ctrl_excl_pct": -2.210827541913607,
+     "verdict_grade": true,
+     "recommend_on": false
+    }
+   },
+   "short": {
+    "overall": 41.949098953976026,
+    "reps": [
+     35.445988067994264,
+     44.140183705927065,
+     47.60082542806344,
+     34.99972109597252,
+     43.475307384009234,
+     46.03256804188964
+    ],
+    "drift": 2.1066624254508124,
+    "acc_lines": 4,
+    "acc_pooled": 0.7662337662337663,
+    "accepted": 118,
+    "generated": 154,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 3.4705477306960164,
+     "min_ctrl_excl_pct": -1.3489655490849572,
+     "verdict_grade": true,
+     "recommend_on": false
+    }
+   },
+   "treo": {
+    "overall": 46.63555910642979,
+    "reps": [
+     35.720644467402394,
+     42.732217888908245,
+     63.44155570589882,
+     35.40015869227389,
+     41.50724479773163,
+     61.011533086363734
+    ],
+    "drift": 2.8017180239586916,
+    "acc_lines": 4,
+    "acc_pooled": 0.49047619047619045,
+    "accepted": 206,
+    "generated": 420,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 15.030047481202846,
+     "min_ctrl_excl_pct": 9.672108883521812,
+     "verdict_grade": true,
+     "recommend_on": true
+    }
+   },
+   "k4v": {
+    "overall": 41.247221513702094,
+    "reps": [
+     36.08438220013808,
+     44.83205491926728,
+     43.38310980298984,
+     34.48902090519668,
+     44.01361533681934,
+     44.68114591780135
+    ],
+    "drift": 0.8976418580788804,
+    "acc_lines": 0,
+    "acc_pooled": null,
+    "accepted": 0,
+    "generated": 0,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 1.7393152371294462,
+     "min_ctrl_excl_pct": -2.9995596564041827,
+     "verdict_grade": true,
+     "recommend_on": false
+    }
+   }
+  },
+  "p2": {
+   "ctrl": {
+    "overall": 40.87594956685041,
+    "reps": [
+     34.42948196540697,
+     43.065945401801905,
+     42.28261368655171,
+     35.53771759564019,
+     45.21434425071354,
+     44.72559450098815
+    ],
+    "drift": 4.7584809731719595,
+    "acc_lines": 0,
+    "acc_pooled": null,
+    "accepted": 0,
+    "generated": 0,
+    "dv_last": null,
+    "bail_last": null
+   },
+   "def": {
+    "overall": 144.38055132128713,
+    "reps": [
+     71.05521434249502,
+     175.3672093459762,
+     180.38026414434933,
+     74.97244177042735,
+     180.75062344843948,
+     183.75755487603544
+    ],
+    "drift": 2.970443397734106,
+    "acc_lines": 6,
+    "acc_pooled": 1.0,
+    "accepted": 722,
+    "generated": 722,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 253.21638482100713,
+     "min_ctrl_excl_pct": 242.41602976866247,
+     "verdict_grade": true,
+     "recommend_on": true
+    }
+   },
+   "short": {
+    "overall": 66.42443507034892,
+    "reps": [
+     47.78132280352432,
+     76.24561811071698,
+     75.2722001534847,
+     47.94982650029576,
+     74.52953232718465,
+     76.76811052688713
+    ],
+    "drift": 0.025926711516003335,
+    "acc_lines": 6,
+    "acc_pooled": 0.978125,
+    "accepted": 626,
+    "generated": 640,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 62.502488074840535,
+     "min_ctrl_excl_pct": 57.53362297254052,
+     "verdict_grade": true,
+     "recommend_on": true
+    }
+   },
+   "treo": {
+    "overall": 48.81717701632581,
+    "reps": [
+     58.81888012528421,
+     40.04459967288568,
+     47.35776944905895,
+     59.57606047714839,
+     40.50607274637502,
+     46.59967962720256
+    ],
+    "drift": 0.3149772046595046,
+    "acc_lines": 6,
+    "acc_pooled": 0.47181008902077154,
+    "accepted": 318,
+    "generated": 674,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 19.427628063998736,
+     "min_ctrl_excl_pct": 15.775869987135493,
+     "verdict_grade": true,
+     "recommend_on": true
+    }
+   },
+   "k4v": {
+    "overall": 113.3972658046111,
+    "reps": [
+     76.12911974515777,
+     130.16410846737864,
+     134.10597934558376,
+     72.97746934661218,
+     133.71218452281462,
+     133.29473340011955
+    ],
+    "drift": 0.12186288315697102,
+    "acc_lines": 6,
+    "acc_pooled": 1.0,
+    "accepted": 702,
+    "generated": 702,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 177.41805880045916,
+     "min_ctrl_excl_pct": 168.9354015350112,
+     "verdict_grade": true,
+     "recommend_on": true
+    }
+   }
+  },
+  "p3": {
+   "ctrl": {
+    "overall": 41.401397591970465,
+    "reps": [
+     35.18408008336428,
+     43.89743364628546,
+     45.122679046261666
+    ],
+    "drift": null,
+    "acc_lines": 0,
+    "acc_pooled": null,
+    "accepted": 0,
+    "generated": 0,
+    "dv_last": null,
+    "bail_last": null
+   },
+   "def": {
+    "overall": 41.70599884920901,
+    "reps": [
+     33.71319500212419,
+     41.30091426672324,
+     50.103887278779595
+    ],
+    "drift": null,
+    "acc_lines": 2,
+    "acc_pooled": 0.5,
+    "accepted": 64,
+    "generated": 128,
+    "dv_last": null,
+    "bail_last": null,
+    "leg": {
+     "ratio_pct": 0.7357269922154019,
+     "min_ctrl_excl_pct": -6.2998291335555905,
+     "verdict_grade": true,
+     "recommend_on": false
+    }
+   }
+  }
+ },
+ "verdict_grade": true
+}

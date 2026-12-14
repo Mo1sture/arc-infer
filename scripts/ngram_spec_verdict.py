@@ -158,8 +158,8 @@ def main():
             overall = mean(all_tps)
             drift = abs(pass_means[0] - pass_means[1]) / pass_means[0] * 100 if len(pass_means) == 2 else None
             acc_lines = sum(a["lines"] for a in accs)
-            tot_acc = sum(a["accepted"] for a in accs)
-            tot_gen = sum(a["generated"] for a in accs)
+            tot_acc = sum(a.get("accepted", 0) for a in accs)
+            tot_gen = sum(a.get("generated", 0) for a in accs)
             pooled = tot_acc / tot_gen if tot_gen else None
             dv = [a["dv_last"] for a in accs if a.get("dv_last")]
             bails = [a["bail_last"] for a in accs if a.get("bail_last")]

@@ -1,0 +1,11 @@
+host=ubuntuai date_utc=2026-12-13T23:48:02Z tree-pin=b12992-24-g3fa2d131d tree-head=3fa2d131d tree-branch=gate-up-merge compute-runtime=1.34.0-1~26.04~ppa1
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+bin_sha llama-server=7248584ccedd57d7 libllama=9351e629a75452aa libggml-sycl=6cfcaf1b416650a5
+uncommitted_diff: clean (gate-up-merge lane state: GGML_FUSE_GATE_UP unset = build default ON — dispatch-ceiling in-flight; SAME binary both arms => knob A/B clean)
+vehicle: llama-server (llama-bench carries no --spec-type in this tree — WI-0 recorded deviation); request_body: n_predict=128 temperature=0 seed=1234 cache_prompt=false; REPS=3
+prompts: P1=prose(MTP-campaign 33-word), P2=code/struct(verbatim-echo reproduction — #33299 +56% class), P3=json(tool-call style — collapse class)
+configs: ctrl(no spec) def(ngram-mod 24/48/64) short(ngram-mod 16/4/7 — MTP_DV fused B<=8) treo(ngram-mod 48/2/128 — PR#22168 config) k4v(ngram-map-k4v 12/48/1)
+gates: controls>=15 t/s AND drift<=10% => VERDICT-GRADE; QUIET<=6.2s; acquisition 12-consecutive QUIET + sibling clear; w0<40 => REPORT-ONLY cap
+=== end stamp 2026-12-14T00:23:01Z
+bin_sha llama-server=7248584ccedd57d7 libllama=9351e629a75452aa libggml-sycl=6cfcaf1b416650a5
+tree-head=3fa2d131d branch=gate-up-merge
