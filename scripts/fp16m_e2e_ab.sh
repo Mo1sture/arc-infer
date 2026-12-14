@@ -112,7 +112,7 @@ branch="$(git -C "$TREE" branch --show-current 2>/dev/null || echo unknown)"
 cr="$(dpkg-query -W -f='${Version}' libze1 2>/dev/null || echo unknown)"
 {
   echo "host=$(hostname) date_utc=$(date -u +%FT%TZ) tree-pin=$pin tree-head=$head tree-branch=$branch compute-runtime=$cr"
-  echo "model=$MODEL bin=$BIN arms: smoke(-n 8) w0(-p 512 -n 128) verdict(-p 0 -n 128) steady(-p 128 -n 128) fep2-ref"
+  echo "model=$MODEL bin=$BIN arms: smoke(-n 8) w0(-p 512 -n 128) verdict(-p 0 -n 128) steady(-p 128 -n 128) int2ref"
   echo "gates: controls>=${GATE_TPS} t/s AND drift<=10% => VERDICT-GRADE; QUIET<=${QUIET_PROBE}s; acquisition ${CONSEC_NEEDED}-consecutive QUIET + sibling clear; flip: ratio>=+3.0% AND min-ctrl-exclusion>=+3.0% (steady set) => RECOMMEND-ON; w0<${W0_FLOOR} => REPORT-ONLY cap"
   echo "knob policy: ctrl/fp16m=*** (production default: standard IQ2 MMVQ path); treat/fp16m=1 (fp16-mingled DPAS); int2ref=int2=*** (PR #101 int2-DPAS engine path)"
   sha256sum "$BIN/llama-bench" "$BIN/libggml-sycl.so.1.2.0" 2>/dev/null
@@ -200,7 +200,7 @@ while :; do
 done
 echo "$WINDOW_CLASS" > "$OUT/window_class.txt"
 
-run_arm() { # <label> <which: ctrl|treat|sc|st|fep2|w0>
+run_arm() { # <label> <which: ctrl|treat|sc|st|ref|w0>
     local label="$1" which="$2"
     local logf="$OUT/$label.log"
     local pre post tg rc t0 t1 bindir ldp bench_args envs sb sb2 ag ag2 swait=0
