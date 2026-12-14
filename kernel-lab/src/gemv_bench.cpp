@@ -3500,7 +3500,8 @@ int main(int argc, char** argv) {
                         // rounded to fp16 (the DPAS A operand). CHECKs vs the
                         // repack reference (double) carry the same fp16 mingled-
                         // weight bits (RNE of the exact 13-bit product); the
-                        // tol stamps the fp32-accumulation-vs-double delta.
+                        // tol (1e-3, the int2-exact form) stamps the fp32-
+                        // accumulation-vs-double delta — measured ~1e-7.
                         {
                             std::vector<float> a32((size_t)sd.K);
                             std::vector<sycl::half> a16((size_t)sd.K);
@@ -3563,8 +3564,10 @@ int main(int argc, char** argv) {
                                         for (int i = 0; i < 32; ++i) {
                                             const int st = (cp[i >> 2] >> (2 * (i & 3))) & 3;
                                             const int v = (st == 3) ? -2 : st - 1;
-                                            // kernel mingled-weight bits: RNE_half(v x s)
-                                            const double wh = (double)sycl::bit_cast<uint16_t>(sycl::half((float)v * s));
+                                            // kernel mingled-weight bits: RNE_half(v x s),
+                                            // widened back to f32 for the double reference
+                                            const double wh = (double)qbb::f16_to_f32(
+                                                sycl::bit_cast<uint16_t>(sycl::half((float)v * s)));
                                             a2 += wh * (double)a32[32 * g + i];
                                             a3 += wh * (double)a16[32 * g + i];
                                         }
@@ -3576,8 +3579,8 @@ int main(int argc, char** argv) {
                                     m3 = std::max(m3, std::fabs(a3 - g3)); r3 = std::max(r3, std::fabs(a3));
                                     if (std::fabs(a3) > 1e-9) mr3 = std::max(mr3, std::fabs(a3 - g3) / std::fabs(a3));
                                 }
-                                const double tol2 = 1e-2 * r2 + 1e-5;
-                                const double tol3 = 1e-2 * r3 + 1e-5;
+                                const double tol2 = 1e-3 * r2 + 1e-5;
+                                const double tol3 = 1e-3 * r3 + 1e-5;
                                 printf("CHECK %-34s max_abs=%.3e max_ref=%.3e max_rel=%.3e tol=%.3e %s (fp16-esimd vs repack ref, sampled %d)\n",
                                        "fp16-exact-esimd[prod]", m2, r2, mr2, tol2, m2 <= tol2 ? "PASS" : "FAIL", nsm);
                                 fflush(stdout);
