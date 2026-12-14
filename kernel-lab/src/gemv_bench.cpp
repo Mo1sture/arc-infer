@@ -1019,11 +1019,15 @@ ESIMD_INLINE void esimd_thread(const uint32_t* wq, const uint16_t* wd, const int
                 // fp16 bits of the 2-bit signed value {0,1,-2,-1}, arithmetically
                 // (no int->half conversion): pos = vp*0x3C00 for vp<2;
                 // neg = 0xC000 - odd*0x400 for vp>=2 (2 -> 0xC000, 3 -> 0xBC00)
-                const simd<uint32_t, 16> vb =
+                const simd<uint32_t, 16> vb32 =
                     (vp * 0x3C00u) * (neg ^ 1u) + (0xC000u - odd * 0x400u) * neg;
+                // narrow to the 16 half bits (values 0x0000/0x3C00/0xC000/0xBC00 fit);
+                // non-const: bit_cast_view is &-qualified, and the half view of a
+                // uint32 lane-pair doubles the lane count — narrow first, then cast
+                simd<uint16_t, 16> vb = convert<uint16_t>(vb32);
                 const simd<sycl::half, 16> vh = vb.template bit_cast_view<sycl::half>();
                 const simd<float, 16> wf = convert<float>(vh) * sf;  // mingled product (exact in fp32)
-                const simd<sycl::half, 16> wh = wf;                  // RNE to fp16 (the mingle rounding)
+                simd<sycl::half, 16> wh = wf;                        // RNE to fp16 (the mingle rounding)
                 acc += convert<float>(wh) * xf[i];                   // fp32 FMA
             }
         }
@@ -1078,11 +1082,15 @@ ESIMD_INLINE void dpas_thread(const uint32_t* wq, const uint16_t* wd, const int3
                 const simd<uint32_t, 16> vp = (st + 3u) & 3u;
                 const simd<uint32_t, 16> odd = vp & 1u;
                 const simd<uint32_t, 16> neg = vp >> 1;
-                const simd<uint32_t, 16> vb =
+                const simd<uint32_t, 16> vb32 =
                     (vp * 0x3C00u) * (neg ^ 1u) + (0xC000u - odd * 0x400u) * neg;
+                // narrow to the 16 half bits (values 0x0000/0x3C00/0xC000/0xBC00 fit);
+                // non-const: bit_cast_view is &-qualified, and the half view of a
+                // uint32 lane-pair doubles the lane count — narrow first, then cast
+                simd<uint16_t, 16> vb = convert<uint16_t>(vb32);
                 const simd<sycl::half, 16> vh = vb.template bit_cast_view<sycl::half>();
                 const simd<float, 16> wf = convert<float>(vh) * sf;  // mingled product (exact)
-                const simd<sycl::half, 16> wh = wf;                  // RNE to fp16
+                simd<sycl::half, 16> wh = wf;                        // RNE to fp16
                 const simd<uint16_t, 16> wb = wh.template bit_cast_view<uint16_t>();
                 const simd<uint32_t, 16> wu = convert<uint32_t>(wb); // zero-extended half bits
                 if (i & 1) {  // odd k: high half of the pair's int32
@@ -1092,7 +1100,8 @@ ESIMD_INLINE void dpas_thread(const uint32_t* wq, const uint16_t* wd, const int3
                     b32.template select<16, 1>((i >> 1) * 16) = wu;
                 }
             }
-            acc = xmx::dpas<8, 8, float, float>(acc, b32.template bit_cast_view<sycl::half>(), ah);
+            const simd<sycl::half, 256> bh = b32.template bit_cast_view<sycl::half>();  // materialized: dpas takes simd, not simd_view
+            acc = xmx::dpas<8, 8, float, float>(acc, bh, ah);
         }
     }
     if constexpr (S > 1) {
