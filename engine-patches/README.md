@@ -133,6 +133,37 @@ b2f3b8b0d). The two remaining measured latency-bound classes
 1.788e-7 / CPU 0.0 vs golden (40 instances; ids exact; weights 1.043e-7 /
 2.980e-8) — PASS both backends. A/B: `results/fusion-stage1/README.md`.
 
+## 0008 — fusion stage 3: small-K stream GEMV + GDN beta/alpha merge
+
+`0008-fused-ops-stage3-small-k-stream-gemv-and-ssm-ba-merge.patch` (guest
+commit `53b03a182` on branch `fused/latency-roles`, base 3fa2d131d = PR #105
+head). The two remaining TODO roles (research lever #2,
+docs/FRESH-LEVERS-20261213.md; results/fused-ops/README.md):
+
+- **hc_up small-K stream GEMV** (the DMMV inversion fix): dmmv.cpp grows a
+  per-row stream kernel for Q4_K ncols ≤ 512 — one work-item per output row
+  (WG-padded + gid guard for LZ), the ggml reference dequant formula
+  (get_scale_min_k4 verbatim), original weight layout. The ESIMD row-pair
+  kernel leaves all but one lane idle at a single QK_K super-block/row (the
+  recorded hc_up [256,8192] inversion: 34 µs vs the Q8_0 twin's 34 µs).
+  ggml-sycl.cpp: `opt_for_reorder` skips the reorder for the class + knob
+  `GGML_SYCL_STREAM_GEMV` (default 1; =0 restores ESIMD/DMMV + reorder).
+  Census3: hc_up 34 → 27 µs/call median (−20.6%, both roles, OPTIME form).
+- **GDN beta/alpha merge**: post-load `blk.N.wqkv_z_ba` [2048,12352] Q4_K =
+  wqkv_z [2048,12288] + the beta/alpha columns recast Q8_0 → Q4_K (reference
+  quantizer per column); build_qkvz view-splits the ba rows out of the merged
+  GEMV (the beta/alpha role eliminated: −18 µs × 30.2 calls/tok + −30.2
+  dispatches/tok). Knob `GGML_SSM_BA_FUSED=0` (two-GEMV path). VRAM +~429 MB
+  (merged copy; originals kept — stage-1 pattern).
+
+`test_stream_gemv.cpp` (this dir) — op-level correctness vs the f64 golden on
+8 rotating instances of the production shape [256,8192] Q4_K: stream arm
+max_abs 1.513e-05 (tol 1e-2), ESIMD arm 6.0-7.2e-06 — PASS both (the
+accumulation-order difference confirms the knob switches kernels). Harness:
+fresh ctx/tensors/graph/sched per arm (stale backend state across scheds
+aborts the scheduler), `{sycl, cpu}` backend list (the scheduler asserts the
+last backend is CPU), no_alloc=true ctx, backend-API I/O (USM device buffers).
+
 ## Validation status
 
 Router-fused series (0001-0005): see `results/2026-12-09-engine-op/` (stamped
@@ -142,4 +173,6 @@ op-level correctness PASS both backends; E2E verdict: QUIET +0.2% GATE-FAIL
 (the fusion lever is exhausted at quiet grade) + window-stable 42.66-43.43 vs
 base 28.9-43.2 + contention win +2.6 to +19.4% (docs/KERNEL-FUSION.md §15).
 This README is the provenance doc; the results dirs carry the measured
-evidence.
+evidence. Fusion stage 3 (0008): see `results/fused-ops/` — op test PASS both
+knob states; verdict-grade A/B in progress (hc_up stream GEMV + beta/alpha
+merge; census3 device-time deltas −20.6% hc_up / beta/alpha role eliminated).

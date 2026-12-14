@@ -1,0 +1,8 @@
+role,op,type,base_med_us,base_n,fused_med_us,fused_n
+blk.*.attn_qkv_gate.weight,MUL_MAT,q4_K,95.0,3870,-,0
+blk.*.hc_attn_down_inject.weight,MUL_MAT,q8_0,32.0,5160,32.0,5160
+blk.*.hc_attn_up.weight,MUL_MAT,q4_K,34.0,5160,27.0,5160
+blk.*.hc_ffn_down_inject.weight,MUL_MAT,q8_0,32.0,5160,32.0,5160
+blk.*.hc_ffn_up.weight,MUL_MAT,q4_K,34.0,5160,27.0,5160
+blk.*.ssm_beta_alpha.weight,MUL_MAT,q8_0,18.0,3870,-,0
+blk.*.wqkv_z_ba.weight,MUL_MAT,q4_K,-,0,101.0,3870
