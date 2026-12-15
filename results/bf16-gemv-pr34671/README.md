@@ -243,6 +243,25 @@ committed scripts + host markers are the source of truth.)
   carries the sibling-stamp fidelity fix) — one-line edit applied at m2
   launch time, recorded in the launch commit.
 
+### Regime change 2026-12-15T19:32Z (user direction — w86 source cleared)
+
+- The acquisition window (16:14:25Z -> 18:16:04Z) ran DEGRADED under
+  guest-side w86-arm64-probe wine/docker load + lane-build load — recorded
+  DEADLINE_PROCEED, UNCHANGED (per-arm stamps are campaign truth; no
+  acquisition re-run).
+- 19:32Z: per user direction the w86 jobs were terminated on 5.45 (master
+  docs/PLAN.md entry afda6d3: wrapper/docker-exec clients killed by explicit
+  PID, container stopped via `docker stop`, restartable, evidence log
+  ~/w86-arm64-probe.log persists). Verified 19:36Z: zero qemu-aarch64/wine
+  processes, loadavg 4.21 and falling — remaining load is the lane's OWN
+  base build (24% @19:33Z, ggml-sycl.cpp long pole still ahead).
+- Impact: the guest-side DEGRADED contributor is cleared; once the base
+  build finishes the CPU is idle, so m1b's six arms MAY acquire
+  QUIET/MARGINAL per-arm stamps — verdict-grade becomes possible. Per-arm
+  discipline unchanged (rule 3: 3 pre + 2 post, honest class stamps).
+  sibling ps-checks now expected to report sibling_active=no; if
+  [q]emu-aarch64 still matches something it is a LANE process, not a sibling.
+
 1. `~/pr34671-measure/` on 5.45 = all raw evidence + markers
    (M1_DONE, M1B_DONE); scripts `~/m1_pr34671.sh` (buggy stage-4 calls —
    kept for provenance), `~/m1b_pr34671.sh` (fixed bench re-arm),
