@@ -171,6 +171,62 @@ to this lane for the measurement phase.
   recast precedent was likewise measured on a degraded host — "ratios robust,
   absolutes depressed").
 
+## CHECKPOINT 2026-12-15T18:2xZ — acquisition complete, bench re-arm armed
+
+(Authoritative state for any successor session/watchdog — the record +
+committed scripts + host markers are the source of truth.)
+
+### Acquisition outcome (rule 2, ran to the letter)
+
+- Polled 16:14:25Z -> 18:16:04Z (44 probes, ~150 s cadence; raw:
+  `raw/acquisition.log`). Readings 18.25-29.41 s — EVERY reading above the
+  12 s DEGRADED line; streak never reached 1; zero QUIET consecutive pairs.
+- Pre-registered deadline = start + 2 h = **18:14:25Z**; reached at the
+  18:16:04Z poll (elapsed 7319 s) -> `DEADLINE_PROCEED` stamped
+  (window_class.txt) and the campaign proceeded per rule 2: "proceed with
+  the best available window and stamp its class honestly". Every bench arm
+  will carry its own 3-pre/2-post probe set + per-arm class stamp (rule 3) —
+  the per-arm stamps, not the acquisition file, are campaign truth.
+- **Attribution of the elevated regime** (three-way protocol): the load is
+  the guest-side **w86-arm64-probe wine/docker jobs on 5.45** — parent-side
+  ps evidence: `/tmp/w86-arm64-probe.sh` running since 10:27 guest time,
+  repeating `docker exec wine 7za_arm64.exe` cycles since 12:00 — matching
+  this lane's own ps observations (9 `qemu-aarch64`/wine procs at ~50-60%
+  CPU each, 11:25Z -> 18:10Z, first seen pid 103178 `sleep infinity` at
+  10:27:59). NOT lane processes, NOT chunker-bracket processes (checked at
+  every poll). Neighbor-VM steal: vmstat st=0 at every check taken (no
+  measurable steal observed); the regime is guest-side CPU contention, so
+  GPU-exclusive measurement is still valid — only CPU-side probe timing and
+  dispatch-sensitive absolutes are depressed.
+
+### Stage-4 bench-arm skip (lane-script bug, no data lost) + recovery
+
+- The M1 driver's four stage-4 bench arms all exited instantly with
+  "binary missing — SKIP": the call sites passed the build NAME (pinned/
+  prhead) where `run_bench` expects the binary DIR (`[ -x "$bindir/llama-bench" ]`
+  -> `pinned/llama-bench` -> false). Confirmed in driver.log; zero bench
+  data produced, zero GPU time burned, index.csv carries only the 4 armA UT
+  rows (all rc=0).
+- The driver proceeded to stage 5 on its own: **base build (467be7e230
+  worktree) IN FLIGHT** since ~18:17Z (ccache-warm for all TUs except the
+  PR-patched ggml-sycl.cpp; ETA ~19:00-19:45Z under contention), then stage
+  6 runs UT-base x2 (correct 3-arg calls) and B2/C2 (same skip bug).
+- **Recovery = `~/m1b_pr34671.sh`** (committed to scratch, header comment
+  carries the resumption recipe): waits for M1_DONE, then runs ALL SIX
+  bench arms with corrected bindir args — B-pinned/B-prhead (VAL),
+  C-pinned/C-prhead (UD), B2/C2-prbase (base build) — each with the full
+  rule-2/3/4/5 stamp set, per-arm raw logs, index rows, M1B_DONE marker.
+  Launch state is recorded in the next commit below.
+
+### What a successor picks up
+
+1. `~/pr34671-measure/` on 5.45 = all raw evidence + markers
+   (M1_DONE, M1B_DONE); scripts `~/m1_pr34671.sh` (buggy stage-4 calls —
+   kept for provenance), `~/m1b_pr34671.sh` (fixed bench re-arm),
+   `~/m2_pr34671.sh` (arms D/E, launched AFTER M1B_DONE).
+2. This record grows: bench sections + verdict + PR (Gitea, not self-merged)
+   are the remaining deliverables.
+
 ## Verdict
 
 (pending — FIX-CONFIRMED / FIX-PARTIAL / FIX-REFUTED for the issue case with
