@@ -112,6 +112,29 @@ to this lane for the measurement phase.
    vec_nc surface.
 8. **Honest closes**: every unmeasured arm gets an explicit reason in the record.
 
+## Build phase outcome (2026-12-15)
+
+- **PR-head build COMPLETE, gate PASS**: `~/llama.cpp-pr34671` @ 19d9bfdf,
+  BUILD_RC=0 at ~16:03Z; `GGML_SYCL_F16:BOOL=ON` + `GGML_NATIVE:BOOL=ON`
+  verified in CMakeCache (silent-FP32 trap clear); compile lines confirm
+  `-D GGML_SYCL_F16 -D GGML_SYCL_DNNL=1 -D GGML_SYCL_SUPPORT_XMX
+  -D GGML_SYCL_GRAPH -D GGML_SYCL_HOST_MEM_FALLBACK -D GGML_SYCL_WARP_SIZE=16`.
+  New kernel confirmed in the built tree: `mul_mat_vec_nc_bf16_f32` at
+  ggml/src/ggml-sycl/ggml-sycl.cpp:2474. Zero compile errors (full log:
+  raw/build_pr34671.log; stamps + binary sha256: raw/stamps.txt).
+- **Build duration + attribution**: 10:22Z -> ~16:03Z = **~5.7 h** (vs the
+  1-2 h brief estimate). Factors: icx SYCL device+host compilation of 63
+  backend TUs + 46 template instances on 3 vCPUs, AND host-neighbor load
+  from ~11:25Z: up to 9 `qemu-aarch64`/wine processes (~50-60% CPU each,
+  NOT this lane's, NOT on the sibling bracket pattern — recorded as
+  host-neighbor/user activity; it also contends the measurement phase).
+  No chunker-bracket processes observed at any check.
+- **Driver restart (honest record)**: the first M1 driver run died at stage-2
+  entry on a lane-script bug (`logprobe` 2-arg signature under `set -u`;
+  16:05Z). Fixed + relaunched 16:10Z. No measurement data was lost (the dead
+  run produced zero arm rows); stage-1 stamps ran twice -> raw/stamps.txt
+  carries both stamp blocks (same values).
+
 ## Verdict
 
 (pending — FIX-CONFIRMED / FIX-PARTIAL / FIX-REFUTED for the issue case with

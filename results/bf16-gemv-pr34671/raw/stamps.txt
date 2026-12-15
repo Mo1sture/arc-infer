@@ -1,0 +1,74 @@
+++ date -u +%FT%TZ
++ echo '=== PR-build stamp 2026-12-15T16:06:19Z ==='
+=== PR-build stamp 2026-12-15T16:06:19Z ===
++ echo PR_HEAD=19d9bfdf177cab1739980ed95861aeca998ca485
+PR_HEAD=19d9bfdf177cab1739980ed95861aeca998ca485
++ git -C ~/llama.cpp-pr34671 log --oneline -2
+19d9bfdf1 add to support bf16 in GEMV and support permuted tensors of fp16 and bf16
+cc08aba60 sycl: support multi-token (ne12 <= 8) in MoE MMVQ kernels (#33903)
++ echo '--- sha256 (PR) ---'
+--- sha256 (PR) ---
++ sha256sum ~/llama.cpp-pr34671/build/bin/llama-bench ~/llama.cpp-pr34671/build/bin/test-backend-ops
+aa47c5fbe3c4f55cf77765eb8fb9c04af3d6cd969142d1b0549a334326f7e0ee  ~/llama.cpp-pr34671/build/bin/llama-bench
+1431c555b44bde0f0167724518911b64cf1e2f19a57ec283bc5701f6da9378be  ~/llama.cpp-pr34671/build/bin/test-backend-ops
++ sha256sum ~/llama.cpp-pr34671/build/bin/libggml-sycl.so.1.2.0
+6a9eb9360a9f631a2f9feba9aa0a66bf295273601e15fad1e4682564527c82e8  ~/llama.cpp-pr34671/build/bin/libggml-sycl.so.1.2.0
++ echo '--- key CMakeCache (PR) ---'
+--- key CMakeCache (PR) ---
++ grep -E '^(GGML_SYCL_F16|GGML_NATIVE|GGML_SYCL:|GGML_SYCL_SUPPORT_XMX|GGML_SYCL_GRAPH|GGML_SYCL_DNN|CMAKE_BUILD_TYPE|CMAKE_CXX_COMPILER):' ~/llama.cpp-pr34671/build/CMakeCache.txt
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icpx
+GGML_NATIVE:BOOL=ON
+GGML_SYCL_DNN:BOOL=ON
+GGML_SYCL_F16:BOOL=ON
+GGML_SYCL_GRAPH:BOOL=ON
+GGML_SYCL_SUPPORT_XMX:BOOL=ON
++ echo '--- PR kernel source confirmation (new bf16 nc kernel + gate extension) ---'
+--- PR kernel source confirmation (new bf16 nc kernel + gate extension) ---
++ grep -n mul_mat_vec_nc_bf16_f32 ~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp
++ head -6
+2474:static void mul_mat_vec_nc_bf16_f32( // nc == non-contiguous
+2694:static void ggml_mul_mat_vec_nc_bf16_f32_sycl(
+2704:            mul_mat_vec_nc_bf16_f32(vx, y, dst, ncols_x, nrows_x,
+4241:        ggml_mul_mat_vec_nc_bf16_f32_sycl(src0_ddq, src1_ddf, dst_ddf, ne00, ne01,
++ grep -n GGML_TYPE_BF16 ~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp
++ sed -n 1,12p
+3402:    if (src0->type == GGML_TYPE_BF16 && g_ggml_sycl_enable_dnn &&
+3407:        if (src1->type != GGML_TYPE_BF16) {
+4213:                || src0->type == GGML_TYPE_BF16
+4235:    if (src0->type == GGML_TYPE_BF16) {
+4596:        case GGML_TYPE_BF16:
+5368:    const int64_t dmmv_x_required = (src0->type == GGML_TYPE_BF16 || src0->type == GGML_TYPE_F16) ?
+5487:                          || src0->type == GGML_TYPE_BF16
+7322:    if (src0->type == GGML_TYPE_BF16 && ggml_is_contiguous(src0)) {
+7873:                    case GGML_TYPE_BF16:
+7937:                 op->src[1]->type == GGML_TYPE_BF16 || op->src[1]->type == GGML_TYPE_Q8_0 ||
+7968:                if (src0_type == GGML_TYPE_BF16) {
+8121:                    || op->type == GGML_TYPE_BF16
++ echo '=== PINNED-build stamp ==='
+=== PINNED-build stamp ===
+++ git -C ~/llama.cpp_mainline rev-parse HEAD
++ echo PINNED_HEAD=ec56d6506de7d931402ddfcc486688d39b3fad1b
+PINNED_HEAD=ec56d6506de7d931402ddfcc486688d39b3fad1b
++ git -C ~/llama.cpp_mainline describe --tags
+b12992-27-gec56d6506
++ sha256sum ~/llama.cpp_mainline/build-sycl/bin/llama-bench ~/llama.cpp_mainline/build-sycl/bin/test-backend-ops
+0a58d1fe7e905727e8369ff8c4b45c5f08fa6d1d0633070b22a9e9b876841b09  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+3bbff571ca75018765a2cebcc6da995fd85148de7b0fd14083771eaf04ce611a  ~/llama.cpp_mainline/build-sycl/bin/test-backend-ops
++ sha256sum ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1.2.0
+c25ec8eeb3b14fa47208fe45e1c300146523cf2ac768a9ad9ff159bc5a0c81f9  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1.2.0
++ echo '=== runtime ==='
+=== runtime ===
++ uname -r
+7.0.0-48-generic
++ dpkg-query -W '-f=${Version}\n' libze-intel-gpu1 libze1
+26.40.40196.15-1~26.04~ppa1
+1.34.0-1~26.04~ppa1
++ icx --version
++ head -1
+Intel(R) oneAPI DPC++/C++ Compiler 2026.1.1 (2026.1.1.20260724)
++ sycl-ls
++ head -3
+[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
+[opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]
+[opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]
