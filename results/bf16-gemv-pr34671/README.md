@@ -286,6 +286,76 @@ committed scripts + host markers are the source of truth.)
 2. This record grows: bench sections + verdict + PR (Gitea, not self-merged)
    are the remaining deliverables.
 
+## Bench campaign — m1b six arms (launched 22:29Z 2026-12-15, in progress)
+
+Command (every bench arm): `llama-bench -m MODEL -ngl 99 -fa 1 -p 512 -n 128 -r 3`;
+timeouts VAL 2400 s / UD 900 s (rule 4); per-arm 3-pre/2-post probe sets +
+class stamps (rule 3) + sibling ps-check (rule 5, pattern incl [q]emu-aarch64).
+The m1 driver's stage-6 B2/C2 skip-bug rows are superseded by these m1b arms.
+
+### Arm status table (stamps as run; index.csv = machine truth)
+
+| arm | build | model | class | rc | probes pre1-3/post1-2 (s) | result |
+|---|---|---|---|---|---|---|
+| B | pinned ec56d6506 | VAL | DEGRADED | 134 | 10.55,8.35,11.28 / 10.66,14.73 | CRASH at model load (qwen4exp.cpp:416 assert) |
+| B | prhead 19d9bfdf | VAL | DEGRADED | 134 | 12.60,10.96,10.47 / 11.71,11.99 | CRASH at pp512 (conv2d-dw.cpp:123 bf16 assert) |
+| B2 | prbase 467be7e230 | VAL | pending | — | — | isolation check (see findings) |
+| C | pinned | UD | MARGINAL | 0 | 11.07,7.42,9.31 / 9.25,8.59 | pp512 550.64±85.75, tg128 29.93±2.83 t/s |
+| C | prhead | UD | MARGINAL | 0 | 8.97,9.19,8.76 / 8.27,9.07 | pp512 395.77±324.84, tg128 26.14±2.72 t/s |
+| C2 | prbase | UD | pending | — | — | rule-7 third leg |
+
+Arm A addition (stage 6, base build): UT-base 240/240 bf16 + 298/298 f16 PASS
+(rc=0 rows 22:26:34-22:29:15Z; raw/armA_ut_base_{bf16,f16}.log) — the base tree
+carries the same test suite as the PR tree (298 f16 tests vs the pinned 295).
+
+### Arm B findings — VAL E2E unmeasurable on the current trees (two distinct gaps)
+
+1. **pinned + VAL: crash at LOAD** — `qwen4exp.cpp:416 GGML_ASSERT(wqkv->type ==
+   Q4_K && ba->type == Q8_0)` fails inside `llama_model_load_from_file`. The
+   PINNED engine-patch tree (ec56d6506; "qwen4exp expert merge" is one of the 27
+   engine commits) carries an assert block that the upstream-base qwen4exp.cpp
+   does NOT have (verified: base/PR trees have different code at that site, and
+   B/prhead loads VAL fine — it reached compute). Consequence: the 2026-12-08
+   0.97 t/s VAL baseline is NOT reproducible on the current pinned control —
+   that measurement predates this tree state.
+2. **prhead + VAL: crash at pp512 COMPUTE** — the PR tree loads VAL fine, then
+   aborts in `ggml_sycl_compute_forward` during `test_prompt`:
+   `conv2d-dw.cpp:123 GGML_ASSERT((kernel F32|F16) && input F32 && dst F32)` —
+   a bf16 tensor (the VAL model's bf16 ple_conv1d class) reaches the depthwise
+   conv kernel, which accepts F32/F16 only. `conv2d-dw.cpp:118-128` verified
+   BYTE-IDENTICAL in the base tree -> the gap is pre-existing at PR base
+   467be7e230; PR #34671 (ggml-sycl.cpp MUL_MAT path only) neither causes nor
+   fixes it. The crash is in the PREFILL conv phase — before tg128 ever runs.
+3. **Consequence**: the expected 7x VAL E2E class (0.97 -> ~6-7 t/s) is not
+   E2E-measurable on the current trees — the pinned side cannot load the model
+   at all, the PR side dies in prefill conv before decode. Rule-6 posture:
+   recorded as finding, PR-side B closed as unmeasured (explicit reason);
+   verdict-grade per-op evidence shifts to Arm D (optime decode-only `-p 0` —
+   the ple_conv1d GEMV case is a DECODE-path op per the 2026-12-08 optime
+   measurement, so `-p 0` skips the crashing conv phase) + Arm E (recast
+   bf16->f16 flips the conv type-assert's input to F16, which PASSES the
+   kernel check, yielding E2E tg128 on the PR build comparable to the
+   6.82 t/s 2026-12-08 reference).
+4. B2 (base + VAL) runs as the isolation confirmation: an identical
+   conv2d-dw crash there => model-inherent prefill-conv gap, PR-neutral.
+
+### Probe-regime note (B/C arms, 22:29-22:42Z)
+
+Probes 7.4-14.7 s vs the 5.2-6.2 s quiet band — stamped honestly per arm
+(DEGRADED for both B arms via >12 s excursions; MARGINAL for both C arms).
+Attribution negatives verified live: sibling=no (w86 cleared 19:32Z; the
+bracket pattern incl [q]emu-aarch64 matches nothing), vmstat st=0 (no host
+steal), si/so=0 (no swap). Residual elevation consistent with page-cache
+reclaim churn from the 26.7G VAL / 11.9G UD model loads on the 9.4G-RAM
+guest (hypothesis — the verified part is the negatives above).
+
+### Arm C interim (rule 7 — verdict PENDING C2)
+
+tg128: pinned 29.93±2.83 vs prhead 26.14±2.72 (-3.79 t/s, -12.7%; bands
+overlap). pp512: 550.64±85.75 vs 395.77±324.84 (the prhead band spans the
+pinned value). Rule 7 requires the C2 base leg before any PARITY/REGRESSION
+call — not pre-judged here.
+
 ## Verdict
 
 (pending — FIX-CONFIRMED / FIX-PARTIAL / FIX-REFUTED for the issue case with
