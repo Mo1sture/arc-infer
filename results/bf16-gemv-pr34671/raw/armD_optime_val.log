@@ -1,0 +1,187 @@
+Build with Macros:
+  GGML_SYCL_DNNL: yes
+  GGML_SYCL_F16: yes
+  GGML_SYCL_XMX_EMULATION: no
+  GGML_SYCL_FORCE_MMQ: no
+  GGML_SYCL_SUPPORT_XMX: yes
+  GGML_SYCL_GRAPH: yes
+  GGML_SYCL_SUPPORT_LEVEL_ZERO_API: yes
+  GGML_SYCL_SUPPORT_VMM: yes
+Running with Environment Variables:
+  GGML_SYCL_DEBUG: 0
+  GGML_SYCL_DEV_DEBUG: 0
+  GGML_SYCL_FA_TILE_DEBUG: 0
+  GGML_SYCL_DEV2DEV_MEMCPY: 0 (SYCL API)
+  GGML_SYCL_GET_MEM_API: 0 (Level Zero API)
+  GGML_SYCL_ENABLE_DNN: 1
+  GGML_SYCL_FA_ONEDNN: 1
+  GGML_SYCL_FA_ONEDNN_MAX_KV: 0
+  GGML_SYCL_ENABLE_MKL_FA: 1
+  GGML_SYCL_FA_DPAS: 1
+  GGML_SYCL_LIGHTNING_INDEXER: 0
+  GGML_SYCL_LIGHTNING_INDEXER_XMX_TYPES: 7
+  GGML_SYCL_LIGHTNING_INDEXER_XMX_SHAPES: 255
+  GGML_SYCL_MEMTRACE: 0
+  GGML_SYCL_MEMTRACE_STEP: 64
+  GGML_SYCL_ENABLE_FLASH_ATTN: 1
+  GGML_SYCL_ENABLE_GRAPH: 0
+  GGML_SYCL_GRAPH_EVICTION_TIMEOUT: 10
+  GGML_SYCL_ENABLE_OPT: 1
+  GGML_SYCL_XMX_GATHER_TYPES: -1
+  GGML_SYCL_MMID_SCHED: 1
+  GGML_SYCL_MMID_ESIMD: 1
+  GGML_SYCL_XMX_GATHER_SHAPES: 255
+  GGML_SYCL_XMX_EMULATED_HW: 0
+  GGML_SYCL_DYNAMIC_PRECISION: F16
+  GGML_SYCL_DYNAMIC_REQUIRED_PRECISION: F32
+  GGML_SYCL_ENABLE_VMM: 1
+  GGML_SYCL_ENABLE_FUSION: 1
+  GGML_SYCL_FUSE_CONV_WINDOW: 1
+  GGML_SYCL_UPLOAD_STAGING_SLOTS: 4
+  GGML_SYCL_ENABLE_ESIMD: 1
+  GGML_SYCL_MMVQ_WIDE: 1
+  GGML_SYCL_ENABLE_XMX_ESIMD: 1
+  GGML_SYCL_XMX_MAX_COLS: 80
+  GGML_SYCL_XMX_GLU_MAX_COLS: 16
+  GGML_SYCL_PRIORITIZE_DMMV: 0
+  GGML_SYCL_USE_ASYNC_MEM_OP: 1
+  GGML_SYCL_USE_LEVEL_ZERO_API: 1
+  GGML_SYCL_USM_SYSTEM: 0
+  GGML_SYCL_BMG_VRAM_CHECK: 1
+  GGML_SYCL_ENABLE_HOST_PINNED_MEM: 1
+  GGML_SYCL_HOST_PINNED_MEM_2G: 0
+  GGML_SYCL_SPARSE_FA: 0
+  GGML_SYCL_SPARSE_FA_DEBUG: 0
+  GGML_SYCL_SPARSE_FA_MARGIN: 256
+Found 1 SYCL devices:
+|  |                   |                                       |       |Max    |        |Max  |Global |                     |
+|  |                   |                                       |       |compute|Max work|sub  |mem    |                     |
+|ID|        Device Type|                                   Name|Version|units  |group   |group|size   |       Driver version|
+|--|-------------------|---------------------------------------|-------|-------|--------|-----|-------|---------------------|
+| 0| [level_zero:gpu:0]|             Intel Arc Pro B50 Graphics|   20.1|    128|    1024|   32| 17095M|        1.18.40196+15|
+SYCL Optimization Feature:
+|ID|        Device Type|Reorder|
+|--|-------------------|-------|
+| 0| [level_zero:gpu:0]|      Y|
+[SYCL][OPTIME] per-op device timing ENABLED (drain-based, serialized)
+[SYCL][OPTIME] op=REPEAT s0=SYCL0#model.input_embed (reshaped)#0 t=f32 s0ne=2048,1,1,1 dnne=2048,4,1,1 us=6239481
+[SYCL][OPTIME] op=RMS_NORM s0=hc_init t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=30764
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.hc_attn_down_inject.weight t=q8_0 s0ne=8192,260,1,1 dnne=260,1,1,1 us=86142
+[SYCL][OPTIME] op=SCALE s0=node_12 t=f32 s0ne=260,1,1,1 dnne=260,1,1,1 us=4124
+[SYCL][OPTIME] op=UNARY s0= (view) t=f32 s0ne=256,1,1,1 dnne=256,1,1,1 us=3271377
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.hc_attn_up.weight t=q8_0 s0ne=256,8192,1,1 dnne=8192,1,1,1 us=3184
+[SYCL][OPTIME] op=DSV4_HC_PRE s0=hc_norm-0 (reshaped) t=f32 s0ne=2048,4,1,1 dnne=2048,1,1,1 us=4983
+[SYCL][OPTIME] op=FILL s0=cache_r_l0 (reshaped) (view) t=f32 s0ne=24576,1,1,1 dnne=24576,1,1,1 us=2577
+[SYCL][OPTIME] op=GET_ROWS s0=cache_r_l0 (reshaped) t=f32 s0ne=24576,1,1,1 dnne=24576,1,1,1 us=367809
+[SYCL][OPTIME] op=CPY s0= (view) t=f32 s0ne=24576,1,1,1 dnne=24576,1,1,1 us=128
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.attn_qkv_gate.weight t=q4_K s0ne=2048,12288,1,1 dnne=12288,1,1,1 us=14360
+[SYCL][OPTIME] op=CONCAT s0=conv_state_at-0 t=f32 s0ne=3,8192,1,1 dnne=4,8192,1,1 us=10801
+[SYCL][OPTIME] op=CPY s0= (view) t=f32 s0ne=3,8192,1,1 dnne=24576,1,1,1 us=3232045
+[SYCL][OPTIME] op=FILL s0=cache_s_l0 (reshaped) (view) t=f32 s0ne=524288,1,1,1 dnne=524288,1,1,1 us=102
+[SYCL][OPTIME] op=GET_ROWS s0=cache_s_l0 (reshaped) t=f32 s0ne=524288,1,1,1 dnne=524288,1,1,1 us=138
+[SYCL][OPTIME] op=CPY s0= (view) t=f32 s0ne=524288,1,1,1 dnne=524288,1,1,1 us=61
+[SYCL][OPTIME] op=SSM_CONV s0=node_35 t=f32 s0ne=4,8192,1,1 dnne=8192,1,1,1 us=19164
+[SYCL][OPTIME] op=RMS_NORM s0=q_conv-0 t=f32 s0ne=128,16,1,1 dnne=128,16,1,1 us=2947
+[SYCL][OPTIME] op=RMS_NORM s0=k_conv-0 t=f32 s0ne=128,16,1,1 dnne=128,16,1,1 us=37
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.ssm_beta_alpha.weight t=bf16 s0ne=2048,64,1,1 dnne=64,1,1,1 us=4109367
+[SYCL][OPTIME] op=ADD s0=alpha-0 t=f32 s0ne=32,1,1,1 dnne=32,1,1,1 us=2265
+[SYCL][OPTIME] op=UNARY s0=beta-0 t=f32 s0ne=1,32,1,1 dnne=1,32,1,1 us=2134
+[SYCL][OPTIME] op=GATED_DELTA_NET s0=q_conv_predelta-0 t=f32 s0ne=128,16,1,1 dnne=4096,129,1,1 us=4276
+[SYCL][OPTIME] op=RMS_NORM s0=attn_output-0 t=f32 s0ne=128,32,1,1 dnne=128,32,1,1 us=1854
+[SYCL][OPTIME] op=UNARY s0=z-0 (view) t=f32 s0ne=128,32,1,1 dnne=128,32,1,1 us=1287
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.ssm_out.weight t=q5_K s0ne=4096,2048,1,1 dnne=2048,1,1,1 us=10915
+[SYCL][OPTIME] op=UNARY s0=hc_inject-0 t=f32 s0ne=4,1,1,1 dnne=4,1,1,1 us=106
+[SYCL][OPTIME] op=SCALE s0=node_82 t=f32 s0ne=4,1,1,1 dnne=4,1,1,1 us=25
+[SYCL][OPTIME] op=DSV4_HC_POST s0=linear_attn_out-0 t=f32 s0ne=2048,1,1,1 dnne=2048,4,1,1 us=2195
+[SYCL][OPTIME] op=RMS_NORM s0=hc_combine-0 t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=62
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.hc_ffn_down_inject.weight t=q8_0 s0ne=8192,260,1,1 dnne=260,1,1,1 us=1010
+[SYCL][OPTIME] op=SCALE s0=node_89 t=f32 s0ne=260,1,1,1 dnne=260,1,1,1 us=23
+[SYCL][OPTIME] op=UNARY s0= (view) t=f32 s0ne=256,1,1,1 dnne=256,1,1,1 us=22
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.hc_ffn_up.weight t=q8_0 s0ne=256,8192,1,1 dnne=8192,1,1,1 us=750
+[SYCL][OPTIME] op=DSV4_HC_PRE s0=hc_norm-0 (reshaped) t=f32 s0ne=2048,4,1,1 dnne=2048,1,1,1 us=31
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.ffn_gate_inp.weight t=f32 s0ne=2048,256,1,1 dnne=256,1,1,1 us=135298
+[SYCL][OPTIME] op=SOFT_MAX s0=ffn_moe_logits-0 t=f32 s0ne=256,1,1,1 dnne=256,1,1,1 us=11104
+[SYCL][OPTIME] op=MUL_MAT_ID s0=blk.0.ffn_gate_exps.weight t=iq3_s s0ne=2048,512,256,1 dnne=512,8,1,1 us=300246
+[SYCL][OPTIME] op=MUL_MAT_ID s0=blk.0.ffn_up_exps.weight t=iq3_s s0ne=2048,512,256,1 dnne=512,8,1,1 us=15748
+[SYCL][OPTIME] op=GLU s0=ffn_moe_gate-0 t=f32 s0ne=512,8,1,1 dnne=512,8,1,1 us=13569
+[SYCL][OPTIME] op=MUL_MAT_ID s0=blk.0.ffn_down_exps.weight t=iq3_s s0ne=512,2048,256,1 dnne=2048,8,1,1 us=23202
+[SYCL][OPTIME] op=MUL s0=ffn_moe_down-0 t=f32 s0ne=2048,8,1,1 dnne=2048,8,1,1 us=16713
+[SYCL][OPTIME] op=ADD s0=ffn_moe_weighted-0 (view) t=f32 s0ne=2048,1,1,1 dnne=2048,1,1,1 us=979
+[SYCL][OPTIME] op=ADD s0=node_122 t=f32 s0ne=2048,1,1,1 dnne=2048,1,1,1 us=32
+[SYCL][OPTIME] op=ADD s0=node_124 t=f32 s0ne=2048,1,1,1 dnne=2048,1,1,1 us=19
+[SYCL][OPTIME] op=ADD s0=node_126 t=f32 s0ne=2048,1,1,1 dnne=2048,1,1,1 us=1023
+[SYCL][OPTIME] op=FILL s0=cache_ple_r_l1 (reshaped) (view) t=f32 s0ne=73728,1,1,1 dnne=73728,1,1,1 us=25
+[SYCL][OPTIME] op=GET_ROWS s0=cache_ple_r_l1 (reshaped) t=f32 s0ne=73728,1,1,1 dnne=73728,1,1,1 us=170
+[SYCL][OPTIME] op=CPY s0= (view) t=f32 s0ne=73728,1,1,1 dnne=73728,1,1,1 us=41
+[SYCL][OPTIME] op=MUL_MAT s0=blk.1.ple_value.weight t=bf16 s0ne=2048,2048,1,1 dnne=2048,1,1,1 us=98
+[SYCL][OPTIME] op=REPEAT s0= (reshaped) t=f32 s0ne=2048,1,1,1 dnne=2048,4,1,1 us=25
+[SYCL][OPTIME] op=MUL_MAT s0=blk.1.ple_key.weight t=bf16 s0ne=2048,8192,1,1 dnne=8192,1,1,1 us=185
+[SYCL][OPTIME] op=RMS_NORM s0= (reshaped) t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=41
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.ffn_gate_shexp.weight t=q5_K s0ne=2048,512,1,1 dnne=512,1,1,1 us=1833
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.ffn_down_shexp.weight t=q5_K s0ne=512,2048,1,1 dnne=2048,1,1,1 us=420
+[SYCL][OPTIME] op=MUL_MAT s0=blk.0.ffn_gate_inp_shexp.weight t=f32 s0ne=2048,1,1,1 dnne=1,1,1,1 us=9578
+[SYCL][OPTIME] op=UNARY s0=shared_expert_gate-0 t=f32 s0ne=1,1,1,1 dnne=1,1,1,1 us=37
+[SYCL][OPTIME] op=MUL s0=ffn_shexp-0 t=f32 s0ne=2048,1,1,1 dnne=2048,1,1,1 us=29
+[SYCL][OPTIME] op=ADD s0=ffn_moe_out-0 t=f32 s0ne=2048,1,1,1 dnne=2048,1,1,1 us=28
+[SYCL][OPTIME] op=UNARY s0=hc_inject-0 t=f32 s0ne=4,1,1,1 dnne=4,1,1,1 us=18
+[SYCL][OPTIME] op=SCALE s0=node_156 t=f32 s0ne=4,1,1,1 dnne=4,1,1,1 us=20
+[SYCL][OPTIME] op=DSV4_HC_POST s0=ffn_out-0 t=f32 s0ne=2048,1,1,1 dnne=2048,4,1,1 us=24
+[SYCL][OPTIME] op=RMS_NORM s0=l_last-0 (reshaped) t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=38
+[SYCL][OPTIME] op=MUL s0=node_146 t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=92
+[SYCL][OPTIME] op=SUM_ROWS s0=node_162 t=f32 s0ne=2048,4,1,1 dnne=1,4,1,1 us=61972
+[SYCL][OPTIME] op=SCALE s0=node_163 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=77
+[SYCL][OPTIME] op=UNARY s0=node_164 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=821
+[SYCL][OPTIME] op=UNARY s0=node_164 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=74
+[SYCL][OPTIME] op=CLAMP s0=node_166 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=1281
+[SYCL][OPTIME] op=SQRT s0=node_167 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=342
+[SYCL][OPTIME] op=MUL s0=node_165 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=29
+[SYCL][OPTIME] op=UNARY s0=node_169 t=f32 s0ne=1,4,1,1 dnne=1,4,1,1 us=21
+[SYCL][OPTIME] op=MUL s0=node_142 t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=20
+[SYCL][OPTIME] op=RMS_NORM s0=ple_gated_value-1 (reshaped) (reshaped) t=f32 s0ne=2048,4,1,1 dnne=2048,4,1,1 us=46
+[SYCL][OPTIME] op=CONCAT s0=conv_state_at-1 t=f32 s0ne=9,8192,1,1 dnne=10,8192,1,1 us=44
+[SYCL][OPTIME] op=CPY s0= (view) t=f32 s0ne=9,8192,1,1 dnne=73728,1,1,1 us=40
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/conv2d-dw.cpp:123: GGML_ASSERT((kernel->type == GGML_TYPE_F32 || kernel->type == GGML_TYPE_F16) && input->type == GGML_TYPE_F32 && dst->type == GGML_TYPE_F32) failed
+⚠️ warning: The current terminal doesn't support styling.  Styled output might not appear as expected.
+[New LWP 218896]
+⚠️ warning: File "/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so.9.0.0-gdb.py" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /opt/intel/oneapi/compiler/2026.1/lib/libsycl.so.9.0.0-gdb.py
+line to your configuration file "~/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "~/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+⚠️ warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x00007583a14a047c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+⚠️ warning: 49	./nptl/cancellation.c: No such file or directory
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x00007583a151cc0f in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+⚠️ warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+#4  0x00007583a857b7aa in ggml_print_backtrace () from ~/llama.cpp-pr34671/build/bin/libggml-base.so.1
+#5  0x00007583a857a7e9 in ggml_abort () from ~/llama.cpp-pr34671/build/bin/libggml-base.so.1
+#6  0x00007583a20ff4cb in ggml_sycl_op_conv2d_dw(ggml_backend_sycl_context&, ggml_tensor*) () from ~/llama.cpp-pr34671/build/bin/libggml-sycl.so.1
+#7  0x00007583a20637ae in ggml_sycl_compute_forward(ggml_backend_sycl_context&, ggml_tensor*) () from ~/llama.cpp-pr34671/build/bin/libggml-sycl.so.1
+#8  0x00007583a204c915 in ggml_backend_sycl_graph_compute_impl(ggml_backend_sycl_context*, ggml_cgraph*) () from ~/llama.cpp-pr34671/build/bin/libggml-sycl.so.1
+#9  0x00007583a204a8b6 in ggml_backend_sycl_graph_compute(ggml_backend*, ggml_cgraph*) () from ~/llama.cpp-pr34671/build/bin/libggml-sycl.so.1
+#10 0x00007583a85aadc3 in ggml_backend_sched_graph_compute_async () from ~/llama.cpp-pr34671/build/bin/libggml-base.so.1
+#11 0x00007583a7c5733d in llama_context::graph_compute(ggml_cgraph*, bool) () from ~/llama.cpp-pr34671/build/bin/libllama.so.1
+#12 0x00007583a7c56b1b in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from ~/llama.cpp-pr34671/build/bin/libllama.so.1
+#13 0x00007583a7c58b22 in llama_context::decode(llama_batch_ext const&) () from ~/llama.cpp-pr34671/build/bin/libllama.so.1
+#14 0x00007583a86c3144 in test_gen(llama_context*, int, int) () from ~/llama.cpp-pr34671/build/bin/libllama-bench-impl.so
+#15 0x00007583a86bd300 in llama_bench(int, char**) () from ~/llama.cpp-pr34671/build/bin/libllama-bench-impl.so
+#16 0x00007583a142a601 in __libc_start_call_main (main=main@entry=0x4064e0 <main>, argc=argc@entry=13, argv=argv@entry=0x7fff8f7d9be8) at ../sysdeps/nptl/libc_start_call_main.h:59
+⚠️ warning: 59	../sysdeps/nptl/libc_start_call_main.h: No such file or directory
+#17 0x00007583a142a718 in __libc_start_main_impl (main=0x4064e0 <main>, argc=13, argv=0x7fff8f7d9be8, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7fff8f7d9bd8) at ../csu/libc-start.c:360
+⚠️ warning: 360	../csu/libc-start.c: No such file or directory
+#18 0x0000000000406415 in _start ()
+[Inferior 1 (process 218872) detached]

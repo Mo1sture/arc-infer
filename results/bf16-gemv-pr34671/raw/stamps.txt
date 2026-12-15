@@ -84,3 +84,4 @@ c6df9e87510ec96ec1e4b96547bb184803633582bcd74635826754d68eb762e9  ~/llama.cpp-pr
 + grep -E '^(GGML_SYCL_F16|GGML_NATIVE|GGML_SYCL:):' ~/llama.cpp-pr34671-base/build/CMakeCache.txt
 GGML_NATIVE:BOOL=ON
 GGML_SYCL_F16:BOOL=ON
+aa47c5fbe3c4f55cf77765eb8fb9c04af3d6cd969142d1b0549a334326f7e0ee  build/bin/llama-bench
