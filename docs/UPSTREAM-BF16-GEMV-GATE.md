@@ -108,3 +108,85 @@ mode is invisible to users ("this model is just slow").
 - Model-side recast tool + verification: arc-infer scripts/recast_ple_conv1d.py.
 - Tone check before filing: state measurements, offer the repro artifact,
   propose both fix directions without prescribing implementation.
+
+## Fix posted upstream — PR #34671 (investigated 2026-12-15)
+
+On 2026-12-14T08:11:05Z user `arthw` commented on #34322 one minute after
+opening https://github.com/ggml-org/llama.cpp/pull/34671 ("[SYCL] Add to
+support bf16 in GEMV and support permuted tensors of fp16 and bf16"; head
+19d9bfdf177cab1739980ed95861aeca998ca485, fork arthw/llama.cpp branch
+support_bf16_gemv, base 467be7e230; 1 commit, 1 file
+ggml/src/ggml-sycl/ggml-sycl.cpp +100/-18; AI-assist disclosure YES; state
+open, mergeable=True / mergeable_state=blocked (awaiting review), 0 reviews
+and 0 PR comments as of 2026-12-15). The comment asks the reporter
+(Mo1sture) to check whether the PR fixes the issue — no verification claims
+in it.
+
+### What the PR changes (code-level assessment)
+
+1. New kernel `mul_mat_vec_nc_bf16_f32` + launcher — a bf16 twin of the f16
+   non-contiguous GEMV kernel: per-element bf16->float convert + FMA,
+   sub-group xor reduction, same launch geometry (block_dims(1,1,WARP_SIZE)).
+   Same perf CLASS as the f16 nc kernel that measured 0.483 ms on the
+   [4,1,8192] shape; NOT DPAS; the PR body carries no perf numbers.
+2. Dispatch branch-2 gate (master L5407 @ 4f0f9685: `!split && src0 F16 &&
+   !contiguous(src0) && !transposed(src1) && src1->ne[1]==1 && ne[3]==1` ->
+   ggml_sycl_mul_mat_vec_nc) extended with `|| src0->type == GGML_TYPE_BF16`
+   — the exact branch the ple_conv1d case falls on (the issue's proposed fix
+   direction 1, native bf16 vec kernel variant).
+3. f16 nc kernel + launcher generalized to full stride indexing (stride0_x..
+   stride3_x from nb[0..3]; old code assumed col-stride 1 and carried only
+   nb[1]/nb[2]), and `GGML_ASSERT(!ggml_is_permuted(src0))` removed from
+   vec_nc — this also fixes a latent assert-crash: branch 1 (p021) requires
+   permuted(src1), so a permuted f16 src0 with non-permuted src1 previously
+   reached vec_nc and tripped the assert. Index math is identical for
+   stride0==1 (the ple_conv1d class) — behavior-preserving there.
+4. channel_stride_y source changed nb11 -> nb12 (src1->nb[1] -> nb[2]):
+   equivalent whenever ne11==1, which the vec_nc gate enforces — no behavior
+   change on legal inputs.
+5. Branches 1 (p021 permuted) and 3 (multi-batch) stay F16-only: the issue's
+   BROADER bf16-GEMV class is only partially covered. Contiguous bf16 GEMV
+   keeps the pre-existing DNNL fast path (master L3341: GGML_SYCL_DNNL &&
+   GGML_SYCL_HAS_BF16 && enable_dnn && optimized-gemm && contiguous) — the
+   PR does not touch it; complementary, not overlapping.
+
+### Buildability on our stack
+
+GGML_SYCL_HAS_BF16 is auto-defined by common.hpp L37-42 (@ master 4f0f9685):
+`#if defined(__INTEL_LLVM_COMPILER) && __has_include(<sycl/ext/oneapi/
+bfloat16.hpp>)`. No cmake/txt definition anywhere (code-search: 0 hits) — on
+our icx 2026.1 builds the bf16 path is LIVE by default. The kernel's
+sycl::ext::oneapi::bfloat16 exists in oneAPI 2026.1 dpct.
+
+### Verdict (code-level)
+
+The PR implements fix direction 1 for the MEASURED case (branch-2 vec_nc,
+non-contiguous bf16 src0) with a stride-generalized kernel; expected perf
+class = the f16 nc kernel (the recast experiment showed that class converts
+to 7.0x E2E on VAL-APEX: 0.97 -> 6.82 t/s tg128). NOT yet verified on our
+hardware — no host build/run as of this assessment. Residual risks: (a) the
+f16 path is also touched (stride generalization + assert removal) — regression
+surface; the author claims test-backend-ops MUL_MAT type_a=bf16.*/f16.* pass
+on their machine; (b) branches 1/3 remain F16-only — do not over-claim "bf16
+GEMV fixed" for contiguous/permuted/multi-batch shapes; (c) the kernel is
+scalar-convert FMA — fine for the 64 KB case, unknown for larger
+non-contiguous bf16 GEMV shapes.
+
+### Verification lane (pending user decision)
+
+- Build: pinned llama.cpp tree + PR head 19d9bfdf (cherry-pick or fork
+  branch), stock flags (GGML_SYCL_F16=ON, GGML_NATIVE=ON); confirm
+  GGML_SYCL_HAS_BF16 fires (icx -> expected yes).
+- Correctness: the author's UT commands (test-backend-ops -b SYCL0 -o MUL_MAT
+  -p "type_a=bf16.*" plus the f16.* pair) + the engine-slice determinism
+  harness.
+- Measured case: ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf (present
+  on host, confirmed 2026-12-15) with optime per-op timing: ple_conv1d bf16
+  637 ms -> expect sub-ms class; A/B arms: PR-build+bf16 model vs pinned-
+  build+recast-f16 model (the 7.0x reference) vs UD control.
+- Window discipline: 5.45 is shared with the chunker worker again (2026-12-15
+  user directive) — sibling ps-check + sibling_active stamps + three-way
+  probe attribution per the standing protocol.
+- Reply policy: UPSTREAM rules — any comment on #34322 needs user
+  confirmation first; a reply carrying our measured verdict is stronger than
+  a code-level ack (draft held until the decision).

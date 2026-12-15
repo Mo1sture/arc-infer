@@ -2102,3 +2102,27 @@ in-repo.
   guest-side auto-resume watcher armed — PPL32k ×3 + PPL140k ×2 + S425_1 +
   the -v DPAS census run on recovery, completion notice handed to the parent).
   Record: results/kv-q4/. PR opened, NOT self-merged.
+- **2026-12-15 — HOST GOVERNANCE: 5.45 sharing RESUMED with the chunker worker
+  (user directive)**: the 2026-12-11 exclusivity is rescinded — chunker
+  x86-64 testing runs on gpu-host again alongside arc-infer lanes.
+  Measurement lanes revive the three-way probe attribution (chunker-native-
+  toolchain vs host-neighbor vs clean) + bracket-pattern sibling ps-checks +
+  sibling_active stamps per arm; host-GPU work stays serialized within
+  arc-infer, but CPU builds/compiles may now contend with chunker work —
+  attribute sustained load before declaring a regime.
+- **2026-12-15 — issue #34322 fix investigation (user-directed, session
+  resume)**: `arthw` opened https://github.com/ggml-org/llama.cpp/pull/34671
+  (2026-12-14T08:10:26Z) + commented on the issue one minute later (08:11:05Z)
+  asking us to check whether it fixes the bug. Code-level assessment DONE —
+  full addendum in docs/UPSTREAM-BF16-GEMV-GATE.md: the PR extends the
+  branch-2 vec_nc gate to BF16 with a native bf16 nc kernel (the issue's fix
+  direction 1 for our measured ple_conv1d case) + generalizes the f16 nc
+  kernel to full strides (removing a latent permuted-assert crash);
+  GGML_SYCL_HAS_BF16 auto-fires under icx (common.hpp L37-42 @ 4f0f9685) so
+  the path is live in our builds; branches 1/3 (p021 permuted, multi-batch)
+  stay F16-only — the broader bf16-GEMV class is only partially covered. PR
+  open/blocked-on-review, 0 reviews, AI-assisted (disclosed), base behind
+  master HEAD (4f0f9685) but mergeable-clean. Host verification lane (build
+  PR head + author UT cmds + VAL-APEX optime A/B vs the recast 7.0x
+  reference; artifact confirmed on host 2026-12-15) + any reply to arthw are
+  PENDING USER DECISION (UPSTREAM rules: user confirmation before commenting).
