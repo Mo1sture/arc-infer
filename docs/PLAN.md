@@ -2201,3 +2201,19 @@ in-repo.
   (user sign-off before posting). DO-NOT-REDISPATCH / DO-NOT-RE-MERGE markers
   stand for the duration. Watchdog: its 18:27Z tick errored (model 404,
   provider-side); next tick 18:57Z.
+- **2026-12-15 (19:3xZ) — USER DIRECTION: w86-arm64-probe jobs terminated on
+  5.45**: user directed the arm64 wine-probe jobs to no longer run on the
+  shared host (resolves the handoff's open "user to confirm/coordinate a
+  pause" item). Executed 19:32Z: wrapper script + docker-exec client killed
+  (explicit PIDs 102905/102908/130811), container w86-arm64-probe stopped via
+  docker stop (restartable via docker start; the probe script is linear — no
+  auto-restart; its evidence log ~/w86-arm64-probe.log persists). Verified
+  zero w86/qemu/wine processes after; loadavg falling 8.5 -> 7.3 with the
+  remaining load = the lane's OWN base build (24% @19:33Z, ggml-sycl.cpp long
+  pole still ahead; m1b wait cap ~22:23Z). REGIME EXPECTATION for the #34322
+  lane: the guest-side DEGRADED contributor is cleared; once the base build
+  finishes the CPU is idle, so m1b's six arms may acquire QUIET/MARGINAL
+  per-arm stamps (verdict-grade becomes possible; the acquisition stamp
+  DEADLINE_PROCEED is unchanged — per-arm stamps are campaign truth).
+  Successor child steered: record the attribution addendum + rebase onto this
+  entry when appending its OUTCOME entry.
