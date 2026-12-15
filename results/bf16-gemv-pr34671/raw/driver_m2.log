@@ -1,0 +1,275 @@
+++ date -u +%FT%TZ
++ echo '=== M2 START 2026-12-15T22:52:18Z pid=212854 ==='
+=== M2 START 2026-12-15T22:52:18Z pid=212854 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ PR=~/llama.cpp-pr34671
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
+++ date -u +%FT%TZ
++ echo '--- Arm D start 2026-12-15T22:52:22Z ---'
+--- Arm D start 2026-12-15T22:52:22Z ---
+++ date +%s
++ D_T0=1797375142
++ cd ~/llama.cpp-pr34671
++ D_STATE=skip
++ git apply --check ~/optime_pr34671.diff
++ git apply ~/optime_pr34671.diff
+++ date -u +%FT%TZ
++ echo 'D_PATCH_APPLIED 2026-12-15T22:52:22Z'
+D_PATCH_APPLIED 2026-12-15T22:52:22Z
++ grep -q ggml_sycl_optime_guard ggml/src/ggml-sycl/ggml-sycl.cpp
++ timeout 2700 cmake --build build --target llama-bench -j3
+[  4%] Built target ggml-base
+[  4%] Built target cpp-httplib
+[  4%] Built target llama-common-base
+[ 12%] Built target ggml-cpu
+[ 12%] Building CXX object ggml/src/ggml-sycl/CMakeFiles/ggml-sycl.dir/ggml-sycl.cpp.o
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2477:97: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2477 |     const int nrows_x, const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                                                 ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2516:78: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2516 |     const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                              ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4213:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4213 | #ifdef GGML_SYCL_HAS_BF16
+      |  ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4215:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4215 | #endif
+      |  ^
+4 warnings generated.
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2477:97: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2477 |     const int nrows_x, const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                                                 ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2516:78: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2516 |     const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                              ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4213:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4213 | #ifdef GGML_SYCL_HAS_BF16
+      |  ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4215:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4215 | #endif
+      |  ^
+4 warnings generated.
+[ 12%] Linking CXX shared library ../../../bin/libggml-sycl.so
+[ 56%] Built target ggml-sycl
+[ 56%] Linking CXX shared library ../../bin/libggml.so
+[ 56%] Built target ggml
+[ 56%] Linking CXX shared library ../bin/libllama.so
+[ 76%] Built target llama
+[ 76%] Linking CXX shared library ../bin/libllama-common.so
+[100%] Built target llama-common
+[100%] Linking CXX shared library ../../bin/libllama-bench-impl.so
+[100%] Built target llama-bench-impl
+[100%] Linking CXX executable ../../bin/llama-bench
+[100%] Built target llama-bench
++ D_BUILD_RC=0
+++ date +%s
++ echo 'D_BUILD_RC=0 elapsed=441s'
+D_BUILD_RC=0 elapsed=441s
++ '[' 0 -eq 0 ']'
++ mkdir -p ~/pr34671-measure/optime-bin
++ cp -a build/bin/llama-bench ~/pr34671-measure/optime-bin/
++ cp -a build/bin/libggml-sycl.so.1.2.0 ~/pr34671-measure/optime-bin/
++ sha256sum build/bin/llama-bench
++ echo '== armD cmd: GGML_SYCL_OPTIME=1 llama-bench -m VAL -r 1 -ngl 99 -fa 1 -p 0 -n 128 =='
+== armD cmd: GGML_SYCL_OPTIME=1 llama-bench -m VAL -r 1 -ngl 99 -fa 1 -p 0 -n 128 ==
++ timeout 1800 env GGML_SYCL_OPTIME=1 ./build/bin/llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -r 1 -ngl 99 -fa 1 -p 0 -n 128
+~/m2_pr34671.sh: line 68: 218871 Aborted                    (core dumped) timeout 1800 env GGML_SYCL_OPTIME=1 ./build/bin/llama-bench -m "$VAL" -r 1 -ngl 99 -fa 1 -p 0 -n 128 > "$OUT/armD_optime_val.log" 2>&1
+++ grep -c OPTIME ~/pr34671-measure/armD_optime_val.log
++ echo 'D_RUN_RC=134 optime_lines=77'
+D_RUN_RC=134 optime_lines=77
++ D_STATE=done
++ git checkout -- ggml/src/ggml-sycl/ggml-sycl.cpp
++ echo D_PATCH_REVERTED
+D_PATCH_REVERTED
++ timeout 2700 cmake --build build --target llama-bench -j3
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- ccache found, compilation results will be cached. Disable with GGML_CCACHE=OFF.
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native 
+-- GGML_SYCL_TARGET=INTEL
+-- Using oneAPI Release SYCL compiler (icpx).
+-- SYCL found
+-- SYCL Compiler version: 20260101
+-- SYCL_INCLUDE_DIR: /opt/intel/oneapi/compiler/2026.1/include
+-- SYCL_LIBRARY=/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so
+-- GGML_SYCL_SUPPORT_LEVEL_ZERO_API ON
+-- Level Zero loader found: /usr/lib/x86_64-linux-gnu/libze_loader.so
+-- Level Zero development headers found: /usr/lib/x86_64-linux-gnu/pkgconfig/../../../include/level_zero;/usr/lib/x86_64-linux-gnu/pkgconfig/../../../include
+-- oneDNN: auto-detected config at /opt/intel/oneapi/dnnl/2026.0/lib/cmake/dnnl
+-- Found oneDNN: /opt/intel/oneapi/dnnl/2026.0/lib/libdnnl.so.3.11
+-- MKL_VERSION: 2026.1.0
+-- MKL_ROOT: /opt/intel/oneapi/mkl/2026.1
+-- MKL_ARCH: intel64
+-- MKL_SYCL_LINK: dynamic
+-- MKL_LINK: dynamic
+-- MKL_SYCL_INTERFACE_FULL: intel_ilp64
+-- MKL_INTERFACE_FULL: intel_ilp64
+-- MKL_SYCL_THREADING: tbb_thread
+-- MKL_THREADING: intel_thread
+-- MKL_SYCL_MPI: intelmpi
+-- MKL_MPI: intelmpi
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_scalapack_ilp64.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_cdft_core.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_intel_ilp64.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_intel_thread.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_core.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_blacs_intelmpi_ilp64.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_distributed_dft.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_blas.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_lapack.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_dft.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_sparse.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_data_fitting.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_rng.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_stats.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_sycl_vm.so
+-- Found /opt/intel/oneapi/mkl/2026.1/lib/libmkl_tbb_thread.so
+-- Found /opt/intel/oneapi/tbb/2023.1/lib/intel64/gcc4.8/libtbb.so.12
+-- Found /opt/intel/oneapi/compiler/2026.1/lib/libiomp5.so
+-- find GGML_SYCL_GRAPH
+-- find GGML_SYCL_HOST_MEM_FALLBACK
+-- Including SYCL backend
+-- ggml version: 1.2.0
+-- ggml commit:  19d9bfdf1
+-- OpenSSL found: 3.5.5
+-- Generating embedded license file for target: llama-app
+-- Configuring done (7.9s)
+-- Generating done (1.4s)
+-- Build files have been written to: ~/llama.cpp-pr34671/build
+[  0%] Built target llama-common-base
+[  0%] Built target cpp-httplib
+[  4%] Built target ggml-base
+[ 12%] Built target ggml-cpu
+[ 12%] Building CXX object ggml/src/ggml-sycl/CMakeFiles/ggml-sycl.dir/ggml-sycl.cpp.o
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2476:97: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2476 |     const int nrows_x, const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                                                 ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2515:78: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2515 |     const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                              ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4212:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4212 | #ifdef GGML_SYCL_HAS_BF16
+      |  ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4214:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4214 | #endif
+      |  ^
+4 warnings generated.
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2476:97: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2476 |     const int nrows_x, const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                                                 ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:2515:78: warning: unused parameter 'stride3_x' [-Wunused-parameter]
+ 2515 |     const int stride0_x, const int stride1_x, const int stride2_x, const int stride3_x,
+      |                                                                              ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4212:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4212 | #ifdef GGML_SYCL_HAS_BF16
+      |  ^
+~/llama.cpp-pr34671/ggml/src/ggml-sycl/ggml-sycl.cpp:4214:2: warning: embedding a directive within macro arguments has undefined behavior [-Wembedded-directive]
+ 4214 | #endif
+      |  ^
+4 warnings generated.
+[ 12%] Linking CXX shared library ../../../bin/libggml-sycl.so
+[ 56%] Built target ggml-sycl
+[ 56%] Linking CXX shared library ../../bin/libggml.so
+[ 56%] Built target ggml
+[ 56%] Linking CXX shared library ../bin/libllama.so
+[ 76%] Built target llama
+[ 76%] Linking CXX shared library ../bin/libllama-common.so
+[100%] Built target llama-common
+[100%] Linking CXX shared library ../../bin/libllama-bench-impl.so
+[100%] Built target llama-bench-impl
+[100%] Linking CXX executable ../../bin/llama-bench
+[100%] Built target llama-bench
++ echo D_RESTORE_REBUILD_RC=0
+D_RESTORE_REBUILD_RC=0
+++ date -u +%FT%TZ
++ echo 'D_STATE=done end=2026-12-15T23:07:21Z'
+D_STATE=done end=2026-12-15T23:07:21Z
+++ date -u +%FT%TZ
++ echo '--- Arm E start 2026-12-15T23:07:21Z ---'
+--- Arm E start 2026-12-15T23:07:21Z ---
++ REC=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-recastf16.gguf
+++ df -BG --output=avail /
+++ tail -1
+++ tr -dc 0-9
++ FREE_GB=43
++ echo 'E disk free before copy: 43G (need >=30)'
+E disk free before copy: 43G (need >=30)
++ E_STATE=skip
++ '[' 43 -ge 30 ']'
++ '[' '!' -f ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-recastf16.gguf ']'
++ cp ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-recastf16.gguf
+++ date -u +%FT%TZ
++ echo 'E_COPIED 2026-12-15T23:09:10Z'
+E_COPIED 2026-12-15T23:09:10Z
++ tee ~/pr34671-measure/armE_recast.log
++ python3 ~/recast_ple_conv1d.py ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-recastf16.gguf
+RECAST blk.1.ple_conv1d.weight (tensor #42/882): type BF16->F16 at file offset 10951211 (restore: rerun with 'restore')
++ E_REC_RC=0
++ '[' 0 -eq 0 ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T23:09:10Z
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p1=11.76
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p2=9.83
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p3=8.85
+++ psib
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
+++ ps -eo pid,args
+++ head -5
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m2_pr34671|grep'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM E VAL prrecast PRE probes=11.76,9.83,8.85 sibling=no ts=2026-12-15T23:09:10Z'
+ARM E VAL prrecast PRE probes=11.76,9.83,8.85 sibling=no ts=2026-12-15T23:09:10Z
++ timeout 2400 ~/llama.cpp-pr34671/build/bin/llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-recastf16.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
++ rc=0
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q1=8.70
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q2=8.63
+++ date -u +%FT%TZ
++ t1=2026-12-15T23:11:36Z
+++ class_of 11.76,9.83,8.85,8.70,8.63
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=MARGINAL
++ echo 'ARM E VAL prrecast POST probes=8.70,8.63 rc=0 class=MARGINAL ts=2026-12-15T23:11:36Z'
+ARM E VAL prrecast POST probes=8.70,8.63 rc=0 class=MARGINAL ts=2026-12-15T23:11:36Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo E,prrecast,VAL-recastf16,11.76,9.83,8.85,8.70,8.63,no,MARGINAL,0,2026-12-15T23:09:10Z,2026-12-15T23:11:36Z
++ E_STATE=done
++ rm -f ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-recastf16.gguf
+++ date -u +%FT%TZ
++ echo 'E_COPY_REMOVED 2026-12-15T23:11:37Z'
+E_COPY_REMOVED 2026-12-15T23:11:37Z
+++ date -u +%FT%TZ
++ echo 'E_STATE=done end=2026-12-15T23:11:37Z'
+E_STATE=done end=2026-12-15T23:11:37Z
+++ date -u +%FT%TZ
++ echo '=== M2 DONE 2026-12-15T23:11:37Z D_STATE=done E_STATE=done ==='
+=== M2 DONE 2026-12-15T23:11:37Z D_STATE=done E_STATE=done ===
++ touch ~/pr34671-measure/M2_DONE
++ exit 0

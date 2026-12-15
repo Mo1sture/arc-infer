@@ -2217,3 +2217,40 @@ in-repo.
   DEADLINE_PROCEED is unchanged — per-arm stamps are campaign truth).
   Successor child steered: record the attribution addendum + rebase onto this
   entry when appending its OUTCOME entry.
+- **2026-12-15 (23:1xZ) — #34322 VERIFICATION LANE LANDED (OUTCOME)**:
+  successor lane completed the host campaign (base build RC=0 22:26:34Z after
+  4h10m; M1_DONE 22:29Z; m1b six arms 22:29-22:50Z -> M1B_DONE; m2 arms D/E
+  22:52-23:11Z -> M2_DONE). VERDICTS: issue case **FIX-PARTIAL** + f16
+  regression **PARITY**. Fix confirmed real+safe at op level: UT 240/240 bf16
+  + 298/298 f16 PASS on the PR build (author claim verified on B50; base tree
+  identical counts), bf16 nc kernel + BF16 gate in tree @19d9bfdf, build gate
+  PASS; NO PR-attributable f16 regression (prhead-vs-prbase tg128 -0.31 t/s
+  within noise; pinned +3.5 t/s = engine-patch tree drift, isolated by the
+  base arm). E2E issue-case confirmation BLOCKED by a pre-existing PR-neutral
+  gap: the VAL model's bf16 ple_conv1d weight hits conv2d-dw.cpp:123
+  (F32/F16-only assert) on the current trees in BOTH prefill and decode
+  (prhead + prbase crash IDENTICALLY = byte-identical code at PR base); the
+  pinned control crashes earlier at qwen4exp.cpp:416 (engine-patch tree —
+  the 0.97 t/s 12-08 baseline predates this tree state). ISOLATION PROOF:
+  recast of the issue tensor bf16->f16 (Arm E) runs E2E clean on the PR build
+  (tg128 21.81±3.82 t/s, rc=0) — the conv2d-dw bf16 gap is the SOLE E2E
+  blocker and a NEW upstream-relevant finding (the issue model crashes E2E
+  on master-era trees, outside PR scope, on the issue model's critical path).
+  Arm D optime validated (76 ops captured; first-occurrence JIT inflation
+  noted) — the 12-08 637ms GEMV shape is absent from the current graph as
+  MUL_MAT (it is a conv op now); bf16 MUL_MAT ops present are the contiguous
+  fast path (98/185us). Window quality: NO QUIET per-arm stamps (best
+  MARGINAL; B arms DEGRADED; acquisition DEADLINE_PROCEED unchanged; w86
+  source cleared 19:32Z per the afda6d3 entry but residual probe elevation
+  persisted — attributed to page-cache churn on the 9.4G-RAM guest, verified
+  negatives sibling=no/st=0/si-so=0; verdict rests on categorical evidence
+  per the record's rule-3 caveat). INTERVENTIONS: m1b relaunched 22:09Z
+  before its 4h wait cap (base build overran the projection; zero arm data
+  lost; the first relaunch attempt died on a stray inner timeout wrapper —
+  both events stamped in driver_m1b.log + the record); m2 psib gained
+  [q]emu-aarch64 at launch (sibling-stamp fidelity, recorded). Record:
+  results/bf16-gemv-pr34671/ (README verdict + raw/, one file per arm).
+  PR: opened from verify/bf16-gemv-pr34671 -> master immediately after this
+  entry (NOT self-merged; parent verifies + merges). Upstream reply: DRAFT
+  addendum in docs/UPSTREAM-BF16-GEMV-GATE.md (UPSTREAM-compliant: ASCII,
+  footer, SHA-pinned links); user sign-off gates posting.

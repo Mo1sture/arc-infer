@@ -1,0 +1,14 @@
+arm,build,model,pre1,pre2,pre3,post1,post2,sibling,window_class,rc,ts_start,ts_end
+armA_ut,pr_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:06:23Z,2026-12-15T16:07:57Z
+armA_ut,pr_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:07:57Z,2026-12-15T16:10:31Z
+armA_ut,pinned_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:10:32Z,2026-12-15T16:11:56Z
+armA_ut,pinned_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:11:56Z,2026-12-15T16:14:05Z
+armA_ut,base_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T22:26:34Z,2026-12-15T22:27:33Z
+armA_ut,base_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T22:27:33Z,2026-12-15T22:29:15Z
+B,pinned,pinned,10.55,8.35,11.28,10.66,14.73,no,DEGRADED,134,2026-12-15T22:29:26Z,2026-12-15T22:31:23Z
+B,prhead,pr-head,12.60,10.96,10.47,11.71,11.99,no,DEGRADED,134,2026-12-15T22:31:23Z,2026-12-15T22:36:25Z
+C,pinned,pinned,11.07,7.42,9.31,9.25,8.59,no,MARGINAL,0,2026-12-15T22:36:25Z,2026-12-15T22:38:36Z
+C,prhead,pr-head,8.97,9.19,8.76,8.27,9.07,no,MARGINAL,0,2026-12-15T22:38:36Z,2026-12-15T22:42:33Z
+B2,prbase,pr-base,7.18,8.19,8.35,9.29,7.92,no,MARGINAL,134,2026-12-15T22:42:33Z,2026-12-15T22:46:58Z
+C2,prbase,pr-base,9.39,8.29,9.06,10.72,10.64,no,MARGINAL,0,2026-12-15T22:46:58Z,2026-12-15T22:50:37Z
+E,prrecast,VAL-recastf16,11.76,9.83,8.85,8.70,8.63,no,MARGINAL,0,2026-12-15T23:09:10Z,2026-12-15T23:11:36Z

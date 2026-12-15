@@ -190,3 +190,111 @@ non-contiguous bf16 GEMV shapes.
 - Reply policy: UPSTREAM rules — any comment on #34322 needs user
   confirmation first; a reply carrying our measured verdict is stronger than
   a code-level ack (draft held until the decision).
+
+## DRAFT reply for ggml-org/llama.cpp#34322 (post-lane addendum, 2026-12-15)
+
+STATUS: **DRAFT — NOT POSTED**. User sign-off gates posting (UPSTREAM rules:
+ONE comment, final text confirmed by the user). Prepared by the verification
+lane 2026-12-15T23:2xZ from the measured record
+(results/bf16-gemv-pr34671/, PR: Gitea admin/arc-infer #112). Post as a
+comment on issue #34322, in the thread of arthw's 2026-12-14T08:11:05Z
+comment. UPSTREAM compliance: ASCII-only prose, agent footer, SHA-pinned
+permanent code links, two-sentence what+why lead, long content in
+<details> blocks.
+
+### Draft text (post exactly what sits between the markers)
+
+<<<DRAFT-BEGIN
+
+We built PR #34671 (head 19d9bfdf) on an Intel Arc Pro B50 (Intel xe driver,
+oneAPI 2026.1, icx 2026.1) and ran the full verification battery: your
+test-backend-ops commands, an E2E A/B on the issue's model
+(Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3), a base-isolation arm, and an f16
+regression control on a second model. Headline result: the fix is confirmed
+real and safe at the op level -- your UT claim reproduces exactly and we
+measure no f16 regression -- but the issue model still cannot complete an E2E
+run on current master-era trees because of a separate, pre-existing bf16 gap
+in conv2d-dw that this PR does not touch (numbers and links below).
+
+Verified (fix real + safe at op level):
+
+- UT on the PR build: 240/240 MUL_MAT type_a=bf16.* and 298/298
+  type_a=f16.* PASS (0 FAIL); the PR-base tree gives the same counts, our
+  older control tree 240/240 + 295/295. No correctness regression from the
+  stride-generalized f16 kernel + assert removal.
+- The bf16 nc kernel and the BF16 gate extension are live in the build:
+  https://github.com/arthw/llama.cpp/blob/19d9bfdf177cab1739980ed95861aeca998ca485/ggml/src/ggml-sycl/ggml-sycl.cpp#L2474-L2511
+  (kernel) and
+  https://github.com/arthw/llama.cpp/blob/19d9bfdf177cab1739980ed95861aeca998ca485/ggml/src/ggml-sycl/ggml-sycl.cpp#L4205-L4213
+  (gate), at PR head 19d9bfdf.
+- f16 regression surface (UD-IQ2_XXS control, tg128): PR-head 26.14 +/- 2.72
+  vs PR-base 26.45 +/- 3.54 t/s -- a -0.31 t/s delta, inside noise; no
+  PR-attributable regression on the f16 vec_nc surface.
+
+New finding (blocks E2E on the issue model, outside this PR's scope): the
+model's bf16 blk.1.ple_conv1d.weight reaches the depthwise-conv kernel, whose
+type assert accepts F32/F16 only --
+https://github.com/ggml-org/llama.cpp/blob/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb/ggml/src/ggml-sycl/conv2d-dw.cpp#L121-L123
+at PR base 467be7e230 (byte-identical in the PR head). The assert aborts GGML
+in BOTH phases on current trees: prefill (-p 512, test_prompt) and decode
+(-p 0, at the first blk.1 conv op). Our A/B: PR-head and PR-base builds crash
+identically (rc=134, same assert), so the gap is pre-existing at the PR base
+and PR-neutral. Isolation proof: flipping only that tensor's type field
+bf16->f16 (a 4-byte GGUF header edit, no data change) makes the SAME build +
+model complete E2E cleanly (tg128 21.81 t/s, rc=0) -- the conv2d-dw bf16 gap
+is the sole E2E blocker. The issue's original 637 ms non-contiguous bf16 GEMV
+shape no longer appears as MUL_MAT in current trees (it is a conv op now), so
+bf16 support in conv2d-dw (or a graph-level conversion for the ple_conv1d
+class) is the remaining piece for the issue model's E2E path.
+
+<details>
+<summary>Measurement setup + per-arm data (click to expand)</summary>
+
+- Host: KVM guest, Intel Arc Pro B50 (LZ 1.18.40196 / NEO 26.40.40196.15),
+  kernel 7.0.0-48, 3 vCPU / 9.4 GB; shared with a sibling workload during
+  part of the campaign.
+- Builds: PR head 19d9bfdf (build gate PASS: GGML_SYCL_F16=ON,
+  GGML_NATIVE=ON, icx 2026.1); PR base 467be7e230 (isolation); older control
+  tree ec56d6506 (f16 control only).
+- Bench command (all E2E arms): llama-bench -m MODEL -ngl 99 -fa 1 -p 512
+  -n 128 -r 3.
+- Window classes per arm (sha256-1GB probe battery, 3 pre + 2 post probes):
+  B arms DEGRADED (probes 8.4-14.7 s vs the 5.2-6.2 s quiet band; rc=134
+  crash rows), C/C2/E arms MARGINAL (7.4-11.8 s). No QUIET window was
+  achievable (host contention + 26.7 GB model page-cache churn on a 9.4 GB
+  guest); absolutes are depressed by the regime, while the crash-isolation
+  and parity findings are categorical.
+- Numbers (t/s, tg128 +/-): control tree 29.93 +/- 2.83, PR-head 26.14 +/-
+  2.72, PR-base 26.45 +/- 3.54 (the control tree carries 27 engine-patch
+  commits, hence its edge; the base-isolation arm separates PR delta from
+  tree drift: PR delta = -0.31, inside noise). pp512: 550.64 +/- 85.75 /
+  395.77 +/- 324.84 / 559.92 +/- 6.56 (PR-head prefill variance recorded
+  as-is).
+- Recast arm (PR build, recast-f16 model copy): pp512 535.78 +/- 112.89,
+  tg128 21.81 +/- 3.82, rc=0.
+- Optime per-op instrumentation (drain-based; 76 ops captured on the decode
+  graph before the conv abort): the bf16 MUL_MAT ops present in the current
+  graph are the contiguous fast path (98-185 us); first-occurrence ops are
+  JIT-inflated and excluded from claims.
+- Full record (commands, per-arm stamps, raw logs): internal lane record,
+  available on request.
+</details>
+
+Caveat: absolute throughputs above are depressed-host numbers (shared host,
+CPU contention; per-arm probe classes recorded). The fix-real/fix-safe and
+crash-isolation findings do not depend on the absolutes.
+
+_Written with Hermes_
+
+DRAFT-END>>>
+
+### Draft compliance checklist (for the sign-off reviewer)
+
+- [x] ASCII-only prose (no em-dash / multiplication / arrow / ellipsis chars)
+- [x] two-sentence what+why lead
+- [x] SHA-pinned permanent links (fork head 19d9bfdf... for the PR file;
+      ggml-org 467be7e230... for the conv2d-dw assert)
+- [x] long content in <details> blocks
+- [x] agent footer `_Written with Hermes_` as the last line
+- [x] verdict carries numbers + window-class caveat (no laundering)
+- [ ] user sign-off (gates posting)

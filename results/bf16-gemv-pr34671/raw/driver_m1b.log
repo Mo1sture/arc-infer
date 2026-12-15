@@ -1,0 +1,1463 @@
+++ date -u +%FT%TZ
++ echo '=== M1B START 2026-12-15T18:23:04Z pid=186480 ==='
+=== M1B START 2026-12-15T18:23:04Z pid=186480 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo '--- waiting for M1_DONE ---'
+--- waiting for M1_DONE ---
+++ date +%s
++ W_T0=1797358984
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 60 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 121 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 181 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 241 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 301 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 362 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 422 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 483 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 543 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 603 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 664 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 724 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 784 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 845 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 906 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 966 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1026 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1086 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1146 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1206 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1267 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1327 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1387 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1447 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1507 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1567 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1627 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1688 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1749 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1809 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1869 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1929 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1989 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2049 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2109 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2170 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2230 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2290 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2351 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2411 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2472 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2532 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2593 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2653 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2713 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2773 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2833 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2893 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2953 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3013 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3073 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3133 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3194 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3254 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3314 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3374 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3434 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3495 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3555 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3616 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3677 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3737 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3798 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3858 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3918 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3979 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4039 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4099 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4159 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4219 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4279 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4340 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4400 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4460 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4520 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4580 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4640 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4700 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4761 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4821 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4881 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4942 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5002 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5062 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5122 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5182 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5242 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5303 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5364 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5424 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5484 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5544 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5604 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5665 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5725 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5786 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5848 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5908 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5968 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6028 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6088 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6149 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6209 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6270 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6330 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6390 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6451 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6512 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6572 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6633 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6693 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6754 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6814 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6874 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6934 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6995 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7056 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7116 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7176 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7237 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7297 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7357 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7417 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7477 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7537 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7598 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7658 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7719 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7779 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7839 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7899 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7959 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8020 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8081 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8141 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8201 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8261 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8322 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8382 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8442 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8502 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8562 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8622 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8683 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8743 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8803 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8863 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8923 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8983 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9043 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9103 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9163 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9224 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9284 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9344 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9404 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9464 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9524 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9584 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9644 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9704 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9764 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9824 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9885 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9945 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10005 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10065 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10126 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10186 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10246 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10306 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10367 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10427 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10488 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10548 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10608 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10670 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10731 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10791 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10851 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10911 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10971 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11032 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11092 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11153 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11213 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11273 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11333 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11394 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11454 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11514 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11574 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11634 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11695 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11755 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11815 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11875 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11935 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11995 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12056 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12116 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12177 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12237 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12297 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12357 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12418 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12478 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12538 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12598 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12658 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12719 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12779 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12839 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12899 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12959 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13020 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13080 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13140 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13200 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13261 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13321 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13382 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13442 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13502 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+2026-12-15T22:09:01Z INTERVENTION (successor lane): old m1b (pids 186478/186480, launched 18:23Z) killed BEFORE its 4h wait cap would expire 22:23Z — base build still in flight (82% @22:08Z, common/parsers wave; M1_DONE projected after the cap). Relaunching m1b with a fresh 4h wait cap so the six arms run post-M1_DONE on an idle CPU instead of contending with the build. Zero arm data lost (old instance never left its wait loop).
+++ date -u +%FT%TZ
++ echo '=== M1B START 2026-12-15T22:09:02Z pid=208230 ==='
+=== M1B START 2026-12-15T22:09:02Z pid=208230 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo '--- waiting for M1_DONE ---'
+--- waiting for M1_DONE ---
+++ date +%s
++ W_T0=1797372542
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+2026-12-15T22:10:14Z RELaunch correction: first relaunch attempt (22:09Z) was killed by a stray inner timeout wrapper (lane-operator error, 25s in); old instance had already been killed per the intervention note above — no arm data, no partial state. Relaunching clean (setsid nohup, no inner timeout).
+++ date -u +%FT%TZ
++ echo '=== M1B START 2026-12-15T22:10:14Z pid=208483 ==='
+=== M1B START 2026-12-15T22:10:14Z pid=208483 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo '--- waiting for M1_DONE ---'
+--- waiting for M1_DONE ---
+++ date +%s
++ W_T0=1797372614
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 61 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 121 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 181 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 241 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 301 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 361 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 421 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 482 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 543 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 604 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 664 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 724 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 784 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 844 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 904 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 966 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1026 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1086 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1146 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
+++ date -u +%FT%TZ
++ echo '--- M1 done or wait expired 2026-12-15T22:29:20Z ---'
+--- M1 done or wait expired 2026-12-15T22:29:20Z ---
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
+++ sycl-ls
++ SL=$'[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]\n[opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]\n[opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]'
++ case "$SL" in
++ echo 'preflight ok: GPU visible'
+preflight ok: GPU visible
++ run_bench B pinned ~/llama.cpp_mainline/build-sycl/bin ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pinned
++ local arm=B label=pinned bindir=~/llama.cpp_mainline/build-sycl/bin model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pinned
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp_mainline/build-sycl/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:29:26Z
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p1=10.55
++ logprobe 'B-pinned pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:29:36Z B-pinned pre1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p2=8.35
++ logprobe 'B-pinned pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:29:45Z B-pinned pre2 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p3=11.28
++ logprobe 'B-pinned pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:29:56Z B-pinned pre3 '
+++ psib
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ ps -eo pid,args
+++ head -5
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM B/pinned PRE probes=10.55,8.35,11.28 sibling=[no] ts=2026-12-15T22:29:26Z'
+ARM B/pinned PRE probes=10.55,8.35,11.28 sibling=[no] ts=2026-12-15T22:29:26Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=pinned bin=~/llama.cpp_mainline/build-sycl/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=pinned bin=~/llama.cpp_mainline/build-sycl/bin ==
++ timeout 2400 ~/llama.cpp_mainline/build-sycl/bin/llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+~/m1b_pr34671.sh: line 43: 211026 Aborted                    (core dumped) timeout "$tmo" "$bindir/llama-bench" -m "$model" -ngl 99 -fa 1 -p 512 -n 128 -r 3 > "$OUT/${arm}_${label}.log" 2>&1
++ rc=134
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ q1=10.66
++ logprobe 'B-pinned post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:31:08Z B-pinned post1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ q2=14.73
++ logprobe 'B-pinned post2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:31:23Z B-pinned post2 '
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:31:23Z
++ readings=10.55,8.35,11.28,10.66,14.73
+++ class_of 10.55,8.35,11.28,10.66,14.73
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=DEGRADED
++ echo 'ARM B/pinned POST probes=10.66,14.73 rc=134 class=DEGRADED ts=2026-12-15T22:31:23Z'
+ARM B/pinned POST probes=10.66,14.73 rc=134 class=DEGRADED ts=2026-12-15T22:31:23Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo B,pinned,pinned,10.55,8.35,11.28,10.66,14.73,no,DEGRADED,134,2026-12-15T22:29:26Z,2026-12-15T22:31:23Z
++ '[' 134 -eq 124 ']'
++ return 0
++ run_bench B prhead ~/llama.cpp-pr34671/build/bin ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pr-head
++ local arm=B label=prhead bindir=~/llama.cpp-pr34671/build/bin model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pr-head
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp-pr34671/build/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:31:23Z
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p1=12.60
++ logprobe 'B-prhead pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:31:36Z B-prhead pre1 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p2=10.96
++ logprobe 'B-prhead pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:31:47Z B-prhead pre2 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p3=10.47
++ logprobe 'B-prhead pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:31:57Z B-prhead pre3 '
+++ psib
+++ ps -eo pid,args
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ head -5
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM B/prhead PRE probes=12.60,10.96,10.47 sibling=[no] ts=2026-12-15T22:31:23Z'
+ARM B/prhead PRE probes=12.60,10.96,10.47 sibling=[no] ts=2026-12-15T22:31:23Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=prhead bin=~/llama.cpp-pr34671/build/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=prhead bin=~/llama.cpp-pr34671/build/bin ==
++ timeout 2400 ~/llama.cpp-pr34671/build/bin/llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+~/m1b_pr34671.sh: line 43: 211635 Aborted                    (core dumped) timeout "$tmo" "$bindir/llama-bench" -m "$model" -ngl 99 -fa 1 -p 512 -n 128 -r 3 > "$OUT/${arm}_${label}.log" 2>&1
++ rc=134
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q1=11.71
++ logprobe 'B-prhead post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:36:13Z B-prhead post1 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q2=11.99
++ logprobe 'B-prhead post2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:36:25Z B-prhead post2 '
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:36:25Z
++ readings=12.60,10.96,10.47,11.71,11.99
+++ class_of 12.60,10.96,10.47,11.71,11.99
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=DEGRADED
++ echo 'ARM B/prhead POST probes=11.71,11.99 rc=134 class=DEGRADED ts=2026-12-15T22:36:25Z'
+ARM B/prhead POST probes=11.71,11.99 rc=134 class=DEGRADED ts=2026-12-15T22:36:25Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo B,prhead,pr-head,12.60,10.96,10.47,11.71,11.99,no,DEGRADED,134,2026-12-15T22:31:23Z,2026-12-15T22:36:25Z
++ '[' 134 -eq 124 ']'
++ return 0
++ run_bench C pinned ~/llama.cpp_mainline/build-sycl/bin ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf 900 pinned
++ local arm=C label=pinned bindir=~/llama.cpp_mainline/build-sycl/bin model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf tmo=900 mtag=pinned
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp_mainline/build-sycl/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:36:25Z
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p1=11.07
++ logprobe 'C-pinned pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:36:36Z C-pinned pre1 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p2=7.42
++ logprobe 'C-pinned pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:36:44Z C-pinned pre2 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p3=9.31
++ logprobe 'C-pinned pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:36:53Z C-pinned pre3 '
+++ psib
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ ps -eo pid,args
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM C/pinned PRE probes=11.07,7.42,9.31 sibling=[no] ts=2026-12-15T22:36:25Z'
+ARM C/pinned PRE probes=11.07,7.42,9.31 sibling=[no] ts=2026-12-15T22:36:25Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 900s) build=pinned bin=~/llama.cpp_mainline/build-sycl/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 900s) build=pinned bin=~/llama.cpp_mainline/build-sycl/bin ==
++ timeout 900 ~/llama.cpp_mainline/build-sycl/bin/llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
++ rc=0
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q1=9.25
++ logprobe 'C-pinned post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:38:27Z C-pinned post1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ q2=8.59
++ logprobe 'C-pinned post2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:38:36Z C-pinned post2 '
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:38:36Z
++ readings=11.07,7.42,9.31,9.25,8.59
+++ class_of 11.07,7.42,9.31,9.25,8.59
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=MARGINAL
++ echo 'ARM C/pinned POST probes=9.25,8.59 rc=0 class=MARGINAL ts=2026-12-15T22:38:36Z'
+ARM C/pinned POST probes=9.25,8.59 rc=0 class=MARGINAL ts=2026-12-15T22:38:36Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo C,pinned,pinned,11.07,7.42,9.31,9.25,8.59,no,MARGINAL,0,2026-12-15T22:36:25Z,2026-12-15T22:38:36Z
++ '[' 0 -eq 124 ']'
++ return 0
++ run_bench C prhead ~/llama.cpp-pr34671/build/bin ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf 900 pr-head
++ local arm=C label=prhead bindir=~/llama.cpp-pr34671/build/bin model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf tmo=900 mtag=pr-head
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp-pr34671/build/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:38:36Z
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p1=8.97
++ logprobe 'C-prhead pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:38:45Z C-prhead pre1 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p2=9.19
++ logprobe 'C-prhead pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:38:54Z C-prhead pre2 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p3=8.76
++ logprobe 'C-prhead pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:39:03Z C-prhead pre3 '
+++ psib
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
+++ ps -eo pid,args
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM C/prhead PRE probes=8.97,9.19,8.76 sibling=[no] ts=2026-12-15T22:38:36Z'
+ARM C/prhead PRE probes=8.97,9.19,8.76 sibling=[no] ts=2026-12-15T22:38:36Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 900s) build=prhead bin=~/llama.cpp-pr34671/build/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 900s) build=prhead bin=~/llama.cpp-pr34671/build/bin ==
++ timeout 900 ~/llama.cpp-pr34671/build/bin/llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
++ rc=0
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q1=8.27
++ logprobe 'C-prhead post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:42:24Z C-prhead post1 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q2=9.07
++ logprobe 'C-prhead post2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:42:33Z C-prhead post2 '
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:42:33Z
++ readings=8.97,9.19,8.76,8.27,9.07
+++ class_of 8.97,9.19,8.76,8.27,9.07
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=MARGINAL
++ echo 'ARM C/prhead POST probes=8.27,9.07 rc=0 class=MARGINAL ts=2026-12-15T22:42:33Z'
+ARM C/prhead POST probes=8.27,9.07 rc=0 class=MARGINAL ts=2026-12-15T22:42:33Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo C,prhead,pr-head,8.97,9.19,8.76,8.27,9.07,no,MARGINAL,0,2026-12-15T22:38:36Z,2026-12-15T22:42:33Z
++ '[' 0 -eq 124 ']'
++ return 0
++ run_bench B2 prbase ~/llama.cpp-pr34671-base/build/bin ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pr-base
++ local arm=B2 label=prbase bindir=~/llama.cpp-pr34671-base/build/bin model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pr-base
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp-pr34671-base/build/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:42:33Z
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p1=7.18
++ logprobe 'B2-prbase pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:42:40Z B2-prbase pre1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p2=8.19
++ logprobe 'B2-prbase pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:42:48Z B2-prbase pre2 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p3=8.35
++ logprobe 'B2-prbase pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:42:56Z B2-prbase pre3 '
+++ psib
+++ ps -eo pid,args
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ head -5
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM B2/prbase PRE probes=7.18,8.19,8.35 sibling=[no] ts=2026-12-15T22:42:33Z'
+ARM B2/prbase PRE probes=7.18,8.19,8.35 sibling=[no] ts=2026-12-15T22:42:33Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=prbase bin=~/llama.cpp-pr34671-base/build/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=prbase bin=~/llama.cpp-pr34671-base/build/bin ==
++ timeout 2400 ~/llama.cpp-pr34671-base/build/bin/llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+~/m1b_pr34671.sh: line 43: 212160 Aborted                    (core dumped) timeout "$tmo" "$bindir/llama-bench" -m "$model" -ngl 99 -fa 1 -p 512 -n 128 -r 3 > "$OUT/${arm}_${label}.log" 2>&1
++ rc=134
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q1=9.29
++ logprobe 'B2-prbase post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:46:50Z B2-prbase post1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ q2=7.92
++ logprobe 'B2-prbase post2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:46:58Z B2-prbase post2 '
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:46:58Z
++ readings=7.18,8.19,8.35,9.29,7.92
+++ class_of 7.18,8.19,8.35,9.29,7.92
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=MARGINAL
++ echo 'ARM B2/prbase POST probes=9.29,7.92 rc=134 class=MARGINAL ts=2026-12-15T22:46:58Z'
+ARM B2/prbase POST probes=9.29,7.92 rc=134 class=MARGINAL ts=2026-12-15T22:46:58Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo B2,prbase,pr-base,7.18,8.19,8.35,9.29,7.92,no,MARGINAL,134,2026-12-15T22:42:33Z,2026-12-15T22:46:58Z
++ '[' 134 -eq 124 ']'
++ return 0
++ run_bench C2 prbase ~/llama.cpp-pr34671-base/build/bin ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf 900 pr-base
++ local arm=C2 label=prbase bindir=~/llama.cpp-pr34671-base/build/bin model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf tmo=900 mtag=pr-base
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp-pr34671-base/build/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:46:58Z
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p1=9.39
++ logprobe 'C2-prbase pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:47:08Z C2-prbase pre1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p2=8.29
++ logprobe 'C2-prbase pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:47:16Z C2-prbase pre2 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p3=9.06
++ logprobe 'C2-prbase pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:47:25Z C2-prbase pre3 '
+++ psib
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ ps -eo pid,args
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM C2/prbase PRE probes=9.39,8.29,9.06 sibling=[no] ts=2026-12-15T22:46:58Z'
+ARM C2/prbase PRE probes=9.39,8.29,9.06 sibling=[no] ts=2026-12-15T22:46:58Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 900s) build=prbase bin=~/llama.cpp-pr34671-base/build/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 900s) build=prbase bin=~/llama.cpp-pr34671-base/build/bin ==
++ timeout 900 ~/llama.cpp-pr34671-base/build/bin/llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
++ rc=0
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ q1=10.72
++ logprobe 'C2-prbase post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:50:26Z C2-prbase post1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ q2=10.64
++ logprobe 'C2-prbase post2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:50:37Z C2-prbase post2 '
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:50:37Z
++ readings=9.39,8.29,9.06,10.72,10.64
+++ class_of 9.39,8.29,9.06,10.72,10.64
+++ awk -F, '{for(i=1;i<=NF;i++){v=$i+0; if(v>12){print "DEGRADED"; exit} if(v>6.2){m=1}} print (m?"MARGINAL":"QUIET")}'
++ cls=MARGINAL
++ echo 'ARM C2/prbase POST probes=10.72,10.64 rc=0 class=MARGINAL ts=2026-12-15T22:50:37Z'
+ARM C2/prbase POST probes=10.72,10.64 rc=0 class=MARGINAL ts=2026-12-15T22:50:37Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo C2,prbase,pr-base,9.39,8.29,9.06,10.72,10.64,no,MARGINAL,0,2026-12-15T22:46:58Z,2026-12-15T22:50:37Z
++ '[' 0 -eq 124 ']'
++ return 0
+++ date -u +%FT%TZ
++ echo '=== M1B DONE 2026-12-15T22:50:37Z ==='
+=== M1B DONE 2026-12-15T22:50:37Z ===
++ touch ~/pr34671-measure/M1B_DONE
++ exit 0
