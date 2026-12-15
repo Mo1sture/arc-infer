@@ -2126,3 +2126,20 @@ in-repo.
   PR head + author UT cmds + VAL-APEX optime A/B vs the recast 7.0x
   reference; artifact confirmed on host 2026-12-15) + any reply to arthw are
   PENDING USER DECISION (UPSTREAM rules: user confirmation before commenting).
+- **2026-12-15 — USER DECISIONS on the #34322 fix investigation ("1 yes 2 yes
+  3 yes")**: (1) VERIFICATION LANE DISPATCHED — build PR #34671 head
+  (19d9bfdf) on host 5.45 + author UT cmds (test-backend-ops MUL_MAT
+  bf16.*/f16.*) + VAL-APEX E2E/optime A/B (expected ple_conv1d 637 ms ->
+  sub-ms class; tg128 0.97 -> ~7x class per the recast precedent) + UD
+  control f16-regression surface; worktree arc-infer-wt/bf16-gemv-verify,
+  branch verify/bf16-gemv-pr34671; lane records results/bf16-gemv-pr34671/
+  and opens a PR (NOT self-merged). Host shared with the chunker worker:
+  sibling ps-checks + sibling_active stamps + three-way probe attribution
+  ACTIVE for every arm. (2) REPLY TO ARTHW APPROVED — ONE comment on #34322
+  after the lane lands, carrying the measured verdict; final text gets user
+  sign-off before posting (UPSTREAM rules). (3) HOUSEKEEPING DONE — swept 14
+  parked worktrees + local/remote branches (all verified merged: 0 unique
+  commits; fused-ops scripts_tmp/ + int2-e2e .staging-int2/ archived to
+  ~/arc-infer-archive/2026-12-15-sweep/ before removal); watchdog
+  cron e0d367e29d15 resumed (30m, board-monitor-gated); censor_public.sh
+  re-run to re-sync github `public` past dd867f2.
