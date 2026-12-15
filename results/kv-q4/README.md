@@ -128,16 +128,24 @@ greedy argmax early — expected for quantized KV at depth; PPL below quantifies
 
 ### PPL — long-context windows (wiki.test.raw, `--chunks -1`)
 
-**PENDING — GPU wedge** (see Window events): the 32k-window pass (f16/q8_0/q4_0) +
-140k-window pass (f16/q4_0) were the next phases when the B50 hard-hung at ~10:17Z
-during the first 32k chunk; the guest reboot did not clear it (PCI config 0xFF —
-"unknown header type 7f"); the Proxmox host-side QEMU power cycle is the user's
-lever (host not ssh-reachable from the Pi). **Auto-resume armed**: guest-side
-watcher `scripts/kv_q4_gpu_wait.sh` (detached ~11:15Z, 8h cap) runs the ladder
-smoke + the DPAS census (`-v`, the mechanism proof this build) + the PPL phases
-the moment card1 reappears, then writes `ppl-done.state`; the completion notice
-is handed to the parent session. PR #107's gates await: q4_0 Δ ≤ +1.5%,
-q8_0 ≤ +0.5% (its −c 512 pass measured +0.04% / −0.01% — lossless).
+**NOT OBTAINABLE on this guest (memory-bound)** — stamped 2026-12-15. The B50 GPU
+wedge (~10:17Z, PCI config 0xFF / "unknown header type 7f") was cleared by the
+Proxmox host-side QEMU power cycle; the guest-side auto-resume watcher then ran the
+PPL ladder, but **no arm produced a "Final estimate" line**:
+
+- **PPL32K f16/q8_0/q4_0: all rc=124 (timeout)** — the first chunk runs ~173 s but
+  subsequent chunks degrade sharply (KV-cache growth + guest RAM down to ~170 MB
+  free); 9 chunks at the degraded pace exceed even the raised 90-min cap (the q4_0
+  arm reached 4 chunks before timing out; f16/q8_0 reached 1).
+- **PPL140K f16/q4_0: both rc=134 (std::bad_alloc)** — the 140k-context KV
+  allocation exceeds the guest's 9.4 GB RAM (crashed at both -b 512 and -b 256).
+
+**The long-context PPL quality number needs a bigger-RAM machine** (the 140k-context
+KV alone needs tens of GB); it is a *confirmation* of what PR #107 already established
+(q4_0 lossless at 512-ctx, +0.04% / q8_0 −0.01%), not the core verdict. The
+capacity-tier verdict (393,216 / 425,984 FEASIBLE) + the decode-NEUTRAL-at-depth
+result stand as the kv-q4 deliverable. PR #107's gates (q4_0 Δ ≤ +1.5%, q8_0 ≤ +0.5%)
+remain the acceptance bar for a future bigger-RAM re-run.
 
 ## Window + campaign events (honest stamps)
 
