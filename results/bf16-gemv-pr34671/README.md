@@ -262,6 +262,23 @@ committed scripts + host markers are the source of truth.)
   sibling ps-checks now expected to report sibling_active=no; if
   [q]emu-aarch64 still matches something it is a LANE process, not a sibling.
 
+### Intervention 2026-12-15T22:09Z (m1b relaunch — cap avoidance)
+
+- At 22:08Z the base build was at 82% (common/parsers wave; ggml-sycl target
+  linked earlier) and M1_DONE projected AFTER m1b's 4h wait cap (~22:23Z,
+  from the 18:23Z launch). Left alone, m1b would break its cap loop and run
+  the six arms while the build still saturated the CPUs (probes depressed,
+  dispatch-bound VAL numbers biased) — so the pre-planned intervention fired:
+  the old m1b (pids 186478/186480) was killed BEFORE the cap. It never left
+  its wait loop: zero arm data, zero partial state.
+- Honest record of a self-inflicted hiccup: the FIRST relaunch attempt
+  (22:09Z) died after 25 s — a stray inner `timeout 25` wrapper around the
+  setsid launch (operator misread: the pitfall means wrap the SSH call, not
+  the job). Both events are stamped in `~/pr34671-measure/driver_m1b.log`.
+- Clean relaunch 22:10Z: pid 208483, fresh 4h wait cap (~02:10Z), waiting
+  for M1_DONE; the six arms will run post-build on an idle CPU (verdict-grade
+  QUIET/MARGINAL stamps possible now that the w86 load is cleared).
+
 1. `~/pr34671-measure/` on 5.45 = all raw evidence + markers
    (M1_DONE, M1B_DONE); scripts `~/m1_pr34671.sh` (buggy stage-4 calls —
    kept for provenance), `~/m1b_pr34671.sh` (fixed bench re-arm),
