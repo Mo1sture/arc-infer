@@ -2143,3 +2143,41 @@ in-repo.
   ~/arc-infer-archive/2026-12-15-sweep/ before removal); watchdog
   cron e0d367e29d15 resumed (30m, board-monitor-gated); censor_public.sh
   re-run to re-sync github `public` past dd867f2.
+- **2026-12-15 (17:4xZ) — SESSION HANDOFF STATE (user-initiated)**: master
+  f494764 + this entry; 0 open PRs; cap 3 with 1 used. LIVE LANE: #34322 fix
+  verification — child sa-0-a6009a37 (deleg_4f1683a5), worktree
+  arc-infer-wt/bf16-gemv-verify, branch verify/bf16-gemv-pr34671. A session
+  boundary (/new, /stop) TERMINATES the child tree; what SURVIVES: the
+  branch's commits (skeleton a436c37 -> stack-pins a012ac3 -> build 883f325
+  -> Arm A e8e2612 -> acquisition-checkpoint commit, steered), the host-side
+  artifacts (~/llama.cpp-pr34671 build tree ~1.1G, gate PASS F16/NATIVE=ON,
+  bf16 kernel confirmed in-tree; pinned control build up-to-date on host),
+  and the pre-registered decision rules in results/bf16-gemv-pr34671/README.md
+  (QUIET = consecutive probes <=6.2s; deadline 2h from acquisition start
+  ~16:14Z -> ~18:14Z; on deadline PROCEED with best available window +
+  honest stamp). DONE at handoff: build gate PASS; Arm A UT 240/240 bf16 +
+  298/298 f16 PASS on the PR build (author claim verified on B50; method
+  note: UT is blind to the dispatch-gap pathology — E2E carries the verdict).
+  REMAINING: Arm B (VAL-APEX E2E A/B pinned-vs-PR; expected 0.97 -> ~6-7 t/s
+  class if the fix is real), Arm C (UD control f16-regression surface),
+  optional Arm D (optime per-op) / E (recast-redundancy), record completion
+  + PR (NOT self-merged). CONTENTION at handoff: SEVERE — probes 19-28s vs
+  quiet band 5.2-6.2s, loadavg ~4 on 3 vCPUs, heavy steal; attribution:
+  guest-side w86-arm64-probe wine/docker loops on 5.45 since 10:27 guest
+  time (timing matches the chunker-worker sharing — USER to confirm/
+  coordinate a pause) + possibly neighbor-VM load. RESUME PROCEDURE (next
+  session): (1) child liveness check (delegate list — expect dead after
+  /new); (2) read results/bf16-gemv-pr34671/README.md decision rules +
+  branch tail; (3) verify host artifacts intact (ls ~/llama.cpp-pr34671 +
+  control build); (4) re-run acquisition + Arm B/C per the committed rules
+  (deadline clock RESTARTS on a fresh acquisition — the old deadline does
+  not bind a resumed lane) or re-dispatch a FRESH child with the findings
+  pre-baked (user preference); (5) on landing: parent verifies + merges,
+  then draft the arthw reply on #34322 carrying the measured verdict —
+  approved 2026-12-15 as ONE comment, user sign-off on the final text
+  before posting (UPSTREAM rules: agent footer, ASCII-only, SHA-pinned
+  links). Housekeeping done this session: 14 worktrees/branches swept
+  (merged-verified; dirty artifacts archived to
+  ~/arc-infer-archive/2026-12-15-sweep/), public re-synced past
+  f494764 (tip 35946c8a61, leak-checked), watchdog e0d367e29d15 re-armed
+  + action-log handoff note appended, skill updated.
