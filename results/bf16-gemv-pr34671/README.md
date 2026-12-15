@@ -41,8 +41,76 @@ to this lane for the measurement phase.
 
 ## Stack pin
 
-(to be stamped: PR head sha, pinned-tree sha, exact build flags, driver/runtime
-versions, window probes)
+- **PR head**: `19d9bfdf177cab1739980ed95861aeca998ca485` (verified via
+  `git ls-remote ... pull/34671/head` from the host 2026-12-15T10:16Z, and
+  checked out in the fresh clone `~/llama.cpp-pr34671`; base `467be7e230`).
+- **Pinned control tree**: host `~/llama.cpp_mainline`, branch
+  `fp16/packed-2bit`, HEAD `ec56d6506` = b12992-27 (b12992 + 27 engine-patch
+  commits — fused-router, W4 sparse-FA default-ON, MTP-DV, F-EP1/2, INT2,
+  RT-indexer, qwen4exp expert merge, fp16-mingled; several knobs default-off).
+  Control build `build-sycl` verified UP-TO-DATE with HEAD (`make -q` rc=0,
+  2026-12-15T10:24Z); binaries stamped Dec 14 06:35-07:10.
+- **Build flags (mirrored from the control CMakeCache; build_optime.sh recipe)**:
+  icx/icpx 2026.1.1 (20260724), CMAKE_BUILD_TYPE=Release, GGML_SYCL=ON,
+  GGML_SYCL_F16=ON, GGML_NATIVE=ON, GGML_SYCL_SUPPORT_XMX=ON,
+  GGML_SYCL_GRAPH=ON, GGML_SYCL_DNN=ON, GGML_SYCL_TARGET=INTEL,
+  GGML_SYCL_HOST_MEM_FALLBACK=ON, GGML_CCACHE=ON, GGML_LLAMAFILE=ON,
+  GGML_CPU=ON, GGML_VULKAN=OFF, GGML_CUDA=OFF, LLAMA_BUILD_TESTS=ON,
+  LLAMA_BUILD_SERVER=ON, LLAMA_BUILD_TOOLS=ON, cmake 4.2.3.
+  Recorded deviations for the PR build: LLAMA_BUILD_UI=OFF (prebuilt-UI
+  network fetch), LLAMA_BUILD_EXAMPLES=OFF (build time); targets
+  llama-bench + test-backend-ops only.
+- **Runtime (stamped live 2026-12-15T10:26Z)**: kernel 7.0.0-48-generic
+  (drifted from the BASELINE.md 7.0.0-44 pin — verified live per skill rule),
+  compute-runtime 26.40.40196.15-1~26.04~ppa1, Level Zero 1.34.0-1~26.04~ppa1,
+  GPU Intel Arc Pro B50 (LZ driver 1.18.40196+15 / NEO 26.40.40196.15),
+  oneAPI 2026.1, guest KVM Ubuntu 26.04, 3 vCPU / 9.4 GB RAM.
+
+## Host state + probe attribution (build phase)
+
+- 2026-12-15T10:15Z pre-launch: host idle (loadavg 0.41, NO_SIBLINGS on the
+  bracket pattern, 35G disk free, 8.5G RAM available).
+- Build launched 10:22Z detached (`~/build_pr34671.sh`, log
+  `~/pr34671-build.log`, done-marker `~/pr34671.BUILD_DONE`).
+- Build-phase probes 10:24-10:28Z read 17.8-26.3 s (vs quiet band <=6.2 s).
+  THREE-WAY ATTRIBUTION: **lane-build (mine)** — every top-CPU process is
+  icx/clang/ccache under `~/llama.cpp-pr34671/build`; vmstat st=0 (no
+  host-neighbor steal); no chunker/sibling processes on the bracket pattern
+  (sibling_active=no). Plus momentary GUEST SWAP pressure (vmstat si=9002/
+  so=5256, free=164MB) from the -j3 compile wave — the documented
+  CPU-heavy-build-depresses-probes trap, attributed, not a host regime.
+  These probes are build-phase housekeeping, NOT window-quality evidence;
+  measurement windows are acquired after the build finishes (CPU idle).
+
+## Pre-registered decision rules (committed BEFORE any measurement data)
+
+1. **Build gate**: PR-head build must finish rc=0 with HEAD == 19d9bfdf... and
+   `GGML_SYCL_F16:BOOL=ON` + `GGML_NATIVE:BOOL=ON` in the PR CMakeCache (the
+   silent-FP32 trap). Build fail/mismatch -> record finding, no measurement.
+2. **Acquisition**: sha256-1GB canonical probe, cadence ~150 s, until 2
+   CONSECUTIVE readings <=6.2 s (quiet-band ceiling) = QUIET window. Deadline
+   2 h from acquisition start; on deadline, PROCEED with the best available
+   window and stamp its class honestly (never launder, never hide).
+3. **Per-arm class** (campaign truth): each bench arm carries its own pre/post
+   probe set (3 pre + 2 post). QUIET = all 5 readings <=6.2 s; MARGINAL = all
+   <=12 s; else DEGRADED. Verdict-grade claims require QUIET per-arm stamps;
+   band excursions void verdict grade (recorded, not re-run-laundered).
+4. **Arm timeouts**: VAL arms 2400 s, UD arms 900 s, UT runs 1200 s. Bench
+   timeout (rc=124) -> abort the remaining campaign (possible GPU wedge; do not
+   cascade), stamp rc. UT timeout -> skip that UT row, continue.
+5. **Sibling stamps**: bracket-pattern ps-check before every arm launch and
+   probe burst; sibling_active=yes/no stamped per arm; elevated probes get
+   three-way attribution (chunker-native-toolchain / host-neighbor / clean/lane).
+6. **Model-load fallback**: if the PR tree cannot load the VAL GGUF (arch/format
+   drift), record it as a finding, skip the PR-side B arm, fall back to Arm A +
+   base-isolation evidence — do not burn the lane fighting it.
+7. **Regression verdict rule** (Arm C/B2): PARITY requires the PR-head UD tg128
+   within noise of BOTH the pinned and the PR-base UD numbers (the base-isolation
+   arm separates PR-delta from engine-patch/tree-drift deltas — the pinned tree
+   carries 27 engine commits the PR tree lacks, so pinned-vs-PR alone is
+   confounded). A PR-base-vs-PR-head gap beyond noise = REGRESSION on the f16
+   vec_nc surface.
+8. **Honest closes**: every unmeasured arm gets an explicit reason in the record.
 
 ## Verdict
 
