@@ -2181,3 +2181,23 @@ in-repo.
   ~/arc-infer-archive/2026-12-15-sweep/), public re-synced past
   f494764 (tip 35946c8a61, leak-checked), watchdog e0d367e29d15 re-armed
   + action-log handoff note appended, skill updated.
+- **2026-12-15 (18:5xZ) — RESUME EXECUTED (session handoff, successor dispatch)**:
+  Board swept per the 17:4xZ handoff entry. Prior child dead with the session
+  boundary (expected); the HOST pipeline is ALIVE and self-scheduling: M1
+  driver stage-5 base build IN FLIGHT (16% @18:46Z, ggml-sycl.cpp long pole,
+  ETA ~19:00-20:00Z under contention), m1b armed 18:23Z polling M1_DONE at
+  60s cadence (own 4h wait cap ~22:23Z), m2 (arms D/E) has NO wait logic —
+  must be launched manually after M1B_DONE. GPU healthy (xe bound, zero wedge
+  lines, zero D-state). 0 open PRs; Gitea + remote branch state clean.
+  CONTENTION ongoing: guest-side w86-arm64-probe wine/docker loops (chunker-
+  worker sharing; user-coordinated) — probes DEGRADED 18-29s, loadavg ~7 on
+  3 vCPUs. Campaign proceeds per rule-2 DEADLINE_PROCEED with honest per-arm
+  class stamps (the 7x expected effect class dominates contention noise; the
+  2026-12-08 recast precedent: ratios robust, absolutes depressed).
+  SUCCESSOR CHILD DISPATCHED (findings pre-baked per the handoff's user
+  preference; delegate id recorded in the watchdog action-log note): mission
+  = monitor the host pipeline to M1B_DONE -> launch m2 -> complete the record
+  + verdict (rules 1-8) -> PR (NOT self-merged) -> draft the arthw reply
+  (user sign-off before posting). DO-NOT-REDISPATCH / DO-NOT-RE-MERGE markers
+  stand for the duration. Watchdog: its 18:27Z tick errored (model 404,
+  provider-side); next tick 18:57Z.
