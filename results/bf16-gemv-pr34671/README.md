@@ -299,10 +299,10 @@ The m1 driver's stage-6 B2/C2 skip-bug rows are superseded by these m1b arms.
 |---|---|---|---|---|---|---|
 | B | pinned ec56d6506 | VAL | DEGRADED | 134 | 10.55,8.35,11.28 / 10.66,14.73 | CRASH at model load (qwen4exp.cpp:416 assert) |
 | B | prhead 19d9bfdf | VAL | DEGRADED | 134 | 12.60,10.96,10.47 / 11.71,11.99 | CRASH at pp512 (conv2d-dw.cpp:123 bf16 assert) |
-| B2 | prbase 467be7e230 | VAL | pending | — | — | isolation check (see findings) |
+| B2 | prbase 467be7e230 | VAL | MARGINAL | 134 | 7.18,8.19,8.35 / 9.29,7.92 | CRASH pp512 — IDENTICAL conv2d-dw.cpp:123 assert (22:42:33-22:46:58Z) |
 | C | pinned | UD | MARGINAL | 0 | 11.07,7.42,9.31 / 9.25,8.59 | pp512 550.64±85.75, tg128 29.93±2.83 t/s |
 | C | prhead | UD | MARGINAL | 0 | 8.97,9.19,8.76 / 8.27,9.07 | pp512 395.77±324.84, tg128 26.14±2.72 t/s |
-| C2 | prbase | UD | pending | — | — | rule-7 third leg |
+| C2 | prbase | UD | MARGINAL | 0 | 9.39,8.29,9.06 / 10.72,10.64 | pp512 559.92±6.56, tg128 26.45±3.54 t/s (22:46:58-22:50:37Z) |
 
 Arm A addition (stage 6, base build): UT-base 240/240 bf16 + 298/298 f16 PASS
 (rc=0 rows 22:26:34-22:29:15Z; raw/armA_ut_base_{bf16,f16}.log) — the base tree
@@ -336,8 +336,11 @@ carries the same test suite as the PR tree (298 f16 tests vs the pinned 295).
    bf16->f16 flips the conv type-assert's input to F16, which PASSES the
    kernel check, yielding E2E tg128 on the PR build comparable to the
    6.82 t/s 2026-12-08 reference).
-4. B2 (base + VAL) runs as the isolation confirmation: an identical
-   conv2d-dw crash there => model-inherent prefill-conv gap, PR-neutral.
+4. B2 (base + VAL) CONFIRMED the isolation: rc=134 with the IDENTICAL
+   `conv2d-dw.cpp:123` assert (MARGINAL stamps, 22:42:33-22:46:58Z) — the
+   prefill-conv gap is model-inherent and pre-existing at PR base; PR-neutral
+   in both directions. VAL E2E is therefore closed as UNMEASURED on all
+   three trees, each side with an explicit reason (rule 8).
 
 ### Probe-regime note (B/C arms, 22:29-22:42Z)
 
@@ -349,12 +352,49 @@ steal), si/so=0 (no swap). Residual elevation consistent with page-cache
 reclaim churn from the 26.7G VAL / 11.9G UD model loads on the 9.4G-RAM
 guest (hypothesis — the verified part is the negatives above).
 
-### Arm C interim (rule 7 — verdict PENDING C2)
+### Arm C complete — f16 regression surface (rule 7 analysis, 22:50Z)
 
-tg128: pinned 29.93±2.83 vs prhead 26.14±2.72 (-3.79 t/s, -12.7%; bands
-overlap). pp512: 550.64±85.75 vs 395.77±324.84 (the prhead band spans the
-pinned value). Rule 7 requires the C2 base leg before any PARITY/REGRESSION
-call — not pre-judged here.
+All three builds ran the UD-IQ2_XXS part-1 surface rc=0, all MARGINAL-class:
+
+| build | pp512 (t/s) | tg128 (t/s) |
+|---|---|---|
+| pinned ec56d6506 | 550.64 ± 85.75 | 29.93 ± 2.83 |
+| prhead 19d9bfdf | 395.77 ± 324.84 | 26.14 ± 2.72 |
+| prbase 467be7e230 | 559.92 ± 6.56 | 26.45 ± 3.54 |
+
+- **PR-attributable delta = ZERO**: prhead-vs-prbase tg128 gap is -0.31 t/s
+  (bands ±2.7/±3.5 overlap far beyond the gap) — the rule-7 REGRESSION
+  condition ("PR-base-vs-PR-head gap beyond noise") is NOT met. The f16
+  vec_nc surface (the code the PR's stride generalization touches) shows no
+  measurable performance change from the PR itself.
+- The pinned leg sits +3.5 t/s above BOTH upstream-base trees on tg128 —
+  that delta is engine-patch/tree-drift (the pinned tree carries 27 engine
+  commits the PR tree lacks), which is exactly what the base-isolation arm
+  exists to separate out; it is not a PR effect.
+- Bands overlap on every pairwise comparison (pinned-vs-prhead means differ
+  by 1.4 combined-sigma, bands intersect) -> within-noise by the band
+  criterion. **f16 regression verdict: PARITY (no PR-attributable
+  regression), with the documented tree-drift delta.**
+- pp512 note (honest): prhead's 395.77±324.84 is a high-variance prefill
+  under this regime (one slow rep dominates); pinned/base pp512 are both
+  ~550-560 with tight bands. tg128 is the verdict surface for the issue
+  (decode GEMV); the pp512 variance is recorded, not laundered.
+
+### m2 launch (22:52Z) — arms D/E
+
+- Pre-launch edit recorded: m2's psib bracket pattern extended with
+  `[q]emu-aarch64` (sibling-stamp fidelity fix matching m1b; the w86 source
+  is cleared, so this is belt-and-suspenders), `bash -n` verified.
+- Launched detached 22:52Z (pid on host; driver_m2.log). Arm D: optime
+  per-op patch on the PR build (30-min-class rebuild time-box; ggml-sycl.cpp
+  recompile in flight at launch), then VAL `-p 0 -n 128` decode-only run
+  with GGML_SYCL_OPTIME=1 — the decode-only path SKIPS the prefill conv
+  crash and carries the per-op ple_conv1d evidence (637 ms -> sub-ms class
+  if the fix is real) plus the native-bf16 E2E tg128 number. Arm E: recast
+  bf16->f16 copy of VAL -> full bench on the PR build (the recast flips the
+  conv type-assert input to F16, bypassing the prefill crash) — E2E
+  tg128 reference vs the 2026-12-08 6.82 t/s precedent. Patch revert +
+  restore rebuild follow D automatically.
 
 ## Verdict
 
