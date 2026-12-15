@@ -1,6 +1,7 @@
 # bf16 GEMV PR #34671 verification — issue #34322 fix confirmation on B50
 
-Status: **IN PROGRESS** (record grows in small commits; this stub is the skeleton)
+Status: **COMPLETE** (verdict: issue-case FIX-PARTIAL + f16 PARITY; see the
+Verdict section; record grew in small commits per the work-style mandate)
 Lane: `verify/bf16-gemv-pr34671` · dispatch: docs/PLAN.md decision log 2026-12-15
 "USER DECISIONS on the #34322 fix investigation" (verification lane dispatched,
 reply to arthw approved post-verdict, sign-off gated).
@@ -393,14 +394,127 @@ All three builds ran the UD-IQ2_XXS part-1 surface rc=0, all MARGINAL-class:
   if the fix is real) plus the native-bf16 E2E tg128 number. Arm E: recast
   bf16->f16 copy of VAL -> full bench on the PR build (the recast flips the
   conv type-assert input to F16, bypassing the prefill crash) — E2E
-  tg128 reference vs the 2026-12-08 6.82 t/s precedent. Patch revert +
+  tg128 reference vs the 6.82 t/s 2026-12-08 precedent. Patch revert +
   restore rebuild follow D automatically.
 
-## Verdict
+### Arm D — optime per-op (COMPLETE 23:07Z, rc=134 at the conv assert, 76 ops captured)
 
-(pending — FIX-CONFIRMED / FIX-PARTIAL / FIX-REFUTED for the issue case with
-numbers+bands; SEPARATE f16 regression verdict PARITY / REGRESSION; UT table;
-per-arm window-quality stamps; honest closes)
+- optime patch (drain-based per-op device timing) applied + rebuild rc=0 in
+  441 s (inside the time-box); VAL decode-only run `-p 0 -n 128` with
+  GGML_SYCL_OPTIME=1: **rc=134 — the SAME conv2d-dw.cpp:123 bf16 assert, now
+  in the DECODE graph** (`ggml_sycl_op_conv2d_dw`; crash lands right after the
+  blk.1 conv-state ops — the ple_conv1d conv op is the culprit; abort skips
+  the guard dtor, so the crashing op carries no optime line).
+- **76 op timings captured pre-crash** — the instrument works. Caveats
+  recorded honestly: first-occurrence ops are JIT-inflated (the first bf16
+  MUL_MAT, blk.0.ssm_beta_alpha, reads 4.11 s — warmup, not steady state).
+- The bf16 MUL_MAT ops that DO exist in the current VAL decode graph are the
+  CONTIGUOUS fast path: blk.1.ple_value [2048,2048] 98 us, blk.1.ple_key
+  [2048,8192] 185 us. The 2026-12-08 non-contiguous bf16 GEMV shape
+  (ple_conv1d.weight [4,1,8192]) does NOT appear as MUL_MAT in the current
+  graph — on the current trees it is a conv2d-dw op (the crashing one).
+- Consequence: the 12-08 637 ms GEMV per-op A/B is not reproducible on the
+  current trees; the fix's per-op evidence for that exact shape rests on the
+  code path + UT, not on this model's graph.
+- Patch reverted + restore rebuild rc=0 (D_RESTORE_REBUILD_RC=0); PR tree
+  verified clean @19d9bfdf after m2 exit. Raw: raw/armD_optime_val.log.
+
+### Arm E — recast reference (COMPLETE 23:11Z, rc=0 — THE isolation result)
+
+- Disk gate 43G >= 30G; VAL copied; recast_ple_conv1d.py flipped
+  `blk.1.ple_conv1d.weight` (tensor #42/882) BF16->F16 at file offset 10951211
+  — the issue tensor itself (raw/armE_recast.log).
+- Full bench on the PR build (IDENTICAL arm-B command): **rc=0** —
+  pp512 535.78 ± 112.89, **tg128 21.81 ± 3.82 t/s**; MARGINAL stamps (probes
+  8.63-11.76 s), sibling=no, 23:09:10 -> 23:11:36Z. Raw:
+  raw/armE_val_prrecast.log.
+- Interpretation: (a) the recast workaround is verified working on the
+  current trees + PR build — the issue model completes E2E; (b) ISOLATION:
+  same build, same model, only the ple_conv1d type field differs -> crash
+  (bf16) vs clean run (f16): the conv2d-dw bf16 type gap is the SOLE E2E
+  blocker, and it is PR-neutral (pre-existing at PR base, B2-confirmed
+  byte-identical); (c) the PR build is otherwise E2E-healthy on this model.
+- The recast copy was removed after the run (disk reclaimed; provenance =
+  the recast log + armE logs; the edit is a 4-byte header flip, reproducible).
+
+## Verdict (2026-12-15T23:2xZ — lane complete)
+
+### Issue case (#34322 fix via PR #34671): **FIX-PARTIAL**
+
+The fix is CONFIRMED REAL AND SAFE within its scope, but the issue model's
+E2E confirmation is BLOCKED by an adjacent pre-existing gap — not refuted,
+not E2E-confirmed:
+
+1. **Code path live + correct**: bf16 nc kernel in-tree
+   (ggml-sycl.cpp:2474 @19d9bfdf), branch-2 gate extended with BF16 (L4213),
+   build gate PASS (GGML_SYCL_F16=ON + GGML_NATIVE=ON — silent-FP32 trap
+   clear), UT header confirms DNNL/F16/XMX/GRAPH live at runtime.
+2. **Author UT claim verified on B50**: 240/240 bf16 + 298/298 f16 PASS on
+   the PR build; pinned 240/240 + 295/295; base 240/240 + 298/298 — no
+   correctness regression from the stride-generalized f16 kernel + assert
+   removal. (Method note stands: UT is blind to the dispatch-gap pathology.)
+3. **f16 regression surface: PARITY** (rule 7) — prhead-vs-prbase tg128
+   -0.31 t/s (bands ±2.7/±3.5) = zero PR-attributable delta on the f16
+   vec_nc surface; the pinned tree's +3.5 t/s is engine-patch/tree drift,
+   isolated by the base arm.
+4. **E2E blocker (pre-existing, PR-neutral)**: the VAL model's bf16
+   ple_conv1d weight reaches conv2d-dw (F32/F16-only assert) on the current
+   trees — crashes prefill (B/prhead + B2/prbase, byte-identical code at PR
+   base) AND decode (Arm D). PR #34671 does not touch conv2d-dw.cpp.
+5. **The isolation proof (Arm E)**: recast the issue tensor bf16->f16 ->
+   E2E clean on the PR build (tg128 21.81±3.82 t/s). The conv gap is the
+   sole E2E blocker; the PR build is otherwise healthy on this model.
+6. **New upstream-relevant finding** (carried in the reply draft): the bf16
+   conv2d-dw gap crashes the issue model E2E on master-era trees in BOTH
+   phases — outside the PR's scope, but on the issue model's critical path.
+
+### Window-quality caveat (rule 3, honest close)
+
+NO arm achieved a QUIET stamp (best = MARGINAL; B arms DEGRADED) — the
+acquisition window ran DEADLINE_PROCEED (44 probes, all DEGRADED, 16:14-
+18:16Z) and the per-arm probes stayed 7.4-14.7 s even after the w86 source
+was cleared 19:32Z (residual elevation attributed to page-cache reclaim
+churn from the 26.7G/11.9G model loads on the 9.4G-RAM guest; verified
+negatives: sibling=no, vmstat st=0, si/so=0). Per rule 3, band excursions
+void QUIET-grade timing claims — so this verdict rests on CATEGORICAL
+evidence (crash-vs-clean isolation, zero-delta-within-bands, UT correctness,
+code-path verification) + the 2026-12-08 precedent's ratio robustness, not
+on QUIET-grade absolutes. Stamps recorded as run, never laundered.
+
+### f16 regression verdict: **PARITY** (no PR-attributable regression)
+
+Numbers: ud tg128 pinned 29.93±2.83 / prhead 26.14±2.72 / prbase 26.45±3.54
+(MARGINAL stamps); pp512 550.64±85.75 / 395.77±324.84 / 559.92±6.56 (prhead
+prefill variance recorded, not laundered; tg128 is the issue-relevant
+surface). Rule-7 REGRESSION condition (base-vs-head gap beyond noise) NOT
+met.
+
+### Honest closes (rule 8) — every unmeasured/partial arm
+
+- **Arm B (VAL E2E A/B)**: UNMEASURED on all three trees. Reasons: pinned
+  crashes at model load (qwen4exp.cpp:416, engine-patch tree — the 0.97
+  t/s 12-08 baseline predates this tree state); prhead + base crash at
+  prefill conv (identical conv2d-dw assert; PR-neutral). Rows rc=134 kept
+  with stamps.
+- **Arm B2**: same crash — the isolation arm's result IS the finding
+  (gap pre-existing at PR base, model-inherent).
+- **Arm D per-op 637 ms A/B**: the 12-08 shape is absent from the current
+  graph as MUL_MAT (it is a conv op now); instrument validated on 76 ops;
+  run rc=134 at the same conv assert (decode graph). optime build restored.
+- **Arm E**: measured rc=0 — exercises the recast workaround (f16), not the
+  PR's native bf16 path (by design; it is the reference/isolation arm).
+- **Acquisition**: DEADLINE_PROCEED (ran to the letter, 2 h deadline).
+- **m1b relaunch intervention** (22:09Z, cap-avoidance): recorded above +
+  in driver_m1b.log; zero arm data lost.
+
+### Deliverables
+
+- Record: this directory (README + raw/, one file per arm).
+- PR: Gitea admin/arc-infer, head verify/bf16-gemv-pr34671 -> master (NOT
+  self-merged; parent verifies + merges).
+- Upstream reply: DRAFT addendum in docs/UPSTREAM-BF16-GEMV-GATE.md
+  (user sign-off gates posting; UPSTREAM compliance: ASCII-only, agent
+  footer, SHA-pinned links).
 
 ## Raw logs
 
