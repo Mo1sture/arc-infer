@@ -72,3 +72,15 @@ Intel(R) oneAPI DPC++/C++ Compiler 2026.1.1 (2026.1.1.20260724)
 [level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
 [opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]
 [opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]
+++ date -u +%FT%TZ
++ echo '=== BASE-build stamp 2026-12-15T22:26:34Z ==='
+=== BASE-build stamp 2026-12-15T22:26:34Z ===
+++ git -C ~/llama.cpp-pr34671-base rev-parse HEAD
++ echo BASE_HEAD=467be7e230bcba3ba9464fd6b3e594b3c6ed1beb
+BASE_HEAD=467be7e230bcba3ba9464fd6b3e594b3c6ed1beb
++ sha256sum ~/llama.cpp-pr34671-base/build/bin/llama-bench ~/llama.cpp-pr34671-base/build/bin/test-backend-ops
+683ea7117a6b524ed2a97a3b72b86f5fb1425e87f1100f71fa51023373917b96  ~/llama.cpp-pr34671-base/build/bin/llama-bench
+c6df9e87510ec96ec1e4b96547bb184803633582bcd74635826754d68eb762e9  ~/llama.cpp-pr34671-base/build/bin/test-backend-ops
++ grep -E '^(GGML_SYCL_F16|GGML_NATIVE|GGML_SYCL:):' ~/llama.cpp-pr34671-base/build/CMakeCache.txt
+GGML_NATIVE:BOOL=ON
+GGML_SYCL_F16:BOOL=ON

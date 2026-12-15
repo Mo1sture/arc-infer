@@ -1,0 +1,7 @@
+arm,build,model,pre1,pre2,pre3,post1,post2,sibling,window_class,rc,ts_start,ts_end
+armA_ut,pr_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:06:23Z,2026-12-15T16:07:57Z
+armA_ut,pr_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:07:57Z,2026-12-15T16:10:31Z
+armA_ut,pinned_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:10:32Z,2026-12-15T16:11:56Z
+armA_ut,pinned_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:11:56Z,2026-12-15T16:14:05Z
+armA_ut,base_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T22:26:34Z,2026-12-15T22:27:33Z
+armA_ut,base_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T22:27:33Z,2026-12-15T22:29:15Z

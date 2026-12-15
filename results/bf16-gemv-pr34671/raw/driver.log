@@ -1,0 +1,1663 @@
+++ date -u +%FT%TZ
++ echo '=== DRIVER START 2026-12-15T10:29:03Z pid=103647 ==='
+=== DRIVER START 2026-12-15T10:29:03Z pid=103647 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ PRSRC=~/llama.cpp-pr34671
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo arm,build,model,pre1,pre2,pre3,post1,post2,sibling,window_class,rc,ts_start,ts_end
++ echo '--- stage 0: waiting for head build ---'
+--- stage 0: waiting for head build ---
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 60
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 5
+++ sed -n 's/.*BUILD_RC=\([0-9]*\).*/\1/p' ~/pr34671-build.log
+++ tail -1
++ BUILD_RC=0
+++ git -C ~/llama.cpp-pr34671 rev-parse HEAD
++ HEAD_SHA=19d9bfdf177cab1739980ed95861aeca998ca485
+++ sed -n 's/^GGML_SYCL_F16:BOOL=\(.*\)/\1/p' ~/llama.cpp-pr34671/build/CMakeCache.txt
++ F16=ON
+++ sed -n 's/^GGML_NATIVE:BOOL=\(.*\)/\1/p' ~/llama.cpp-pr34671/build/CMakeCache.txt
++ NATIVE=ON
++ echo 'GATE build_rc=0 head=19d9bfdf177cab1739980ed95861aeca998ca485 f16=ON native=ON'
+GATE build_rc=0 head=19d9bfdf177cab1739980ed95861aeca998ca485 f16=ON native=ON
++ '[' 0 '!=' 0 ']'
++ '[' 19d9bfdf177cab1739980ed95861aeca998ca485 '!=' 19d9bfdf177cab1739980ed95861aeca998ca485 ']'
++ '[' ON '!=' ON ']'
++ '[' ON '!=' ON ']'
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
++ echo '--- stage 1 stamps done ---'
+--- stage 1 stamps done ---
++ head -8
++ cat ~/pr34671-measure/stamps.txt
+++ date -u +%FT%TZ
++ echo '=== PR-build stamp 2026-12-15T15:57:55Z ==='
+=== PR-build stamp 2026-12-15T15:57:55Z ===
++ echo PR_HEAD=19d9bfdf177cab1739980ed95861aeca998ca485
+PR_HEAD=19d9bfdf177cab1739980ed95861aeca998ca485
++ git -C ~/llama.cpp-pr34671 log --oneline -2
+19d9bfdf1 add to support bf16 in GEMV and support permuted tensors of fp16 and bf16
+cc08aba60 sycl: support multi-token (ne12 <= 8) in MoE MMVQ kernels (#33903)
+++ sycl-ls
++ SL=$'[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]\n[opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]\n[opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]'
++ case "$SL" in
++ echo 'preflight ok: GPU visible'
+preflight ok: GPU visible
++ echo '--- stage 2: Arm A UT ---'
+--- stage 2: Arm A UT ---
++ run_ut pr_bf16 ~/llama.cpp-pr34671/build/bin 'type_a=bf16.*'
++ local label=pr_bf16 bindir=~/llama.cpp-pr34671/build/bin 'param=type_a=bf16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp-pr34671/build/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T15:58:01Z
+++ psib
+++ head -5
+++ ps -eo pid,args
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-pr_bf16 pre sibling=[no]'
+++ date -u +%FT%TZ
+~/m1_pr34671.sh: line 29: $2: unbound variable
+++ date -u +%FT%TZ
++ echo '=== DRIVER START 2026-12-15T16:06:03Z pid=169319 ==='
+=== DRIVER START 2026-12-15T16:06:03Z pid=169319 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ PRSRC=~/llama.cpp-pr34671
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo arm,build,model,pre1,pre2,pre3,post1,post2,sibling,window_class,rc,ts_start,ts_end
++ echo '--- stage 0: waiting for head build ---'
+--- stage 0: waiting for head build ---
++ '[' '!' -f ~/pr34671.BUILD_DONE ']'
++ sleep 5
+++ sed -n 's/.*BUILD_RC=\([0-9]*\).*/\1/p' ~/pr34671-build.log
+++ tail -1
++ BUILD_RC=0
+++ git -C ~/llama.cpp-pr34671 rev-parse HEAD
++ HEAD_SHA=19d9bfdf177cab1739980ed95861aeca998ca485
+++ sed -n 's/^GGML_SYCL_F16:BOOL=\(.*\)/\1/p' ~/llama.cpp-pr34671/build/CMakeCache.txt
++ F16=ON
+++ sed -n 's/^GGML_NATIVE:BOOL=\(.*\)/\1/p' ~/llama.cpp-pr34671/build/CMakeCache.txt
++ NATIVE=ON
++ echo 'GATE build_rc=0 head=19d9bfdf177cab1739980ed95861aeca998ca485 f16=ON native=ON'
+GATE build_rc=0 head=19d9bfdf177cab1739980ed95861aeca998ca485 f16=ON native=ON
++ '[' 0 '!=' 0 ']'
++ '[' 19d9bfdf177cab1739980ed95861aeca998ca485 '!=' 19d9bfdf177cab1739980ed95861aeca998ca485 ']'
++ '[' ON '!=' ON ']'
++ '[' ON '!=' ON ']'
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
++ echo '--- stage 1 stamps done ---'
+--- stage 1 stamps done ---
++ head -8
++ cat ~/pr34671-measure/stamps.txt
+++ date -u +%FT%TZ
++ echo '=== PR-build stamp 2026-12-15T16:06:19Z ==='
+=== PR-build stamp 2026-12-15T16:06:19Z ===
++ echo PR_HEAD=19d9bfdf177cab1739980ed95861aeca998ca485
+PR_HEAD=19d9bfdf177cab1739980ed95861aeca998ca485
++ git -C ~/llama.cpp-pr34671 log --oneline -2
+19d9bfdf1 add to support bf16 in GEMV and support permuted tensors of fp16 and bf16
+cc08aba60 sycl: support multi-token (ne12 <= 8) in MoE MMVQ kernels (#33903)
+++ sycl-ls
++ SL=$'[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]\n[opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]\n[opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]'
++ case "$SL" in
++ echo 'preflight ok: GPU visible'
+preflight ok: GPU visible
++ echo '--- stage 2: Arm A UT ---'
+--- stage 2: Arm A UT ---
++ run_ut pr_bf16 ~/llama.cpp-pr34671/build/bin 'type_a=bf16.*'
++ local label=pr_bf16 bindir=~/llama.cpp-pr34671/build/bin 'param=type_a=bf16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp-pr34671/build/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T16:06:23Z
+++ psib
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
+++ ps -eo pid,args
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-pr_bf16 pre sibling=[no]'
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:06:23Z ut-pr_bf16 pre sibling=[no] '
++ echo '== armA/pr_bf16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p '\''type_a=bf16.*'\'' (timeout 1200s) =='
+== armA/pr_bf16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=bf16.*' (timeout 1200s) ==
++ timeout 1200 ~/llama.cpp-pr34671/build/bin/test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=bf16.*'
++ rc=0
+++ date -u +%FT%TZ
++ t1=2026-12-15T16:07:57Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM armA/pr_bf16 rc=0 start=2026-12-15T16:06:23Z end=2026-12-15T16:07:57Z sibling=no'
+ARM armA/pr_bf16 rc=0 start=2026-12-15T16:06:23Z end=2026-12-15T16:07:57Z sibling=no
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo armA_ut,pr_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:06:23Z,2026-12-15T16:07:57Z
++ return 0
++ run_ut pr_f16 ~/llama.cpp-pr34671/build/bin 'type_a=f16.*'
++ local label=pr_f16 bindir=~/llama.cpp-pr34671/build/bin 'param=type_a=f16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp-pr34671/build/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T16:07:57Z
+++ psib
+++ ps -eo pid,args
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-pr_f16 pre sibling=[no]'
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:07:57Z ut-pr_f16 pre sibling=[no] '
++ echo '== armA/pr_f16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p '\''type_a=f16.*'\'' (timeout 1200s) =='
+== armA/pr_f16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=f16.*' (timeout 1200s) ==
++ timeout 1200 ~/llama.cpp-pr34671/build/bin/test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=f16.*'
++ rc=0
+++ date -u +%FT%TZ
++ t1=2026-12-15T16:10:31Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM armA/pr_f16 rc=0 start=2026-12-15T16:07:57Z end=2026-12-15T16:10:31Z sibling=no'
+ARM armA/pr_f16 rc=0 start=2026-12-15T16:07:57Z end=2026-12-15T16:10:31Z sibling=no
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo armA_ut,pr_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:07:57Z,2026-12-15T16:10:31Z
++ return 0
++ run_ut pinned_bf16 ~/llama.cpp_mainline/build-sycl/bin 'type_a=bf16.*'
++ local label=pinned_bf16 bindir=~/llama.cpp_mainline/build-sycl/bin 'param=type_a=bf16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp_mainline/build-sycl/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T16:10:32Z
+++ psib
+++ ps -eo pid,args
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-pinned_bf16 pre sibling=[no]'
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:10:32Z ut-pinned_bf16 pre sibling=[no] '
++ echo '== armA/pinned_bf16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p '\''type_a=bf16.*'\'' (timeout 1200s) =='
+== armA/pinned_bf16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=bf16.*' (timeout 1200s) ==
++ timeout 1200 ~/llama.cpp_mainline/build-sycl/bin/test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=bf16.*'
++ rc=0
+++ date -u +%FT%TZ
++ t1=2026-12-15T16:11:56Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM armA/pinned_bf16 rc=0 start=2026-12-15T16:10:32Z end=2026-12-15T16:11:56Z sibling=no'
+ARM armA/pinned_bf16 rc=0 start=2026-12-15T16:10:32Z end=2026-12-15T16:11:56Z sibling=no
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo armA_ut,pinned_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:10:32Z,2026-12-15T16:11:56Z
++ return 0
++ run_ut pinned_f16 ~/llama.cpp_mainline/build-sycl/bin 'type_a=f16.*'
++ local label=pinned_f16 bindir=~/llama.cpp_mainline/build-sycl/bin 'param=type_a=f16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp_mainline/build-sycl/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T16:11:56Z
+++ psib
+++ ps -eo pid,args
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-pinned_f16 pre sibling=[no]'
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:11:56Z ut-pinned_f16 pre sibling=[no] '
++ echo '== armA/pinned_f16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p '\''type_a=f16.*'\'' (timeout 1200s) =='
+== armA/pinned_f16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=f16.*' (timeout 1200s) ==
++ timeout 1200 ~/llama.cpp_mainline/build-sycl/bin/test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=f16.*'
++ rc=0
+++ date -u +%FT%TZ
++ t1=2026-12-15T16:14:05Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM armA/pinned_f16 rc=0 start=2026-12-15T16:11:56Z end=2026-12-15T16:14:05Z sibling=no'
+ARM armA/pinned_f16 rc=0 start=2026-12-15T16:11:56Z end=2026-12-15T16:14:05Z sibling=no
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo armA_ut,pinned_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T16:11:56Z,2026-12-15T16:14:05Z
++ return 0
++ echo '--- stage 3: acquisition (2 consecutive <=6.2s, deadline 2h, then proceed honestly) ---'
+--- stage 3: acquisition (2 consecutive <=6.2s, deadline 2h, then proceed honestly) ---
+++ date +%s
++ ACQ_T0=1797351245
++ DEADLINE=1797358445
++ STREAK=0
++ :
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=19.89
+++ date +%s
++ NOW=1797351265
++ awk 'BEGIN{exit !(19.89<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:14:25Z probe=19.89 streak=0 elapsed=20s'
++ '[' 0 -ge 2 ']'
++ '[' 1797351265 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=18.25
+++ date +%s
++ NOW=1797351434
++ awk 'BEGIN{exit !(18.25<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:17:14Z probe=18.25 streak=0 elapsed=189s'
++ '[' 0 -ge 2 ']'
++ '[' 1797351434 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=21.18
+++ date +%s
++ NOW=1797351605
++ awk 'BEGIN{exit !(21.18<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:20:05Z probe=21.18 streak=0 elapsed=360s'
++ '[' 0 -ge 2 ']'
++ '[' 1797351605 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=25.16
+++ date +%s
++ NOW=1797351780
++ awk 'BEGIN{exit !(25.16<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:23:00Z probe=25.16 streak=0 elapsed=535s'
++ '[' 0 -ge 2 ']'
++ '[' 1797351780 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=20.67
+++ date +%s
++ NOW=1797351951
++ awk 'BEGIN{exit !(20.67<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:25:51Z probe=20.67 streak=0 elapsed=706s'
++ '[' 0 -ge 2 ']'
++ '[' 1797351951 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=22.67
+++ date +%s
++ NOW=1797352124
++ awk 'BEGIN{exit !(22.67<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:28:44Z probe=22.67 streak=0 elapsed=879s'
++ '[' 0 -ge 2 ']'
++ '[' 1797352124 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=21.24
+++ date +%s
++ NOW=1797352295
++ awk 'BEGIN{exit !(21.24<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:31:36Z probe=21.24 streak=0 elapsed=1050s'
++ '[' 0 -ge 2 ']'
++ '[' 1797352295 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=21.75
+++ date +%s
++ NOW=1797352467
++ awk 'BEGIN{exit !(21.75<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:34:28Z probe=21.75 streak=0 elapsed=1222s'
++ '[' 0 -ge 2 ']'
++ '[' 1797352467 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=20.69
+++ date +%s
++ NOW=1797352638
++ awk 'BEGIN{exit !(20.69<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:37:18Z probe=20.69 streak=0 elapsed=1393s'
++ '[' 0 -ge 2 ']'
++ '[' 1797352638 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=19.75
+++ date +%s
++ NOW=1797352809
++ awk 'BEGIN{exit !(19.75<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:40:09Z probe=19.75 streak=0 elapsed=1564s'
++ '[' 0 -ge 2 ']'
++ '[' 1797352809 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=25.12
+++ date +%s
++ NOW=1797352984
++ awk 'BEGIN{exit !(25.12<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:43:04Z probe=25.12 streak=0 elapsed=1739s'
++ '[' 0 -ge 2 ']'
++ '[' 1797352984 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=20.94
+++ date +%s
++ NOW=1797353155
++ awk 'BEGIN{exit !(20.94<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:45:55Z probe=20.94 streak=0 elapsed=1910s'
++ '[' 0 -ge 2 ']'
++ '[' 1797353155 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=18.79
+++ date +%s
++ NOW=1797353324
++ awk 'BEGIN{exit !(18.79<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:48:44Z probe=18.79 streak=0 elapsed=2079s'
++ '[' 0 -ge 2 ']'
++ '[' 1797353324 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=22.28
+++ date +%s
++ NOW=1797353496
++ awk 'BEGIN{exit !(22.28<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:51:36Z probe=22.28 streak=0 elapsed=2251s'
++ '[' 0 -ge 2 ']'
++ '[' 1797353496 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=26.57
+++ date +%s
++ NOW=1797353673
++ awk 'BEGIN{exit !(26.57<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:54:33Z probe=26.57 streak=0 elapsed=2428s'
++ '[' 0 -ge 2 ']'
++ '[' 1797353673 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=23.16
+++ date +%s
++ NOW=1797353846
++ awk 'BEGIN{exit !(23.16<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T16:57:26Z probe=23.16 streak=0 elapsed=2601s'
++ '[' 0 -ge 2 ']'
++ '[' 1797353846 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=20.08
+++ date +%s
++ NOW=1797354017
++ awk 'BEGIN{exit !(20.08<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:00:17Z probe=20.08 streak=0 elapsed=2772s'
++ '[' 0 -ge 2 ']'
++ '[' 1797354017 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=20.75
+++ date +%s
++ NOW=1797354188
++ awk 'BEGIN{exit !(20.75<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:03:08Z probe=20.75 streak=0 elapsed=2943s'
++ '[' 0 -ge 2 ']'
++ '[' 1797354188 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=24.57
+++ date +%s
++ NOW=1797354362
++ awk 'BEGIN{exit !(24.57<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:06:03Z probe=24.57 streak=0 elapsed=3117s'
++ '[' 0 -ge 2 ']'
++ '[' 1797354362 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=21.41
+++ date +%s
++ NOW=1797354534
++ awk 'BEGIN{exit !(21.41<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:08:54Z probe=21.41 streak=0 elapsed=3289s'
++ '[' 0 -ge 2 ']'
++ '[' 1797354534 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=20.02
+++ date +%s
++ NOW=1797354704
++ awk 'BEGIN{exit !(20.02<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:11:44Z probe=20.02 streak=0 elapsed=3459s'
++ '[' 0 -ge 2 ']'
++ '[' 1797354704 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=21.33
+++ date +%s
++ NOW=1797354876
++ awk 'BEGIN{exit !(21.33<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:14:36Z probe=21.33 streak=0 elapsed=3631s'
++ '[' 0 -ge 2 ']'
++ '[' 1797354876 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=28.13
+++ date +%s
++ NOW=1797355054
++ awk 'BEGIN{exit !(28.13<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:17:34Z probe=28.13 streak=0 elapsed=3809s'
++ '[' 0 -ge 2 ']'
++ '[' 1797355054 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=26.45
+++ date +%s
++ NOW=1797355231
++ awk 'BEGIN{exit !(26.45<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:20:31Z probe=26.45 streak=0 elapsed=3986s'
++ '[' 0 -ge 2 ']'
++ '[' 1797355231 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=28.13
+++ date +%s
++ NOW=1797355409
++ awk 'BEGIN{exit !(28.13<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:23:29Z probe=28.13 streak=0 elapsed=4164s'
++ '[' 0 -ge 2 ']'
++ '[' 1797355409 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=26.23
+++ date +%s
++ NOW=1797355586
++ awk 'BEGIN{exit !(26.23<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:26:26Z probe=26.23 streak=0 elapsed=4341s'
++ '[' 0 -ge 2 ']'
++ '[' 1797355586 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=27.96
+++ date +%s
++ NOW=1797355764
++ awk 'BEGIN{exit !(27.96<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:29:24Z probe=27.96 streak=0 elapsed=4519s'
++ '[' 0 -ge 2 ']'
++ '[' 1797355764 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=31.20
+++ date +%s
++ NOW=1797355945
++ awk 'BEGIN{exit !(31.20<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:32:25Z probe=31.20 streak=0 elapsed=4700s'
++ '[' 0 -ge 2 ']'
++ '[' 1797355945 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=32.92
+++ date +%s
++ NOW=1797356129
++ awk 'BEGIN{exit !(32.92<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:35:29Z probe=32.92 streak=0 elapsed=4884s'
++ '[' 0 -ge 2 ']'
++ '[' 1797356129 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=23.78
+++ date +%s
++ NOW=1797356303
++ awk 'BEGIN{exit !(23.78<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:38:23Z probe=23.78 streak=0 elapsed=5058s'
++ '[' 0 -ge 2 ']'
++ '[' 1797356303 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=26.68
+++ date +%s
++ NOW=1797356480
++ awk 'BEGIN{exit !(26.68<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:41:20Z probe=26.68 streak=0 elapsed=5235s'
++ '[' 0 -ge 2 ']'
++ '[' 1797356480 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=19.47
+++ date +%s
++ NOW=1797356649
++ awk 'BEGIN{exit !(19.47<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:44:09Z probe=19.47 streak=0 elapsed=5404s'
++ '[' 0 -ge 2 ']'
++ '[' 1797356649 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=21.73
+++ date +%s
++ NOW=1797356821
++ awk 'BEGIN{exit !(21.73<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:47:01Z probe=21.73 streak=0 elapsed=5576s'
++ '[' 0 -ge 2 ']'
++ '[' 1797356821 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=23.25
+++ date +%s
++ NOW=1797356995
++ awk 'BEGIN{exit !(23.25<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:49:55Z probe=23.25 streak=0 elapsed=5750s'
++ '[' 0 -ge 2 ']'
++ '[' 1797356995 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=18.90
+++ date +%s
++ NOW=1797357164
++ awk 'BEGIN{exit !(18.90<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:52:44Z probe=18.90 streak=0 elapsed=5919s'
++ '[' 0 -ge 2 ']'
++ '[' 1797357164 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=25.49
+++ date +%s
++ NOW=1797357340
++ awk 'BEGIN{exit !(25.49<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:55:40Z probe=25.49 streak=0 elapsed=6095s'
++ '[' 0 -ge 2 ']'
++ '[' 1797357340 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=21.09
+++ date +%s
++ NOW=1797357512
++ awk 'BEGIN{exit !(21.09<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T17:58:32Z probe=21.09 streak=0 elapsed=6267s'
++ '[' 0 -ge 2 ']'
++ '[' 1797357512 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=18.83
+++ date +%s
++ NOW=1797357680
++ awk 'BEGIN{exit !(18.83<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T18:01:21Z probe=18.83 streak=0 elapsed=6435s'
++ '[' 0 -ge 2 ']'
++ '[' 1797357680 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=31.26
+++ date +%s
++ NOW=1797357862
++ awk 'BEGIN{exit !(31.26<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T18:04:22Z probe=31.26 streak=0 elapsed=6617s'
++ '[' 0 -ge 2 ']'
++ '[' 1797357862 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=29.41
+++ date +%s
++ NOW=1797358042
++ awk 'BEGIN{exit !(29.41<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T18:07:22Z probe=29.41 streak=0 elapsed=6797s'
++ '[' 0 -ge 2 ']'
++ '[' 1797358042 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=28.61
+++ date +%s
++ NOW=1797358221
++ awk 'BEGIN{exit !(28.61<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T18:10:21Z probe=28.61 streak=0 elapsed=6976s'
++ '[' 0 -ge 2 ']'
++ '[' 1797358221 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ P=21.83
+++ date +%s
++ NOW=1797358393
++ awk 'BEGIN{exit !(21.83<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T18:13:13Z probe=21.83 streak=0 elapsed=7148s'
++ '[' 0 -ge 2 ']'
++ '[' 1797358393 -ge 1797358445 ']'
++ sleep 150
++ :
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ P=20.76
+++ date +%s
++ NOW=1797358564
++ awk 'BEGIN{exit !(20.76<=6.2)}'
++ STREAK=0
+++ date -u +%FT%TZ
++ echo '2026-12-15T18:16:04Z probe=20.76 streak=0 elapsed=7319s'
++ '[' 0 -ge 2 ']'
++ '[' 1797358564 -ge 1797358445 ']'
++ echo 'ACQUISITION DEADLINE — proceeding with best available window, class stamped per-arm honestly'
++ echo DEADLINE_PROCEED
++ break
++ echo '--- stage 4: bench arms ---'
+--- stage 4: bench arms ---
++ run_bench B VAL pinned ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pinned
++ local arm=B label=VAL bindir=pinned model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pinned
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x pinned/llama-bench ']'
++ echo 'BENCH B/VAL: binary missing — SKIP'
+BENCH B/VAL: binary missing — SKIP
++ return 0
++ run_bench B VAL prhead ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pr-head
++ local arm=B label=VAL bindir=prhead model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pr-head
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x prhead/llama-bench ']'
++ echo 'BENCH B/VAL: binary missing — SKIP'
+BENCH B/VAL: binary missing — SKIP
++ return 0
++ run_bench C UD pinned ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf 900 pinned
++ local arm=C label=UD bindir=pinned model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf tmo=900 mtag=pinned
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x pinned/llama-bench ']'
++ echo 'BENCH C/UD: binary missing — SKIP'
+BENCH C/UD: binary missing — SKIP
++ return 0
++ run_bench C UD prhead ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf 900 pr-head
++ local arm=C label=UD bindir=prhead model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf tmo=900 mtag=pr-head
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x prhead/llama-bench ']'
++ echo 'BENCH C/UD: binary missing — SKIP'
+BENCH C/UD: binary missing — SKIP
++ return 0
++ echo '--- stage 5: base build ---'
+--- stage 5: base build ---
++ BASE_RC=skip
++ git -C ~/llama.cpp-pr34671 cat-file -e '467be7e230^{commit}'
++ git -C ~/llama.cpp-pr34671 worktree add --detach ~/llama.cpp-pr34671-base 467be7e230
+++ date -u +%FT%TZ
++ BASEB_T0=2026-12-15T18:16:11Z
+++ python3 -
++ FLAGS='-DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icpx -DCMAKE_C_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icx -DGGML_ACCELERATE=ON -DGGML_ALL_WARNINGS_3RD_PARTY=OFF -DGGML_AMX_BF16=OFF -DGGML_AMX_INT8=OFF -DGGML_AMX_TILE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX_VNNI=OFF -DGGML_BACKEND_DIR= -DGGML_BACKEND_DL=OFF -DGGML_BIN_INSTALL_DIR=bin -DGGML_BLAS=OFF -DGGML_BLAS_VENDOR=Generic -DGGML_BMI2=OFF -DGGML_BUILD_EXAMPLES=OFF -DGGML_BUILD_TESTS=OFF -DGGML_CCACHE=ON -DGGML_CPU=ON -DGGML_CPU_ALL_VARIANTS=OFF -DGGML_CPU_ARM_ARCH= -DGGML_CPU_HBM=OFF -DGGML_CPU_KLEIDIAI=OFF -DGGML_CPU_POWERPC_CPUTYPE= -DGGML_CPU_REPACK=ON -DGGML_CUDA=OFF -DGGML_CUDA_CCCL_VERSION= -DGGML_CUDA_COMPRESSION_MODE=size -DGGML_CUDA_FA=ON -DGGML_CUDA_FA_ALL_QUANTS=OFF -DGGML_CUDA_FA_QUANTS=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3 -DGGML_CUDA_FORCE_CUBLAS=OFF -DGGML_CUDA_FORCE_MMQ=OFF -DGGML_CUDA_GRAPHS=ON -DGGML_CUDA_NCCL=ON -DGGML_CUDA_NO_PEER_COPY=OFF -DGGML_CUDA_NO_VMM=OFF -DGGML_ET=OFF -DGGML_ET_SYSEMU=OFF -DGGML_F16C=OFF -DGGML_FMA=OFF -DGGML_GPROF=OFF -DGGML_HEXAGON=OFF -DGGML_HIP=OFF -DGGML_HIP_EXPORT_METRICS=OFF -DGGML_HIP_GRAPHS=ON -DGGML_HIP_MMQ_MFMA=ON -DGGML_HIP_NO_VMM=ON -DGGML_HIP_RCCL=OFF -DGGML_HRX=OFF -DGGML_INCLUDE_INSTALL_DIR=include -DGGML_LASX=ON -DGGML_LIB_INSTALL_DIR=lib -DGGML_LLAMAFILE=ON -DGGML_LSX=ON -DGGML_LTO=OFF -DGGML_METAL=OFF -DGGML_METAL_EMBED_LIBRARY=OFF -DGGML_METAL_MACOSX_VERSION_MIN= -DGGML_METAL_NDEBUG=OFF -DGGML_METAL_SHADER_DEBUG=OFF -DGGML_METAL_STD= -DGGML_METAL_TARGET_OS=macos -DGGML_MUSA=OFF -DGGML_MUSA_GRAPHS=OFF -DGGML_MUSA_MUDNN_COPY=OFF -DGGML_NATIVE=ON -DGGML_OPENCL=OFF -DGGML_OPENCL_ADRENO_BIN_KERNELS_FETCH=ON -DGGML_OPENCL_EMBED_KERNELS=ON -DGGML_OPENCL_PROFILING=OFF -DGGML_OPENCL_TARGET_VERSION=300 -DGGML_OPENCL_USE_ADRENO_BIN_KERNELS=ON -DGGML_OPENCL_USE_ADRENO_KERNELS=ON -DGGML_OPENMP=ON -DGGML_OPENMP_FETCH=OFF -DGGML_OPENVINO=OFF -DGGML_RPC=OFF -DGGML_RVV=ON -DGGML_RV_ZFH=ON -DGGML_RV_ZICBOP=ON -DGGML_RV_ZIHINTPAUSE=ON -DGGML_RV_ZVFBFWMA=OFF -DGGML_RV_ZVFH=ON -DGGML_SANITIZE_ADDRESS=OFF -DGGML_SANITIZE_THREAD=OFF -DGGML_SANITIZE_UNDEFINED=OFF -DGGML_SCHED_MAX_COPIES=4 -DGGML_SCHED_NO_REALLOC=OFF -DGGML_SSE42=OFF -DGGML_STATIC=OFF -DGGML_SYCL=ON -DGGML_SYCL_DEVICE_ARCH= -DGGML_SYCL_DNN=ON -DGGML_SYCL_F16=ON -DGGML_SYCL_GRAPH=ON -DGGML_SYCL_HOST_MEM_FALLBACK=ON -DGGML_SYCL_SUPPORT_LEVEL_ZERO_API=ON -DGGML_SYCL_SUPPORT_XMX=ON -DGGML_SYCL_TARGET=INTEL -DGGML_VIRTGPU=OFF -DGGML_VIRTGPU_BACKEND=OFF -DGGML_VULKAN=OFF -DGGML_VULKAN_CHECK_RESULTS=OFF -DGGML_VULKAN_DEBUG=OFF -DGGML_VULKAN_MEMORY_DEBUG=OFF -DGGML_VULKAN_RUN_TESTS=OFF -DGGML_VULKAN_SHADERS_GEN_TOOLCHAIN= -DGGML_VULKAN_SHADER_DEBUG_INFO=OFF -DGGML_VULKAN_SPIRV_INCLUDE_DIR= -DGGML_VULKAN_VALIDATE=OFF -DGGML_VXE=ON -DGGML_WEBGPU=OFF -DGGML_WEBGPU_CPU_PROFILE=OFF -DGGML_WEBGPU_DEBUG=OFF -DGGML_WEBGPU_GPU_PROFILE=OFF -DGGML_WEBGPU_JSPI=ON -DGGML_XTHEADVECTOR=OFF -DGGML_ZDNN=OFF -DGGML_ZENDNN=OFF -DLLAMA_ALL_WARNINGS=ON -DLLAMA_ALL_WARNINGS_3RD_PARTY=OFF -DLLAMA_BIN_INSTALL_DIR=bin -DLLAMA_BUILD_APP=ON -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_IS_DEV=ON -DLLAMA_BUILD_MTMD=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_CONNECT=OFF -DLLAMA_FATAL_WARNINGS=OFF -DLLAMA_INCLUDE_INSTALL_DIR=include -DLLAMA_LIB_INSTALL_DIR=lib -DLLAMA_LLGUIDANCE=OFF -DLLAMA_OPENSSL=ON -DLLAMA_SANITIZE_ADDRESS=OFF -DLLAMA_SANITIZE_THREAD=OFF -DLLAMA_SANITIZE_UNDEFINED=OFF -DLLAMA_SUBPROCESS=ON -DLLAMA_TESTS_INSTALL=ON -DLLAMA_TOOLS_INSTALL=ON -DLLAMA_UI_GZIP=ON -DLLAMA_UI_HF_BUCKET=ggml-org/llama-ui -DLLAMA_UI_HUGGING_FACE=OFF -DLLAMA_USE_PREBUILT_UI=ON -DLLAMA_USE_SYSTEM_GGML=OFF -DLLAMA_WASM_MEM64=ON -DSYCL_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icpx -DSYCL_COMPILER_VERSION=20260101 -DSYCL_INCLUDE_DIR=/opt/intel/oneapi/compiler/2026.1/include -DSYCL_INCLUDE_SYCL_DIR=/opt/intel/oneapi/compiler/2026.1/include/sycl -DSYCL_LANGUAGE_VERSION=202012 -DSYCL_LIBRARY=/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so -DSYCL_LIBRARY_DIR=/opt/intel/oneapi/compiler/2026.1/lib -DSYCL_PACKAGE_DIR=/opt/intel/oneapi/compiler/2026.1'
++ FLAGS='-DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icpx -DCMAKE_C_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icx -DGGML_ACCELERATE=ON -DGGML_ALL_WARNINGS_3RD_PARTY=OFF -DGGML_AMX_BF16=OFF -DGGML_AMX_INT8=OFF -DGGML_AMX_TILE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX_VNNI=OFF -DGGML_BACKEND_DIR= -DGGML_BACKEND_DL=OFF -DGGML_BIN_INSTALL_DIR=bin -DGGML_BLAS=OFF -DGGML_BLAS_VENDOR=Generic -DGGML_BMI2=OFF -DGGML_BUILD_EXAMPLES=OFF -DGGML_BUILD_TESTS=OFF -DGGML_CCACHE=ON -DGGML_CPU=ON -DGGML_CPU_ALL_VARIANTS=OFF -DGGML_CPU_ARM_ARCH= -DGGML_CPU_HBM=OFF -DGGML_CPU_KLEIDIAI=OFF -DGGML_CPU_POWERPC_CPUTYPE= -DGGML_CPU_REPACK=ON -DGGML_CUDA=OFF -DGGML_CUDA_CCCL_VERSION= -DGGML_CUDA_COMPRESSION_MODE=size -DGGML_CUDA_FA=ON -DGGML_CUDA_FA_ALL_QUANTS=OFF -DGGML_CUDA_FA_QUANTS=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3 -DGGML_CUDA_FORCE_CUBLAS=OFF -DGGML_CUDA_FORCE_MMQ=OFF -DGGML_CUDA_GRAPHS=ON -DGGML_CUDA_NCCL=ON -DGGML_CUDA_NO_PEER_COPY=OFF -DGGML_CUDA_NO_VMM=OFF -DGGML_ET=OFF -DGGML_ET_SYSEMU=OFF -DGGML_F16C=OFF -DGGML_FMA=OFF -DGGML_GPROF=OFF -DGGML_HEXAGON=OFF -DGGML_HIP=OFF -DGGML_HIP_EXPORT_METRICS=OFF -DGGML_HIP_GRAPHS=ON -DGGML_HIP_MMQ_MFMA=ON -DGGML_HIP_NO_VMM=ON -DGGML_HIP_RCCL=OFF -DGGML_HRX=OFF -DGGML_INCLUDE_INSTALL_DIR=include -DGGML_LASX=ON -DGGML_LIB_INSTALL_DIR=lib -DGGML_LLAMAFILE=ON -DGGML_LSX=ON -DGGML_LTO=OFF -DGGML_METAL=OFF -DGGML_METAL_EMBED_LIBRARY=OFF -DGGML_METAL_MACOSX_VERSION_MIN= -DGGML_METAL_NDEBUG=OFF -DGGML_METAL_SHADER_DEBUG=OFF -DGGML_METAL_STD= -DGGML_METAL_TARGET_OS=macos -DGGML_MUSA=OFF -DGGML_MUSA_GRAPHS=OFF -DGGML_MUSA_MUDNN_COPY=OFF -DGGML_NATIVE=ON -DGGML_OPENCL=OFF -DGGML_OPENCL_ADRENO_BIN_KERNELS_FETCH=ON -DGGML_OPENCL_EMBED_KERNELS=ON -DGGML_OPENCL_PROFILING=OFF -DGGML_OPENCL_TARGET_VERSION=300 -DGGML_OPENCL_USE_ADRENO_BIN_KERNELS=ON -DGGML_OPENCL_USE_ADRENO_KERNELS=ON -DGGML_OPENMP=ON -DGGML_OPENMP_FETCH=OFF -DGGML_OPENVINO=OFF -DGGML_RPC=OFF -DGGML_RVV=ON -DGGML_RV_ZFH=ON -DGGML_RV_ZICBOP=ON -DGGML_RV_ZIHINTPAUSE=ON -DGGML_RV_ZVFBFWMA=OFF -DGGML_RV_ZVFH=ON -DGGML_SANITIZE_ADDRESS=OFF -DGGML_SANITIZE_THREAD=OFF -DGGML_SANITIZE_UNDEFINED=OFF -DGGML_SCHED_MAX_COPIES=4 -DGGML_SCHED_NO_REALLOC=OFF -DGGML_SSE42=OFF -DGGML_STATIC=OFF -DGGML_SYCL=ON -DGGML_SYCL_DEVICE_ARCH= -DGGML_SYCL_DNN=ON -DGGML_SYCL_F16=ON -DGGML_SYCL_GRAPH=ON -DGGML_SYCL_HOST_MEM_FALLBACK=ON -DGGML_SYCL_SUPPORT_LEVEL_ZERO_API=ON -DGGML_SYCL_SUPPORT_XMX=ON -DGGML_SYCL_TARGET=INTEL -DGGML_VIRTGPU=OFF -DGGML_VIRTGPU_BACKEND=OFF -DGGML_VULKAN=OFF -DGGML_VULKAN_CHECK_RESULTS=OFF -DGGML_VULKAN_DEBUG=OFF -DGGML_VULKAN_MEMORY_DEBUG=OFF -DGGML_VULKAN_RUN_TESTS=OFF -DGGML_VULKAN_SHADERS_GEN_TOOLCHAIN= -DGGML_VULKAN_SHADER_DEBUG_INFO=OFF -DGGML_VULKAN_SPIRV_INCLUDE_DIR= -DGGML_VULKAN_VALIDATE=OFF -DGGML_VXE=ON -DGGML_WEBGPU=OFF -DGGML_WEBGPU_CPU_PROFILE=OFF -DGGML_WEBGPU_DEBUG=OFF -DGGML_WEBGPU_GPU_PROFILE=OFF -DGGML_WEBGPU_JSPI=ON -DGGML_XTHEADVECTOR=OFF -DGGML_ZDNN=OFF -DGGML_ZENDNN=OFF -DLLAMA_ALL_WARNINGS=ON -DLLAMA_ALL_WARNINGS_3RD_PARTY=OFF -DLLAMA_BIN_INSTALL_DIR=bin -DLLAMA_BUILD_APP=ON -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_IS_DEV=ON -DLLAMA_BUILD_MTMD=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_CONNECT=OFF -DLLAMA_FATAL_WARNINGS=OFF -DLLAMA_INCLUDE_INSTALL_DIR=include -DLLAMA_LIB_INSTALL_DIR=lib -DLLAMA_LLGUIDANCE=OFF -DLLAMA_OPENSSL=ON -DLLAMA_SANITIZE_ADDRESS=OFF -DLLAMA_SANITIZE_THREAD=OFF -DLLAMA_SANITIZE_UNDEFINED=OFF -DLLAMA_SUBPROCESS=ON -DLLAMA_TESTS_INSTALL=ON -DLLAMA_TOOLS_INSTALL=ON -DLLAMA_UI_GZIP=ON -DLLAMA_UI_HF_BUCKET=ggml-org/llama-ui -DLLAMA_UI_HUGGING_FACE=OFF -DLLAMA_USE_PREBUILT_UI=ON -DLLAMA_USE_SYSTEM_GGML=OFF -DLLAMA_WASM_MEM64=ON -DSYCL_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icpx -DSYCL_COMPILER_VERSION=20260101 -DSYCL_INCLUDE_DIR=/opt/intel/oneapi/compiler/2026.1/include -DSYCL_INCLUDE_SYCL_DIR=/opt/intel/oneapi/compiler/2026.1/include/sycl -DSYCL_LANGUAGE_VERSION=202012 -DSYCL_LIBRARY=/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so -DSYCL_LIBRARY_DIR=/opt/intel/oneapi/compiler/2026.1/lib -DSYCL_PACKAGE_DIR=/opt/intel/oneapi/compiler/2026.1 -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_EXAMPLES=OFF'
++ cd ~/llama.cpp-pr34671-base
++ cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icpx -DCMAKE_C_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icx -DGGML_ACCELERATE=ON -DGGML_ALL_WARNINGS_3RD_PARTY=OFF -DGGML_AMX_BF16=OFF -DGGML_AMX_INT8=OFF -DGGML_AMX_TILE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_AVX512_BF16=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX_VNNI=OFF -DGGML_BACKEND_DIR= -DGGML_BACKEND_DL=OFF -DGGML_BIN_INSTALL_DIR=bin -DGGML_BLAS=OFF -DGGML_BLAS_VENDOR=Generic -DGGML_BMI2=OFF -DGGML_BUILD_EXAMPLES=OFF -DGGML_BUILD_TESTS=OFF -DGGML_CCACHE=ON -DGGML_CPU=ON -DGGML_CPU_ALL_VARIANTS=OFF -DGGML_CPU_ARM_ARCH= -DGGML_CPU_HBM=OFF -DGGML_CPU_KLEIDIAI=OFF -DGGML_CPU_POWERPC_CPUTYPE= -DGGML_CPU_REPACK=ON -DGGML_CUDA=OFF -DGGML_CUDA_CCCL_VERSION= -DGGML_CUDA_COMPRESSION_MODE=size -DGGML_CUDA_FA=ON -DGGML_CUDA_FA_ALL_QUANTS=OFF '-DGGML_CUDA_FA_QUANTS=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3' -DGGML_CUDA_FORCE_CUBLAS=OFF -DGGML_CUDA_FORCE_MMQ=OFF -DGGML_CUDA_GRAPHS=ON -DGGML_CUDA_NCCL=ON -DGGML_CUDA_NO_PEER_COPY=OFF -DGGML_CUDA_NO_VMM=OFF -DGGML_ET=OFF -DGGML_ET_SYSEMU=OFF -DGGML_F16C=OFF -DGGML_FMA=OFF -DGGML_GPROF=OFF -DGGML_HEXAGON=OFF -DGGML_HIP=OFF -DGGML_HIP_EXPORT_METRICS=OFF -DGGML_HIP_GRAPHS=ON -DGGML_HIP_MMQ_MFMA=ON -DGGML_HIP_NO_VMM=ON -DGGML_HIP_RCCL=OFF -DGGML_HRX=OFF -DGGML_INCLUDE_INSTALL_DIR=include -DGGML_LASX=ON -DGGML_LIB_INSTALL_DIR=lib -DGGML_LLAMAFILE=ON -DGGML_LSX=ON -DGGML_LTO=OFF -DGGML_METAL=OFF -DGGML_METAL_EMBED_LIBRARY=OFF -DGGML_METAL_MACOSX_VERSION_MIN= -DGGML_METAL_NDEBUG=OFF -DGGML_METAL_SHADER_DEBUG=OFF -DGGML_METAL_STD= -DGGML_METAL_TARGET_OS=macos -DGGML_MUSA=OFF -DGGML_MUSA_GRAPHS=OFF -DGGML_MUSA_MUDNN_COPY=OFF -DGGML_NATIVE=ON -DGGML_OPENCL=OFF -DGGML_OPENCL_ADRENO_BIN_KERNELS_FETCH=ON -DGGML_OPENCL_EMBED_KERNELS=ON -DGGML_OPENCL_PROFILING=OFF -DGGML_OPENCL_TARGET_VERSION=300 -DGGML_OPENCL_USE_ADRENO_BIN_KERNELS=ON -DGGML_OPENCL_USE_ADRENO_KERNELS=ON -DGGML_OPENMP=ON -DGGML_OPENMP_FETCH=OFF -DGGML_OPENVINO=OFF -DGGML_RPC=OFF -DGGML_RVV=ON -DGGML_RV_ZFH=ON -DGGML_RV_ZICBOP=ON -DGGML_RV_ZIHINTPAUSE=ON -DGGML_RV_ZVFBFWMA=OFF -DGGML_RV_ZVFH=ON -DGGML_SANITIZE_ADDRESS=OFF -DGGML_SANITIZE_THREAD=OFF -DGGML_SANITIZE_UNDEFINED=OFF -DGGML_SCHED_MAX_COPIES=4 -DGGML_SCHED_NO_REALLOC=OFF -DGGML_SSE42=OFF -DGGML_STATIC=OFF -DGGML_SYCL=ON -DGGML_SYCL_DEVICE_ARCH= -DGGML_SYCL_DNN=ON -DGGML_SYCL_F16=ON -DGGML_SYCL_GRAPH=ON -DGGML_SYCL_HOST_MEM_FALLBACK=ON -DGGML_SYCL_SUPPORT_LEVEL_ZERO_API=ON -DGGML_SYCL_SUPPORT_XMX=ON -DGGML_SYCL_TARGET=INTEL -DGGML_VIRTGPU=OFF -DGGML_VIRTGPU_BACKEND=OFF -DGGML_VULKAN=OFF -DGGML_VULKAN_CHECK_RESULTS=OFF -DGGML_VULKAN_DEBUG=OFF -DGGML_VULKAN_MEMORY_DEBUG=OFF -DGGML_VULKAN_RUN_TESTS=OFF -DGGML_VULKAN_SHADERS_GEN_TOOLCHAIN= -DGGML_VULKAN_SHADER_DEBUG_INFO=OFF -DGGML_VULKAN_SPIRV_INCLUDE_DIR= -DGGML_VULKAN_VALIDATE=OFF -DGGML_VXE=ON -DGGML_WEBGPU=OFF -DGGML_WEBGPU_CPU_PROFILE=OFF -DGGML_WEBGPU_DEBUG=OFF -DGGML_WEBGPU_GPU_PROFILE=OFF -DGGML_WEBGPU_JSPI=ON -DGGML_XTHEADVECTOR=OFF -DGGML_ZDNN=OFF -DGGML_ZENDNN=OFF -DLLAMA_ALL_WARNINGS=ON -DLLAMA_ALL_WARNINGS_3RD_PARTY=OFF -DLLAMA_BIN_INSTALL_DIR=bin -DLLAMA_BUILD_APP=ON -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_IS_DEV=ON -DLLAMA_BUILD_MTMD=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_CONNECT=OFF -DLLAMA_FATAL_WARNINGS=OFF -DLLAMA_INCLUDE_INSTALL_DIR=include -DLLAMA_LIB_INSTALL_DIR=lib -DLLAMA_LLGUIDANCE=OFF -DLLAMA_OPENSSL=ON -DLLAMA_SANITIZE_ADDRESS=OFF -DLLAMA_SANITIZE_THREAD=OFF -DLLAMA_SANITIZE_UNDEFINED=OFF -DLLAMA_SUBPROCESS=ON -DLLAMA_TESTS_INSTALL=ON -DLLAMA_TOOLS_INSTALL=ON -DLLAMA_UI_GZIP=ON -DLLAMA_UI_HF_BUCKET=ggml-org/llama-ui -DLLAMA_UI_HUGGING_FACE=OFF -DLLAMA_USE_PREBUILT_UI=ON -DLLAMA_USE_SYSTEM_GGML=OFF -DLLAMA_WASM_MEM64=ON -DSYCL_COMPILER=/opt/intel/oneapi/compiler/2026.1/bin/icpx -DSYCL_COMPILER_VERSION=20260101 -DSYCL_INCLUDE_DIR=/opt/intel/oneapi/compiler/2026.1/include -DSYCL_INCLUDE_SYCL_DIR=/opt/intel/oneapi/compiler/2026.1/include/sycl -DSYCL_LANGUAGE_VERSION=202012 -DSYCL_LIBRARY=/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so -DSYCL_LIBRARY_DIR=/opt/intel/oneapi/compiler/2026.1/lib -DSYCL_PACKAGE_DIR=/opt/intel/oneapi/compiler/2026.1 -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_EXAMPLES=OFF
++ cmake --build build --target llama-bench test-backend-ops -j3
++ BASE_RC=0
++ tee -a ~/pr34671-measure/base_build.log
+++ date -u +%FT%TZ
++ echo 'BASE_BUILD_RC=0 start=2026-12-15T18:16:11Z end=2026-12-15T22:26:34Z'
+BASE_BUILD_RC=0 start=2026-12-15T18:16:11Z end=2026-12-15T22:26:34Z
++ '[' 0 = 0 ']'
++ echo '--- stage 6: isolation arms ---'
+--- stage 6: isolation arms ---
++ run_ut base_bf16 ~/llama.cpp-pr34671-base/build/bin 'type_a=bf16.*'
++ local label=base_bf16 bindir=~/llama.cpp-pr34671-base/build/bin 'param=type_a=bf16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp-pr34671-base/build/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:26:34Z
+++ psib
+++ ps -eo pid,args
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
+++ head -5
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-base_bf16 pre sibling=[no]'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:26:34Z ut-base_bf16 pre sibling=[no] '
++ echo '== armA/base_bf16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p '\''type_a=bf16.*'\'' (timeout 1200s) =='
+== armA/base_bf16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=bf16.*' (timeout 1200s) ==
++ timeout 1200 ~/llama.cpp-pr34671-base/build/bin/test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=bf16.*'
++ rc=0
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:27:33Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM armA/base_bf16 rc=0 start=2026-12-15T22:26:34Z end=2026-12-15T22:27:33Z sibling=no'
+ARM armA/base_bf16 rc=0 start=2026-12-15T22:26:34Z end=2026-12-15T22:27:33Z sibling=no
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo armA_ut,base_bf16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T22:26:34Z,2026-12-15T22:27:33Z
++ return 0
++ run_ut base_f16 ~/llama.cpp-pr34671-base/build/bin 'type_a=f16.*'
++ local label=base_f16 bindir=~/llama.cpp-pr34671-base/build/bin 'param=type_a=f16.*'
++ local t0 t1 sib rc
++ '[' -x ~/llama.cpp-pr34671-base/build/bin/test-backend-ops ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:27:33Z
+++ psib
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|grep'
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang'
+++ ps -eo pid,args
+++ head -5
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ logprobe 'ut-base_f16 pre sibling=[no]'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:27:33Z ut-base_f16 pre sibling=[no] '
++ echo '== armA/base_f16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p '\''type_a=f16.*'\'' (timeout 1200s) =='
+== armA/base_f16 cmd: test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=f16.*' (timeout 1200s) ==
++ timeout 1200 ~/llama.cpp-pr34671-base/build/bin/test-backend-ops -b SYCL0 -o MUL_MAT -p 'type_a=f16.*'
++ rc=0
+++ date -u +%FT%TZ
++ t1=2026-12-15T22:29:15Z
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM armA/base_f16 rc=0 start=2026-12-15T22:27:33Z end=2026-12-15T22:29:15Z sibling=no'
+ARM armA/base_f16 rc=0 start=2026-12-15T22:27:33Z end=2026-12-15T22:29:15Z sibling=no
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo armA_ut,base_f16,n/a,n/a,n/a,n/a,n/a,n/a,no,n/a,0,2026-12-15T22:27:33Z,2026-12-15T22:29:15Z
++ return 0
++ run_bench B2 VAL prbase ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pr-base
++ local arm=B2 label=VAL bindir=prbase model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pr-base
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x prbase/llama-bench ']'
++ echo 'BENCH B2/VAL: binary missing — SKIP'
+BENCH B2/VAL: binary missing — SKIP
++ return 0
++ run_bench C2 UD prbase ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf 900 pr-base
++ local arm=C2 label=UD bindir=prbase model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf tmo=900 mtag=pr-base
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x prbase/llama-bench ']'
++ echo 'BENCH C2/UD: binary missing — SKIP'
+BENCH C2/UD: binary missing — SKIP
++ return 0
+++ date -u +%FT%TZ
++ echo '=== M1 DRIVER DONE 2026-12-15T22:29:15Z ==='
+=== M1 DRIVER DONE 2026-12-15T22:29:15Z ===
++ touch ~/pr34671-measure/M1_DONE
++ exit 0

@@ -1,0 +1,1083 @@
+++ date -u +%FT%TZ
++ echo '=== M1B START 2026-12-15T18:23:04Z pid=186480 ==='
+=== M1B START 2026-12-15T18:23:04Z pid=186480 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo '--- waiting for M1_DONE ---'
+--- waiting for M1_DONE ---
+++ date +%s
++ W_T0=1797358984
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 60 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 121 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 181 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 241 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 301 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 362 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 422 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 483 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 543 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 603 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 664 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 724 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 784 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 845 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 906 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 966 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1026 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1086 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1146 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1206 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1267 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1327 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1387 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1447 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1507 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1567 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1627 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1688 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1749 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1809 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1869 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1929 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1989 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2049 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2109 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2170 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2230 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2290 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2351 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2411 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2472 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2532 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2593 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2653 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2713 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2773 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2833 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2893 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 2953 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3013 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3073 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3133 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3194 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3254 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3314 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3374 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3434 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3495 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3555 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3616 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3677 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3737 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3798 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3858 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3918 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 3979 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4039 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4099 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4159 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4219 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4279 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4340 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4400 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4460 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4520 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4580 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4640 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4700 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4761 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4821 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4881 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 4942 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5002 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5062 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5122 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5182 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5242 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5303 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5364 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5424 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5484 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5544 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5604 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5665 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5725 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5786 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5848 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5908 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 5968 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6028 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6088 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6149 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6209 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6270 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6330 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6390 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6451 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6512 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6572 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6633 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6693 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6754 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6814 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6874 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6934 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 6995 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7056 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7116 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7176 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7237 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7297 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7357 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7417 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7477 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7537 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7598 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7658 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7719 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7779 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7839 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7899 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 7959 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8020 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8081 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8141 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8201 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8261 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8322 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8382 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8442 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8502 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8562 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8622 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8683 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8743 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8803 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8863 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8923 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 8983 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9043 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9103 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9163 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9224 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9284 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9344 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9404 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9464 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9524 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9584 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9644 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9704 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9764 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9824 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9885 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 9945 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10005 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10065 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10126 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10186 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10246 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10306 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10367 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10427 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10488 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10548 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10608 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10670 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10731 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10791 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10851 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10911 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 10971 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11032 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11092 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11153 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11213 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11273 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11333 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11394 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11454 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11514 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11574 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11634 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11695 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11755 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11815 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11875 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11935 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 11995 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12056 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12116 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12177 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12237 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12297 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12357 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12418 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12478 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12538 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12598 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12658 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12719 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12779 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12839 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12899 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 12959 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13020 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13080 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13140 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13200 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13261 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13321 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13382 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13442 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 13502 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+2026-12-15T22:09:01Z INTERVENTION (successor lane): old m1b (pids 186478/186480, launched 18:23Z) killed BEFORE its 4h wait cap would expire 22:23Z — base build still in flight (82% @22:08Z, common/parsers wave; M1_DONE projected after the cap). Relaunching m1b with a fresh 4h wait cap so the six arms run post-M1_DONE on an idle CPU instead of contending with the build. Zero arm data lost (old instance never left its wait loop).
+++ date -u +%FT%TZ
++ echo '=== M1B START 2026-12-15T22:09:02Z pid=208230 ==='
+=== M1B START 2026-12-15T22:09:02Z pid=208230 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo '--- waiting for M1_DONE ---'
+--- waiting for M1_DONE ---
+++ date +%s
++ W_T0=1797372542
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+2026-12-15T22:10:14Z RELaunch correction: first relaunch attempt (22:09Z) was killed by a stray inner timeout wrapper (lane-operator error, 25s in); old instance had already been killed per the intervention note above — no arm data, no partial state. Relaunching clean (setsid nohup, no inner timeout).
+++ date -u +%FT%TZ
++ echo '=== M1B START 2026-12-15T22:10:14Z pid=208483 ==='
+=== M1B START 2026-12-15T22:10:14Z pid=208483 ===
++ VAL=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
++ UD=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
++ PINBIN=~/llama.cpp_mainline/build-sycl/bin
++ PRBIN=~/llama.cpp-pr34671/build/bin
++ BASEBIN=~/llama.cpp-pr34671-base/build/bin
++ INDEX=~/pr34671-measure/index.csv
++ echo '--- waiting for M1_DONE ---'
+--- waiting for M1_DONE ---
+++ date +%s
++ W_T0=1797372614
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 61 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 121 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 181 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 241 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 301 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 361 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 421 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 482 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 543 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 604 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 664 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 724 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 784 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 844 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 904 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 966 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1026 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1086 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
++ sleep 60
+++ date +%s
++ '[' 1146 -gt 14400 ']'
++ '[' '!' -f ~/pr34671-measure/M1_DONE ']'
+++ date -u +%FT%TZ
++ echo '--- M1 done or wait expired 2026-12-15T22:29:20Z ---'
+--- M1 done or wait expired 2026-12-15T22:29:20Z ---
++ set +u
++ source /opt/intel/oneapi/setvars.sh
++ set -u
+++ sycl-ls
++ SL=$'[level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]\n[opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]\n[opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]'
++ case "$SL" in
++ echo 'preflight ok: GPU visible'
+preflight ok: GPU visible
++ run_bench B pinned ~/llama.cpp_mainline/build-sycl/bin ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf 2400 pinned
++ local arm=B label=pinned bindir=~/llama.cpp_mainline/build-sycl/bin model=~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf tmo=2400 mtag=pinned
++ local p1 p2 p3 q1 q2 sib rc cls readings t0 t1
++ '[' -x ~/llama.cpp_mainline/build-sycl/bin/llama-bench ']'
++ '[' -f ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf ']'
+++ date -u +%FT%TZ
++ t0=2026-12-15T22:29:26Z
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p1=10.55
++ logprobe 'B-pinned pre1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:29:36Z B-pinned pre1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ p2=8.35
++ logprobe 'B-pinned pre2'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:29:45Z B-pinned pre2 '
+++ probe
+++ tail -1
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
++ p3=11.28
++ logprobe 'B-pinned pre3'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:29:56Z B-pinned pre3 '
+++ psib
+++ grep -vE 'llama\.cpp-pr34671|llama\.cpp_mainline|m1_pr34671|m1b_pr34671|m2_pr34671|grep'
+++ ps -eo pid,args
+++ head -5
+++ grep -E '[l]lama-server|[l]lama-bench|[c]hunker|[a]shlar|[n]inja|[c]c1plus|[i]cpx|[i]cxa|[c]lang|[q]emu-aarch64'
++ sib=
+++ sibflag ''
+++ '[' -n '' ']'
+++ echo no
++ echo 'ARM B/pinned PRE probes=10.55,8.35,11.28 sibling=[no] ts=2026-12-15T22:29:26Z'
+ARM B/pinned PRE probes=10.55,8.35,11.28 sibling=[no] ts=2026-12-15T22:29:26Z
++ echo '== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=pinned bin=~/llama.cpp_mainline/build-sycl/bin =='
+== cmd: llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 2400s) build=pinned bin=~/llama.cpp_mainline/build-sycl/bin ==
++ timeout 2400 ~/llama.cpp_mainline/build-sycl/bin/llama-bench -m ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+~/m1b_pr34671.sh: line 43: 211026 Aborted                    (core dumped) timeout "$tmo" "$bindir/llama-bench" -m "$model" -ngl 99 -fa 1 -p 512 -n 128 -r 3 > "$OUT/${arm}_${label}.log" 2>&1
++ rc=134
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
++ q1=10.66
++ logprobe 'B-pinned post1'
+++ date -u +%FT%TZ
++ echo '2026-12-15T22:31:08Z B-pinned post1 '
+++ probe
+++ /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'
+++ tail -1
