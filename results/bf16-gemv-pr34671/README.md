@@ -229,6 +229,20 @@ committed scripts + host markers are the source of truth.)
   probe jobs get stamped as sibling_active=yes when live (stamp-fidelity fix
   vs the M1 driver's pattern, which missed them).
 
+### Resume 2026-12-15T18:50Z (successor lane)
+
+- Successor child resumed the lane; host pipeline verified LIVE, nothing
+  relaunched: M1 driver pid 169319 in stage 5 (base build 16% @18:48Z,
+  ggml-sycl.cpp long pole), m1b pid 186480 polling M1_DONE (60s cadence,
+  own 4h wait cap ~22:23Z), no markers yet, loadavg ~8 (w86 regime ongoing).
+- M1_DONE semantics confirmed from the committed script: written ONCE at m1
+  exit, AFTER stage 6 (UT-base x2 + the B2/C2 skip-bug rows) — so m1b's six
+  arms start on a clean CPU; no stage-6/m1b overlap by design.
+- Gitea API auth verified (token 200); 0 open PRs; branch head 41f6448.
+- m2 launch note: m2's psib bracket pattern lacks `[q]emu-aarch64` (m1b
+  carries the sibling-stamp fidelity fix) — one-line edit applied at m2
+  launch time, recorded in the launch commit.
+
 1. `~/pr34671-measure/` on 5.45 = all raw evidence + markers
    (M1_DONE, M1B_DONE); scripts `~/m1_pr34671.sh` (buggy stage-4 calls —
    kept for provenance), `~/m1b_pr34671.sh` (fixed bench re-arm),
