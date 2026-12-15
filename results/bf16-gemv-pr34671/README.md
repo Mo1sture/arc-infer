@@ -220,6 +220,15 @@ committed scripts + host markers are the source of truth.)
 
 ### What a successor picks up
 
+- **m1b LAUNCHED 2026-12-15T18:23Z** (detached, pid on host; syntax-checked):
+  waiting for M1_DONE in its poll loop (driver_m1b.log). Base build was at
+  6% at 18:22Z (~7 min in; ggml-sycl.cpp recompile = the long pole, all other
+  TUs ccache-warm; ETA ~19:00-20:00Z under the w86 regime). When M1_DONE
+  lands, m1b runs the six arms back-to-back on the idle-CPU host.
+- psib in m1b adds `[q]emu-aarch64` to the bracket pattern so the w86-arm64-
+  probe jobs get stamped as sibling_active=yes when live (stamp-fidelity fix
+  vs the M1 driver's pattern, which missed them).
+
 1. `~/pr34671-measure/` on 5.45 = all raw evidence + markers
    (M1_DONE, M1B_DONE); scripts `~/m1_pr34671.sh` (buggy stage-4 calls —
    kept for provenance), `~/m1b_pr34671.sh` (fixed bench re-arm),
