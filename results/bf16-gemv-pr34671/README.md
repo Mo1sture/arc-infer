@@ -135,6 +135,42 @@ to this lane for the measurement phase.
   run produced zero arm rows); stage-1 stamps ran twice -> raw/stamps.txt
   carries both stamp blocks (same values).
 
+## Arm A — UT correctness (COMPLETE 2026-12-15, author's commands)
+
+`test-backend-ops -b SYCL0 -o MUL_MAT -p "type_a=<bf16|f16>.*"` on both builds:
+
+| build | type_a=bf16.* | type_a=f16.* |
+|---|---|---|
+| PR-head 19d9bfdf | **240/240 PASS** (0 FAIL) | **298/298 PASS** (0 FAIL) |
+| pinned ec56d6506 (control) | 240/240 PASS (0 FAIL) | 295/295 PASS (0 FAIL) |
+
+- Raw logs: `raw/armA_ut_{pr,pinned}_{bf16,f16}.log`. The author's claim
+  ("test-backend-ops MUL_MAT type_a=bf16.*/f16.* pass") is VERIFIED on our
+  hardware for the PR build.
+- The PR tree carries 3 MORE f16 MUL_MAT tests than the pinned tree (298 vs
+  295) — upstream test additions between b12992 and the PR base; both runs
+  100% pass, so the delta is not a failure signal.
+- **Method note**: UT passes on BOTH builds — the #34322 pathology is a
+  slow-path dispatch gap, not a correctness bug, so the UT suite cannot see
+  it (as the code-level assessment anticipated). The E2E arms carry the
+  verdict; UT rules out a correctness regression from the stride-generalized
+  f16 kernel + assert removal.
+- The UT binary's "Build with Macros" header independently confirms the PR
+  build config at runtime: GGML_SYCL_DNNL/F16/SUPPORT_XMX/GRAPH = yes.
+
+## Acquisition state (running)
+
+- Acquisition started 16:14Z: probes 19.89s / 18.25s (streak 0) — elevated by
+  the host-neighbor qemu-aarch64/wine load (9 procs at the 16:19:18Z
+  attribution snapshot; not lane processes, not on the sibling bracket
+  pattern). Rule-2 deadline path armed: if no QUIET window within 2 h
+  (by ~18:12Z), the campaign proceeds and every arm carries its honest
+  per-arm class stamp. The interleaved pinned/PR arm ordering keeps the
+  A/B comparison fair under a stable contention regime; expected effect
+  class (7x E2E) is orders of magnitude above contention noise (the 2026-12-08
+  recast precedent was likewise measured on a degraded host — "ratios robust,
+  absolutes depressed").
+
 ## Verdict
 
 (pending — FIX-CONFIRMED / FIX-PARTIAL / FIX-REFUTED for the issue case with
