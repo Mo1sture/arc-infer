@@ -1,1 +1,2 @@
-# arm,workload,config,np,ctx,reps,n_predict,rc,class_pre,class_post,w0_gate,sibling_active,probe_pre_s,probe_post_s,t0_utc,t1_utc,note
+# aggregate index — one row per arm across campaigns S/L/N (filled from each campaign's arm_index.csv at record time; per-campaign raw rows stay the per-arm evidence)
+campaign,arm,workload,config,np,ctx,reps,n_predict,rc,class_pre,class_post,probe_pre_s,probe_post_s,w0_gate,sibling,t0_utc,t1_utc,note
