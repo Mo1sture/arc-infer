@@ -2289,3 +2289,37 @@ in-repo.
   design-stage band validation. Cap 3 FULL (A GPU-owner; B1+D host-free).
   Dispatch entries parent-committed docs-only per the DISPATCH-entry rule;
   fresh worktrees pre-created off this master; watchdog action-log note follows.
+- **2026-12-16 (04:2xZ) — LANE D OUTCOME: product-consolidation memo DRAFTED
+  (design of record; PR opened, NOT self-merged)**:
+  docs/PRODUCT-CONSOLIDATION-20261216.md — the release-phase design memo of
+  record (docs/ROADMAP-20261216.md §D; branch docs/product-consolidation).
+  Contents: §1 frozen serving-profile knob matrix (W4 sparse-FA default ON
+  zero-config per the #90 gate-chain record; MTP OFF default + opt-in latency
+  mode per mtp-posture-memo H-1/H-2 + campaign-allover legB -4.7%/-11.5%;
+  INT2/FEP2/FP16M adoption holds OFF per their verdict-grade negatives; graphs
+  KEEP-OFF per the refutation; ngram per-workload-class RECOMMEND-ON guidance
+  + prose/JSON guardrails; determinism-sensitive serving = MTP-OFF contract)
+  + 5 proposed profile shapes (serve-product / serve-latency / serve-code /
+  serve-longctx / serve-batch deferred to lane C); §2 operator-doc outline
+  (knob FIRING-vs-VARIANT semantics, determinism contract, capacity map —
+  f16 frontier >196,608 <=262,144 / q8_0 286,720 / q4_0 393,216 = 1.5x with
+  the 2.0x refutation + the 16GB VRAM wall + the 9.4G->16G RAM event scope,
+  performance map — the W4 ladder +11.63/+34.84/+53.88% @32k/64k/96k np2 +
+  140k x1 +149.84% + ngram bands + rail-stamped tok/J); §3 known-issues
+  ledger (conv2d-dw bf16 gap + B1 sibling lane, PPL/RAM walls, determinism
+  intermittent, chunker sharing, BIOS PL1 verify-pending, disk parked); §4
+  exit-anchor achievement vs the REDEFINED anchor (45.16 +/- 0.08 measured;
+  the retired 2x/~85 t/s criterion stated unmet + what it would need: the
+  ~124 t/s roofline class + dispatch amortization at B>1); §5 install/
+  packaging (ships profiles + operator docs + verification scripts + tree-pin
+  recipe incl. the silent-FP32 trap; kernel-lab + internal scratch stay
+  out); §6 public-narrative scope (censored ledger public-safe; host/
+  orchestration detail internal); §7 release checklist + 8 numbered open
+  decisions for the user (recs: KV q8_0 default + q4_0 option; ngram per-class
+  guidance only; MTP opt-in profile only; repo packaging; publish censored
+  ledger; BIOS 15W at next host touch; HF source keep; quality axis stay
+  parked). DESIGN only — no profile/script/doc edits ship from this lane;
+  implementation lanes follow user ratification. Off-host lane: zero host
+  contact. Every quantitative claim cites its committed record (file +
+  section). PR: docs/product-consolidation -> master (parent verifies +
+  merges; entry carried in-PR per the lane OUTCOME rule).
