@@ -231,7 +231,38 @@ _pending_
 
 ## Workload-class preset matrix (FILLED AFTER CAMPAIGNS)
 
-_pending_ (S column filled; L/N columns pending)
+The product surface (deliverable 1). Bands = MEASURED (this lane, 2026-12-16,
+raw/S/ + raw/N/ unless marked); reference = the merged record (results/ngram-spec/).
+Flip gate = the pre-registered §4 rule (ratio >= +3% AND min-excl >= +3% AND
+verdict-grade). Guidance = RECOMMEND-ON / OFF / DEFER per class.
+
+| workload class | config | measured band (this lane) | reference band (merged) | guidance |
+|---|---|---|---|---|
+| **code/verbatim-echo** (P2) | **def** (--spec-default = ngram-mod 24/48/64) | **+251.57% all-rep / +311.1% steady, acc 1.000** (QUIET verdict-grade, w0 44.37) | +253.22% / +310.9% (same tree commit — 1.7pp cross-era delta) | **RECOMMEND-ON — THE product preset** (robust: 100% acceptance in BOTH eras/campaigns) |
+| code/verbatim-echo (P2) | treo (48/2/128) | +347.26% / +466.0% steady, acc 1.000 — ON-PATTERN reps only | +19.43% (mixed-mode dilution: their rep-1 87/87 + reps 2-3 trajectory-diverged 30/126, 42/124) | RECOMMEND-ON **with the divergence caveat**: BIMODAL on short prompts (warm-map long-draft trajectory divergence — raw-file explained, README §anomaly); def is the robust default, treo the max-lever option |
+| **style-following/formulaic** (P4 — NEW class) | **def** | **+30.53% (acc 0.649), steady +41.9%** (QUIET verdict-grade) | — (new class, first measured here) | **RECOMMEND-ON** — a real win class (map rides strong syntax, content diverges); def > treo (+5.28% below-bar) |
+| style-following (P4) | treo (48/2/128) | +5.28% (min-excl -1.78%, acc 0.321) | — | OFF on this class (shorter keys match formulaic patterns better) |
+| **prose/diverse** (P1) | treo (warm cache only) | +13.54% all-rep; **cold first-request +4.1%** (warm-map artifact: rep-3 ramp 61.77 t/s) | +15.03% (same artifact class; acc 0.490 EXACT match) | **OFF for first-request serving; ON only with warm-cache disclosure** (the spec/warm-map-disclosure rule) |
+| prose/diverse (P1) | def/short/k4v | below bar (merged record: +1.7-3.5%) | same | OFF (neutral class) |
+| **JSON tool-calls** (P3) | def | +2.33% (acc 0.500 — collapse class; min-excl -4.86%) | +0.74% (same class) | **OFF** (neutral; the escape-token class-break #33299 = the follow-up lever: JSON-escape-aware lookup) |
+| **agentic-long-context** (L proxy class) | treo/def | _pending — L campaign (REPORT-ONLY cap: w0 39.70 < 40 floor, rule fired as written)_ | 3-7x class = the PR #22168 author's REAL ~100k-token claim (attributed to him) | pending L bands + the wall documentation |
+| **batch serving np2, bounded ctx** (N@4k) | def | **STACKS +133.7% aggregate** (per-slot +135.9% vs np1, acc 0.952) | — (first measured) | **ON with batch mode** — verify-batch x batch-mode additive in the decode-bound class |
+| batch serving np2, 32k ctx (N@32k) | def | aggregate NEUTRAL -1.18% (prefill-bound wall ~104s/rep; bimodal slot-floor 2.7 t/s spec-independent; fast-slot +28% decode-side signal; acc 0.454) | — | KPI caveat: decode-side lever on a prefill/floor-bound aggregate; prefill-side levers = lane C (batch-first) |
+
+**Draft-length tuning guidance (MoE — deliverable 4)**: LONGER drafts win on
+the dispatch-bound MoE — measured n_max 64 (+251.6%) > 48-k4v (+177% merged)
+> 7 (+62.5% merged) on the verbatim-echo class; bigger verify batch = more
+dispatch amortization per forward (the merged record's finding 2, reproduced
+in direction). The def preset (n_min=48 n_max=64) is the robust product
+choice; n_max=128 long-draft configs (treo) carry the short-prompt
+trajectory-divergence risk class (README §anomaly) and belong to long-context
+service where their long keys are the design point.
+
+**Honest closes (unmeasured classes)**: none in the matrix above — every row
+is measured or explicitly pending-with-reason (the L row). The k4v/short
+configs are NOT re-measured here (the merged record covers them: +177%/+62.5%
+P2 — REFERENCE rows in the merged matrix; this lane's matrix carries the
+product-relevant def/treo pair).
 
 ## Provenance
 
