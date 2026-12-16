@@ -161,7 +161,69 @@ Product consequence (serving-profile-design.md): the ctx tier is PER-SLOT —
 a multi-slot profile's `--ctx-size` must carry the np factor; the
 `spec/long-ctx-budget` rule's arithmetic citation must include it.
 
-**Attempt-2 (corrected geometry): _pending_**
+**Attempt-2 (corrected geometry) — tooling failures, archived (raw/N-attempt2/):
+n32-ctrl ran clean (rc=0); n32-def hit a PID-RESOLVE RACE (the server started
+healthy — its log shows "model loaded" + "listening" — but the one-shot resolve
+ran before the process was visible; the orphaned server held port 8098; the
+next arm got "couldn't bind HTTP server socket"). The merged lane's own record
+documents this exact class (their p1-def-2 settle+retry re-run). Fixes
+committed BEFORE attempt-3 (341cc4b): PID resolve WITH RETRY (15x2s),
+orphan_sweep before every arm launch (explicit-PID kill + port settle),
+port_settle after every stop path, wall-file 0-byte bug (awk record rule never
+fires with stdin=/dev/null — BEGIN fix) + parser wall fallback.
+
+**Attempt-3 (final, 2026-12-16 05:58-06:19Z) — VERDICT-GRADE**: QUIET window
+(w0 **42.26** >= 40 PASS), **all 7 arms rc=0 QUIET-stamped (3.6-3.9s), zero
+violators, sibling clear**. Results:
+
+| leg | np | ctx/slot | ctrl | treat | aggregate ratio | acceptance | verdict |
+|---|---|---|---|---|---|---|---|
+| n1 (np1 reference) | 1 | 4096 | 37.2 all-rep | def 144.9 (acc 1.000, 362/362) | — | — | the win class re-anchors in-window |
+| n4 | 2 | 4096 | slots 25.3-26.8, agg 43.6 | def slots 51.4-129.5, agg 101.8 | **+133.7%** | 0.952 | **STACKS** (rule §11: agg >= +3% AND per-slot >= 0.8x np1-ctrl — per-slot is +135.9% vs np1-ctrl 37.2, no collapse) |
+| n32 | 2 | 32768/slot | slots (2.7,20.8)/(24.8,2.7)/(2.7,22.5), agg 2.5 | def slots (2.6,18.2)/(2.7,39.2)/(29.7,2.8), agg 2.4 | **-1.18%** | 0.454 | **NEUTRAL** on the aggregate — with the structural findings below |
+| n32-w4off | 2 | 32768/slot | — | def W4=0 agg 2.5 | W4 contribution **-0.62%** (noise) | 0.456 | isolate: no detectable W4 contribution ON THIS METRIC |
+
+Structural findings (the 32k legs are the deliverable-3 substance):
+
+1. **Prefill-bound aggregate wall**: ~103-106s per rep is 2x31.8k-token prompt
+   processing — the wall-based aggregate metric is prefill-bound at 32k, so a
+   decode-side lever (spec) CANNOT show a win on it regardless of effect.
+   Metric-design lesson for the profile layer: long-ctx serving KPIs must
+   separate prefill from decode (serving-profile-design.md input).
+2. **Bimodal slot-floor asymmetry**: one slot pins at ~2.7 t/s (369ms/token —
+   the dense-FA/scheduling floor at 32k np2, spec-INDEPENDENT: ctrl 2.7/2.7/2.7,
+   def 2.6/2.7/2.8) while the other slot runs 18-39 t/s. The fast slot gains
+   ~+28% from spec (ctrl fast-slot mean 22.7 vs def 29.0) but cannot lift the
+   slow slot's floor => the wall (slowest slot) stays put => aggregate NEUTRAL.
+   The 4k class has no such floor (both slots 25-27 ctrl / 51-130 def) — the
+   stacking win is real where the workload is decode-bound, not prefill/floor-bound.
+3. **Acceptance decays with context length on the synthetic workload**: 0.952
+   (4k verbatim-echo) -> 0.454 (32k semi-repetitive transcript) — the
+   divergence class scales with context; the long-ctx spec win needs the L
+   campaign's band to judge (pending).
+4. **W4 firing verification level (honest stamp)**: the gate chain is
+   SOURCE-VERIFIED at this commit (ggml-sycl.cpp:164 master default ON + :166
+   T-knob ON + :503 env-override path — the #90 zero-config state; the
+   w4off arm's =0 rides :503). RUNTIME firing in these arms is NOT verified
+   (no census lines without SCHED_DEBUG/STATS env — the recorded false-negative
+   class; the :643 knob-state info line is log-level-gated). The -0.62%
+   w4on/w4off delta is consistent with BOTH readings: (a) W4 below its firing
+   trigger in this geometry (the W4-ext census fired at ns2=150 with their
+   client geometry), (b) W4 firing but its decode-side benefit absorbed by the
+   slot-floor dominance on a prefill-bound aggregate. NAMED FOLLOW-UP
+   INSTRUMENT: SCHED_DEBUG=2 census re-run of the n32 arms (window-independent
+   — the W4 lane's census pattern). The W4-ext +11-53% verdict-grade band
+   stands on its own record; this leg neither extends nor contradicts it.
+
+**Deliverable-3 answer**: the ngram verify-batch win **STACKS with batch mode
+in the decode-bound class** (np2@4k: +133.7% aggregate, per-slot +135.9% vs
+np1, acceptance 0.952 — the two levers are additive where both apply) and is
+**NEUTRAL on the aggregate in the prefill/floor-bound long-ctx class** (with
+the fast-slot +28% decode-side signal intact). Serving consequence: pair
+spec-ON with batch mode for code/echo workloads at bounded ctx; at long ctx,
+the prefill wall + slot floor gate the aggregate win until the prefill-side
+levers land (the lane-C batch-first input: A's verify-batch machinery is the
+decode-side half).
 
 ### Campaign L — long-context treo class (deliverable 2)
 

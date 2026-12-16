@@ -113,6 +113,12 @@ slots marked _pending_ fill from results/ngram-product/ campaign data.
   identical requests; rep-2+ acceptance >= rep-1 = the map-warmth signature),
   (c) the W4 census line check at ctx >= 32k (the firing-class confirmation).
 - Stop discipline: explicit-PID (never pkill) — unchanged.
+- **KPI design (N-campaign lesson, 2026-12-16)**: at long ctx the wall-based
+  aggregate is PREFILL-bound (~104s/rep at 2x31.8k) and slot rates are
+  BIMODAL (a ~2.7 t/s floor slot dominates the wall) — serving KPIs must
+  separate prefill from decode and report per-slot rates, or a decode-side
+  lever (spec) reads NEUTRAL on the aggregate regardless of its real effect
+  (measured: fast-slot +28% from spec while the aggregate stayed -1.18%).
 
 ## 6. Measurement inputs (fill-after-campaign index)
 
@@ -125,7 +131,13 @@ slots marked _pending_ fill from results/ngram-product/ campaign data.
   3.1's scope extends to style-following/formulaic endpoints.
 - L32/L96/L140 treo-class bands + the wall documentation: _pending_
 - N-campaign stacking verdicts (np2 aggregate + per-slot + W4 isolate):
-  _pending_ (attempt-1 = ctx-split finding archived; attempt-2 running).
+  **MEASURED** (raw/N/, attempt-3 verdict-grade): np2@4k **STACKS +133.7%
+  aggregate** (per-slot +135.9% vs np1, acc 0.952); np2@32k aggregate NEUTRAL
+  (-1.18%) with the structural findings (prefill-bound wall ~104s/rep;
+  bimodal slot-floor 2.7 t/s spec-independent; fast-slot +28% from spec;
+  acceptance 0.454 at 32k; W4 isolate -0.62% with the verification-level
+  stamp). KPI lesson carried: long-ctx serving KPIs must separate prefill
+  from decode; the ctx tier is per-slot (np factor).
 - Verdict bands feed the README matrix + the PR summary; the parent/user
   decides any default-flip (this record's gate output is RECOMMEND-ON/OFF
   guidance per class, not a flip decision).
