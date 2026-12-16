@@ -529,3 +529,85 @@ itself lives in internal docs/ (master) — the public copy is the regenerated
 view, never a hand-edited fork.
 
 ## 7. Release checklist + open decisions for the user
+
+**What this memo does NOT decide** (sequencing unchanged, docs/ROADMAP-
+20261216.md §Sequencing): the batch-first serving phase (lane C — design memo
+after lane A lands), the engine-side conv2d-dw bf16 patch (B2 — behind B1 +
+design-stage band validation), quality-axis reopening (parked per the
+2026-12-16 decision).
+
+### 7.1 Release checklist (proposed; each item gated)
+
+1. **Ratify the §1 frozen knob matrix + profile set** -> implementation lane
+   writes the profile YAMLs (serve-product / serve-latency / serve-code /
+   serve-longctx) against the SERVING.md §4 config-as-data pattern (profile =
+   only launch surface; parity-anchor tests; env allowlist + status fields).
+2. **User answers the §7.2 open decisions** (terse codes; recommended defaults
+   per item — the decision-ask convention).
+3. **Operator-doc lane** writes the §2 doc set against this outline (knob
+   semantics, determinism contract, capacity map, performance map,
+   known-issues ledger distilled from §3).
+4. **Packaging lane** publishes the tree-pin recipe (§5): base pin + patch-
+   series subset + build-flag recipe incl. the silent-FP32 trap + model
+   artifact recipe; formalizes the release stamp (tree pin + series + flags +
+   model sha + stack stamp) as the release identifier.
+5. **Verification gates before the release stamp**: zero-config UNSET-arm
+   verification of the frozen defaults (the #90 instrument class — an arm mode
+   that leaves the knob UNSET; explicit-every-arm instruments never test the
+   flipped default) + determinism probes under the §2.2 contract (n>=2-3
+   sessions; MTP-off cell) + a same-day campaign anchor per the window
+   discipline.
+6. **Host-touch items (user-owned, recorded not acted)**: BIOS PL1 15W
+   persistence — verify at next host touch (the 03:50Z guest reboot may have
+   reverted the 15W runtime value; docs/ROADMAP-20261216.md §F); disk/HF-
+   archive decision (§7.2 item 7).
+7. **Post-merge public sync**: re-run scripts/censor_public.sh after the
+   release merge (public drifts silently otherwise); public README narrative
+   per §6 scope.
+8. **This lane's OUTCOME entry** appended to docs/PLAN.md decision log at EOF
+   (chronological after the 03:5xZ dispatch entry) at landing.
+
+### 7.2 Open decisions for the user (numbered; answer in terse codes, e.g. "1 c 2 a ...")
+
+1. **KV default tier for the shipped profiles**: (a) keep f16 (the 45.16
+   baseline cell is f16-KV); (b) adopt q8_0 as the KV default per the
+   kv-quant RECOMMEND-ON (decode-neutral -0.53%, PPL-lossless -0.01%, +50%
+   servable KV, reopens 140k x2); (c) q8_0 default + q4_0 as the documented
+   very-long-context capacity option (393,216 tok = 1.5x). **Rec: (c)** —
+   results/kv-quant/README.md Recommendation + results/kv-q4/README.md §Verdict.
+2. **ngram default posture**: (a) per-workload-class guidance only (profile-
+   level opt-in; serve-code carries the preset ON; generic serving stays OFF);
+   (b) global tree-default flip for code workloads. **Rec: (a)** — the record
+   leaves the default-flip to parent/user (results/ngram-spec/README.md
+   Recommendation); lane A (ngram productization) is in flight and its preset/
+   guardrail work is the input; no global flip before it lands.
+3. **MTP latency-mode exposure**: (a) opt-in profile only (serve-latency);
+   (b) additionally expose the spec flag for operator ad-hoc use. **Rec: (a)**
+   — results/mtp-posture-memo/README.md H-2 (opt-in, not deleted, not default).
+4. **Packaging form**: (a) repo + scripts + docs + formalized release stamp
+   (current shape); (b) a packaged binary release artifact. **Rec: (a)** —
+   the tree-pin recipe is the versioning story; no binary packaging demand
+   recorded.
+5. **Public-narrative scope**: (a) publish the censored measured ledger at
+   release (§6 list + README narrative); (b) hold the public narrative until
+   lanes A/C land. **Rec: (a)** — the ledger is committed and public-safe in
+   censored form; the honesty signals (retired anchor, closed negatives) are
+   the story.
+6. **BIOS PL1 15W persistence**: (a) user sets BIOS OC Tweaker -> Long
+   Duration Power Limit 15W at next host touch (verify the runtime value
+   first — the 03:50Z reboot may have reverted it); (b) keep runtime-only 15W
+   (reverts at every boot). **Rec: (a)** — docs/ROADMAP-20261216.md §F;
+   host levers are user-owned.
+7. **HF source archive (113.6G, SHARD-KEEP policy; 43G disk free)**: (a) keep
+   until the quality axis reopens (multi-tier re-quant enabler); (b) archive/
+   delete now for disk headroom. **Rec: (a)** — decision parked with the
+   quality axis per docs/ROADMAP-20261216.md §F/§E.
+8. **Quality-axis parked options (imatrix checkpoint-retry, per-tier PPL)**:
+   (a) stay parked per the 2026-12-16 decision (the 16G RAM event relieves
+   the wall but changes no decision); (b) reopen now that guest RAM is 16G.
+   **Rec: (a)** — docs/ROADMAP-20261216.md §E ("parked, not dead").
+
+---
+
+Memo status: DRAFT of record, lane D. Landing = this PR + the PLAN.md OUTCOME
+entry; the §7 ratifications gate every implementation lane above.
