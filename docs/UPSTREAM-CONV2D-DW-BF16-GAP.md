@@ -1,6 +1,12 @@
 # Upstream issue draft — conv2d-dw bf16 E2E blocker (ggml-sycl) — lane B1
 
-Status: **DRAFT — NOT POSTED**
+Status: **POSTED 2026-12-16 — issue #34941** (https://github.com/ggml-org/llama.cpp/issues/34941, created 2026-12-16T18:12:18Z).
+User sign-off: "1 a" + "go with recs" delegation = option A + template 011-bug-results +
+the §3 long title proposal (247 chars) + short footer as drafted; B2-lite DEFERRED per rec
+(available later; would attach measured post-#34391 E2E evidence + complete the #34322/
+#34671 E2E story). Verbatim between the §4 markers (12227 chars), ASCII asserted at
+extraction, duplicate fingerprint pre-check clean, read-back exact-match verified.
+DO-NOT-REPOST fingerprint: issue #34941 / title scan "conv2d-dw bf16".
 
 Sign-off gate: posting the issue requires explicit user sign-off on the final
 text (UPSTREAM rules, binding per the arc-infer skill + the gate-doc precedent:
@@ -453,7 +459,7 @@ gate-doc precedent). Draft-time verification status:
       it asks for E2E re-verification on a post-fix tree, not for the fix)
 - [x] no re-comment on #34322 (the issue cross-references the thread + comment
       7754113746; no batch submissions - ONE issue create, user-gated)
-- [ ] USER SIGN-OFF PENDING - the decisions below gate posting:
+- [x] USER SIGN-OFF 2026-12-16 — answered ("1 a 2 whats rhe decision? go with recs? 3 rec"): (a) OPTION A FILE; (b) 011 (question asked in chat, executed at rec + explained); (c) long title; (d) short footer; B2-lite DEFER. POSTED as issue #34941.
       (a) filing option A/B/C (§1.2; recommendation: A - file the drafted
           issue with the post-#34391 framing);
       (b) template category 011 (recommended) vs 019 (§1.3);

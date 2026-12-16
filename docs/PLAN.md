@@ -2522,3 +2522,26 @@ in-repo.
   PRE-REGISTRATION). The user-owned packages (B1 sign-off, memo §7.2
   ratifications, B2-lite option) are UNAFFECTED — they wait on the user
   regardless.
+- **2026-12-16 (18:12Z) — USER ANSWERED THE DECISION PACKAGES (B1 POSTED #34941; memo §7.2
+  RATIFIED; lane C ratified)**: terse-code answer to the ~07:3xZ packages: "1 a 2 whats
+  rhe decision? go with recs? 3 rec" = (1) B1 filing option A (file the drafted issue);
+  (2) the template-category question asked in chat -> executed at the rec (011-bug-results;
+  explained: repo template taxonomy — 011 = crash-during-model-eval category matching the
+  #34322 precedent + its Hardware/Models/Backends fields; 019 = misc catch-all
+  alternative); (3) lane C dispatch+merge RATIFIED (the brief job executed it under the
+  roadmap sequencing after A's landing — PR #116 -> 5f0ec75; parent spot-check passed:
+  scope = memo + PLAN.md only, board reconciled, public cfa1c568). "go with recs"
+  delegation executed for the remaining items: title = the §3 long proposal (247 chars),
+  footer = short as drafted, B2-lite = DEFER (available later), memo §7.2 = ALL 8 at
+  recs (1c q8_0 KV default + q4_0 long-ctx option; 2a ngram per-class guidance; 3a MTP
+  opt-in profile; 4a repo+release-stamp packaging; 5a publish censored ledger; 6a BIOS
+  PL1 15W at next host touch; 7a keep HF source; 8a quality axis stays parked).
+  **ISSUE POSTED**: https://github.com/ggml-org/llama.cpp/issues/34941 (created 2026-12-16T18:12:18Z; POST
+  201; read-back exact-match verified 12227 chars; idempotency fingerprint: issue #34941 /
+  title scan "conv2d-dw bf16"). Gate-doc STATUS flipped + §5 resolved; memo §7.2
+  ratification note added. UNBLOCKED pending user steer: lane-C implementation +
+  measurement lanes (memo §5 ship-if-ratified: serve-batch profile YAMLs + the §3
+  pre-built verdict-grade measurement plan), operator-doc/packaging lanes (memo §7),
+  B2-lite, named follow-ups (real-trace ~100k agentic ngram, W4 census re-run,
+  JSON-escape lever). Tomorrow's brief one-shot recreated (42bdfa61d400, 2026-12-17
+  05:50 PST) — the fired job recorded that cron sessions lack the cronjob tool.

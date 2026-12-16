@@ -569,6 +569,13 @@ design-stage band validation), quality-axis reopening (parked per the
 
 ### 7.2 Open decisions for the user (numbered; answer in terse codes, e.g. "1 c 2 a ...")
 
+> **RATIFIED 2026-12-16 (~18:12Z)** — the user answered the laid-out packages: B1 =
+> option A + 011 + long title + short footer + B2-lite defer (issue #34941 posted,
+> read-back verified); **all 8 items below at their stated recs** (1c 2a 3a 4a 5a 6a
+> 7a 8a) via the "go with recs" delegation; lane C dispatch+merge ratified ("3 rec").
+> The implementation/measurement lanes these ratifications gate are dispatchable on
+> user steer (PLAN.md decision entry of the same date).
+
 1. **KV default tier for the shipped profiles**: (a) keep f16 (the 45.16
    baseline cell is f16-KV); (b) adopt q8_0 as the KV default per the
    kv-quant RECOMMEND-ON (decode-neutral -0.53%, PPL-lossless -0.01%, +50%
