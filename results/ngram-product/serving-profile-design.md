@@ -26,10 +26,11 @@ slots marked _pending_ fill from results/ngram-product/ campaign data.
    record's product preset). Build maps them to the arg.cpp:4367-4387 flags;
    `spec_preset: default` emits `--spec-default` instead (single-source the
    preset — never re-state 24/48/64 in two places).
-2. **Flag-lint provenance**: the ngram-mod flags must be present in
-   scripts/data/pinned_server_args.json (the 534-flag table); if the table
-   predates them, re-extract per the engine pin (the lint/invented-flag rule's
-   own re-extraction clause — CONVERTER.md §Open items #3 discipline).
+2. **Flag-lint provenance**: VERIFIED 2026-12-16 — the ngram-mod flags ARE
+   present in scripts/data/pinned_server_args.json (15 spec-ngram* matches incl
+   --spec-ngram-mod-n-match/-n-min/-n-max and --spec-default; the table covers
+   the 3fa2d131d-era tree). No re-extraction needed for this pin; the
+   re-extract-per-engine-pin clause still applies to any FUTURE pin drift.
 3. **Value-domain rules**: `spec/ngram-params` ERROR rule — n_min <= n_max,
    n_match >= 1 (the tree's own sanity class); `spec/preset-conflict` ERROR —
    spec_preset + explicit params in one profile.
