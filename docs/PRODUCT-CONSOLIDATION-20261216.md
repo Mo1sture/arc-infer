@@ -113,13 +113,208 @@ first-request win.
 
 ## 2. Operator-doc outline
 
+The operator-doc set the release ships (outline of record; implementation lane
+writes the docs against this outline after §7 ratification). Every section
+below names the record it is built from.
+
 ### 2.1 Knob semantics table (what fires vs what selects a variant)
+
+The operator doc's central table: for every knob, whether it gates FIRING
+(whether the path runs at all), selects the VARIANT (which kernel/config runs
+when it fires), or is tuning/diagnostic-only. The W4 chain is the worked
+example, source-verified at the #90 landing (results/sparse-fa-w4-master-flip/
+README.md §2 — the complete eligibility-gate chain trace):
+
+| knob / flag | role | default (frozen) | citation |
+|---|---|---|---|
+| `GGML_SYCL_SPARSE_FA` | **FIRING gate (master)** — `sparse_fa_enabled()` returns it ONLY; caller gate fattn-sparse.cpp:472 | ON (unset = on) | master-flip record §2 (static-init ggml-sycl.cpp:163 + env-fallback :502, both flipped by PR #90) |
+| `GGML_SYCL_SPARSE_FA_T` | **VARIANT selector** (T-knob) — selects the variant once the master fires | ON | master-flip record §2 (#84 flip; sites :165/:504) |
+| `GGML_SYCL_SPARSE_FA_MARGIN` | tuning parameter (256) | 256 | master-flip record §2 (:166/:505) |
+| `GGML_SYCL_SPARSE_FA_DEBUG` | **DIAGNOSTIC-ONLY** — log-emission guards (:529/:651), never eligibility gates | 0 | master-flip record §2 (census: exactly 4 knobs, no third default-off knob gates the path) |
+| shape/physics gates (`sparse_fa_applicable`: T-gate :214, stream-gate :218-220, MIN_RATIO/MARGIN) | NOT knobs — eligibility conditions, unchanged by flips | n/a | master-flip record §2 |
+| `GGML_SYCL_FEP2` | variant gate (F-EP2 codebook dot) | OFF | results/int2-e2e/README.md (common.hpp:856 default); fe-p2-e2e-r5 STAYS-OFF |
+| `GGML_SYCL_INT2` | variant gate (native INT2 DPAS expert) | OFF | results/int2-e2e/README.md §Implementation (same-binary knob A/B pattern) |
+| `GGML_SYCL_FP16M` | variant gate (fp16-packed 2-bit) | OFF | results/fp16-packed-2bit/README.md §Design |
+| `GGML_SYCL_ENABLE_GRAPH` | build/runtime graph-capture gate | OFF (refuted) | docs/SERVING.md §7 UPDATE 2026-12-09 |
+| `GGML_RT_INDEXER` | opt-in RT-indexer path | OFF (E2E neutral) | results/rt-sparse-attn-engine/ (roadmap ledger) |
+| `--spec-type draft-mtp` / `--spec-draft-n-max` | MTP drafting (server flags) | OFF | docs/SERVING.md §2 table (speculative.cpp:73-85; arg.cpp:854, 4223-4231) |
+| `--spec-type ngram-mod` / `--spec-default` preset | ngram/prompt-lookup speculation (server flags) | OFF (per-class guidance) | results/ngram-spec/README.md (the tree's 24/48/64 default preset) |
+| `-ctk` / `-ctv` | KV cache type (f16 / q8_0 / q4_0) | f16 shipped; q8_0 recommended | results/kv-quant/README.md; results/kv-q4/README.md |
+| `-ot per_layer_token_embd=CPU` + `--ple` | PLE table placement (host-resident part-2) | required in serving | docs/MODEL.md (model identity table); docs/ENGINE-SLICE.md §3.4 |
+
+Operator rules the doc must carry (the governance the records encode):
+
+- **Env allowlist + status field**: only measured/documented knobs may appear
+  in a profile; unknown knob = ERROR; each knob carries
+  `pending|validated|rejected` status (docs/SERVING.md §7). Apply-with-
+  override: caller-set env wins over the plan, reported never silent
+  (docs/SERVING.md §7, `export_env_policy`).
+- **FIRING vs VARIANT discipline**: a default-flip must trace the COMPLETE
+  eligibility-gate chain in source and record which knob gates FIRING vs
+  selects the VARIANT; a variant-knob flip can leave the path gated behind
+  another default-off knob (the #84 residual-dependency class, resolved by
+  #90). Zero-config verification needs an explicit UNSET arm mode (the #90
+  verifier's sp=unset arm — adoption instruments that pass every knob
+  explicitly never test the flipped default).
+- **Build flags are not runtime knobs**: `GGML_SYCL_F16` etc. are compile-time
+  (CMakeCache); the silent-FP32 trap is a build-flag trap, not a knob (§5).
+- **Request body = experimental variable**: determinism/measurement runs pin
+  temperature=0 / seed / cache_prompt=false / n_predict per request and stamp
+  them with the record (docs/SERVING.md §6 policy table; results/ngram-spec/
+  README.md protocol section).
 
 ### 2.2 Determinism contract
 
+The contract of record (docs/SERVING.md §6.1, product contract 2026-12-09):
+
+- **MTP-OFF = bit-exact greedy serving** — the only stable cell; keeps the
+  greedy-determinism contract recorded in docs/ENGINE-SLICE.md §5.1. W4 does
+  not touch it: tokens_sha identity holds in EVERY measured cell
+  (e1fa852d239a86bf on all W4 rate arms + cen 4f1439e9a8220728 = the #90 Z1/Z2
+  value, results/sparse-fa-w4-ext/README.md campaign section; #89 ADOPT-VERIFIED
+  7/7 hard gates incl. determinism identity A4=A5=A6 + on-vs-off 100% token
+  match, results/sparse-fa-w4-adopt/).
+- **MTP-ON = best-effort only** — pinning sampling cannot make MTP-on
+  bit-exact; healthy-mode acceptance 0.775-0.788 @ ~47 t/s serving decode
+  (docs/SERVING.md §6.1; results/mtp-posture-memo/README.md §2.3).
+- **The stock intermittent class** — the patched tree diverged 3/3 in BOTH
+  configs (quiet campaign 2026-12-09, record §6.5-6.7), while stock 0570c9701
+  proved INTERMITTENT: PASS 3/3 identical, then DIVERGED 3/3 ten minutes later
+  under the same protocol/window -> fp/race class; build axis directional-not-
+  decisive (docs/SERVING.md §6.1). Per-patch bisect was SKIPPED by user
+  decision 2026-12-09 — the product answer IS the contract; a revisit stays
+  cheap via the host stock worktree + warm ccache.
+- **Probe discipline** — determinism probes are lottery tickets on this stack:
+  never close a causal verdict on a single run; intermittent-class claims need
+  n>=2-3 repeated sessions per build state (docs/SERVING.md §6.1; the skill's
+  measured lesson). Measurement posture = cache_prompt=false + explicit
+  temp0/seed per request (docs/SERVING.md §6 policy table).
+
 ### 2.3 Capacity map (servable KV frontier + memory walls)
 
+The capacity table the operator doc ships (all cells measured, server
+load-success cells; honest INFEASIBLE rows included):
+
+| KV tier | servable total-KV frontier | vs f16 ceiling | record |
+|---|---|---|---|
+| f16 | > 196,608 and <= 262,144 tokens (measured bracket) | 1.0x | results/sparse-fa-w4-ext/FRONTIER-MAP.md + README frontier section; 286,720 re-stamped INFEASIBLE (results/kv-quant/README.md frontier table) |
+| q8_0 | measured max 286,720 (Q140_2 FEASIBLE — reopens the W4-closed 140k x2 cell); bracket (286,720, 393,216] | up to ~1.09x measured max | results/kv-quant/README.md (frontier + Recommendation: RECOMMEND-ON drop-in default, +50% servable KV) |
+| q4_0 | **measured ceiling 393,216 tokens single-stream = 1.5x the f16 ceiling**; bracket (393,216, 458,752]; 524,288 INFEASIBLE in three slot configs (np1/np2/np8) — the 2.0x bracket claim does NOT survive measurement | 1.5x | results/kv-q4/README.md §(a) capacity ladder (PR #107 follow-up; the wall is total-KV memory, not per-slot SSM-state overhead) |
+
+Servable batch geometries on 16 GB (f16 KV, W4 zero-config — results/sparse-
+fa-w4-ext/README.md frontier section): 32k x2, 32k x4, 64k x2, 96k x2, 140k x1,
+8k x8, 8k x4. Honest closes: 140k x2 NOT servable (needs 286,720 > the 262,144
+bracket), every np4+ at 64k+, ALL np8 at grid ctx, ALL np16. The q8_0 tier
+reopens 140k x2 (286,720 FEASIBLE, mini 40.4 t/s np2 — results/kv-quant/
+README.md); the q4_0 tier reaches 393,216 single-stream.
+
+Memory walls (the three distinct walls the doc must separate):
+
+- **16 GB VRAM wall (the card)**: ~11 GiB model body resident (part-1 UD-IQ2_XXS)
+  leaves a KV budget in [3.75, 5.00) GiB — the measured servable-KV bracket
+  (results/sparse-fa-w4-ext/FRONTIER-MATH.md + FRONTIER-MAP.md). Tier note:
+  Q3_K part-1 15.18 GiB is borderline vs B50 usable 15.09-15.93 GiB
+  (results/converter-quality-axis/tiers-extra/README.md VRAM-fit rows) —
+  the VRAM-fit product pick is T2R IQ2_XXS (results/converter-quality-axis/
+  via docs/QUANT-CO-DESIGN.md Recommendations #7).
+- **Guest-RAM wall (the 9.4G -> 16G event)**: on the 9.4G guest, oversized
+  model loads (26.7G VAL / 11.9G UD) drove page-cache reclaim churn that
+  blocked QUIET stamps (results/bf16-gemv-pr34671/README.md window-quality
+  caveat) and the long-ctx PPL ladder died on RAM (PPL32K rc=124 timeouts,
+  PPL140K rc=134 bad_alloc — "the 140k-context KV alone needs tens of GB";
+  results/kv-q4/README.md §(c)). The 2026-12-16 event (guest RAM 9.4G -> 16G,
+  MemTotal 15778504 kB verified live; docs/ROADMAP-20261216.md §F +
+  docs/PLAN.md decision log 03:5xZ entry item (6)) RELAXED the page-cache-
+  churn blocker — verdict-grade QUIET windows are more attainable. What is
+  STILL blocked: 26.7G-class loads still exceed 16G guest RAM, so full-split
+  / oversized-artifact PPL passes and long-ctx KV PPL remain RAM-bound;
+  per-tier PPL + the imatrix checkpoint-retry stay PARKED pre-approved
+  options per the 2026-12-16 decision (docs/ROADMAP-20261216.md §E: "relieves
+  the wall that blocked them; they stay parked, not dead").
+- **Decode-at-depth is NOT capacity-bound on Xe2**: q4_0/q8_0 decode is
+  neutral at 64k AND 140k (clean-subset ratios -0.09%/-0.48% at 64k,
+  +0.76%/+0.82% at 140k; the A100 55%-of-f16@64K penalty does NOT reproduce —
+  FA_DPAS reads quantized KV directly on Xe2 XMX, fattn.cpp:257
+  source-verified; results/kv-q4/README.md §(b) + results/kv-quant/README.md
+  depth section). Capacity tiers cost capacity math, not decode rate.
+
+KV/token modelled values for the doc's math section: f16 22.0 KiB (arch) /
+20.25 (measured anchor); q8_0 ~11.7 KiB; q4_0 ~6.2 KiB (results/kv-quant/
+README.md frontier note) — with the kv-q4 caveat that the MEASURED bracket,
+not the per-token math, is the answer (the modelled q4_0 footprint understates
+the effective load wall; results/kv-q4/README.md §(a) per-token math note).
+
 ### 2.4 Performance map (baseline + win bands + tok/J)
+
+The performance table the operator doc ships. Every row carries its window
+class + era; numbers are only comparable same-window (docs/ENGINE-SLICE.md §8
+host-state-volatility rule).
+
+**Baseline (the anchor cell)** — results/2026-12-12-host-tuning-baseline/
+README.md addendum 2026-12-13: tg128 **45.16 +/- 0.08** / pp512 **741.44 +/-
+8.73**, QUIET verdict-grade, build 653ee8573, tag f16-avx2-baseline (-cpu host
+passthrough + GGML_NATIVE=ON + GGML_SYCL_F16=ON). Prior era in the same
+record: 40.85 +/- 0.41 / 705.29 +/- 9.83 (host-tuning main table); Vulkan
+incumbent 38.25 +/- 0.50 (the SYCL-flip note). True-quiet operational band
+**44.02-44.97** (#79 lineage — cited as the quiet-band reference in
+results/sparse-fa-w4-ext/README.md gate arithmetic + results/w4-remaining-
+cells/README.md measurement base + docs/ARCHITECTURAL-RETHINK-20261212.md
+exit-anchor line).
+
+**W4 win ladder (all verdict-grade, zero-config shipping state)** — the win
+grows with context across the whole servable band (results/w4-remaining-cells/
+README.md frontier-completion section):
+
+| cell | delta | record |
+|---|---|---|
+| 8k x1 | +0.9% (W1 ladder) | results/w4-remaining-cells/README.md (quoted ladder) |
+| 32k x2 | +11.63% (agg 19.624 -> 21.907/22.418; drift 0.11%) | results/sparse-fa-w4-ext/README.md campaign table C_cont |
+| 64k x2 | +34.84% (15.365 -> 20.718; drift 0.27%) | same, C_ext1 — exceeds the #82 +13-18% @32k band |
+| 96k x2 | +53.88% (13.198 -> 20.309; drift 0.41%) | same, C_int |
+| 140k x1 | **+149.84% (11.674 -> 29.167 t/s; drift 0.71%)** | results/w4-remaining-cells/README.md R140_1B row (VERDICT-GRADE-POSITIVE, all arms QUIET 5.92-6.07, census FIRED 150/150) |
+| 8k x4 / 8k x8 | neutral (gather-tax crossover): -0.17% / +0.76% (#91); +1.72% / +2.85% verdict-grade re-measures | results/sparse-fa-w4-ext/README.md C_stack4/C_stack8; results/w4-remaining-cells/README.md R08_4D/R08_8B |
+
+Context-scaling penalty cut by W4: OFF 32k->96k = -32.7% (19.624 -> 13.198);
+ON = -8.4% (~3.9x cut) (results/sparse-fa-w4-ext/README.md conversion-band
+section). Product statement from the same record: with W4 ON, serving 64k
+(20.718) or 96k (20.309) delivers MORE aggregate throughput than serving 32k
+WITHOUT it (+5.6% / +3.5%). Batch-capacity component: +8.6% single->4 streams,
+plateaus np4->np8 (-0.9%) — the finding stops at 4 streams (same record
+stacking section; verified in results/w4-remaining-cells/README.md).
+
+**ngram workload-class bands** — results/ngram-spec/README.md results table:
+code/structured (verbatim-echo P2) +253.22% all-rep (144.38 vs 40.88 t/s) /
++310.9% steady (180.06 vs 43.82) @ 100.0% acceptance, mean draft length
+56.5-63.5; prose P1 def/short/k4v +1.74% to +3.47% (below the +3% flip bar),
+treo +15.03% warm-map-dependent (first-request ~ neutral — finding 5); JSON
+P3 +0.74% neutral (collapse class). Verdict grade: QUIET, 22/22 arms, w0
+anchor 45.09 (-0.16% vs the 45.16 baseline).
+
+**Composite (stock -> all-on)** — results/campaign-allover/README.md §2.3:
+legA1 40.89 -> 44.43 t/s = **+8.7%** (drift 3.0%); legA3 same-binary runtime
+knobs +11.3% (the entire composite); legA2 tree-delta+F-EP1 -2.3% flat;
+additivity EXACT. Decision band (§2.4): all_on_mean_tg128 = 44.43 ->
+BELOW-50-60-CLASS (further kernel work needed) — the composite did NOT reach
+the retired 2x/~85 class. MTP serving legs: legB1 -4.7% / legB2 -11.5%
+(verdict-grade, both eras — results/mtp-posture-memo/README.md §2.1).
+
+**tok/J (rail-stamped — the doc must quote the rail with every number)**:
+baseline decode ~0.85 tok/J on the **pkg** rail (tg512 40.44 t/s at 47.8W pkg
+over the decode window; avg card rail 68.7W near the 70W TBP, pkg 47.2W —
+results/2026-12-12-host-tuning-baseline/README.md Results + Comparison
+sections); the old 1.378 tok/J was the THROTTLED state (20.16W pkg masking
+efficiency — same record caveat); healthy decode trades ~2.4x package power
+for ~2x throughput. Composite era: all-on bench arms 2.01-2.09 tok/J vs
+stock 1.89-1.92 (+~8%, proportional to the t/s gain at similar pkg W);
+serving arms 1.48-1.85 (results/campaign-allover/README.md plain-English
+summary; §2.1-2.2 arm tables). Rail methodology: energy2_input = pkg rail
+(tok/J attribution), energy1_input = card rail (context); µJ counters
+(docs/BASELINE.md power measurement methodology).
+
+**Headroom context (for the doc's "what's left" section)**: the ~124 t/s
+roofline class = 3.7x stock is a MODELLED ceiling from measured role rates,
+NOT a measured build (docs/QUANT-CO-DESIGN.md §7); the conversion-wall law
+(§0) governs what reaches product t/s.
 
 ## 3. Known-issues ledger
 
