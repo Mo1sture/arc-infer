@@ -215,8 +215,8 @@ Memory walls (the three distinct walls the doc must separate):
   (results/sparse-fa-w4-ext/FRONTIER-MATH.md + FRONTIER-MAP.md). Tier note:
   Q3_K part-1 15.18 GiB is borderline vs B50 usable 15.09-15.93 GiB
   (results/converter-quality-axis/tiers-extra/README.md VRAM-fit rows) —
-  the VRAM-fit product pick is T2R IQ2_XXS (results/converter-quality-axis/
-  via docs/QUANT-CO-DESIGN.md Recommendations #7).
+  the VRAM-fit product pick is T2R IQ2_XXS (+12.55% PPL delta) —
+  docs/QUANT-CO-DESIGN.md Recommendations #7 (quality-axis CLOSED 2026-12-12).
 - **Guest-RAM wall (the 9.4G -> 16G event)**: on the 9.4G guest, oversized
   model loads (26.7G VAL / 11.9G UD) drove page-cache reclaim churn that
   blocked QUIET stamps (results/bf16-gemv-pr34671/README.md window-quality
@@ -336,10 +336,15 @@ the operator doc ships a distilled version of this table.
 
 **The anchor, as redefined (the achievement is measured against THIS, not the
 retired criterion).** The >=2x / ~85 t/s single-stream criterion was retired
-as exhausted by user decision (2026-12-12 interview #83 — skill milestone
-block; docs/ARCHITECTURAL-RETHINK-20261212.md exit-anchor line: "~45 t/s
-single-stream (true-quiet band 44.02-44.97, #79)"). The redefined product
-anchor = ~45 t/s single-stream + the W4 batch component + batch capacity.
+as exhausted with the current kernel set by user decision — docs/PLAN.md
+decision log 2026-12-11 (14:5xZ) USER INTERVIEW decision (3) "EXIT ANCHOR
+REDEFINED": "THE PRODUCT IS: ~45 t/s single-stream + the W4 batch-serving
+wins... 85 t/s single-stream would need a fundamentally different approach,
+not more kernel tweaks" (the true-quiet operational band 44.02-44.97 is the
+#79 lineage — cited as the quiet-band reference in results/sparse-fa-w4-ext/
+README.md gate arithmetic + docs/ARCHITECTURAL-RETHINK-20261212.md
+exit-anchor line). The redefined product anchor = ~45 t/s single-stream + the
+W4 batch component + batch capacity.
 
 **Achieved (exact record numbers):**
 
