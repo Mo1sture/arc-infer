@@ -1,0 +1,122 @@
+# serve-batch-long.yaml — batch-first serving profile: the W4 batch-win class
+# (design of record docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1, ratified
+# 2026-12-16; lane C implementation).
+#
+# Geometry: np2 x 32k-per-slot (canonical). ctx-split is MEASURED (per-slot =
+# ctx/np; results/ngram-product/ campaign N attempt-1): 32k-per-slot at np2 =
+# --ctx-size 65536. The 64k/96k-per-slot variants of the same class are
+# --ctx-size 131072 / 196608 (ctx_per_slot 65536 / 98304) — the operator varies
+# ctx_per_slot + ctx_size together; the server/ctx-split rule validates the
+# product at build time (design §1.3).
+#
+# Basis: the W4 batch-win ladder — +11.63% @32k / +34.84% @64k / +53.88% @96k
+# np2 (results/sparse-fa-w4-ext/README.md campaign table; verdict-grade QUIET,
+# determinism-identity-verified). W4 sparse-FA is LOAD-BEARING and zero-config
+# default-ON (PR #90) — no env knob; the profile documents the dependency.
+#
+# Spec posture: PER-WORKLOAD-CLASS, shipped spec-OFF (the basis W4 cells are
+# spec-off; §7.2(2a) ratified ngram as profile-level opt-in, no global flip).
+# The ngram block is PRE-POPULATED (ngram-mod + def preset) so the opt-in is a
+# one-flag flip (enabled: true) for the code/structured class — WITH the
+# prefill/decode KPI caveat (at 32k the wall-based aggregate is PREFILL-bound,
+# ~104s/rep at 2x31.8k; a decode-side lever reads NEUTRAL on the aggregate
+# regardless of its real effect — design §2.3 item 1 / §3.3). prose/JSON
+# endpoints keep spec OFF. The guardrail rules fire at validate time once
+# enabled.
+#
+# KPI discipline (design §3.3 — the load-bearing lesson here): at long ctx the
+# aggregate is PREFILL-bound and slot rates are BIMODAL (a ~2.7 t/s floor slot
+# at 32k np2 is an np2 CONCURRENCY artifact — np1@32k decodes 33-37 t/s,
+# results/ngram-product/README.md campaign N finding 2). Serving KPIs MUST
+# separate prefill from decode and report per-slot rates; the fast-slot decode
+# signal is the truth the aggregate hides. The aggregate is SECONDARY at long
+# ctx; the PRIMARY verdict quantity is the decode-side (tg-class) rate +
+# acceptance.
+#
+# Port: 8124. MTP-OFF (determinism contract); one instance per workload class.
+schema_version: 1
+profile: serve-batch-long
+description: >
+  Batch-first serving, W4 batch-win class: np2 x 32k-per-slot (f16 KV), spec
+  per-workload-class (shipped OFF; the ngram def-preset is a one-flag opt-in
+  for code/structured endpoints with the prefill/decode KPI caveat). The
+  +11.63/+34.84/+53.88% @32k/64k/96k np2 W4 class as a product profile.
+
+provenance:
+  design: "docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1 (ratified 2026-12-16)"
+  basis_cell: "results/sparse-fa-w4-ext/README.md campaign table (+11.63/+34.84/+53.88% @32k/64k/96k np2, verdict-grade)"
+  ctx_split: "results/ngram-product/README.md campaign N attempt-1 (per-slot = ctx/np, MEASURED)"
+  w4_dependency: "results/sparse-fa-w4-master-flip/README.md §1-2 (zero-config default-ON, PR #90)"
+  kpi_lesson: "results/ngram-product/serving-profile-design.md §5 + design §3.3 (prefill/decode separation; bimodal slot-floor)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8124
+  ctx_size: 65536      # TOTAL = 32k-per-slot x np2 (variants: 64k/slot=131072, 96k/slot=196608)
+  ctx_per_slot: 32768  # EXPLICIT per-slot ctx (design §1.3)
+  n_parallel: 2
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: f16       # the basis W4 cells are f16-KV; q8_0/q4_0 are the capacity axis (serve-batch-deep)
+  kv_type_v: f16
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-batch-long
+  sampling_pins: true
+
+speculative:
+  # PER-WORKLOAD-CLASS opt-in: shipped OFF (the W4 basis cells are spec-off;
+  # §7.2(2a) ngram = profile-level opt-in). To enable for code/structured
+  # endpoints, flip enabled: true (the def preset 24/48/64 is pre-populated) —
+  # WITH the prefill/decode KPI caveat (the aggregate is prefill-bound at 32k;
+  # read the decode-side fast-slot rate + acceptance, not the wall aggregate).
+  enabled: false
+  type: ngram-mod
+  spec_preset: default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false     # ngram path needs no mtp_lead (serving-profile-design.md §3.1)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON; MTP-OFF; graph KEEP-OFF (the frozen matrix)
+
+notes:
+  - "Basis: W4 batch-win ladder +11.63/+34.84/+53.88% @32k/64k/96k np2 (results/sparse-fa-w4-ext/README.md). 64k/96k-per-slot variants = --ctx-size 131072/196608 (ctx_per_slot 65536/98304)."
+  - "KPI discipline (design §3.3 — load-bearing here): at 32k np2 the aggregate is PREFILL-bound (~104s/rep) and slot rates are BIMODAL (a ~2.7 t/s floor slot = np2 concurrency artifact, np1@32k decodes 33-37). Separate prefill/decode + report per-slot rates; the aggregate is SECONDARY, the decode-side fast-slot rate + acceptance is PRIMARY."
+  - "Spec per-class: code/structured ON (def preset) WITH the KPI caveat; prose/JSON OFF (the collapse/neutral class). One instance per workload class (the ngram map is per-instance state)."
+  - "ctx-split: --ctx-size 65536 at np2 serves 32768-per-slot (MEASURED). server/ctx-split validates the product (design §1.3)."
+  - "MTP-OFF = the determinism contract (docs/SERVING.md §6.1). W4 zero-config default-ON (PR #90)."

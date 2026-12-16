@@ -1,0 +1,7 @@
+batch-first campaign stack stamp
+date=2026-12-16T20:16:59Z
+tree=b12992-24-g3fa2d131d head=3fa2d131d171704e8fd6f807923d9cd3c678ec89
+bin_sha=7248584ccedd57d7 bench_sha=0a58d1fe7e905727 lib_sha=6cfcaf1b416650a5
+model_sha=514843cfeff9b3d6
+kernel=7.0.0-48-generic cr=26.40.40196.15-1~26.04~ppa1 lz=1.34.0-1~26.04~ppa1
+acquisition_class=QUIET

@@ -1,0 +1,5 @@
+persistent-op firing census (census-pers)
+date=2026-12-16T20:18:56Z
+MOE_PERSISTENT_op_lines=0
+router_MUL_MAT_ID_lines=2
+VERDICT=NOT-FIRED (op inert under batch decode — n_tokens>1 batching or gate not met; the b2-pers A/B is REPORT-ONLY)

@@ -1,0 +1,110 @@
+# serve-batch-140k.yaml — batch-first serving profile: the W4 long-context
+# class (design of record docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1,
+# ratified 2026-12-16; lane C implementation).
+#
+# Geometry: np1 x 140k-per-slot (--ctx-size 143360; np1 so per-slot == total,
+# the ctx-split field is explicit but trivial at np1). Basis: the W4
+# long-context cell +149.84% @140k x1 (11.674 -> 29.167 t/s; results/
+# w4-remaining-cells/README.md R140_1B; VERDICT-GRADE-POSITIVE, all arms QUIET
+# 5.92-6.07, census FIRED 150/150). W4 sparse-FA zero-config default-ON.
+#
+# Spec posture: DEFER (acceptance-gated; the L-proxy class). The 140k treo arm
+# measured -9.8% NEGATIVE — verify batches at 140k cost more (attention reads
+# scale with ctx) than ~47%-acceptance drafts save; the 96k rep2 pattern does
+# NOT reproduce (results/ngram-product/README.md campaign L finding 3). The
+# agentic class is DEFER, not a win — pending the real-trace ~100k measurement
+# (the named follow-up instrument). The ngram block is pre-populated so the
+# (gated) opt-in is a one-flag flip, but the DEFAULT posture is OFF.
+#
+# Frontier: 140k x1 is the measured f16 single-stream frontier (the capacity
+# map: f16 servable >196,608 <=262,144 total-KV; 140k x1 = 143,360 fits).
+# 140k x2 (286,720) is NOT servable on f16 — that is serve-batch-deep's q8_0
+# cell (286,720 FEASIBLE, mini 40.4 t/s np2).
+#
+# KPI discipline (design §3.3): prefill is NOT the wall at 140k (665/470/390
+# t/s at 32k/96k/140k — results/ngram-product/README.md campaign L); the
+# decode-side rate is the quantity. The 140k greedy stream is knife-edge across
+# runs (rate is the stable quantity; the sha is recorded not gated — design
+# §3.4). Port: 8125. MTP-OFF; one instance per workload class.
+schema_version: 1
+profile: serve-batch-140k
+description: >
+  Batch-first serving, W4 long-context class: np1 x 140k-per-slot (f16 KV),
+  spec DEFER (acceptance-gated; the L-proxy 140k treo -9.8% NEGATIVE class).
+  The +149.84% @140k x1 W4 long-context cell as a product profile.
+
+provenance:
+  design: "docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1 (ratified 2026-12-16)"
+  basis_cell: "results/w4-remaining-cells/README.md R140_1B (+149.84% @140k x1, VERDICT-GRADE-POSITIVE)"
+  spec_defer: "results/ngram-product/README.md campaign L finding 3 (140k treo -9.8% NEGATIVE; acceptance collapse)"
+  frontier: "results/sparse-fa-w4-ext/FRONTIER-MAP.md (f16 servable >196,608 <=262,144; 140k x1 = 143,360 fits)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8125
+  ctx_size: 143360     # 140k x1 (np1: per-slot == total)
+  ctx_per_slot: 143360 # explicit (trivial at np1; the field is uniform across the family)
+  n_parallel: 1
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: f16       # 140k x2 (286,720) needs q8_0 -> serve-batch-deep
+  kv_type_v: f16
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-batch-140k
+  sampling_pins: true
+
+speculative:
+  # DEFER (acceptance-gated): the L-proxy 140k treo class measured -9.8%
+  # NEGATIVE (verify overhead > draft savings at 140k). Default OFF; the gated
+  # opt-in is a one-flag flip pending the real-trace ~100k agentic measurement.
+  enabled: false
+  type: ngram-mod
+  spec_preset: default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON; MTP-OFF; graph KEEP-OFF (the frozen matrix)
+
+notes:
+  - "Basis: +149.84% @140k x1 (results/w4-remaining-cells/README.md R140_1B). The measured f16 single-stream frontier cell."
+  - "Spec DEFER (acceptance-gated): 140k treo -9.8% NEGATIVE (results/ngram-product/README.md campaign L finding 3); the agentic class is DEFER pending the real-trace ~100k measurement, not a win."
+  - "Frontier: 140k x2 (286,720) is NOT servable on f16 — serve-batch-deep's q8_0 cell reopens it (286,720 FEASIBLE, mini 40.4 t/s np2)."
+  - "KPI: prefill is NOT the wall at 140k (390 t/s); the decode-side rate is the quantity. The 140k greedy stream is knife-edge (rate is the gate, sha recorded not gated — design §3.4)."
+  - "MTP-OFF = the determinism contract (docs/SERVING.md §6.1). W4 zero-config default-ON (PR #90)."

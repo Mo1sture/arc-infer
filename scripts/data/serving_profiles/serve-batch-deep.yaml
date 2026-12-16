@@ -1,0 +1,114 @@
+# serve-batch-deep.yaml — batch-first serving profile: the capacity tier
+# (design of record docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1, ratified
+# 2026-12-16; lane C implementation).
+#
+# Geometry: np2 x 140k-per-slot (--ctx-size 286720, q8_0 KV). The q8_0 tier
+# REOPENS the 140k x2 cell that f16 cannot serve (286,720 > the 262,144 f16
+# bracket): q8_0 measured max 286,720 FEASIBLE (mini 40.4 t/s np2 — a
+# short-sample load-success rate, NOT a verdict-grade throughput cell;
+# results/kv-quant/README.md frontier note). The q4_0 capacity-ceiling variant
+# (np4 x 96k-per-slot = --ctx-size 393216, the 393,216-token 1.5x-f16 ceiling;
+# mini 74.9 t/s np4) is the documented alternative — ctx_per_slot 98304,
+# n_parallel 4, kv q4_0 (results/kv-q4/README.md §(a)).
+#
+# KV tiers convert to CAPACITY, not speed (design §2.2): q8_0 is decode-neutral
+# -0.53% (44.31 vs 44.55 f16, 5 rounds QUIET), PPL-lossless -0.01%, +50%
+# servable KV; q4_0 is decode-neutral at 64k AND 140k. The user ratified q8_0
+# as the batch-family KV default with q4_0 as the very-long-context capacity
+# option (docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 item 1c, "go with recs"
+# 2026-12-16). The deep profile ships the q8_0 140k x2 cell as its canonical
+# geometry.
+#
+# Spec posture: PER-WORKLOAD-CLASS, shipped spec-OFF (the deep cells' basis is
+# the capacity ladder, measured spec-off; the ngram block is pre-populated for
+# the one-flag opt-in). Throughput at this geometry is a TARGET cell (the §3
+# measurement lane's job) — the profile states servability, not a t/s claim.
+#
+# KPI discipline (design §3.3): at 140k np2 the aggregate is prefill-bound +
+# slot rates bimodal; separate prefill/decode + report per-slot rates. The
+# q4_0 long-ctx PPL is unmeasured (RAM-bound; results/kv-q4/README.md §(c)) —
+# the capacity tier ships with that caveat.
+#
+# Port: 8126. MTP-OFF; one instance per workload class.
+schema_version: 1
+profile: serve-batch-deep
+description: >
+  Batch-first serving, capacity tier: np2 x 140k-per-slot on q8_0 KV (the
+  q8_0-reopened 140k x2 cell, 286,720 total-KV), spec per-workload-class
+  (shipped OFF). The q4_0 capacity-ceiling variant (np4 x 96k = 393,216) is the
+  documented alternative. Capacity, not speed (decode-neutral KV tiers).
+
+provenance:
+  design: "docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1 (ratified 2026-12-16)"
+  basis_cell: "results/kv-quant/README.md frontier (q8_0 286,720 FEASIBLE, mini 40.4 t/s np2) + results/kv-q4/README.md §(a) (q4_0 393,216 ceiling)"
+  kv_default_ratified: "docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 item 1c (q8_0 default + q4_0 long-ctx option; 'go with recs' 2026-12-16)"
+  ctx_split: "results/ngram-product/README.md campaign N attempt-1 (per-slot = ctx/np, MEASURED)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8126
+  ctx_size: 286720     # TOTAL = 140k-per-slot x np2 (q8_0). q4_0 variant: 393216 (np4 x 96k)
+  ctx_per_slot: 143360 # EXPLICIT per-slot ctx (design §1.3). q4_0 variant: 98304 at np4
+  n_parallel: 2        # q4_0 ceiling variant uses n_parallel: 4
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: q8_0      # the ratified batch-family KV default (decode-neutral, PPL-lossless, +50% servable KV)
+  kv_type_v: q8_0
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-batch-deep
+  sampling_pins: true
+
+speculative:
+  # PER-WORKLOAD-CLASS opt-in (shipped OFF; the deep cells' basis is the
+  # capacity ladder, measured spec-off). One-flag flip for code/structured.
+  enabled: false
+  type: ngram-mod
+  spec_preset: default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON; MTP-OFF; graph KEEP-OFF (the frozen matrix)
+
+notes:
+  - "Basis: q8_0 reopens 140k x2 (286,720 FEASIBLE, mini 40.4 t/s np2) + 32k x8 (262,144, mini 63.4 t/s np8); q4_0 reopens 96k x4 (393,216, mini 74.9 t/s np4) + 140k x2 (286,720, mini 18.6 t/s np2) and reaches the 393,216 = 1.5x-f16 ceiling (results/kv-quant/ + results/kv-q4/README.md)."
+  - "Capacity, not speed: q8_0 decode-neutral -0.53% / PPL-lossless -0.01%; q4_0 decode-neutral at 64k AND 140k. The mini-gen rates are SHORT-SAMPLE load-success sanity (n_predict 8), NOT verdict-grade throughput — they prove servability, not product t/s (design §1.3 caveat)."
+  - "q4_0 ceiling variant: ctx_per_slot 98304, n_parallel 4, kv q4_0 (393,216 total). The q4_0 long-ctx PPL is unmeasured (RAM-bound; results/kv-q4/README.md §(c)) — the tier ships with that caveat."
+  - "Throughput at these geometries is a TARGET cell (design §3.1) — the profile states servability + the capacity basis, not a t/s claim. No extrapolation beyond the measured frontier."
+  - "MTP-OFF = the determinism contract (docs/SERVING.md §6.1). W4 zero-config default-ON (PR #90)."

@@ -1,0 +1,4 @@
+W4 census (census-w4) 32k np2 GGML_SCHED_DEBUG=2
+date=2026-12-16T20:20:05Z
+sched_debug_log=~/arc-infer-batch-first/run-20261216/server-census-w4.log (commit; parse with count_router_census.py pattern)
+NOTE: W4 sparse-FA runtime firing at np2@32k — the named follow-up from campaign N structural finding 4. Source-verified gate chain (ggml-sycl.cpp:164/:503); this census is the runtime-firing instrument.

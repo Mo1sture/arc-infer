@@ -1,0 +1,363 @@
+{
+  "campaign": "run-20261216",
+  "w0_tg128": 42.94,
+  "w0_floor": 40.0,
+  "w0_gate": "PASS",
+  "persistent_op_firing": "NOT-FIRED",
+  "cells": {
+    "b1-4k": {
+      "ctrl": "b1-4k-ctrl",
+      "ctrl_present": true,
+      "treats": {
+        "b1-4k-def": {
+          "label": "b1-4k-def",
+          "role": "spec-def",
+          "present": true,
+          "agg_tg": 148.0888156181339,
+          "ratio_pct": 262.8179316116673,
+          "class": "QUIET",
+          "verdict_class": "VERDICT-GRADE-POSITIVE"
+        }
+      },
+      "ctrl_agg_tg": 40.8162890296825,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b2-4k": {
+      "ctrl": "b2-4k-ctrl",
+      "ctrl_present": true,
+      "treats": {
+        "b2-4k-def": {
+          "label": "b2-4k-def",
+          "role": "spec-def",
+          "present": true,
+          "agg_tg": 192.39858601186225,
+          "ratio_pct": 273.0542550448731,
+          "class": "QUIET",
+          "verdict_class": "VERDICT-GRADE-POSITIVE"
+        }
+      },
+      "ctrl_agg_tg": 51.57388862612475,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b2-32k": {
+      "ctrl": "b2-32k-ctrl",
+      "ctrl_present": true,
+      "treats": {
+        "b2-32k-def": {
+          "label": "b2-32k-def",
+          "role": "spec-def",
+          "present": true,
+          "agg_tg": 27.37630207039954,
+          "ratio_pct": -1.6210292596309412,
+          "class": "QUIET",
+          "verdict_class": "VERDICT-GRADE-NEUTRAL"
+        },
+        "b2-32k-w4off": {
+          "label": "b2-32k-w4off",
+          "role": "w4-isolate",
+          "present": true,
+          "agg_tg": 24.010328187808994,
+          "ratio_pct": -13.716930497741034,
+          "class": "QUIET",
+          "verdict_class": "VERDICT-GRADE-NEGATIVE"
+        }
+      },
+      "ctrl_agg_tg": 27.827392240815428,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b2-64k": {
+      "ctrl": "b2-64k-ctrl",
+      "ctrl_present": true,
+      "treats": {
+        "b2-64k-def": {
+          "label": "b2-64k-def",
+          "role": "spec-def",
+          "present": true,
+          "agg_tg": 21.384419178102448,
+          "ratio_pct": -11.014621409641688,
+          "class": "QUIET",
+          "verdict_class": "VERDICT-GRADE-NEGATIVE"
+        }
+      },
+      "ctrl_agg_tg": 24.031385286952613,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b2-96k": {
+      "ctrl": "b2-96k-ctrl",
+      "ctrl_present": true,
+      "treats": {
+        "b2-96k-def": {
+          "label": "b2-96k-def",
+          "role": "spec-def",
+          "present": true,
+          "verdict_class": "MEASURED-NO-RATE"
+        }
+      },
+      "ctrl_agg_tg": 19.61831169039274,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b4-32k": {
+      "ctrl": "b4-32k-ctrl",
+      "ctrl_present": true,
+      "treats": {
+        "b4-32k-def": {
+          "label": "b4-32k-def",
+          "role": "spec-def",
+          "present": true,
+          "agg_tg": 24.41931349116063,
+          "ratio_pct": -0.046155098616462324,
+          "class": "QUIET",
+          "verdict_class": "VERDICT-GRADE-NEUTRAL"
+        }
+      },
+      "ctrl_agg_tg": 24.43058945381562,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b2-pers": {
+      "ctrl": "b2-pers-off",
+      "ctrl_present": true,
+      "treats": {
+        "b2-pers-on": {
+          "label": "b2-pers-on",
+          "role": "persistent-op",
+          "present": true,
+          "agg_tg": 54.92252522816839,
+          "ratio_pct": 0.6773539378735882,
+          "class": "QUIET",
+          "firing_stamp": "NOT-FIRED",
+          "verdict_class": "REPORT-ONLY"
+        }
+      },
+      "ctrl_agg_tg": 54.55300827836637,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      }
+    },
+    "b1-140k": {
+      "ctrl": "b1-140k-ctrl",
+      "ctrl_present": true,
+      "treats": {},
+      "ctrl_agg_tg": 28.579827085347738,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
+      "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
+    },
+    "b2-140kq8": {
+      "ctrl": "b2-140kq8-ctl",
+      "ctrl_present": true,
+      "treats": {},
+      "ctrl_agg_tg": 20.43666475935863,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
+      "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
+    },
+    "b4-96kq4": {
+      "ctrl": "b4-96kq4-ctl",
+      "ctrl_present": true,
+      "treats": {},
+      "ctrl_agg_tg": 17.691042494186572,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
+      "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
+    },
+    "b8-32kq8": {
+      "ctrl": "b8-32kq8-ctl",
+      "ctrl_present": true,
+      "treats": {},
+      "ctrl_agg_tg": 22.135845373072492,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
+      "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
+    },
+    "b8-8k": {
+      "ctrl": "b8-8k-ctrl",
+      "ctrl_present": true,
+      "treats": {},
+      "ctrl_agg_tg": 48.10096032894701,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
+      "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
+    }
+  },
+  "stacking_vs_ledger": {
+    "anchor_tg128": 45.16,
+    "w0_this_window": 42.94,
+    "w0_gate": "PASS",
+    "window_class": "QUIET 2026-12-16T20:18:01Z consec=2 probe=3.67",
+    "note": "same-window A/B ratios only; the ledger numbers are the REFERENCE band (results/ngram-product, results/sparse-fa-w4-ext, results/w4-remaining-cells); cross-era absolutes never mixed (design \u00a73.2). The batch regime's product surface is AGGREGATE serving throughput + capacity, NOT the single-stream anchor rate (design \u00a72.1: single-stream is orthogonal to the batch phase).",
+    "cells": {
+      "b1-4k": {
+        "ctrl_agg_tg": 40.8162890296825,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b1-4k-def": {
+            "ratio_pct": 262.8179316116673,
+            "verdict_class": "VERDICT-GRADE-POSITIVE",
+            "role": "spec-def"
+          }
+        }
+      },
+      "b2-4k": {
+        "ctrl_agg_tg": 51.57388862612475,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b2-4k-def": {
+            "ratio_pct": 273.0542550448731,
+            "verdict_class": "VERDICT-GRADE-POSITIVE",
+            "role": "spec-def"
+          }
+        }
+      },
+      "b2-32k": {
+        "ctrl_agg_tg": 27.827392240815428,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b2-32k-def": {
+            "ratio_pct": -1.6210292596309412,
+            "verdict_class": "VERDICT-GRADE-NEUTRAL",
+            "role": "spec-def"
+          },
+          "b2-32k-w4off": {
+            "ratio_pct": -13.716930497741034,
+            "verdict_class": "VERDICT-GRADE-NEGATIVE",
+            "role": "w4-isolate"
+          }
+        }
+      },
+      "b2-64k": {
+        "ctrl_agg_tg": 24.031385286952613,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b2-64k-def": {
+            "ratio_pct": -11.014621409641688,
+            "verdict_class": "VERDICT-GRADE-NEGATIVE",
+            "role": "spec-def"
+          }
+        }
+      },
+      "b2-96k": {
+        "ctrl_agg_tg": 19.61831169039274,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b2-96k-def": {
+            "ratio_pct": null,
+            "verdict_class": "MEASURED-NO-RATE",
+            "role": "spec-def"
+          }
+        }
+      },
+      "b4-32k": {
+        "ctrl_agg_tg": 24.43058945381562,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b4-32k-def": {
+            "ratio_pct": -0.046155098616462324,
+            "verdict_class": "VERDICT-GRADE-NEUTRAL",
+            "role": "spec-def"
+          }
+        }
+      },
+      "b2-pers": {
+        "ctrl_agg_tg": 54.55300827836637,
+        "ctrl_class": "QUIET",
+        "treats": {
+          "b2-pers-on": {
+            "ratio_pct": 0.6773539378735882,
+            "verdict_class": "REPORT-ONLY",
+            "role": "persistent-op"
+          }
+        }
+      },
+      "b1-140k": {
+        "ctrl_agg_tg": 28.579827085347738,
+        "ctrl_class": "QUIET",
+        "treats": {}
+      },
+      "b2-140kq8": {
+        "ctrl_agg_tg": 20.43666475935863,
+        "ctrl_class": "QUIET",
+        "treats": {}
+      },
+      "b4-96kq4": {
+        "ctrl_agg_tg": 17.691042494186572,
+        "ctrl_class": "QUIET",
+        "treats": {}
+      },
+      "b8-32kq8": {
+        "ctrl_agg_tg": 22.135845373072492,
+        "ctrl_class": "QUIET",
+        "treats": {}
+      },
+      "b8-8k": {
+        "ctrl_agg_tg": 48.10096032894701,
+        "ctrl_class": "QUIET",
+        "treats": {}
+      }
+    }
+  },
+  "anchor_ledger_reference": {
+    "single_stream_anchor_tg128": 45.16,
+    "w4_batch_np2": {
+      "32k": 11.63,
+      "64k": 34.84,
+      "96k": 53.88
+    },
+    "w4_140k_x1": 149.84,
+    "ngram_np2_4k_stack_agg": 133.7,
+    "ngram_np1_code_echo": 251.57,
+    "batch_capacity_single_to_4": 8.6
+  },
+  "honest_closes": {
+    "missing_arms": [],
+    "reason": "absent from arm_index.csv \u2014 scope-ladder drop, deadline, or not-yet-run; each gets an explicit reason in the record README (the honest-close rule, PRE-REG \u00a714), never laundered"
+  },
+  "gate_discipline": {
+    "flip_gate_pct": 3.0,
+    "w0_floor": 40.0,
+    "gate_tps": 15.0,
+    "drift_gate": 0.1,
+    "quiet_probe": 6.2,
+    "marginal_probe": 12.0
+  }
+}

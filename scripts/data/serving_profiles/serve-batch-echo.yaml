@@ -1,0 +1,122 @@
+# serve-batch-echo.yaml — batch-first serving profile: the decode-bound
+# stacking class (design of record docs/BATCH-FIRST-DESIGN-20261216.md §1.4 +
+# §5.1, ratified 2026-12-16; lane C implementation).
+#
+# Geometry: np2 x 4k-per-slot. The ctx-split semantics are MEASURED (this
+# tree's server SPLITS --ctx-size across -np slots; per-slot = ctx/np —
+# results/ngram-product/README.md campaign N attempt-1, the 400 evidence):
+# 4k-per-slot at np2 = --ctx-size 8192. ctx_per_slot makes the arithmetic
+# EXPLICIT and is validated at build time (server/ctx-split rule, design §1.3
+# — the highest-value schema addition the batch family carries).
+#
+# Spec posture: ngram --spec-default ON (the def preset 24/48/64, single-sourced
+# via spec_preset — the builder emits the tree's self-contained --spec-default,
+# common/arg.cpp:4847-4856). Basis: the +133.7% aggregate / +135.9% per-slot
+# stacking cell, acceptance 0.952 (results/ngram-product/README.md campaign N
+# attempt-3; QUIET verdict-grade). This is the phase's headline decode-bound
+# product claim — workload-class-bounded (repetitiveness structure; the code/
+# verbatim-echo class, not prose/JSON).
+#
+# Batch driver: the np-slot batch regime (the engine's own batch scheduler —
+# MEASURED converting class, the W4 batch wins live here) + ngram verify-batch
+# speculation (the governing law's demonstrated converting class). MTP stays
+# OFF (the batch phase does NOT resurrect MTP-on; results/campaign-allover/
+# README.md §2.3 legs B net-negative). No mtp_lead warmup (that is MTP-collapse
+# policy, not ngram policy — serving-profile-design.md §3.1; the warmup block
+# stays server_warmup-only).
+#
+# W4 sparse-FA is LOAD-BEARING here but needs NO knob: default-ON zero-config
+# since PR #90 (master=FIRING gate fattn-sparse.cpp:472, T=VARIANT;
+# results/sparse-fa-w4-master-flip/README.md §1-2). GGML_SYCL_SPARSE_FA=0 is
+# the isolate override (the campaign's W4-isolate arm), not a serving setting.
+#
+# KPI discipline (design §3.3, the lane A lesson): at 4k the aggregate IS the
+# decode-bound verdict (the +133.7% cell) — but still report prefill/decode
+# separately + per-slot rates (the bimodal slot-floor class does not occur at
+# 4k, but the KPI contract is uniform across the family).
+#
+# Port: 8123 (the batch family takes 8123+; lane A's ngram-profile proposal
+# 8121/8122 stays reserved for a future ngram-class profile — design §1.4).
+schema_version: 1
+profile: serve-batch-echo
+description: >
+  Batch-first serving, decode-bound stacking class: np2 x 4k-per-slot with the
+  ngram def-preset verify-batch lever ON (f16 KV). The +133.7% aggregate /
+  +135.9% per-slot stacking cell as a product profile. MTP-OFF (determinism
+  contract); W4 zero-config default-ON; one instance per workload class.
+
+provenance:
+  design: "docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1 (ratified 2026-12-16)"
+  basis_cell: "results/ngram-product/README.md campaign N attempt-3 (+133.7% agg, acc 0.952, QUIET verdict-grade)"
+  ctx_split: "results/ngram-product/README.md campaign N attempt-1 (per-slot = ctx/np, MEASURED); serving-profile-design.md §3.2"
+  w4_dependency: "results/sparse-fa-w4-master-flip/README.md §1-2 (zero-config default-ON, PR #90)"
+  mtp_off: "results/campaign-allover/README.md §2.3 (MTP-on net-negative); docs/SERVING.md §6.1 (determinism contract)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU   # PLE host-resident serving convention (ENGINE-SLICE §3.4)
+
+server:
+  host: 127.0.0.1
+  port: 8123           # batch-family port range (8123+; design §1.4)
+  ctx_size: 8192       # TOTAL = 4k-per-slot x np2 (the server splits it; per-slot = ctx/np)
+  ctx_per_slot: 4096   # EXPLICIT per-slot ctx (design §1.3; validated = ctx_size / n_parallel)
+  n_parallel: 2        # the batch regime: 2 concurrent streams share the decode dispatch stream
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: f16       # the basis cell (campaign N) is f16-KV
+  kv_type_v: f16
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-batch-echo   # per-profile slots dir (no cross-profile collision)
+  sampling_pins: true  # temp0/seed1234 server-side (the MTP-OFF determinism contract)
+
+speculative:
+  enabled: true
+  type: ngram-mod
+  spec_preset: default   # the def preset (24/48/64), single-sourced via --spec-default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true   # serving posture: prefix reuse ON; measurement runs override per-request (cache_prompt=false)
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false     # ngram path needs no mtp_lead (MTP-collapse policy, not ngram policy — serving-profile-design.md §3.1)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false     # -nkvo is PCIe-costly; not sound at bounded ctx with the body device-resident
+  ssd_state:
+    enabled: true      # slot save/restore/erase endpoints (docs/SERVING.md §9 contract)
+  expert_cache:
+    mib: 0             # UD body fits the device (QWEN4-SEMANTICS §7)
+    cpu_share: null
+  prefix_reuse:
+    exact: true        # cache_prompt common-prefix reuse (server-context.cpp:4100-4104)
+    kv_shift_chunks: 0 # --cache-reuse gated off for qwen4exp (IMROPE can_shift chain; docs/SERVING.md §5.3)
+
+env: {}   # W4 zero-config default-ON (no knob needed); MTP-OFF; graph KEEP-OFF — the frozen matrix (PRODUCT-CONSOLIDATION §1)
+
+notes:
+  - "Basis: np2@4k verify-batch x batch-mode STACKS +133.7% aggregate / +135.9% per-slot, acc 0.952 (results/ngram-product/README.md campaign N). Workload-class-bounded: the win tracks repetitiveness STRUCTURE (code/verbatim-echo class), not prose/JSON."
+  - "ctx-split: --ctx-size 8192 at np2 serves 4096-per-slot (MEASURED server split semantics). The ctx_per_slot field + server/ctx-split validation make the arithmetic explicit (design §1.3)."
+  - "One instance per workload class: the ngram map is per-instance state — mixing classes in one instance cross-contaminates the map (serving-profile-design.md §3.4; design §1.4)."
+  - "Warm-map disclosure: cold first-request is NEGATIVE at every size; never quote a spec win as a first-request win (design §2.3 item 4). The guardrail rules (spec/warm-map-disclosure, spec/first-request-stamp) surface this at validate time."
+  - "KPI discipline (design §3.3): separate prefill from decode + report per-slot rates. At 4k the aggregate IS the decode-bound verdict; the KPI contract is uniform across the batch family."
+  - "MTP-OFF = the determinism contract of record (docs/SERVING.md §6.1). MTP-on stays the opt-in latency mode (serve-latency), orthogonal to this family."
+  - "W4 sparse-FA load-bearing but zero-config (default-ON since PR #90); GGML_SYCL_SPARSE_FA=0 is the campaign's isolate override, not a serving setting."
