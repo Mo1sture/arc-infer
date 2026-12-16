@@ -2254,3 +2254,15 @@ in-repo.
   entry (NOT self-merged; parent verifies + merges). Upstream reply: DRAFT
   addendum in docs/UPSTREAM-BF16-GEMV-GATE.md (UPSTREAM-compliant: ASCII,
   footer, SHA-pinned links); user sign-off gates posting.
+- **2026-12-16 (00:06Z) — #34322 REPLY POSTED (user sign-off: "post it")**:
+  The approved DRAFT reply posted verbatim (exactly the text between the
+  markers, 4692 chars, ASCII-clean, agent footer last) as ONE comment on
+  ggml-org/llama.cpp#34322 — comment id 7754113746, created
+  2026-12-16T00:06:10Z,
+  https://github.com/ggml-org/llama.cpp/issues/34322#issuecomment-7754113746
+  — read-back exact-match verified (remote == local body). Verdict carried:
+  FIX-PARTIAL (op-level confirmed real+safe) + f16 PARITY + the new conv2d-dw
+  bf16 E2E-blocker finding. Gate-doc STATUS flipped to POSTED + checklist
+  ticked. Idempotency fingerprint for any future check: "We built PR #34671
+  (head 19d9bfdf)" — DO-NOT-REPOST. Board idle: next steering item = the
+  conv2d-dw bf16 gap (engine-side patch lane vs upstream filing) — user-owned.

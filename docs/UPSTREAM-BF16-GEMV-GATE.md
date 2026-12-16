@@ -193,8 +193,10 @@ non-contiguous bf16 GEMV shapes.
 
 ## DRAFT reply for ggml-org/llama.cpp#34322 (post-lane addendum, 2026-12-15)
 
-STATUS: **DRAFT — NOT POSTED**. User sign-off gates posting (UPSTREAM rules:
-ONE comment, final text confirmed by the user). Prepared by the verification
+STATUS: **POSTED 2026-12-16T00:06:10Z** — user sign-off "post it"; posted
+verbatim between the markers below as ONE comment: id 7754113746,
+https://github.com/ggml-org/llama.cpp/issues/34322#issuecomment-7754113746
+— read-back exact-match verified (4692 chars, footer last). Prepared by the verification
 lane 2026-12-15T23:2xZ from the measured record
 (results/bf16-gemv-pr34671/, PR: Gitea admin/arc-infer #112). Post as a
 comment on issue #34322, in the thread of arthw's 2026-12-14T08:11:05Z
@@ -297,4 +299,4 @@ DRAFT-END>>>
 - [x] long content in <details> blocks
 - [x] agent footer `_Written with Hermes_` as the last line
 - [x] verdict carries numbers + window-class caveat (no laundering)
-- [ ] user sign-off (gates posting)
+- [x] user sign-off ("post it", 2026-12-16) — posted verbatim, comment 7754113746
