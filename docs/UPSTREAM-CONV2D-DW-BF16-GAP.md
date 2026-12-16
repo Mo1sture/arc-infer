@@ -412,4 +412,62 @@ DRAFT-END>>>
 
 ## 5. Draft compliance checklist (for the sign-off reviewer)
 
-(stub)
+UPSTREAM compliance rules (binding; recorded in the arc-infer skill + the
+gate-doc precedent). Draft-time verification status:
+
+- [x] template category determined + field headings mirrored: 011-bug-results
+      ("Bug (model use)", title prefix "Eval bug: "); §4 uses the template's
+      exact field headings (Name and Version / Operating systems / GGML
+      backends / Hardware / Models / Problem description & steps to reproduce
+      / First Bad Commit / Relevant log output) + the template's log
+      convention (<details> + console fence); templates re-fetched at draft
+      time (2026-12-16); labels applied by triage only. ALTERNATIVE on the
+      table (presented, not guessed): 019-bug-misc - see §1.3.
+- [x] ASCII-only prose between the markers (script-verified at draft time:
+      zero non-ASCII chars; no em-dash / multiplication / arrow / ellipsis /
+      plus-minus chars; "+/-", "->", "..." forms used). RE-VERIFY AT
+      EXTRACTION TIME (the posting script must assert this again).
+- [x] two-sentence what+why lead (first paragraph of the body; the mechanism
+      paragraph follows, mirroring the #34322 filed precedent's structure)
+- [x] SHA-pinned permanent code links, all HTTP-200 + content-verified at
+      draft time: assert at 467be7e230...conv2d-dw.cpp#L121-L123; byte-identity
+      at the arthw fork head 19d9bfdf...conv2d-dw.cpp; the fix at merge commit
+      330962f1...conv2d-dw.cpp#L170-L174 + #L135 + ggml-sycl.cpp#L7703-L7708
+- [x] long content in <details> blocks (logs field per template convention +
+      measurement-setup/caveats block)
+- [x] agent footer `_Written with Hermes_` as the LAST line (verified: last
+      non-empty line between the markers). NOTE for the reviewer: the #34322
+      issue used the extended variant "_Written with Hermes (AI agent;
+      human-supervised; every number above is from real hardware runs on the
+      stamped environment)_" (user-consolidated 2026-12-10); the posted #34322
+      reply used the short form. The short form is drafted here per the
+      mission's literal rule; swapping to the extended variant is a one-line
+      edit if the reviewer prefers it.
+- [x] every measured number cited EXACTLY from the committed records (§2
+      evidence map; host-free lane - nothing re-measured); upstream-state
+      facts verified live via the GitHub API at draft time ([API] marks)
+- [x] window-class caveat carried honestly (no laundering: MARGINAL/DEGRADED
+      stamps stated, absolutes flagged depressed, categorical findings
+      separated from absolutes)
+- [x] #34391 status cross-referenced (the issue is not stale at filing time:
+      it asks for E2E re-verification on a post-fix tree, not for the fix)
+- [x] no re-comment on #34322 (the issue cross-references the thread + comment
+      7754113746; no batch submissions - ONE issue create, user-gated)
+- [ ] USER SIGN-OFF PENDING - the decisions below gate posting:
+      (a) filing option A/B/C (§1.2; recommendation: A - file the drafted
+          issue with the post-#34391 framing);
+      (b) template category 011 (recommended) vs 019 (§1.3);
+      (c) title choice (§3: long status-carrying vs short);
+      (d) footer variant (short as drafted vs extended as in #34322).
+      On sign-off: extract the body verbatim between the markers (assert
+      ASCII + footer-last at extraction), create ONE issue via the GitHub API
+      (token: ~/.config/github_token, authenticated as Mo1sture), read-back
+      verify (GET the created issue, exact-match body + title), flip this
+      doc's STATUS to POSTED with the issue URL, and append the PLAN.md
+      decision-log entry in the SAME commit (gate-doc posting-mechanics
+      precedent).
+
+Posting mechanics note (for whoever executes the sign-off): the postable unit
+is ONLY the text between <<<DRAFT-BEGIN and DRAFT-END>>> - never hand-type or
+re-wrap the body into the API call; the title carries the "Eval bug: " prefix
+as literal text (template-enforced repos do not auto-prefix API filings).
