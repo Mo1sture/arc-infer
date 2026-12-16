@@ -1,0 +1,9 @@
+arm,workload,config,np,ctx,reps,n_predict,rc,class_pre,class_post,probe_pre_s,probe_post_s,sibling,t0_utc,t1_utc,note
+w0-ctrl,w0,anchor,1,512,1,128,0,QUIET,QUIET,3.63,3.77,no,2026-12-16T05:59:30Z,-,2026-12-16T05:59:30Z,w0=42.26
+n1-ctrl,p2,ctrl,1,4096,3,128,0,QUIET,QUIET,3.81,3.67,no,2026-12-16T05:59:42Z,2026-12-16T06:00:10Z,rc=0 slot_ctx=4096
+n1-def,p2,def,1,4096,3,128,0,QUIET,QUIET,3.86,3.80,no,2026-12-16T06:00:19Z,2026-12-16T06:00:41Z,rc=0 slot_ctx=4096
+n4-ctrl,p2,ctrl,2,8192,3,128,0,QUIET,QUIET,3.88,3.75,no,2026-12-16T06:00:50Z,2026-12-16T06:01:24Z,rc=0 slot_ctx=4096
+n4-def,p2,def,2,8192,3,128,0,QUIET,QUIET,3.77,3.60,no,2026-12-16T06:01:33Z,2026-12-16T06:01:59Z,rc=0 slot_ctx=4096
+n32-ctrl,L32,ctrl,2,65536,3,128,0,QUIET,QUIET,3.86,3.73,no,2026-12-16T06:02:08Z,2026-12-16T06:07:38Z,rc=0 slot_ctx=32768
+n32-def,L32,def,2,65536,3,128,0,QUIET,QUIET,3.83,3.67,no,2026-12-16T06:07:46Z,2026-12-16T06:13:20Z,rc=0 slot_ctx=32768
+n32-def-w4off,L32,def,2,65536,3,128,0,QUIET,QUIET,3.70,3.61,no,2026-12-16T06:13:28Z,2026-12-16T06:18:59Z,rc=0 slot_ctx=32768

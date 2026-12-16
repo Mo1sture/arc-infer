@@ -1,0 +1,51 @@
+[2026-12-16T05:33:42Z] === CAMPAIGN N start (OUT=~/arc-infer-ngram-product/N) ===
+  sycl-ls: [level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
+  sycl-ls: [opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]
+  sycl-ls: [opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]
+[2026-12-16T05:33:46Z] acq-0: 3.65s class=QUIET
+[2026-12-16T05:34:19Z] acq-1: 3.67s class=QUIET
+[2026-12-16T05:34:19Z] WINDOW acquired: 2-consecutive QUIET (probe 2, 3.67s, sibling clear)
+[2026-12-16T05:34:19Z] preflight: trivial-kernel llama-bench run (pp32/tg32) — kernel EXECUTION proof
+[2026-12-16T05:34:23Z] preflight-bench-pre: 3.51s class=QUIET
+[2026-12-16T05:34:44Z] preflight-bench-post: 3.64s class=QUIET
+[2026-12-16T05:34:44Z] preflight bench rc=0 (tail:  build: 3fa2d131d (13016) )
+[2026-12-16T05:34:44Z] preflight: spec-path smoke (def preset, n_predict=16, MTP_DV debug)
+  smoke: draft-acceptance lines: 1
+  smoke: [mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=16 distinct=16 realized=1.000x
+  smoke: [mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=32 distinct=32 realized=1.000x
+[2026-12-16T05:35:02Z] preflight OK (bench rc=0, smoke rc=0)
+[2026-12-16T05:35:06Z] w0-ctrl-pre: 3.57s class=QUIET
+[2026-12-16T05:35:30Z] w0-ctrl-post: 3.69s class=QUIET
+[2026-12-16T05:35:30Z] W0 anchor: 43.40 t/s tg128 (rc=0, floor >=40)
+[2026-12-16T05:35:38Z] stack.txt stamped (head=3fa2d131d branch=gate-up-merge w0=43.40)
+[2026-12-16T05:35:42Z] n1-ctrl-pre: 3.78s class=QUIET
+[2026-12-16T05:35:42Z] ARM n1-ctrl (p2/ctrl np=1 ctx=4096:  ) start probe-pre=3.78s(QUIET) sibling=no
+[2026-12-16T05:36:16Z] n1-ctrl-post: 3.93s class=QUIET
+[2026-12-16T05:36:16Z] ARM n1-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T05:36:20Z] n1-def-pre: 3.62s class=QUIET
+[2026-12-16T05:36:20Z] ARM n1-def (p2/def np=1 ctx=4096: --spec-type ngram-mod ) start probe-pre=3.62s(QUIET) sibling=no
+[2026-12-16T05:36:47Z] n1-def-post: 3.70s class=QUIET
+[2026-12-16T05:36:47Z] ARM n1-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T05:36:51Z] n4-ctrl-pre: 3.64s class=QUIET
+[2026-12-16T05:36:51Z] ARM n4-ctrl (p2/ctrl np=2 ctx=8192:  ) start probe-pre=3.64s(QUIET) sibling=no
+[2026-12-16T05:37:32Z] n4-ctrl-post: 3.95s class=QUIET
+[2026-12-16T05:37:32Z] ARM n4-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T05:37:36Z] n4-def-pre: 4.05s class=QUIET
+[2026-12-16T05:37:36Z] ARM n4-def (p2/def np=2 ctx=8192: --spec-type ngram-mod ) start probe-pre=4.05s(QUIET) sibling=no
+[2026-12-16T05:38:08Z] n4-def-post: 3.71s class=QUIET
+[2026-12-16T05:38:08Z] ARM n4-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T05:38:12Z] n32-ctrl-pre: 3.68s class=QUIET
+[2026-12-16T05:38:12Z] ARM n32-ctrl (L32/ctrl np=2 ctx=65536:  ) start probe-pre=3.68s(QUIET) sibling=no
+[2026-12-16T05:38:30Z] ARM n32-ctrl: building L32 workload prompt (calibration via /tokenize, slot_ctx=32768)
+[2026-12-16T05:38:30Z] LC-PROMPT ctx=32768: sample=1250 tok/20blk per_block=62 blocks=509
+[2026-12-16T05:38:30Z] LC-PROMPT ctx=32768: FINAL blocks=509 tokens=31801 (cap 32468)
+[2026-12-16T05:43:49Z] n32-ctrl-post: 4.02s class=QUIET
+[2026-12-16T05:43:49Z] ARM n32-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T05:43:53Z] n32-def-pre: 3.62s class=QUIET
+[2026-12-16T05:43:53Z] ARM n32-def (L32/def np=2 ctx=65536: --spec-type ngram-mod ) start probe-pre=3.62s(QUIET) sibling=no
+[2026-12-16T05:43:53Z] ARM n32-def: PID resolve FAIL
+[2026-12-16T05:43:57Z] n32-def-w4off-pre: 4.37s class=QUIET
+[2026-12-16T05:43:57Z] ARM n32-def-w4off (L32/def np=2 ctx=65536: --spec-type ngram-mod GGML_SYCL_SPARSE_FA=0) start probe-pre=4.37s(QUIET) sibling=no
+[2026-12-16T05:44:00Z] ARM n32-def-w4off: health FAIL — log evidence: 0.00.115.451 E srv  server_run_i: exiting due to HTTP server error 
+[2026-12-16T05:44:04Z] n32-def-w4off-post: 4.26s class=QUIET
+[2026-12-16T05:44:04Z] === CAMPAIGN N COMPLETE (rc=0) ===

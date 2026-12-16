@@ -2357,3 +2357,62 @@ in-repo.
   mechanics (extract-verbatim + read-back verify + STATUS flip + decision
   entry in one commit); the post-#34391 E2E re-verification offer may become a
   host lane (B2-adjacent) if the user wants it.
+- **2026-12-16 (07:1xZ) — LANE A ngram/spec productization COMPLETE
+  (OUTCOME)**: roadmap §A delivered (worktree arc-infer-wt/ngram-product,
+  branch product/ngram-spec; record results/ngram-product/ — README +
+  PRE-REGISTRATION committed BEFORE data + index.csv + serving-profile-design.md
+  + raw/{S,N,N-attempt1,N-attempt2,L}/ one file per arm; scripts
+  ngram_product_ab.sh + ngram_longctx_prompt.py + ngram_product_verdict.py).
+  Stack: RECORDED state resolved + rebuilt (gate-up-merge @3fa2d131d; the
+  tree had drifted 3 commits with mixed exe/lib provenance — resolved to a
+  consistent recorded state; lib c25ec8ee->6cfcaf1b, exe sha unchanged =
+  self-proving); post-reboot 16G-RAM event + stack pins + powercap state
+  stamped (guest powercap EMPTY — host PL1 not guest-visible; recorded, not
+  changed); trivial-kernel preflight RUN before measurement (wedge-class trap).
+  DELIVERABLES: (1) workload-class preset matrix with measured bands +
+  RECOMMEND-ON/OFF/DEFER per class — P2 code/echo def preset RECOMMEND-ON
+  (+251.57% all-rep / +311.1% steady, acc 1.000, reproduces the merged
+  record's +253.22%/+310.9% within 1.7pp on the same tree commit);
+  P4 STYLE-FOLLOWING = NEW WIN CLASS (+30.53%, acc 0.649, def > treo);
+  P1 prose warm-cache-only (cold +4.1%); P3 JSON OFF (collapse class
+  reproduces, acc 0.500 exact); (2) long-context treo ladder 32k/96k/140k
+  ALL SERVED+measured with spec ON (frontier re-confirmed — 140k x1 serves,
+  KV arithmetic held, prefill not the wall 665/470/390 t/s): 32k def NEUTRAL
+  / treo +4.8%, 96k treo +11.1% (cold -8.2%, warm rep2 +29%, acc 0.69),
+  140k treo -9.8% NEGATIVE (acceptance/overhead flip); acceptance collapses
+  on the semi-repetitive proxy (0.25-0.47 vs 4k echo 1.000) — the win tracks
+  workload repetitiveness STRUCTURE; cold first-request negative at EVERY
+  size; the real 3-7x class wall documented honestly (repetitiveness + cold
+  overhead + 140k flip — NOT servability/prefill; proxy under-estimates the
+  real class, label stamped; real-trace measurement = named follow-up);
+  (3) verify-batch x W4 stacking: np2@4k STACKS +133.7% aggregate (per-slot
+  +135.9% vs np1, acc 0.952 — the levers are additive in the decode-bound
+  class); np2@32k aggregate NEUTRAL -1.18% with structural findings
+  (prefill-bound wall ~104s/rep; bimodal slot-floor 2.7 t/s spec-INDEPENDENT
+  — np1@32k decodes 33-37 t/s, the floor was an np2 CONCURRENCY artifact;
+  fast-slot +28% decode-side signal; W4 isolate -0.62% + gate chain
+  source-verified ggml-sycl.cpp:164/:166/:503 + honest runtime-firing-not-
+  verified stamp + SCHED_DEBUG=2 census named as follow-up); KPI lesson:
+  long-ctx KPIs must separate prefill from decode; (4) guardrails
+  productized: warm-map stamping discipline (cold/warm split on every arm;
+  the P2/treo ANOMALY EXPLAINED from raw files — the merged record's +19.43%
+  = warm-map trajectory-divergence dilution (their reps 2-3: 30/126, 42/124;
+  their rep-1 = 87/87 echo), NOT key-length-limited; treo-on-short-prompt
+  BIMODAL, def preset ROBUST across both eras — the merged record's finding-2
+  reading amended-in-place here, their record stands as measured); JSON-
+  collapse detection heuristic (acceptance < 0.6 OR mean draft < 8 tok WITH
+  no speedup — HEURISTIC label, n=2 windows); MoE draft-length guidance
+  (longer drafts win: 64 > 48 > 7); (5) serving-profile design-of-record
+  (schema/build additions for ngram-mod params + --spec-default sugar,
+  3 profile sketches, 5 policy rules, ctx-split semantics — MEASURED: this
+  tree splits --ctx-size across -np slots, per-slot = ctx/np — + KPI design;
+  implementation rides a later PR). GRADES: S + N campaigns VERDICT-GRADE
+  (QUIET windows, w0 44.37/42.26 PASS, zero violators); L REPORT-ONLY (w0
+  39.70 < 40 floor — the pre-registered rule fired as written, no launder).
+  Tooling discoveries archived as attempts (ctx-split 400s; PID-resolve race
+  — the merged lane's own p1-def-2 class; fixes committed before the re-run).
+  PR: product/ngram-spec -> master (parent verifies + merges; NOT self-
+  merged). Pending user/parent: the default-flip decision (the record's gate
+  output is per-class guidance), the named follow-ups (real-trace agentic
+  measurement, SCHED_DEBUG=2 W4 census, JSON-escape-aware lookup lever, lane
+  C batch-first input = the N stacking answer).

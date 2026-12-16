@@ -1,0 +1,52 @@
+[2026-12-16T05:57:36Z] === CAMPAIGN N start (OUT=~/arc-infer-ngram-product/N) ===
+  sycl-ls: [level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
+  sycl-ls: [opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]
+  sycl-ls: [opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]
+[2026-12-16T05:57:40Z] acq-0: 3.87s class=QUIET
+[2026-12-16T05:58:14Z] acq-1: 3.62s class=QUIET
+[2026-12-16T05:58:14Z] WINDOW acquired: 2-consecutive QUIET (probe 2, 3.62s, sibling clear)
+[2026-12-16T05:58:14Z] preflight: trivial-kernel llama-bench run (pp32/tg32) — kernel EXECUTION proof
+[2026-12-16T05:58:18Z] preflight-bench-pre: 3.80s class=QUIET
+[2026-12-16T05:58:41Z] preflight-bench-post: 3.76s class=QUIET
+[2026-12-16T05:58:41Z] preflight bench rc=0 (tail:  build: 3fa2d131d (13016) )
+[2026-12-16T05:58:41Z] preflight: spec-path smoke (def preset, n_predict=16, MTP_DV debug)
+  smoke: draft-acceptance lines: 1
+  smoke: [mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=16 distinct=16 realized=1.000x
+  smoke: [mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=32 distinct=32 realized=1.000x
+[2026-12-16T05:59:01Z] preflight OK (bench rc=0, smoke rc=0)
+[2026-12-16T05:59:05Z] w0-ctrl-pre: 3.63s class=QUIET
+[2026-12-16T05:59:30Z] w0-ctrl-post: 3.77s class=QUIET
+[2026-12-16T05:59:30Z] W0 anchor: 42.26 t/s tg128 (rc=0, floor >=40)
+[2026-12-16T05:59:38Z] stack.txt stamped (head=3fa2d131d branch=gate-up-merge w0=42.26)
+[2026-12-16T05:59:42Z] n1-ctrl-pre: 3.81s class=QUIET
+[2026-12-16T05:59:42Z] ARM n1-ctrl (p2/ctrl np=1 ctx=4096:  ) start probe-pre=3.81s(QUIET) sibling=no
+[2026-12-16T06:00:15Z] n1-ctrl-post: 3.67s class=QUIET
+[2026-12-16T06:00:15Z] ARM n1-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:00:19Z] n1-def-pre: 3.86s class=QUIET
+[2026-12-16T06:00:19Z] ARM n1-def (p2/def np=1 ctx=4096: --spec-type ngram-mod ) start probe-pre=3.86s(QUIET) sibling=no
+[2026-12-16T06:00:46Z] n1-def-post: 3.80s class=QUIET
+[2026-12-16T06:00:46Z] ARM n1-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:00:50Z] n4-ctrl-pre: 3.88s class=QUIET
+[2026-12-16T06:00:50Z] ARM n4-ctrl (p2/ctrl np=2 ctx=8192:  ) start probe-pre=3.88s(QUIET) sibling=no
+[2026-12-16T06:01:29Z] n4-ctrl-post: 3.75s class=QUIET
+[2026-12-16T06:01:29Z] ARM n4-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:01:33Z] n4-def-pre: 3.77s class=QUIET
+[2026-12-16T06:01:33Z] ARM n4-def (p2/def np=2 ctx=8192: --spec-type ngram-mod ) start probe-pre=3.77s(QUIET) sibling=no
+[2026-12-16T06:02:04Z] n4-def-post: 3.60s class=QUIET
+[2026-12-16T06:02:04Z] ARM n4-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:02:08Z] n32-ctrl-pre: 3.86s class=QUIET
+[2026-12-16T06:02:08Z] ARM n32-ctrl (L32/ctrl np=2 ctx=65536:  ) start probe-pre=3.86s(QUIET) sibling=no
+[2026-12-16T06:02:26Z] ARM n32-ctrl: building L32 workload prompt (calibration via /tokenize, slot_ctx=32768)
+[2026-12-16T06:02:26Z] LC-PROMPT ctx=32768: sample=1250 tok/20blk per_block=62 blocks=509
+[2026-12-16T06:02:26Z] LC-PROMPT ctx=32768: FINAL blocks=509 tokens=31801 (cap 32468)
+[2026-12-16T06:07:42Z] n32-ctrl-post: 3.73s class=QUIET
+[2026-12-16T06:07:42Z] ARM n32-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:07:46Z] n32-def-pre: 3.83s class=QUIET
+[2026-12-16T06:07:46Z] ARM n32-def (L32/def np=2 ctx=65536: --spec-type ngram-mod ) start probe-pre=3.83s(QUIET) sibling=no
+[2026-12-16T06:13:24Z] n32-def-post: 3.67s class=QUIET
+[2026-12-16T06:13:24Z] ARM n32-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:13:28Z] n32-def-w4off-pre: 3.70s class=QUIET
+[2026-12-16T06:13:28Z] ARM n32-def-w4off (L32/def np=2 ctx=65536: --spec-type ngram-mod GGML_SYCL_SPARSE_FA=0) start probe-pre=3.70s(QUIET) sibling=no
+[2026-12-16T06:19:04Z] n32-def-w4off-post: 3.61s class=QUIET
+[2026-12-16T06:19:04Z] ARM n32-def-w4off done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:19:04Z] === CAMPAIGN N COMPLETE (rc=0) ===

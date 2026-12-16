@@ -1,0 +1,13 @@
+host=ubuntuai date_utc=2026-12-16T05:11:15Z campaign=S
+tree-pin=b12992-24-g3fa2d131d tree-head=3fa2d131d tree-branch=gate-up-merge uncommitted_files=2
+kernel=7.0.0-48-generic compute-runtime-libze1=1.34.0-1~26.04~ppa1
+bin_sha llama-server=7248584ccedd57d7 llama-bench=0a58d1fe7e905727
+lib_sha libggml-sycl=6cfcaf1b416650a5 libggml=7fd1deb6ef27599b libllama=9351e629a75452aa
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf model_sha=514843cfeff9b3d6
+RAM_EVENT: guest 9.4G->16G 2026-12-16 (rebooted ~03:50Z; MemTotal 15778504 kB verified; page-cache churn relaxed)
+POWER_CAP: guest /sys/class/powercap EMPTY (host PL1 not guest-visible; 03:50Z was a GUEST reboot — host runtime value unaffected unless host rebooted; BIOS 12W/128s per 2026-12-12 record; host-side tuning user-owned, unchanged)
+request_body: temperature=0 seed=1234 cache_prompt=false; n_predict per-campaign (S/N=128, L=256); REPS S=3 L=2
+configs: ctrl(none) def(ngram-mod 24/48/64=--spec-default) treo(48/2/128) k4v(ngram-map-k4v) short(16/4/7 — not re-measured)
+workloads: P1 prose / P2 verbatim-echo / P3 JSON / P4 style-following(NEW) / L synthetic agentic transcript(PROXY — not a real agent trace)
+gates: w0>=40 (this window: 44.37 -> PASS); ctrl>=15; steady-set drift<=10%; QUIET<=6.2s MARGINAL<=12.0s
+preflight: bench rc=0 smoke rc=0 (trivial-kernel RUN proof + spec-path smoke)

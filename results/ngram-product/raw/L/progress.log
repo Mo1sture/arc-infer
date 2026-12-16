@@ -1,0 +1,70 @@
+[2026-12-16T06:21:24Z] === CAMPAIGN L start (OUT=~/arc-infer-ngram-product/L) ===
+  sycl-ls: [level_zero:gpu][level_zero:0] Intel(R) oneAPI Unified Runtime over Level-Zero V2, Intel(R) Arc(TM) Pro B50 Graphics 20.1.0 [1.18.40196+15]
+  sycl-ls: [opencl:cpu][opencl:0] Intel(R) OpenCL, Intel(R) N100 OpenCL 3.0 (Build 0) [2026.21.7.0.24_160000]
+  sycl-ls: [opencl:gpu][opencl:1] Intel(R) OpenCL Graphics (discrete), Intel(R) Arc(TM) Pro B50 Graphics OpenCL 3.0 NEO  [26.40.40196.15]
+[2026-12-16T06:21:28Z] acq-0: 3.98s class=QUIET
+[2026-12-16T06:22:02Z] acq-1: 3.76s class=QUIET
+[2026-12-16T06:22:02Z] WINDOW acquired: 2-consecutive QUIET (probe 2, 3.76s, sibling clear)
+[2026-12-16T06:22:02Z] preflight: trivial-kernel llama-bench run (pp32/tg32) — kernel EXECUTION proof
+[2026-12-16T06:22:06Z] preflight-bench-pre: 3.51s class=QUIET
+[2026-12-16T06:22:28Z] preflight-bench-post: 3.81s class=QUIET
+[2026-12-16T06:22:28Z] preflight bench rc=0 (tail:  build: 3fa2d131d (13016) )
+[2026-12-16T06:22:28Z] preflight: spec-path smoke (def preset, n_predict=16, MTP_DV debug)
+  smoke: draft-acceptance lines: 1
+  smoke: [mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=16 distinct=16 realized=1.000x
+  smoke: [mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=32 distinct=32 realized=1.000x
+[2026-12-16T06:22:49Z] preflight OK (bench rc=0, smoke rc=0)
+[2026-12-16T06:22:52Z] w0-ctrl-pre: 3.62s class=QUIET
+[2026-12-16T06:23:17Z] w0-ctrl-post: 3.73s class=QUIET
+[2026-12-16T06:23:17Z] W0 anchor: 39.70 t/s tg128 (rc=0, floor >=40)
+[2026-12-16T06:23:17Z] W0 gate FAIL (39.70 < 40) — campaign caps at REPORT-ONLY
+[2026-12-16T06:23:26Z] stack.txt stamped (head=3fa2d131d branch=gate-up-merge w0=39.70)
+[2026-12-16T06:23:30Z] l32-ctrl-pre: 3.80s class=QUIET
+[2026-12-16T06:23:30Z] ARM l32-ctrl (L32k/ctrl ctx=32768:  ) start probe-pre=3.80s(QUIET) sibling=no
+[2026-12-16T06:23:48Z] LC-PROMPT ctx=32768: sample=1250 tok/20blk per_block=62 blocks=509
+[2026-12-16T06:23:48Z] LC-PROMPT ctx=32768: FINAL blocks=509 tokens=31801 (cap 32468)
+[2026-12-16T06:24:43Z] ARM l32-ctrl rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:25:38Z] ARM l32-ctrl rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:25:43Z] l32-ctrl-post: 3.66s class=QUIET
+[2026-12-16T06:25:43Z] ARM l32-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:25:47Z] l32-def-pre: 3.95s class=QUIET
+[2026-12-16T06:25:47Z] ARM l32-def (L32k/def ctx=32768: --spec-type ngram-mod ) start probe-pre=3.95s(QUIET) sibling=no
+[2026-12-16T06:27:02Z] ARM l32-def rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:27:56Z] ARM l32-def rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:28:00Z] l32-def-post: 3.70s class=QUIET
+[2026-12-16T06:28:01Z] ARM l32-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:28:04Z] l32-treo-pre: 3.63s class=QUIET
+[2026-12-16T06:28:04Z] ARM l32-treo (L32k/treo ctx=32768: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128 ) start probe-pre=3.63s(QUIET) sibling=no
+[2026-12-16T06:29:18Z] ARM l32-treo rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:30:12Z] ARM l32-treo rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:30:17Z] l32-treo-post: 3.69s class=QUIET
+[2026-12-16T06:30:17Z] ARM l32-treo done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:30:20Z] l96-ctrl-pre: 3.62s class=QUIET
+[2026-12-16T06:30:20Z] ARM l96-ctrl (L96k/ctrl ctx=98304:  ) start probe-pre=3.62s(QUIET) sibling=no
+[2026-12-16T06:30:39Z] LC-PROMPT ctx=98304: sample=1250 tok/20blk per_block=62 blocks=1545
+[2026-12-16T06:30:39Z] LC-PROMPT ctx=98304: FINAL blocks=1545 tokens=96766 (cap 98004)
+[2026-12-16T06:34:14Z] ARM l96-ctrl rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:37:48Z] ARM l96-ctrl rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:37:52Z] l96-ctrl-post: 3.64s class=QUIET
+[2026-12-16T06:37:52Z] ARM l96-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:37:56Z] l96-treo-pre: 3.75s class=QUIET
+[2026-12-16T06:37:56Z] ARM l96-treo (L96k/treo ctx=98304: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128 ) start probe-pre=3.75s(QUIET) sibling=no
+[2026-12-16T06:41:49Z] ARM l96-treo rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:45:21Z] ARM l96-treo rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:45:25Z] l96-treo-post: 3.74s class=QUIET
+[2026-12-16T06:45:25Z] ARM l96-treo done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:45:29Z] l140-ctrl-pre: 3.66s class=QUIET
+[2026-12-16T06:45:29Z] ARM l140-ctrl (L140k/ctrl ctx=143360:  ) start probe-pre=3.66s(QUIET) sibling=no
+[2026-12-16T06:45:48Z] LC-PROMPT ctx=143360: sample=1250 tok/20blk per_block=62 blocks=2257
+[2026-12-16T06:45:48Z] LC-PROMPT ctx=143360: FINAL blocks=2257 tokens=141546 (cap 143060)
+[2026-12-16T06:52:00Z] ARM l140-ctrl rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:58:11Z] ARM l140-ctrl rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T06:58:16Z] l140-ctrl-post: 3.69s class=QUIET
+[2026-12-16T06:58:16Z] ARM l140-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T06:58:19Z] l140-treo-pre: 3.68s class=QUIET
+[2026-12-16T06:58:19Z] ARM l140-treo (L140k/treo ctx=143360: --spec-type ngram-mod --spec-ngram-mod-n-match 48 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 128 ) start probe-pre=3.68s(QUIET) sibling=no
+[2026-12-16T07:04:49Z] ARM l140-treo rep=1 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T07:11:01Z] ARM l140-treo rep=2 rc=0 (rep1=cold-map rep2+=warm-map per §10)
+[2026-12-16T07:11:05Z] l140-treo-post: 3.76s class=QUIET
+[2026-12-16T07:11:06Z] ARM l140-treo done (rc=0, class QUIET/QUIET)
+[2026-12-16T07:11:06Z] === CAMPAIGN L COMPLETE (rc=0) ===
