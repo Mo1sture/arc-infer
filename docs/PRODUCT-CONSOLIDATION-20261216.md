@@ -318,7 +318,70 @@ NOT a measured build (docs/QUANT-CO-DESIGN.md §7); the conversion-wall law
 
 ## 3. Known-issues ledger
 
+The release's honest-issues register. Every row cites the record that owns it;
+the operator doc ships a distilled version of this table.
+
+| # | issue | state | record |
+|---|---|---|---|
+| 1 | **bf16 conv2d-dw gap** — the issue model's bf16 ple_conv1d weight reaches conv2d-dw (F32/F16-only assert) and crashes E2E on master-era trees in BOTH phases (prefill: prhead+prbase byte-identical = PRE-EXISTING, PR-neutral; decode: Arm D same assert). PR #34671 verified FIX-PARTIAL (op-level real+safe: bf16 nc kernel live ggml-sycl.cpp:2474 @19d9bfdf, branch-2 gate L4213, UT 240/240 bf16 + 298/298 f16 PASS; f16 PARITY: PR delta -0.31 t/s within noise) but the issue model's E2E is UNMEASURABLE until the conv gap closes. Arm E isolation proof: recast the issue tensor bf16->f16 -> E2E clean rc=0 (tg128 21.81 +/- 3.82, MARGINAL) = the conv gap is the SOLE E2E blocker. **B1 upstream filing IN FLIGHT — sibling lane** (worktree arc-infer-wt/upstream-conv-gap, branch docs/upstream-conv2d-dw-gap; DRAFT only until user sign-off per the UPSTREAM compliance rules — docs/ROADMAP-20261216.md §B). B2 engine-side patch DEFERRED behind B1 + design-stage band validation (ESIMD unpack/mingle tax killed fp16-mingled -30-42%; value = model-class enablement, not a t/s win). | open, tracked | results/bf16-gemv-pr34671/README.md Verdict §1-6; docs/UPSTREAM-BF16-GEMV-GATE.md (issue #34322 filed + reply posted comment 7754113746 2026-12-16T00:06:10Z) |
+| 2 | **PPL/RAM walls** — the 2026-12-16 RAM event (9.4G -> 16G, MemTotal 15778504 kB verified) RELAXED the page-cache-churn blocker that kept per-arm probes at 7.4-14.7s during the bf16-gemv lane (26.7G VAL / 11.9G UD loads on the 9.4G guest) — verdict-grade QUIET windows are more attainable. STILL blocked: 26.7G-class oversized loads exceed 16G guest RAM; long-ctx PPL (32k rc=124 timeouts / 140k rc=134 bad_alloc on 9.4G; "needs a bigger-RAM machine") remains RAM-bound; per-tier PPL + imatrix checkpoint-retry stay PARKED pre-approved per the 2026-12-16 decision (quality axis CLOSED as an active workstream on the TYPE-PARITY FLOOR findings). | mitigated + parked | results/kv-q4/README.md §(c); results/bf16-gemv-pr34671/README.md window-quality caveat; docs/ROADMAP-20261216.md §E/§F; docs/PLAN.md 03:5xZ entry item (6) |
+| 3 | **Determinism intermittent (stock tree)** — stock 0570c9701 PASS 3/3 then DIVERGED 3/3 ten minutes later, same protocol/window (fp/race class); patched tree systematic in BOTH configs; per-patch bisect SKIPPED by user decision — the product answer (MTP-OFF contract) IS the deliverable. | contract in force | docs/SERVING.md §6.1; results/2026-12-09-quiet-campaign/ §6.5-6.7 |
+| 4 | **Host-sharing coordination (chunker workstream)** — 5.45 shared again since 2026-12-15 (user directive); sibling ps-check discipline must cover the OTHER project's runtime signatures (docker/wine/qemu patterns — guest-visible load gets misattributed to host-neighbor when only arc-infer patterns are checked); three-way probe attribution (chunker-native-toolchain / host-neighbor / clean) per the bf16-gemv lane protocol; a live example: the campaign-allover run-2 blips were the chunker workstream's host activity, absorbed as DEFERRED by the gate (results/campaign-allover/README.md §1 window timeline). | standing protocol | docs/ROADMAP-20261216.md §F; results/bf16-gemv-pr34671/README.md host-state section |
+| 5 | **BIOS PL1 persistence pending** — the 15W runtime value (powercap-set -p intel-rapl) may have reverted at the 03:50Z guest reboot; BIOS is still 12W/128s until the user sets OC Tweaker -> Long Duration Power Limit = 15W (TAU 128s). Recorded as **'verify at next host touch'** — host levers are user-owned; the memo does not act on them. | verify-pending | docs/ROADMAP-20261216.md §F; results/2026-12-12-host-tuning-baseline/README.md host state section |
+| 6 | **Disk hygiene** — 43G free (92% used); the 113.6G HF source (~/models/hf/, SHARD-KEEP policy, multi-tier re-quant enabler) is the obvious archive candidate — decision PARKED with the quality axis (revisit only if tier selection becomes a product requirement). | parked | docs/ROADMAP-20261216.md §F; docs/PLAN.md 03:5xZ entry |
+| 7 | **W4 frontier closes** — 140k x2 not servable on 16 GB; np8 capacity plateaus np4 (-0.9%); all np16 not servable; the 8k class is the gather-tax crossover (neutral). These are measured product limits, not defects — the doc states them as the honest closes. | closed-negative | results/sparse-fa-w4-ext/README.md frontier + stacking sections; results/w4-remaining-cells/README.md |
+| 8 | **W4 short-census artifact class** — the np8 short-census INERT reading was a slot-trickle artifact (resolved: FIRES-AT-NS8, 430 lines, raw/np8probe/); future census instruments must use long-census (n_predict=64) or stamp the class REPORT-ONLY. | closed (instrument lesson) | results/sparse-fa-w4-ext/README.md C_stack8 row + np8probe resolution |
+
 ## 4. Exit-anchor achievement statement
+
+**The anchor, as redefined (the achievement is measured against THIS, not the
+retired criterion).** The >=2x / ~85 t/s single-stream criterion was retired
+as exhausted by user decision (2026-12-12 interview #83 — skill milestone
+block; docs/ARCHITECTURAL-RETHINK-20261212.md exit-anchor line: "~45 t/s
+single-stream (true-quiet band 44.02-44.97, #79)"). The redefined product
+anchor = ~45 t/s single-stream + the W4 batch component + batch capacity.
+
+**Achieved (exact record numbers):**
+
+- **Single-stream**: tg128 **45.16 +/- 0.08** / pp512 **741.44 +/- 8.73** —
+  QUIET, verdict-grade, tuned-host era (results/2026-12-12-host-tuning-baseline/
+  README.md addendum 2026-12-13, build 653ee8573, tag f16-avx2-baseline).
+  45.16 sits at/above the ~45 t/s criterion and above the true-quiet band
+  ceiling 44.97 (#79 lineage) — the anchor cell is measured, not projected.
+- **W4 batch component (zero-config shipping state)**: +11.63% @32k x2 /
+  +34.84% @64k x2 / +53.88% @96k x2 (results/sparse-fa-w4-ext/README.md
+  campaign table) + **+149.84% @140k x1** (11.674 -> 29.167 t/s,
+  results/w4-remaining-cells/README.md R140_1B) — the win grows with context
+  end to end (+0.9% @8k x1 -> +149.8% @140k x1; same record ladder quote);
+  the 8k class is the neutral crossover; determinism identity holds in every
+  cell.
+- **Batch capacity**: +8.6% single->4 streams, plateau at np4 (results/sparse-
+  fa-w4-ext/README.md stacking section).
+- **Capacity findings**: servable total-KV frontier measured (>196,608 <=
+  262,144 f16); q8_0 reopens 140k x2 (286,720); q4_0 ceiling 393,216 = 1.5x
+  f16 (results/kv-quant/ + results/kv-q4/README.md §(a)).
+- **Workload-class component**: ngram spec +253.22%/+310.9% on the code/
+  structured class @ 100% acceptance (results/ngram-spec/README.md) — a
+  dispatch-amortizer win (the governing law's converting class), workload-
+  class-bounded, not a generic t/s lift.
+
+**What the achievement is NOT (the honesty statement).** The retired 2x/~85 t/s
+criterion would have required, per the conversion-wall synthesis (docs/
+ROADMAP-20261216.md §"The governing law"): (a) the ~124 t/s roofline class —
+dispatch elimination to 250 GB/s-class kernels across roles, a MODELLED 3.7x
+ceiling from measured role rates, never a measured build (docs/QUANT-CO-DESIGN.
+md §7); and/or (b) dispatch amortization at B>1 — the batch regime and
+verify-batch speculation are the only demonstrated converting levers, and the
+persistent-engine-core route at B=1 measured NO-GO (-6%; stage-3 verdict on
+record — docs/ROADMAP-20261216.md off-roadmap + §C: "only meaningful at B>1,
+folded into C"). The landed-lever composite measured 44.43 t/s = the BELOW-50
+decision band (results/campaign-allover/README.md §2.4) — the original class
+was never reached by the landed levers, which is precisely why the anchor was
+redefined. The achievement above is against the REDEFINED anchor; the retired
+criterion stays recorded as unmet. No victory-lap: single-stream is orthogonal
+to W4 (decode is not KV-bound single-stream — W1 class close, results/sparse-
+fa-w4-ext/README.md exit-anchor note), and the ngram class does not lift
+generic single-stream t/s (docs/ROADMAP-20261216.md §A honest band).
 
 ## 5. Install/packaging proposal
 
