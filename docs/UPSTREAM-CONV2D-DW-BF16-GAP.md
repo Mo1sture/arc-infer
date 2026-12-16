@@ -126,11 +126,57 @@ folded into the Problem description field here.
 
 ## 2. Evidence base (cited from committed records; nothing re-measured)
 
-(stub)
+Host-free lane: every measured number below is cited from the committed
+records; upstream-state facts were verified live against the GitHub API at
+draft time (2026-12-16T04:2x-04:3xZ) and are marked [API].
+
+| fact | value (exact) | source |
+|---|---|---|
+| assert text | `GGML_ASSERT((kernel->type == GGML_TYPE_F32 \|\| kernel->type == GGML_TYPE_F16) && input->type == GGML_TYPE_F32 && dst->type == GGML_TYPE_F32) failed` at conv2d-dw.cpp:123 (statement spans L122-L123 @ 467be7e230) | raw/B_prhead.log:68, raw/B2_prbase.log:68, raw/armD_optime_val.log:145; source verified [API] |
+| crash rc + phases | rc=134 prefill (-p 512, test_prompt) AND decode (-p 0, after the blk.1 conv-state ops; 76 optime rows captured pre-crash; crashing op carries no timing line - abort skips the guard dtor) | README Arms B/B2/D; raw/index.csv rows B (DEGRADED 22:31:23-22:36:25Z), B2 (MARGINAL 22:42:33-22:46:58Z), armD |
+| PR-neutral isolation | prhead 19d9bfdf and prbase 467be7e230 crash IDENTICALLY; conv2d-dw.cpp = SAME git blob 8755a4c95f95 (170 lines, 0 BF16 occurrences) at both SHAs; PR touches ggml-sycl.cpp only (+100/-18) | README Arm B findings; blob identity re-verified [API] at draft time |
+| recast isolation | tensor #42/882 blk.1.ple_conv1d.weight BF16->F16, 4-byte GGUF header edit at file offset 10951211 (both types 2 B/elem, no data motion) -> SAME build + model rc=0: pp512 535.78 +/- 112.89, tg128 21.81 +/- 3.82 t/s (MARGINAL, probes 8.63-11.76 s, 23:09:10-23:11:36Z) = SOLE E2E blocker | raw/armE_recast.log:1, raw/armE_val_prrecast.log, raw/index.csv row E; README Arm E |
+| optime per-op | bf16 MUL_MAT ops present in the current graph = contiguous fast path: blk.1.ple_value [2048,2048] 98 us, blk.1.ple_key [2048,8192] 185 us; first-occurrence JIT-inflated (blk.0.ssm_beta_alpha 4.11 s) excluded; the 637 ms non-contiguous bf16 GEMV shape does NOT appear as MUL_MAT (conv op now) | README Arm D; raw/armD_optime_val.log |
+| UT (GEMV fix context) | PR build 240/240 bf16 + 298/298 f16 PASS; base tree identical counts; pinned control 240/240 + 295/295 | README Arm A; raw/armA_ut_*.log |
+| f16 parity (GEMV fix context) | prhead 26.14 +/- 2.72 vs prbase 26.45 +/- 3.54 tg128 -> PR delta -0.31 t/s within noise; pinned 29.93 +/- 2.83 (+3.5 = engine-patch tree drift, isolated by the base arm) | README Arms C/C2 + Verdict |
+| window caveat | NO QUIET per-arm stamps (best MARGINAL; B arms DEGRADED; probes 7.4-14.7 s vs 5.2-6.2 s quiet band); acquisition DEADLINE_PROCEED (44 probes 16:14-18:16Z); residual elevation attributed to page-cache churn (26.7G/11.9G model loads, 9.4G-RAM guest); verified negatives sibling=no / vmstat st=0 / si-so=0; findings categorical, not absolute-dependent | README "Window-quality caveat"; raw/window_class.txt, raw/probes.log |
+| stack | icx/icpx 2026.1.1 (20260724), GGML_SYCL_F16=ON + GGML_NATIVE=ON (build gate PASS in CMakeCache; UT header confirms DNNL/F16/SUPPORT_XMX/GRAPH at runtime), kernel 7.0.0-48-generic, compute-runtime 26.40.40196.15-1~26.04~ppa1, Level Zero 1.34.0-1~26.04~ppa1, GPU LZ 1.18.40196+15 / NEO 26.40.40196.15, KVM guest Ubuntu 26.04, 3 vCPU / 9.4 GB | README "Stack pin" + "Build phase outcome" |
+| bench command | `llama-bench -m MODEL -ngl 99 -fa 1 -p 512 -n 128 -r 3` (all E2E arms) | README "Bench campaign" |
+| model + tensor | Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3 (~26.7 GB GGUF); blk.1.ple_conv1d.weight BF16 [4,1,8192] non-contiguous | README "Mission" ground truth; #34322 |
+| GEMV ground truth (context) | 637 ms/call bf16 non-contiguous GEMV vs 0.483 ms f16 twin (1319x); recast precedent 0.97 -> 6.82 t/s (7.0x) on 2026-12-08 | gate doc + README ground truth |
+| #34322 thread | filed 2026-12-10; verification reply POSTED 2026-12-16T00:06:10Z = comment 7754113746 (previews this finding) | gate doc STATUS header |
+| #34391 (the fix) [API] | merged 2026-12-14T17:09:28Z, merge commit 330962f16de2aa57a27a5a7ba391675f29841302; created 2026-12-11T10:02:21Z; head 34d601697196, base 7bc939427c7b, user oalterg; body names "ggml-org's Qwen4-35B-A3B GGUF, whose blk.1.ple_conv1d.weight is BF16"; B60+Q4_K_M: aborts without, runs with the fix; supports_op-rejection-alone would drop decode 42 -> 5.6 t/s | API pulls/34391 + files at draft time |
+| fix content [API] | conv2d-dw.cpp @ 330962f1: BF16 case L170-L174 (`conv2d_dw_sycl_launch<sycl::ext::oneapi::bfloat16>` under GGML_SYCL_HAS_BF16), relaxed assert L135 (input/dst F32); ggml-sycl.cpp @ 330962f1: supports_op BF16 kernel acceptance + layout check L7703-L7708 | API contents at draft time |
+| tested-tree timeline [API] | 467be7e230 committed 2026-12-14T08:09:00Z; 19d9bfdf committed 2026-12-14T16:27:05Z; #34391 merged 17:09:26Z = 42 min after head, ~9 h after base; master HEAD 96ffc6887ffc 2026-12-16T04:18:30Z carries the BF16 case | API commits + contents at draft time |
+| graph-change attribution [API] | #34164 "qwen4exp: use ggml_conv_2d_dw_direct for the PLE conv" merged 2026-12-10T05:41:41Z (jeffbolznv) - the PLE conv became CONV_2D_DW; #33380 "simplify the PLE conv graph" merged 2026-12-01T07:26:04Z (ggerganov) | API pulls at draft time |
+| sibling backends [API] | Vulkan bf16 conv_2d_dw #34476 merged 2026-12-13T13:46:33Z (dosermen); CUDA #34367 OPEN (Tunzta, created 2026-12-11T03:16:05Z) | API pulls at draft time |
+| dup scan [API] | is:issue conv2d_dw bf16 = 0 total; ple_conv1d mentions = #34322/#33940/#33685/#32036/#34164/#33380/#33190 - NO issue reports the conv2d-dw bf16 crash | API search at draft time |
+| HAS_BF16 liveness | GGML_SYCL_HAS_BF16 auto-defined under icx (common.hpp L37-42 @ 4f0f9685; no cmake definition anywhere) -> the #34391 bf16 conv path is LIVE by default in icx builds; without the define, supports_op rejects BF16 kernels -> CPU fallback (no abort) | gate doc "Buildability"; #34391 body |
+
+SHA-pinned permanent links used in the issue body (all HTTP-200 + content-
+verified at draft time):
+- assert at the tested base:
+  `https://github.com/ggml-org/llama.cpp/blob/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb/ggml/src/ggml-sycl/conv2d-dw.cpp#L121-L123`
+- byte-identity at the PR head (arthw fork):
+  `https://github.com/arthw/llama.cpp/blob/19d9bfdf177cab1739980ed95861aeca998ca485/ggml/src/ggml-sycl/conv2d-dw.cpp`
+- the fix at the merge commit:
+  `https://github.com/ggml-org/llama.cpp/blob/330962f16de2aa57a27a5a7ba391675f29841302/ggml/src/ggml-sycl/conv2d-dw.cpp#L170-L174`
+  (+ `#L135` relaxed assert; + `ggml-sycl.cpp#L7703-L7708` supports_op)
 
 ## 3. Proposed issue title
 
-(stub)
+Template 011 title prefix is "Eval bug: " (template-enforced; the prefix is
+part of the title text when filing via the API).
+
+    Eval bug: [SYCL] conv2d-dw bf16 kernel-type assert aborts E2E (rc=134) in
+    prefill AND decode - Qwen4-35B-A3B ple_conv1d isolated as sole E2E blocker;
+    #34391 kernel fix merged 42 min after the tested PR head - post-fix E2E
+    re-verification requested
+
+Alternative (shorter, drops the #34391 status from the title):
+
+    Eval bug: [SYCL] bf16 ple_conv1d weight aborts the conv2d-dw F32/F16-only
+    kernel assert - E2E crash in prefill and decode on Qwen4-35B-A3B (rc=134)
 
 ## 4. Draft issue text (post exactly what sits between the markers)
 
