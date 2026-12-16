@@ -669,6 +669,132 @@ an edit - results/ngram-product/PRE-REGISTRATION.md header). The gates:
   leg at REPORT-ONLY (the L-campaign class). The cap is stamped per leg, not
   per campaign.
 
+### 3.3 KPI design (prefill/decode SEPARATION - the lane A lesson)
+
+The single most important measurement-design carryover from lane A
+(results/ngram-product/serving-profile-design.md §5 KPI design + README
+campaign N structural finding 1): **at long ctx the wall-based aggregate is
+PREFILL-bound (~104s/rep at 2x31.8k) and slot rates are BIMODAL (a ~2.7 t/s
+floor slot dominates the wall) - a decode-side lever (spec) reads NEUTRAL on
+the aggregate regardless of its real effect** (measured: fast-slot +28% from
+spec while the aggregate stayed -1.18%). The batch phase's KPI design MUST
+therefore:
+
+- **Separate prefill from decode** in every reported quantity: pp-class rate
+  (prompt processing) and tg-class rate (decode) are reported SEPARATELY,
+  never folded into one wall-based aggregate that masks the decode signal.
+- **Report per-slot rates**, not just the aggregate: the bimodal slot-floor
+  (~2.7 t/s at 32k np2, an np2 concurrency artifact - np1@32k decodes 33-37
+  t/s) must not be read as a decode regression; the fast-slot decode signal
+  (+28% from spec) is the decode-side truth the aggregate hides.
+- **Stamp the prefill/decode split per arm** (the cold/warm + prefill/decode
+  stamping discipline - the wall-file + gen-JSON convention of the ngram
+  campaign scripts, results/ngram-product/serving-profile-design.md §5).
+- **The aggregate is a SECONDARY quantity** at long ctx (prefill-bound there);
+  the PRIMARY verdict quantity at long ctx is the decode-side (tg-class) rate +
+  acceptance, with the aggregate reported as the serving-throughput context.
+  At bounded ctx (4k class) the aggregate IS the decode-bound verdict (the
+  +133.7% stacking cell).
+
+### 3.4 Determinism identity checks (tokens_sha across knob states)
+
+- **The identity contract**: tokens_sha identity across knob states is the W3
+  identity the W4 records hold in EVERY measured cell (e1fa852d239a86bf on all
+  rate arms + cen 4f1439e9a8220728 = the #90 Z1/Z2 value; #89 ADOPT-VERIFIED
+  7/7 hard gates incl. determinism identity A4=A5=A6 + on-vs-off 100% token
+  match, results/sparse-fa-w4-ext/README.md campaign section +
+  results/sparse-fa-w4-adopt/). The batch phase re-runs this: tokens_sha across
+  spec on/off, W4 on/off, KV tier, and persistent-op on/off at each geometry.
+- **The knife-edge caveat (stamped, not laundered)**: the 140k greedy stream is
+  knife-edge across runs - all 4 arm shas distinct at R140_1B (noisy-gate class
+  #82 WI-3; "the RATE is the stable quantity", results/w4-remaining-cells/
+  README.md R140_1B row). So: tokens_sha identity is the gate where the
+  geometry is deterministic (the <=96k class); the 140k-class arms carry the
+  noisy-gate caveat - the RATE comparison is the gate, the sha is recorded not
+  gated. The lane stamps which class each cell is in.
+- **The determinism-probe discipline**: determinism probes are lottery tickets
+  on this stack - never close a causal verdict on a single run;
+  intermittent-class claims need n>=2-3 repeated sessions per build state
+  (docs/SERVING.md §6.1). The MTP-OFF contract is the determinism-sensitive
+  serving cell (docs/SERVING.md §6.1); the batch profiles keep it.
+
+### 3.5 Host-sharing sibling ps-checks (the chunker workstream)
+
+The host is SHARED with the chunker workstream since 2026-12-15 (user
+directive; docs/ROADMAP-20261216.md §F; docs/PRODUCT-CONSOLIDATION-
+20261216.md §3 known-issue #4). The sibling ps-check discipline MUST cover
+the OTHER project's runtime signatures:
+
+- **docker/wine/qemu bracket patterns**: the ps-check must bracket BOTH the
+  arc-infer patterns AND the chunker workstream's runtime signatures (docker/
+  wine/qemu) - guest-visible load gets misattributed to host-neighbor when
+  only arc-infer patterns are checked (PRODUCT-CONSOLIDATION §3 known-issue
+  #4). The live example: the campaign-allover run-2 blips were the chunker
+  workstream's host activity, absorbed as DEFERRED by the gate
+  (results/campaign-allover/README.md §1 window timeline).
+- **Three-way probe attribution** (chunker-native-toolchain / host-neighbor /
+  clean) per the bf16-gemv lane protocol (PRODUCT-CONSOLIDATION §3 known-
+  issue #4; results/bf16-gemv-pr34671/README.md host-state section).
+- **Sibling stamps per arm, not auto-voiding**: the kv-q4 lane's sibling mesh
+  (kernel-lab fp16/fp16m lanes + arch-gate) was stamped per arm, overlap
+  recorded, not auto-voiding (results/kv-q4/README.md window section) - the
+  batch lane stamps sibling state per arm and takes ratios within-sibling where
+  contention compresses absolutes.
+- **SIGSTOP/window-securing pauses** are a recorded tool (the kv-q4 lane's two
+  SIGSTOP events, CONT'd manually - results/kv-q4/README.md window section);
+  the batch lane may use them but stamps them.
+
+### 3.6 Probe-battery + stack-stamp conventions
+
+- **Probe battery**: the canonical sha256-1GB probe (results/ngram-product/
+  PRE-REGISTRATION.md §1): `/usr/bin/time -f "%e" bash -c "head -c 1G
+  /dev/urandom | sha256sum >/dev/null"` (elapsed seconds). The probe-gated
+  window-acquisition pattern the records stamp (the sha256-1GB probe
+  discipline; scripts/run_baseline.sh + the campaign drivers).
+- **Stack stamp automatic**: scripts/run_baseline.sh stamps automatically
+  (the STAMP line: backend / llama.cpp pin / compute-runtime / level-zero /
+  kernel / host / date / icd - scripts/run_baseline.sh + docs/BASELINE.md).
+  The batch lane's per-campaign stack.txt carries the full inventory: tree
+  head/branch, binary + LIB shas, model sha, request body, prompt/config
+  inventory, gates, RAM event, power-cap state, preflight result (the
+  ngram-campaign stack.txt convention, results/ngram-product/README.md stack
+  pin section).
+- **Trivial-kernel preflight (the wedge-class trap)**: after the build
+  resolves, RUN a trivial kernel (real model, short generation) before any
+  measurement - binding + enumeration prove the device ALIVE, not that kernels
+  EXECUTE (the recorded wedge-class trap; post-reboot + post-idle is exactly
+  the TIMEOUT-wedge risk class; results/ngram-product/PRE-REGISTRATION.md §0).
+  The preflight is the ladder's last rung.
+- **Device-suspect path (rc=4)**: the GPU wedge class (PCI config 0xFF /
+  "unknown header type 7f", Level Zero abort, MMIO reads 0xffffffff = device
+  unresponsive; the kv-q4 lane's ~10:17Z wedge required a Proxmox host-side
+  QEMU power cycle - results/kv-q4/README.md window section). The batch lane
+  stamps device-suspect honestly (rc=4) and does not launder a wedged arm as
+  a verdict; wedge recovery is a host-ops lever (user-owned).
+- **Fresh OUT= per run + fresh-run guard**: the campaign-allover §7 Phase 4
+  pattern (fresh OUT= per run protects the evidence trees; the deferred
+  records are committed, never overwritten - results/campaign-allover/README.md
+  §7).
+
+### 3.7 Verdict classes + report structure
+
+- **Verdict quantity** = all-rep mean across mirrored passes; the steady set
+  (reps 2-3) is the warm number; cold = rep 1 (the warm-map stamping
+  discipline, results/ngram-product/PRE-REGISTRATION.md §4).
+- **Verdict classes**: VERDICT-GRADE-POSITIVE / -NEUTRAL / -NEGATIVE (QUIET
+  per-arm stamps + w0 PASS + control gates PASS); REPORT-ONLY (capped - w0 <
+  40, or MARGINAL/DEGRADED arms, or missing firing/census stamps); DEFERRED
+  (rc=2/3 - a valid stamped outcome, committed with report-only numbers).
+- **Report structure** (the record convention): README (verdicts + conversion
+  band + stacking ledger) + PRE-REGISTRATION.md (decision rules, committed
+  BEFORE data) + index.csv (per-arm aggregate) + raw/{campaign}/ (one file per
+  arm: server logs, gen JSONs with draft_n/draft_n_accepted, wall files, prompt
+  files + tokcounts, probes, progress, stack, window class, w0) - the
+  results/ngram-product/ record structure, which the batch lane mirrors.
+- **The honest-close rule**: every unmeasured or dropped cell gets an honest
+  close (the recorded discipline - no extrapolation beyond the frontier; the
+  scope-reduction ladder's dropped cells are closed honestly, §3.1).
+
 ## 4. Open risks + unknowns
 
 (THIS SECTION - stated honestly.)
