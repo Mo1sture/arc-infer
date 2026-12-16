@@ -197,6 +197,134 @@ frozen state); the phase neither assumes the proto number nor buries the op:
    results/kernel-expert-path); even a converting B>1 persistent core needs
    int8/XMX-class arithmetic for the bigger prize, not dispatch alone.
 
+### 1.3 The geometry grid against the measured capacity map
+
+The batch-first phase serves a GEOMETRY GRID (np x per-slot ctx x KV tier x
+spec on/off). The grid is bounded by the MEASURED capacity map (server
+load-success cells; honest INFEASIBLE rows included) - docs/PRODUCT-
+CONSOLIDATION-20261216.md §2.3 + results/sparse-fa-w4-ext/FRONTIER-MAP.md +
+results/kv-quant/README.md frontier table + results/kv-q4/README.md §(a).
+
+**Measured capacity map (servable total-KV; the ceiling, not a projection).**
+
+| KV tier | servable total-KV frontier | vs f16 | reopened batch cells | record |
+|---|---|---|---|---|
+| f16 | > 196,608 and <= 262,144 tokens (measured bracket; KV budget [3.75, 5.00) GiB above the ~11 GiB body) | 1.0x | - (the base map) | results/sparse-fa-w4-ext/FRONTIER-MAP.md + README frontier section; 286,720 re-stamped INFEASIBLE (results/kv-quant/README.md frontier table) |
+| q8_0 | measured max 286,720; bracket (286,720, 393,216] | up to ~1.09x measured max | **140k x2 reopens** (286,720 FEASIBLE, mini 40.4 t/s np2) + **32k x8** (262,144 FEASIBLE, mini 63.4 t/s np8); 96k x4 (393,216) INFEASIBLE | results/kv-quant/README.md frontier + Recommendation (RECOMMEND-ON drop-in default, +50% servable KV) |
+| q4_0 | **measured ceiling 393,216 single-stream = 1.5x f16**; bracket (393,216, 458,752]; 524,288 INFEASIBLE in THREE slot configs (np1/np2/np8) - the 2.0x/524,288 claim is refuted; the wall is total-KV memory, not per-slot SSM overhead | 1.5x | **96k x4 reopens** (393,216 FEASIBLE, mini 74.9 t/s np4) + **140k x2** (286,720 FEASIBLE, mini 18.6 t/s np2) | results/kv-q4/README.md §(a) capacity ladder (the wall is total-KV memory; the modelled q4_0 6.19 KiB/token understates the effective load wall - the measured bracket, not the per-token math, is the answer) |
+
+**Caveat carried on every KV-tier rate:** the q8_0/q4_0 frontier mini-gen
+rates (40.4 / 63.4 / 74.9 / 18.6 t/s) are SHORT-SAMPLE load-success sanity
+rates (n_predict 8), NOT verdict-grade throughput cells (results/kv-quant/
+README.md frontier note: "mini-gen tps ... short sample (n_predict 8)"). They
+prove servability, not product t/s. The KV tiers convert to CAPACITY, not
+speed: q8_0 decode-neutral -0.53% (44.31 vs 44.55 f16, 5 rounds QUIET),
+PPL-lossless -0.01%; q4_0 decode-neutral at 64k AND 140k (clean-subset ratios
+-0.09%/-0.48% at 64k, +0.76%/+0.82% at 140k - the A100 55%-of-f16@64K
+per-step-dequant penalty does NOT reproduce on Xe2, FA_DPAS reads quantized KV
+directly, fattn.cpp:257 source-verified; results/kv-q4/README.md §(b) +
+results/kv-quant/README.md depth section). Capacity tiers cost capacity math,
+not decode rate.
+
+**The geometry grid (the phase's design surface).** Cells are marked with
+their evidence level. W4 bands are the verdict-grade np2/np1 f16 cells
+(results/sparse-fa-w4-ext/README.md campaign table + results/w4-remaining-
+cells/README.md); spec bands are lane A's verdict-grade cells
+(results/ngram-product/README.md). "TARGET" = servable but throughput-
+UNMEASURED at that intersection - the follow-up measurement lane's job (§3).
+
+| geometry (np x per-slot ctx) | total KV | f16 | q8_0 | q4_0 | W4 batch band (measured) | ngram spec band (measured) |
+|---|---|---|---|---|---|---|
+| np1 x 140k | 143,360 | servable | servable | servable (S140_1) | **+149.84%** (11.674 -> 29.167 t/s; R140_1B, results/w4-remaining-cells/README.md) | DEFER class (L-proxy 140k treo -9.8% NEGATIVE, acceptance collapse; results/ngram-product/README.md campaign L) |
+| np1 x 8k-96k | <= 98,304 | servable | servable | servable | +0.9% @8k x1 (W1 ladder) ... +53.88% @96k | P2 code +251.57%/+311.1% acc 1.000; P4 +30.53%; prose/JSON neutral (results/ngram-product/README.md matrix) |
+| np2 x 4k | 8,192 | servable | servable | servable | below W4 firing class (8k gather-tax crossover; np2@4k W4 not the lever) | **STACKS +133.7% aggregate / +135.9% per-slot, acc 0.952** (the decode-bound-class win; results/ngram-product/README.md campaign N) |
+| np2 x 32k | 65,536 | servable | servable | servable | **+11.63%** (C_cont) | aggregate NEUTRAL -1.18% (prefill-bound wall ~104s/rep; fast-slot +28% decode signal; acc 0.454; results/ngram-product/README.md campaign N) - KPI must separate prefill/decode |
+| np2 x 64k | 131,072 | servable | servable | servable | **+34.84%** (C_ext1) | TARGET (unmeasured np2 x 64k spec interaction) |
+| np2 x 96k | 196,608 | servable (frontier edge) | servable | servable | **+53.88%** (C_int) | TARGET (unmeasured np2 x 96k spec interaction) |
+| np2 x 140k | 286,720 | NOT servable | **reopens** (mini 40.4 t/s) | reopens (mini 18.6 t/s) | TARGET (the q8_0/q4_0-reopened batch cell) | TARGET |
+| np4 x 32k | 131,072 | servable | servable | servable | batch capacity +8.6% single->4 streams (plateau np4; results/sparse-fa-w4-ext/README.md stacking section) | TARGET |
+| np4 x 96k | 393,216 | NOT servable | NOT servable (Q96_4 INFEASIBLE) | **reopens** (mini 74.9 t/s) | TARGET (the q4_0 ceiling cell) | TARGET |
+| np8 x 8k | 65,536 | servable | servable | servable | rate-neutral +0.76% (gather-tax crossover; FIRES-AT-NS8 closed, results/sparse-fa-w4-ext/README.md C_stack8 + np8probe) | TARGET |
+| np8 x 32k | 262,144 | NOT servable (ALL np8 at grid ctx) | **reopens** (mini 63.4 t/s) | - | TARGET (the q8_0-reopened np8 cell) | TARGET |
+| any np16 | - | NOT servable | NOT servable | NOT servable | honest close (frontier) | honest close |
+
+**The honest closes the grid states (measured product limits, not defects):**
+140k x2 NOT servable on f16 (needs 286,720 > the 262,144 bracket); every np4+
+at 64k+ NOT servable on f16; ALL np8 at grid ctx NOT servable on f16; ALL np16
+NOT servable. The q8_0 tier reopens 140k x2 + 32k x8; the q4_0 tier reopens
+96k x4 + 140k x2 and reaches the 393,216 single-stream ceiling. These are the
+same closes docs/PRODUCT-CONSOLIDATION-20261216.md §3 known-issue #7 records;
+the grid is the batch-phase view of them.
+
+**ctx-split semantics arithmetic (MEASURED - the load-bearing profile rule).**
+This tree's server SPLITS `--ctx-size` across `-np` slots: per-slot available
+context = ctx_size / np (results/ngram-product/README.md campaign N
+attempt-1 finding; serving-profile-design.md §3.2). Evidence: the n32 legs at
+`--ctx-size 32768 -np 2` 400'd with "request (31801 tokens) exceeds the
+available context size (16384 tokens)" (server log + gen bodies archived). The
+capacity map's "32k x2" notation is PER-SLOT ctx x np, so the `--ctx-size`
+flag a multi-slot profile emits MUST carry the np factor: 32k-per-slot at np2
+= `--ctx-size 65536`; 4k-per-slot at np2 = `--ctx-size 8192` (the N-campaign's
+corrected geometry). Product consequence (serving-profile-design.md §3.2):
+the profile schema should make per-slot ctx an EXPLICIT field (or validate the
+np x per-slot product at build time) rather than leaving the split implicit  
+a profile that states `--ctx-size 32768 -np 2` silently serves 16k-per-slot.
+The `spec/long-ctx-budget` rule's arithmetic citation must include the np
+factor. This is the single highest-value schema addition the batch family
+carries (§5).
+
+### 1.4 The serve-batch profile family (the product surface)
+
+Profiles are the only launch surface (docs/SERVING.md §3-4 config-as-data:
+`scripts/data/serving_profiles/*.yaml` + `scripts/serving_config.py` +
+`scripts/serving_dev.sh`; the profile is data, the build is deterministic,
+policy rules carry citations). The batch family adds profile files on the
+frozen matrix; the knob VALUES are frozen (§1.1), the GEOMETRY is what this
+section proposes. Each profile carries the env allowlist with per-knob status
+fields (docs/SERVING.md §7) and the ctx-split-explicit field (§1.3).
+
+| profile | geometry | spec posture | KV tier | basis (measured cell) |
+|---|---|---|---|---|
+| `serve-batch-echo` | np2 x 4k-per-slot (`--ctx-size 8192`) | ngram `--spec-default` ON (def 24/48/64) | f16 | the decode-bound-class stacking cell: np2@4k +133.7% aggregate, acc 0.952 (results/ngram-product/README.md campaign N) |
+| `serve-batch-long` | np2 x 32k/64k/96k-per-slot (`--ctx-size` x2) | per-workload-class (code/structured ON with the prefill/decode KPI caveat; prose/JSON OFF) | f16 | the W4 batch-win class: +11.63/+34.84/+53.88% (results/sparse-fa-w4-ext/README.md campaign table) |
+| `serve-batch-140k` | np1 x 140k (`--ctx-size 143360`) | ngram DEFER (acceptance-gated; the L-proxy class) | f16 (or q8_0 for 140k x2) | the W4 long-context cell: +149.84% @140k x1 (results/w4-remaining-cells/README.md R140_1B) |
+| `serve-batch-deep` | np2 x 140k-per-slot (`--ctx-size 286720`) OR np4 x 96k-per-slot (`--ctx-size 393216`) | per-class | q8_0 / q4_0 | the q8_0/q4_0-reopened cells (results/kv-quant/ + results/kv-q4/README.md §(a)); throughput TARGET (§3) |
+| `serve-batch-wide` | np4-8 x 8k-per-slot | per-class | f16 | the batch-capacity class: +8.6% single->4 streams, plateau np4 (results/sparse-fa-w4-ext/README.md stacking section) |
+
+Profile-shape notes (the implementation lane's worklist, design here):
+
+- **Port allocation**: the serving-layer port range is 8120 serving-dev /
+  8100 slice / 8081 user / 8099 probes; lane A proposed 8121/8122 for the
+  ngram profiles (results/ngram-product/serving-profile-design.md §2). The
+  batch family takes the next free ports (8123+) - the implementation lane
+  assigns, the map stays readable.
+- **ctx-split-explicit field**: the profile schema gains an explicit per-slot
+  ctx field (or a build-time validation of the np x per-slot product) per
+  §1.3 - the highest-value schema addition.
+- **KPI prefill/decode separation** (the lane A lesson, serving-profile-design
+  .md §5): at long ctx the wall-based aggregate is PREFILL-bound (~104s/rep at
+  2x31.8k) and slot rates are BIMODAL (a ~2.7 t/s floor slot dominates the
+  wall) - a decode-side lever (spec) reads NEUTRAL on the aggregate regardless
+  of its real effect (measured: fast-slot +28% from spec while the aggregate
+  stayed -1.18%). The batch profiles' KPI design MUST separate prefill from
+  decode and report per-slot rates (§3.3).
+- **Warm-map disclosure** (lane A guardrail): spec-enabled profiles on
+  persistent instances disclose the first-request vs steady-state split (the
+  ngram map persists across requests; `spec/warm-map-disclosure` WARN,
+  results/ngram-product/serving-profile-design.md §4). Cold first-request is
+  NEGATIVE at every long-ctx size (results/ngram-product/README.md campaign L
+  finding 2) - never quote a spec win as a first-request win.
+- **One instance per workload class**: the ngram map is per-instance state  
+  mixing classes in one instance cross-contaminates the map (serving-profile-
+  design.md §3.4). The batch family is per-class, like lane A's.
+- **MTP-OFF contract**: every batch profile keeps MTP-OFF (the determinism
+  contract of record, docs/SERVING.md §6.1); the opt-in latency mode
+  (`serve-latency`) is orthogonal and not part of the batch family.
+- **No mtp_lead warmup**: the ngram path needs no `warmup.mtp_lead` (that is
+  MTP-collapse policy, not ngram policy - serving-profile-design.md §3.1
+  "noted so nobody copies it"); the batch profiles' warmup block stays
+  server_warmup-only.
+
 ## 2. Stacking ledger vs the redefined exit anchor
 
 (THIS SECTION - every measured component + band; what stacks additively per
