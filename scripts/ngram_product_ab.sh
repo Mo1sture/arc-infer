@@ -115,6 +115,36 @@ sibling_check() {
     fi
 }
 
+# port_settle: wait until the port refuses connections (the previous server is
+# fully down + released) — the n32-def attempt-2 orphan lesson (a PID-resolve
+# race orphaned a server that held the port; the next arm got "couldn't bind
+# HTTP server socket"). Max 60s; returns 1 on timeout (logged, not fatal).
+port_settle() {
+    local i=0
+    while [ "$i" -lt 60 ]; do
+        if ! curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT/health" 2>/dev/null; then
+            return 0
+        fi
+        sleep 2; i=$((i+2))
+    done
+    return 1
+}
+
+# orphan_sweep: before an arm launch, kill any SURVIVING llama-server on the
+# model (explicit PIDs via bracket-pattern ps — never pkill -f) + settle. This
+# makes the collision chain impossible regardless of PID-resolve races.
+orphan_sweep() {
+    local pids
+    pids="$(ps -eo pid,args --no-headers 2>/dev/null | grep "[l]lama-server" | grep -F "$(basename "$MODEL")" | awk '{print $1}')"
+    if [ -n "$pids" ]; then
+        log "ORPHAN-SWEEP: killing surviving server pid(s): $(echo $pids | tr '\n' ' ')"
+        for p in $pids; do kill "$p" 2>/dev/null || true; done
+        sleep 5
+        for p in $pids; do kill -0 "$p" 2>/dev/null && kill -9 "$p" 2>/dev/null || true; done
+        port_settle || log "ORPHAN-SWEEP: port settle timed out (continuing — launch retry is the backstop)"
+    fi
+}
+
 # oneAPI setvars with the nounset guard (recorded pitfall)
 set +u
 # shellcheck disable=SC1091
@@ -268,16 +298,24 @@ run_arm() {
     log "ARM $label ($wl/$cfg np=$np ctx=$ctx: $spec_flags $extra_env) start probe-pre=${pre}s($pre_class) sibling=$sb"
     local t0 t1 rc_last=0
     t0=$(date -u +%FT%TZ)
+    orphan_sweep   # attempt-2 lesson: no surviving server may hold the port/VRAM
     ( export LD_LIBRARY_PATH="$BIN:$ONEAPI_LD" $extra_env
       cd "$TREE" || exit 1
       # shellcheck disable=SC2086
       setsid nohup "$BIN/llama-server" -m "$MODEL" --jinja -ngl 99 --ctx-size "$ctx" \
         --host 127.0.0.1 --port "$PORT" -fa on --cache-type-k f16 --cache-type-v f16 -np "$np" \
         $spec_flags > "$slog" 2>&1 < /dev/null & echo $! > "$pidf_raw" )
-    local rp; rp="$(cat "$pidf_raw" 2>/dev/null)"
-    if [ -n "$rp" ] && tr '\0' ' ' < "/proc/$rp/cmdline" 2>/dev/null | grep -q llama-server; then :; else
+    # PID resolve WITH RETRY (the n32-def attempt-2 race: the server was fine but
+    # the one-shot resolve ran before the process was visible — it got orphaned).
+    local rp="" try=0
+    while [ "$try" -lt 15 ]; do
+        rp="$(cat "$pidf_raw" 2>/dev/null)"
+        if [ -n "$rp" ] && tr '\0' ' ' < "/proc/$rp/cmdline" 2>/dev/null | grep -q llama-server; then break; fi
+        rp=""
         rp="$(ps -eo pid=,args= | grep "[l]lama-server" | grep -F "$(basename "$MODEL")" | awk '{print $1}' | head -1)"
-    fi
+        [ -n "$rp" ] && break
+        sleep 2; try=$((try + 1))
+    done
     if [ -z "$rp" ]; then
         log "ARM $label: PID resolve FAIL"; echo "$rp" > "$pidf"; rm -f "$pidf_raw"
         echo "$label,$wl,$cfg,$np,$ctx,$reps,$npred,FAIL-PID,$pre_class,-,$pre,-,-,$t0,$(date -u +%FT%TZ),pid-resolve" >> "$OUT/arm_index.csv"
@@ -291,6 +329,7 @@ run_arm() {
         geom="$(grep -i -m3 "spec\|unsupported\|invalid arg\|error" "$slog" 2>/dev/null | head -3 | tr '\n' ' ' | cut -c1-200)"
         log "ARM $label: health FAIL — log evidence: ${geom:-none}"
         stop_pid "$pidf"
+        port_settle || log "ARM $label: post-fail port settle timed out"
         probe_mark "$label-post"; local post="$PROBE_V"; local post_class="$(classify "$post")"
         if [ -n "$geom" ] && grep -qi "spec" <<< "$geom"; then
             echo "$label,$wl,$cfg,$np,$ctx,$reps,$npred,GEOM-REJECTED,$pre_class,$post_class,$pre,$post,-,$t0,$(date -u +%FT%TZ),$geom" >> "$OUT/arm_index.csv"
@@ -333,7 +372,8 @@ run_arm() {
             local pb=$!
             wait "$pa" "$pb"; rc_last=$?
             wall1=$(date +%s.%N)
-            awk -v w="$(echo "$wall1 $wall0" | awk '{printf "%.3f", $1-$2}')" '{print "wall_s=" w}' >> "$OUT/wall-$label-$rep.txt"
+            # BEGIN block: the script's stdin is /dev/null — a record rule never fires
+            awk -v w="$(echo "$wall1 $wall0" | awk '{printf "%.3f", $1-$2}')" 'BEGIN{printf "wall_s=%s\n", w}' >> "$OUT/wall-$label-$rep.txt"
         done
     else
         for rep in $(seq 1 "$reps"); do
@@ -356,6 +396,7 @@ run_arm() {
         fi
     done
     stop_pid "$pidf"
+    port_settle || log "ARM $label: post-arm port settle timed out"
     probe_mark "$label-post"; post="$PROBE_V"; post_class="$(classify "$post")"
     local note="rc=$rc_last slot_ctx=$slot_ctx"
     echo "$label,$wl,$cfg,$np,$ctx,$reps,$npred,$rc_last,$pre_class,$post_class,$pre,$post,$(sibling_check),$t0,$t1,$note" >> "$OUT/arm_index.csv"
@@ -384,16 +425,23 @@ run_arm_long() {
     log "ARM $label ($wl/$cfg ctx=$ctx: $spec_flags $extra_env) start probe-pre=${pre}s($pre_class) sibling=$sb"
     local t0 t1 rc_last=0
     t0=$(date -u +%FT%TZ)
+    orphan_sweep
     ( export LD_LIBRARY_PATH="$BIN:$ONEAPI_LD" $extra_env
       cd "$TREE" || exit 1
       # shellcheck disable=SC2086
       setsid nohup "$BIN/llama-server" -m "$MODEL" --jinja -ngl 99 --ctx-size "$ctx" \
         --host 127.0.0.1 --port "$PORT" -fa on --cache-type-k f16 --cache-type-v f16 -np 1 \
         $spec_flags > "$slog" 2>&1 < /dev/null & echo $! > "$pidf_raw" )
-    local rp; rp="$(cat "$pidf_raw" 2>/dev/null)"
-    if [ -n "$rp" ] && tr '\0' ' ' < "/proc/$rp/cmdline" 2>/dev/null | grep -q llama-server; then :; else
+    # PID resolve WITH RETRY (the attempt-2 race class)
+    local rp="" try=0
+    while [ "$try" -lt 15 ]; do
+        rp="$(cat "$pidf_raw" 2>/dev/null)"
+        if [ -n "$rp" ] && tr '\0' ' ' < "/proc/$rp/cmdline" 2>/dev/null | grep -q llama-server; then break; fi
+        rp=""
         rp="$(ps -eo pid=,args= | grep "[l]lama-server" | grep -F "$(basename "$MODEL")" | awk '{print $1}' | head -1)"
-    fi
+        [ -n "$rp" ] && break
+        sleep 2; try=$((try + 1))
+    done
     [ -n "$rp" ] || { log "ARM $label: PID resolve FAIL"; echo "$rp" > "$pidf"; rm -f "$pidf_raw"
         echo "$label,$wl,$cfg,1,$ctx,$REPS_L,$N_PREDICT_L,FAIL-PID,$pre_class,-,$pre,-,-,$t0,-,pid-resolve" >> "$OUT/arm_index.csv"; return 1; }
     echo "$rp" > "$pidf"; rm -f "$pidf_raw"
@@ -401,6 +449,7 @@ run_arm_long() {
         local geom; geom="$(grep -i -m3 "error\|fail\|memory\|allocate" "$slog" 2>/dev/null | head -3 | tr '\n' ' ' | cut -c1-200)"
         log "ARM $label: health FAIL at ctx=$ctx — evidence: ${geom:-none} (KV/VRAM wall candidate)"
         stop_pid "$pidf"
+        port_settle || log "ARM $label: post-fail port settle timed out"
         probe_mark "$label-post"; local post="$PROBE_V"; local post_class="$(classify "$post")"
         echo "$label,$wl,$cfg,1,$ctx,$REPS_L,$N_PREDICT_L,LOAD-FAIL,$pre_class,$post_class,$pre,$post,-,$t0,$(date -u +%FT%TZ),$geom" >> "$OUT/arm_index.csv"
         echo "$label" >> "$OUT/load-fail-$ctx.txt"
@@ -432,6 +481,7 @@ run_arm_long() {
         fi
     done
     stop_pid "$pidf"
+    port_settle || log "ARM $label: post-arm port settle timed out"
     probe_mark "$label-post"; post="$PROBE_V"; post_class="$(classify "$post")"
     echo "$label,$wl,$cfg,1,$ctx,$REPS_L,$N_PREDICT_L,$rc_last,$pre_class,$post_class,$pre,$post,$(sibling_check),$t0,$t1,prompt_tokens=$(cat "$pf.tokcount" 2>/dev/null || echo ?)" >> "$OUT/arm_index.csv"
     log "ARM $label done (rc=$rc_last, class $pre_class/$post_class)"

@@ -113,10 +113,11 @@ def mean(v):
 
 
 def classify_arm(row):
-    """Per-arm class = worst of the two stamped probes (pre/post) — the campaign's
-    own stamps are the truth (a QUIET pre + DEGRADED post is not a QUIET arm)."""
+    """Per-arm class = worst of the two stamped class columns (index 8/9 in the
+    campaign's arm_index.csv layout: ...,rc,class_pre,class_post,probe_pre_s,...).
+    A QUIET pre + DEGRADED post is not a QUIET arm (the stamps are campaign truth)."""
     try:
-        cp, cq = row[9], row[10]
+        cp, cq = row[8], row[9]
     except IndexError:
         return "UNKNOWN"
     order = {"QUIET": 0, "MARGINAL": 1, "DEGRADED": 2, "UNKNOWN": 3}
@@ -247,8 +248,17 @@ def np_campaign(out, rows):
             toks.append((na, nb, rd["wall_s"]))
         aggs = []
         for na, nb, w in toks:
-            if na and nb and w:
-                aggs.append((na + nb) / w)
+            if na and nb:
+                # wall window: the measured concurrent wall file when present; else
+                # the documented proxy = max(slot pred_ms)/1000 (the wall-file 0-byte
+                # bug class — attempt-2; proxy stamped as such in the record).
+                ww = w
+                if not ww:
+                    pma = gen_json_field(out, label, rep, "a", "predicted_ms") or 0
+                    pmb = gen_json_field(out, label, rep, "b", "predicted_ms") or 0
+                    ww = max(pma, pmb) / 1000.0 or None
+                if ww:
+                    aggs.append((na + nb) / ww)
         e["agg_tps_per_rep"] = aggs
         e["agg_mean"] = mean(aggs)
         e["slot_mean"] = mean([x for rd in e["reps"] for x in (rd.get("slot_a_tps"), rd.get("slot_b_tps")) if x])
