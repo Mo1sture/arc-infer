@@ -2323,3 +2323,37 @@ in-repo.
   contact. Every quantitative claim cites its committed record (file +
   section). PR: docs/product-consolidation -> master (parent verifies +
   merges; entry carried in-PR per the lane OUTCOME rule).
+- **2026-12-16 (04:5xZ) — B1 upstream conv2d-dw bf16 gap filing lane LANDED
+  (OUTCOME)**: DRAFT-only deliverable docs/UPSTREAM-CONV2D-DW-BF16-GAP.md
+  (STATUS: DRAFT - NOT POSTED; user sign-off gates posting; no re-comment on
+  #34322; no batch submissions). Host-free lane (zero ssh/GPU): every measured
+  number cited from results/bf16-gemv-pr34671/ + docs/UPSTREAM-BF16-GEMV-GATE.md;
+  upstream-state facts verified live via the GitHub API at draft time. KEY
+  DRAFT-TIME FINDING: the dup scan surfaced PR #34391 ("sycl: fix CONV_2D_DW
+  crash for BF16 on SYCL", oalterg) MERGED 2026-12-14T17:09:28Z — 42 min after
+  the #34671 head commit (19d9bfdf @ 16:27:05Z) and ~9 h after its base
+  (467be7e230 @ 08:09:00Z) — and its body explicitly names the issue model's
+  blk.1.ple_conv1d.weight BF16 tensor; both tested trees' conv2d-dw.cpp is
+  byte-identical (blob 8755a4c95f95, zero BF16 occurrences; API-verified at
+  draft time) -> the measured crash (rc=134, both phases) is real but PRE-FIX;
+  the issue is reframed accordingly (E2E blocker record + isolation/recast/
+  optime evidence + #34391 status + post-fix E2E re-verification ask + the
+  #34671 connection), NOT "please add bf16 support". Graph-change attribution:
+  #34164 (merged 2026-12-10) routed the PLE conv through CONV_2D_DW (crash
+  exposure onset for this model class; the 637 ms GEMV shape of #34322 predates
+  it); sibling backends: Vulkan #34476 merged 2026-12-13, CUDA #34367 open. No
+  duplicate issue exists (is:issue conv2d_dw bf16 = 0 total). Template
+  category determined: 011-bug-results ("Eval bug: " prefix; crash-during-
+  model-evaluation = the template's own scope; #34322 precedent); 019-bug-misc
+  presented as the alternative per the mission's ambiguity rule (both surfaced
+  in the PR, not guessed). Filing options A/B/C + recommendation (A: file the
+  drafted issue) in the doc §1.2; draft body between DRAFT markers mirrors the
+  011 field headings, ASCII-verified, footer-last, SHA-pinned links
+  (467be7e230 assert / 19d9bfdf fork-head byte-identity / 330962f1 fix sites).
+  PR: opened from docs/upstream-conv2d-dw-gap -> master immediately after this
+  entry (NOT self-merged; parent verifies + merges). Issue NOT posted — pending
+  user sign-off on: filing option, template category, title variant, footer
+  variant (doc §5 checklist). Next after sign-off: post per the doc §5
+  mechanics (extract-verbatim + read-back verify + STATUS flip + decision
+  entry in one commit); the post-#34391 E2E re-verification offer may become a
+  host lane (B2-adjacent) if the user wants it.
