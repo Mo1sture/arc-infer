@@ -1,0 +1,153 @@
+[2026-12-16T20:16:58Z] === batch-first campaign start (DRYRUN=0) OUT=~/arc-infer-batch-first/run-20261216 ===
+[2026-12-16T20:16:59Z] stack: tree=b12992-24-g3fa2d131d bin=7248584ccedd57d7 lib=6cfcaf1b416650a5
+[2026-12-16T20:17:06Z] preflight: trivial-kernel llama-bench run (pp32/tg32) — kernel EXECUTION proof
+[2026-12-16T20:17:23Z] preflight rc=0 (pp32/tg32 — see preflight-bench.log)
+[2026-12-16T20:17:24Z] window acquisition: polling for 2 consecutive <=6.2s + sibling clear (deadline 180min)
+[2026-12-16T20:17:27Z] acq: 3.69s class=QUIET
+[2026-12-16T20:18:01Z] acq: 3.67s class=QUIET
+[2026-12-16T20:18:01Z] WINDOW ACQUIRED: 2 consecutive QUIET (probe 3.67, sibling clear)
+[2026-12-16T20:18:05Z] w0-ctrl-pre: 3.65s class=QUIET
+[2026-12-16T20:18:05Z] w0 anchor: llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 3 (tg-class, floor >=40)
+[2026-12-16T20:18:36Z] w0-ctrl-post: 3.67s class=QUIET
+[2026-12-16T20:18:36Z] W0 anchor: 42.94 t/s tg128 (rc=0, floor >=40)
+[2026-12-16T20:18:36Z] CENSUS census-pers: persistent-op firing under np2 batch decode (GGML_MOE_PERSISTENT=1, GGML_SCHED_DEBUG=2)
+[2026-12-16T20:18:56Z] CENSUS census-pers: MOE_PERSISTENT lines=0 router lines=2 -> VERDICT=NOT-FIRED (op inert under batch decode — n_tokens>1 batching or gate not met; the b2-pers A/B is REPORT-ONLY)
+[2026-12-16T20:18:57Z] CENSUS census-w4: W4 sparse-FA firing at 32k np2 (GGML_SCHED_DEBUG=2, n_predict=64)
+[2026-12-16T20:20:05Z] CENSUS census-w4: done (sched-debug log committed; isolate class stamped)
+[2026-12-16T20:20:06Z] === arm loop ===
+[2026-12-16T20:20:06Z] --- arm b1-4k-ctrl (priority 1) ---
+[2026-12-16T20:20:10Z] b1-4k-ctrl-pre1: 3.68s class=QUIET
+[2026-12-16T20:20:13Z] b1-4k-ctrl-pre2: 3.60s class=QUIET
+[2026-12-16T20:20:17Z] b1-4k-ctrl-pre3: 3.66s class=QUIET
+[2026-12-16T20:20:17Z] ARM b1-4k-ctrl (p2/ctrl np=1 ctx=4096:  ) start probe-pre=3.66s(QUIET) sibling=no
+[2026-12-16T20:20:49Z] b1-4k-ctrl-post1: 3.71s class=QUIET
+[2026-12-16T20:20:52Z] b1-4k-ctrl-post2: 3.52s class=QUIET
+[2026-12-16T20:20:52Z] ARM b1-4k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:20:52Z] --- arm b1-4k-def (priority 1) ---
+[2026-12-16T20:20:56Z] b1-4k-def-pre1: 3.59s class=QUIET
+[2026-12-16T20:21:00Z] b1-4k-def-pre2: 3.47s class=QUIET
+[2026-12-16T20:21:03Z] b1-4k-def-pre3: 3.46s class=QUIET
+[2026-12-16T20:21:03Z] ARM b1-4k-def (p2/def np=1 ctx=4096: --spec-type ngram-mod ) start probe-pre=3.46s(QUIET) sibling=no
+[2026-12-16T20:21:28Z] b1-4k-def-post1: 3.52s class=QUIET
+[2026-12-16T20:21:32Z] b1-4k-def-post2: 3.43s class=QUIET
+[2026-12-16T20:21:32Z] ARM b1-4k-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:21:32Z] --- arm b2-4k-ctrl (priority 1) ---
+[2026-12-16T20:21:35Z] b2-4k-ctrl-pre1: 3.41s class=QUIET
+[2026-12-16T20:21:39Z] b2-4k-ctrl-pre2: 3.53s class=QUIET
+[2026-12-16T20:21:42Z] b2-4k-ctrl-pre3: 3.51s class=QUIET
+[2026-12-16T20:21:42Z] ARM b2-4k-ctrl (p2/ctrl np=2 ctx=8192:  ) start probe-pre=3.51s(QUIET) sibling=no
+[2026-12-16T20:22:20Z] b2-4k-ctrl-post1: 3.52s class=QUIET
+[2026-12-16T20:22:24Z] b2-4k-ctrl-post2: 3.54s class=QUIET
+[2026-12-16T20:22:24Z] ARM b2-4k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:22:24Z] --- arm b2-4k-def (priority 1) ---
+[2026-12-16T20:22:28Z] b2-4k-def-pre1: 3.55s class=QUIET
+[2026-12-16T20:22:31Z] b2-4k-def-pre2: 3.53s class=QUIET
+[2026-12-16T20:22:35Z] b2-4k-def-pre3: 3.48s class=QUIET
+[2026-12-16T20:22:35Z] ARM b2-4k-def (p2/def np=2 ctx=8192: --spec-type ngram-mod ) start probe-pre=3.48s(QUIET) sibling=no
+[2026-12-16T20:23:03Z] b2-4k-def-post1: 3.55s class=QUIET
+[2026-12-16T20:23:07Z] b2-4k-def-post2: 3.48s class=QUIET
+[2026-12-16T20:23:07Z] ARM b2-4k-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:23:07Z] --- arm b2-32k-ctrl (priority 1) ---
+[2026-12-16T20:23:10Z] b2-32k-ctrl-pre1: 3.54s class=QUIET
+[2026-12-16T20:23:14Z] b2-32k-ctrl-pre2: 3.56s class=QUIET
+[2026-12-16T20:23:17Z] b2-32k-ctrl-pre3: 3.43s class=QUIET
+[2026-12-16T20:23:17Z] ARM b2-32k-ctrl (L/ctrl np=2 ctx=65536:  ) start probe-pre=3.43s(QUIET) sibling=no
+[2026-12-16T20:27:18Z] b2-32k-ctrl-post1: 3.57s class=QUIET
+[2026-12-16T20:27:22Z] b2-32k-ctrl-post2: 3.48s class=QUIET
+[2026-12-16T20:27:22Z] ARM b2-32k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:27:22Z] --- arm b2-32k-def (priority 1) ---
+[2026-12-16T20:27:25Z] b2-32k-def-pre1: 3.53s class=QUIET
+[2026-12-16T20:27:29Z] b2-32k-def-pre2: 3.54s class=QUIET
+[2026-12-16T20:27:32Z] b2-32k-def-pre3: 3.31s class=QUIET
+[2026-12-16T20:27:32Z] ARM b2-32k-def (L/def np=2 ctx=65536: --spec-type ngram-mod ) start probe-pre=3.31s(QUIET) sibling=no
+[2026-12-16T20:31:34Z] b2-32k-def-post1: 3.60s class=QUIET
+[2026-12-16T20:31:38Z] b2-32k-def-post2: 3.49s class=QUIET
+[2026-12-16T20:31:38Z] ARM b2-32k-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:31:38Z] --- arm b2-32k-w4off (priority 1) ---
+[2026-12-16T20:31:41Z] b2-32k-w4off-pre1: 3.31s class=QUIET
+[2026-12-16T20:31:45Z] b2-32k-w4off-pre2: 3.53s class=QUIET
+[2026-12-16T20:31:48Z] b2-32k-w4off-pre3: 3.63s class=QUIET
+[2026-12-16T20:31:48Z] ARM b2-32k-w4off (L/def np=2 ctx=65536: --spec-type ngram-mod GGML_SYCL_SPARSE_FA=0) start probe-pre=3.63s(QUIET) sibling=no
+[2026-12-16T20:35:55Z] b2-32k-w4off-post1: 3.61s class=QUIET
+[2026-12-16T20:35:59Z] b2-32k-w4off-post2: 3.51s class=QUIET
+[2026-12-16T20:35:59Z] ARM b2-32k-w4off done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:35:59Z] --- arm b2-pers-off (priority 1) ---
+[2026-12-16T20:36:02Z] b2-pers-off-pre1: 3.43s class=QUIET
+[2026-12-16T20:36:06Z] b2-pers-off-pre2: 3.49s class=QUIET
+[2026-12-16T20:36:09Z] b2-pers-off-pre3: 3.51s class=QUIET
+[2026-12-16T20:36:09Z] ARM b2-pers-off (p2/ctrl np=2 ctx=8192:  GGML_MOE_PERSISTENT=0) start probe-pre=3.51s(QUIET) sibling=no
+[2026-12-16T20:36:49Z] b2-pers-off-post1: 3.62s class=QUIET
+[2026-12-16T20:36:53Z] b2-pers-off-post2: 3.58s class=QUIET
+[2026-12-16T20:36:53Z] ARM b2-pers-off done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:36:53Z] --- arm b2-pers-on (priority 1) ---
+[2026-12-16T20:36:56Z] b2-pers-on-pre1: 3.68s class=QUIET
+[2026-12-16T20:37:00Z] b2-pers-on-pre2: 3.60s class=QUIET
+[2026-12-16T20:37:03Z] b2-pers-on-pre3: 3.44s class=QUIET
+[2026-12-16T20:37:03Z] ARM b2-pers-on (p2/ctrl np=2 ctx=8192:  GGML_MOE_PERSISTENT=1) start probe-pre=3.44s(QUIET) sibling=no
+[2026-12-16T20:37:41Z] b2-pers-on-post1: 3.56s class=QUIET
+[2026-12-16T20:37:45Z] b2-pers-on-post2: 3.63s class=QUIET
+[2026-12-16T20:37:45Z] ARM b2-pers-on done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:37:45Z] --- arm b2-64k-ctrl (priority 2) ---
+[2026-12-16T20:37:48Z] b2-64k-ctrl-pre1: 3.61s class=QUIET
+[2026-12-16T20:37:52Z] b2-64k-ctrl-pre2: 3.49s class=QUIET
+[2026-12-16T20:37:55Z] b2-64k-ctrl-pre3: 3.57s class=QUIET
+[2026-12-16T20:37:55Z] ARM b2-64k-ctrl (L/ctrl np=2 ctx=131072:  ) start probe-pre=3.57s(QUIET) sibling=no
+[2026-12-16T20:38:12Z] ARM b2-64k-ctrl: building L workload prompt (slot_ctx=65536)
+[2026-12-16T20:46:36Z] b2-64k-ctrl-post1: 3.68s class=QUIET
+[2026-12-16T20:46:39Z] b2-64k-ctrl-post2: 3.56s class=QUIET
+[2026-12-16T20:46:39Z] ARM b2-64k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:46:39Z] --- arm b2-64k-def (priority 2) ---
+[2026-12-16T20:46:43Z] b2-64k-def-pre1: 3.51s class=QUIET
+[2026-12-16T20:46:47Z] b2-64k-def-pre2: 3.62s class=QUIET
+[2026-12-16T20:46:50Z] b2-64k-def-pre3: 3.55s class=QUIET
+[2026-12-16T20:46:50Z] ARM b2-64k-def (L/def np=2 ctx=131072: --spec-type ngram-mod ) start probe-pre=3.55s(QUIET) sibling=no
+[2026-12-16T20:55:43Z] b2-64k-def-post1: 3.69s class=QUIET
+[2026-12-16T20:55:47Z] b2-64k-def-post2: 3.58s class=QUIET
+[2026-12-16T20:55:47Z] ARM b2-64k-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T20:55:47Z] --- arm b2-96k-ctrl (priority 2) ---
+[2026-12-16T20:55:51Z] b2-96k-ctrl-pre1: 3.78s class=QUIET
+[2026-12-16T20:55:55Z] b2-96k-ctrl-pre2: 3.68s class=QUIET
+[2026-12-16T20:55:58Z] b2-96k-ctrl-pre3: 3.70s class=QUIET
+[2026-12-16T20:55:58Z] ARM b2-96k-ctrl (L/ctrl np=2 ctx=196608:  ) start probe-pre=3.70s(QUIET) sibling=no
+[2026-12-16T20:56:17Z] ARM b2-96k-ctrl: building L workload prompt (slot_ctx=98304)
+[2026-12-16T21:10:46Z] b2-96k-ctrl-post1: 3.80s class=QUIET
+[2026-12-16T21:10:49Z] b2-96k-ctrl-post2: 3.59s class=QUIET
+[2026-12-16T21:10:49Z] ARM b2-96k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T21:10:49Z] --- arm b2-96k-def (priority 2) ---
+[2026-12-16T21:10:53Z] b2-96k-def-pre1: 3.68s class=QUIET
+[2026-12-16T21:10:57Z] b2-96k-def-pre2: 3.69s class=QUIET
+[2026-12-16T21:11:01Z] b2-96k-def-pre3: 3.74s class=QUIET
+[2026-12-16T21:11:01Z] ARM b2-96k-def (L/def np=2 ctx=196608: --spec-type ngram-mod ) start probe-pre=3.74s(QUIET) sibling=no
+[2026-12-16T21:18:27Z] b2-96k-def-post1: 3.85s class=QUIET
+[2026-12-16T21:18:31Z] b2-96k-def-post2: 3.75s class=QUIET
+[2026-12-16T21:18:31Z] ARM b2-96k-def done (rc=7, class QUIET/QUIET)
+[2026-12-16T21:18:31Z] --- arm b4-32k-ctrl (priority 2) ---
+[2026-12-16T21:18:34Z] b4-32k-ctrl-pre1: 3.66s class=QUIET
+[2026-12-16T21:18:38Z] b4-32k-ctrl-pre2: 3.79s class=QUIET
+[2026-12-16T21:18:42Z] b4-32k-ctrl-pre3: 3.68s class=QUIET
+[2026-12-16T21:18:42Z] ARM b4-32k-ctrl (L/ctrl np=4 ctx=131072:  ) start probe-pre=3.68s(QUIET) sibling=no
+[2026-12-16T21:26:15Z] b4-32k-ctrl-post1: 3.69s class=QUIET
+[2026-12-16T21:26:19Z] b4-32k-ctrl-post2: 3.77s class=QUIET
+[2026-12-16T21:26:19Z] ARM b4-32k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T21:26:19Z] --- arm b4-32k-def (priority 2) ---
+[2026-12-16T21:26:23Z] b4-32k-def-pre1: 3.53s class=QUIET
+[2026-12-16T21:26:26Z] b4-32k-def-pre2: 3.70s class=QUIET
+[2026-12-16T21:26:30Z] b4-32k-def-pre3: 3.59s class=QUIET
+[2026-12-16T21:26:30Z] ARM b4-32k-def (L/def np=4 ctx=131072: --spec-type ngram-mod ) start probe-pre=3.59s(QUIET) sibling=no
+[2026-12-16T21:34:17Z] b4-32k-def-post1: 3.75s class=QUIET
+[2026-12-16T21:34:21Z] b4-32k-def-post2: 3.72s class=QUIET
+[2026-12-16T21:34:21Z] ARM b4-32k-def done (rc=0, class QUIET/QUIET)
+[2026-12-16T21:34:21Z] --- arm b1-140k-ctrl (priority 2) ---
+[2026-12-16T21:34:25Z] b1-140k-ctrl-pre1: 3.72s class=QUIET
+[2026-12-16T21:34:29Z] b1-140k-ctrl-pre2: 3.85s class=QUIET
+[2026-12-16T21:34:32Z] b1-140k-ctrl-pre3: 3.59s class=QUIET
+[2026-12-16T21:34:32Z] ARM b1-140k-ctrl (L/ctrl np=1 ctx=143360:  ) start probe-pre=3.59s(QUIET) sibling=no
+[2026-12-16T21:34:51Z] ARM b1-140k-ctrl: building L workload prompt (slot_ctx=143360)
+[2026-12-16T21:41:08Z] b1-140k-ctrl-post1: 3.79s class=QUIET
+[2026-12-16T21:41:12Z] b1-140k-ctrl-post2: 3.60s class=QUIET
+[2026-12-16T21:41:12Z] ARM b1-140k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T21:41:12Z] --- arm b2-140kq8-ctl (priority 3) ---
+[2026-12-16T21:41:16Z] b2-140kq8-ctl-pre1: 3.86s class=QUIET
+[2026-12-16T21:41:20Z] b2-140kq8-ctl-pre2: 3.89s class=QUIET
+[2026-12-16T21:41:24Z] b2-140kq8-ctl-pre3: 3.63s class=QUIET
+[2026-12-16T21:41:24Z] ARM b2-140kq8-ctl (L/ctrl np=2 ctx=286720:  ) start probe-pre=3.63s(QUIET) sibling=no
