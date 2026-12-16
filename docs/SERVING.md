@@ -182,7 +182,16 @@ Profiles live in `scripts/data/serving_profiles/`:
 | `tiers/cache-reuse-gate` | ERROR on qwen4exp / WARN elsewhere | `--cache-reuse` KV-shift is gated off for this model — §5.3 citation chain |
 | `tiers/ssd-needs-path` | ERROR | slot save/restore error without `--slot-save-path` (server-context.cpp:5854-5856; arg.cpp:3687-3692 requires an existing dir) |
 | `tiers/host-kv` | WARN | `-nkvo` moves KV to host RAM — per-token KV reads cross PCIe (arg.cpp:2411-2414; QWEN4-SEMANTICS §9) |
-| `server/multi-slot` | WARN | `-np > 1` leaves the single-stream-first productization (§5.5) |
+| `server/multi-slot` | WARN | `-np > 1` WITHOUT an explicit `ctx_per_slot` — the server splits `--ctx-size` across slots (per-slot = ctx/np, MEASURED: results/ngram-product/ campaign N attempt-1); the per-slot geometry must be reviewable at build time (batch-first design §1.3). A consistent `ctx_per_slot` silences it — multi-slot is the delivered batch family, not a future item |
+| `server/ctx-split` | ERROR | `ctx_size != ctx_per_slot x n_parallel` — the measured ctx-split semantics (per-slot = ctx/np) made explicit: the batch family's highest-value schema addition (design §1.3; serving-profile-design.md §3.2) |
+| `spec/long-ctx-budget` | ERROR | `ctx_size` beyond the measured servable total-KV frontier for the KV tier (f16 262,144 / q8_0 286,720 / q4_0 393,216; results/sparse-fa-w4-ext/FRONTIER-MAP.md + results/kv-quant/ + results/kv-q4/ via design §1.3). ctx_size is the TOTAL (np factor included). Beyond the frontier = the honest wall — no extrapolation |
+| `spec/ngram-params` | ERROR | ngram param sanity: ints >= 1, `n_min <= n_max`, params only on ngram-mod (the `--spec-ngram-mod-*` family, arg.cpp:4367-4387) — serving-profile-design.md §2.3 |
+| `spec/preset-conflict` | ERROR | `spec_preset` + explicit ngram params in one profile — single-source the preset (the builder emits the tree's self-contained `--spec-default`, arg.cpp:4847-4856; restating 24/48/64 in two places is the drift class) |
+| `spec/preset-value` | ERROR | `spec_preset` other than `default` — the only tree preset is `--spec-default` |
+| `spec/warm-map-disclosure` | WARN | ngram-spec profile on a persistent instance: disclose the first-request (cold map) vs steady-state (warm map) split — the map is per-instance state; cold first-request is NEGATIVE at every measured size (results/ngram-product/README.md campaign L finding 2; design §2.3 item 4) |
+| `spec/json-collapse-note` | WARN | JSON-tool-call-heavy endpoint + ngram spec: the collapse class (+2.33% neutral, acceptance 0.500; escape-token class-break #33299 = the follow-up lever); detection heuristic acceptance < 0.6 OR mean draft < 8 tok with no speedup (HEURISTIC label) |
+| `spec/first-request-stamp` | WARN | measurement/harness runs on ngram-spec profiles must stamp map state per request (cold rep-1 vs warm rep-2+ — the request body + map warmth are experimental variables) |
+| `spec/moe-draft-length` | INFO | MoE draft-length guidance (dispatch-bound): LONGER drafts win — measured n_max 64 (+251.6%) > 48-k4v (+177%) > 7 (+62.5%); the def preset (24/48/64) is the product preset (results/ngram-product/README.md campaign S) |
 | `sampling/cache-prompt` | WARN | cache_prompt_default=true + MTP-on: fine for serving; measurement/determinism runs must send `cache_prompt=false` per request (ENGINE-SLICE §5.1) |
 | `sampling/stamp-fields` | WARN | stamp_fields must cover temperature/seed/cache_prompt/n_predict — the request body is an experimental variable (attribution §Implications 4) |
 | `env/pending-enable` | WARN | enabling a `status=pending` knob (§7) |
@@ -198,8 +207,10 @@ argv are **identical** (modulo `$MODEL`/`$BIN` path expansion). The config
 manager therefore cannot drift from the verified slice command silently —
 the same command that produced the host-verified determinism/PPL/MTP records
 (results/2026-12-08-engine-slice/) is reproducible from the declarative
-layer. Suite status: **58/58 PASS, RPi-native (aarch64, python 3.13), no
-GPU** — `results/2026-12-08-serving-layer/`.
+layer. Suite status: **105/105 PASS, RPi-native (aarch64), no GPU** — the
+batch-first family (serve-batch-echo/long/140k/deep/wide + the ctx-split,
+ngram-preset, guardrail, and long-ctx-budget rules) extended the suite from
+its 58/58 stamp (results/2026-12-08-serving-layer/); self-check 18/18.
 
 ## 5. Context tiers + cache reuse (exists vs designed)
 
