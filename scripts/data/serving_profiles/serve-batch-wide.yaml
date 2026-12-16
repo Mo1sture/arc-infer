@@ -1,0 +1,110 @@
+# serve-batch-wide.yaml — batch-first serving profile: the batch-capacity
+# class (design of record docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1,
+# ratified 2026-12-16; lane C implementation).
+#
+# Geometry: np4 x 8k-per-slot (--ctx-size 32768, f16). The batch-capacity
+# finding: +8.6% single->4 streams, PLATEAUS np4->np8 (-0.9%) — the finding
+# stops at 4 streams (results/sparse-fa-w4-ext/README.md stacking section,
+# citing the #77-era finding; verified results/w4-remaining-cells/README.md).
+# The np8 variant (8k-per-slot at np8 = --ctx-size 65536) is servable ONLY at
+# 8k ctx (the f16 frontier) and is rate-neutral there (+0.76%, the gather-tax
+# crossover — 32k+ is where W4 wins, 8k is neutral; results/sparse-fa-w4-ext/
+# README.md C_stack8 + np8probe). ctx_per_slot makes the arithmetic explicit;
+# the server/ctx-split rule validates it (design §1.3).
+#
+# Spec posture: PER-WORKLOAD-CLASS, shipped spec-OFF (the batch-capacity basis
+# is measured spec-off; the ngram block is pre-populated for the one-flag
+# opt-in). 8k is the W4-inert class (below the gather-tax crossover), so the
+# verify-batch lever is not the load-bearing component here — the np-slot batch
+# scheduler is.
+#
+# KPI discipline (design §3.3): at 8k the aggregate is decode-bound (bounded
+# ctx), but the per-slot + prefill/decode separation contract is uniform. The
+# np8 concurrency class can show the bimodal slot-floor (the ~2.7 t/s artifact
+# is an np2-at-32k class, but per-slot KPIs must never read a floor slot as a
+# decode regression — design §3.3 / §4 risk 9).
+#
+# Port: 8127. MTP-OFF; one instance per workload class.
+schema_version: 1
+profile: serve-batch-wide
+description: >
+  Batch-first serving, batch-capacity class: np4 x 8k-per-slot (f16 KV), spec
+  per-workload-class (shipped OFF). The +8.6% single->4-stream batch-capacity
+  finding (plateau np4) as a product profile; the np8 variant is the servable
+  8k frontier cell (rate-neutral gather-tax crossover).
+
+provenance:
+  design: "docs/BATCH-FIRST-DESIGN-20261216.md §1.4 + §5.1 (ratified 2026-12-16)"
+  basis_cell: "results/sparse-fa-w4-ext/README.md stacking section (+8.6% single->4 streams, plateau np4; np8 8k rate-neutral)"
+  ctx_split: "results/ngram-product/README.md campaign N attempt-1 (per-slot = ctx/np, MEASURED)"
+  frontier: "results/sparse-fa-w4-ext/FRONTIER-MAP.md (np8 servable ONLY at 8k; all np8 at grid ctx NOT servable on f16)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8127
+  ctx_size: 32768      # TOTAL = 8k-per-slot x np4. np8 variant: 65536 (8k x8)
+  ctx_per_slot: 8192   # EXPLICIT per-slot ctx (design §1.3). np8 variant: ctx_per_slot 8192 at n_parallel 8
+  n_parallel: 4        # the +8.6% capacity plateau is at np4; np8 is rate-neutral (gather-tax crossover)
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: f16
+  kv_type_v: f16
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-batch-wide
+  sampling_pins: true
+
+speculative:
+  # PER-WORKLOAD-CLASS opt-in (shipped OFF; the batch-capacity basis is
+  # spec-off). 8k is the W4-inert class — the verify-batch lever is not the
+  # load-bearing component here. One-flag flip for code/structured if desired.
+  enabled: false
+  type: ngram-mod
+  spec_preset: default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON; MTP-OFF; graph KEEP-OFF (the frozen matrix)
+
+notes:
+  - "Basis: batch capacity +8.6% single->4 streams, PLATEAU np4->np8 (-0.9%) — the finding stops at 4 streams (results/sparse-fa-w4-ext/README.md stacking section). np8 at 8k is servable (the f16 frontier) but rate-neutral (+0.76%, gather-tax crossover)."
+  - "np8 variant: n_parallel 8, ctx_per_slot 8192, --ctx-size 65536. ALL np8 at grid ctx (32k+) is NOT servable on f16 (honest close, design §1.3); q8_0 reopens 32k x8 (262,144, mini 63.4 t/s) -> serve-batch-deep."
+  - "8k is the W4-inert class (below the gather-tax crossover; 32k+ is where W4 wins) — the np-slot batch scheduler is the load-bearing component here, not verify-batch spec."
+  - "KPI discipline (design §3.3): per-slot KPIs must never read a floor slot as a decode regression (the bimodal slot-floor is a concurrency artifact — design §4 risk 9)."
+  - "MTP-OFF = the determinism contract (docs/SERVING.md §6.1). W4 zero-config default-ON (PR #90)."

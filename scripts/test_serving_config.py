@@ -401,6 +401,146 @@ def t_env_policy_shell():
           f"rc={rc2} out={out2[-200:]}")
 
 
+# ---------------------------------------------------------------- 8. batch family
+
+BATCH_PROFILES = ["serve-batch-echo", "serve-batch-long", "serve-batch-140k",
+                  "serve-batch-deep", "serve-batch-wide"]
+
+
+def t_batch_profiles():
+    """The serve-batch family (design §1.4/§5.1): validate clean, build the
+    right geometry/flags, ctx-split arithmetic explicit + correct."""
+    import tempfile
+    import yaml
+    for name in BATCH_PROFILES:
+        rc, out, err = cfg("validate", name)
+        check(f"validate {name} exits 0", rc == 0, f"rc={rc} {err[-150:]} {out[-150:]}")
+        rc2, out2, _ = cfg("validate", name, "--json")
+        try:
+            probs = json.loads(out2)["problems"]
+        except Exception:
+            probs = None
+            check(f"validate {name} --json parses", False)
+        if probs is not None:
+            errs = [p for p in probs if p["severity"] == "ERROR"]
+            check(f"{name}: 0 ERRORs", not errs,
+                  "; ".join(p["rule"] for p in errs[:3]))
+        # build twice -> deterministic
+        rb1, o1, _ = cfg("build", name, "--json")
+        rb2, o2, _ = cfg("build", name, "--json")
+        check(f"build {name} deterministic", rb1 == 0 and rb2 == 0 and o1 == o2)
+        if rb1 != 0:
+            continue
+        plan = json.loads(o1)
+        a = plan["argv"]
+        cs = plan["ctx_split"]
+        # ctx-split arithmetic: per_slot_effective == ctx_size // n_parallel
+        check(f"{name}: ctx_split per-slot arithmetic",
+              cs["per_slot_effective"] == cs["ctx_size"] // cs["n_parallel"],
+              str(cs))
+        # declared ctx_per_slot (when present) == per-slot effective
+        if cs["ctx_per_slot"] is not None:
+            check(f"{name}: declared ctx_per_slot matches split",
+                  cs["ctx_per_slot"] == cs["per_slot_effective"], str(cs))
+        # flag lint: every flag in the pinned table
+        tab = json.load(open(PINNED))
+        known = set(tab["flags"].keys())
+        unknown = [f for f in a
+                   if (f.startswith("--") or (f.startswith("-") and len(f) == 2))
+                   and f not in known]
+        check(f"{name}: no invented flags", not unknown, str(unknown[:5]))
+    # per-profile geometry assertions (the design §1.4 grid)
+    geo = {  # name: (ctx_size, n_parallel, kv, expect_spec_default)
+        "serve-batch-echo": (8192, 2, "f16", True),
+        "serve-batch-long": (65536, 2, "f16", False),
+        "serve-batch-140k": (143360, 1, "f16", False),
+        "serve-batch-deep": (286720, 2, "q8_0", False),
+        "serve-batch-wide": (32768, 4, "f16", False),
+    }
+    for name, (ctx, np_, kv, want_preset) in geo.items():
+        rc, out, _ = cfg("build", name, "--json")
+        if rc != 0:
+            check(f"{name} geometry build", False, "build failed")
+            continue
+        plan = json.loads(out)
+        a = plan["argv"]
+        d = {}
+        for i in range(len(a) - 1):
+            if a[i].startswith("-"):
+                d[a[i]] = a[i + 1]
+        check(f"{name}: ctx/np/kv geometry",
+              d.get("--ctx-size") == str(ctx) and d.get("-np") == str(np_)
+              and d.get("--cache-type-k") == kv, str(d))
+        if want_preset:
+            check(f"{name}: emits --spec-default (single-source preset)",
+                  "--spec-default" in a and "--spec-type" not in a)
+        else:
+            check(f"{name}: spec OFF (no spec flags)",
+                  not any(x.startswith("--spec") for x in a))
+    # echo carries the ngram guardrail WARNs (honest surfacing)
+    rc, out, _ = cfg("validate", "serve-batch-echo", "--json")
+    if rc == 0:
+        warns = {p["rule"] for p in json.loads(out)["problems"]
+                 if p["severity"] == "WARN"}
+        for want in ("spec/warm-map-disclosure", "spec/json-collapse-note",
+                     "spec/first-request-stamp"):
+            check(f"echo warns {want}", want in warns, str(sorted(warns)))
+
+
+def t_batch_negative():
+    """Negative cases for the batch-family rules (ctx-split, preset-conflict,
+    ngram-params, long-ctx-budget)."""
+    import tempfile
+    import yaml
+    base = load_profile("serve-batch-echo")
+
+    def run_mut(mut, rule, want_rc):
+        p = json.loads(json.dumps(base))
+        mut(p)
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "mut.yaml")
+            with open(path, "w") as f:
+                yaml.safe_dump(p, f)
+            rc, out, _ = cfg("validate", path, "--json")
+            fired = False
+            try:
+                fired = any(pr["rule"] == rule
+                            for pr in json.loads(out)["problems"])
+            except Exception:
+                fired = False
+            check(f"negative: {rule}", fired and rc == want_rc,
+                  f"rc={rc} want={want_rc} fired={fired}")
+
+    # ctx-split mismatch: ctx_size 32768 but ctx_per_slot 4096 x np2 = 8192
+    run_mut(lambda p: p["server"].update({"ctx_size": 32768}),
+            "server/ctx-split", 1)
+    # preset-conflict: def preset + explicit ngram param
+    run_mut(lambda p: p["speculative"].update({"n_match": 24}),
+            "spec/preset-conflict", 1)
+    # ngram-params domain: n_min > n_max (preset removed)
+    def _nmin(p):
+        p["speculative"].pop("spec_preset", None)
+        p["speculative"].update({"n_min": 64, "n_max": 48})
+    run_mut(_nmin, "spec/ngram-params", 1)
+    # long-ctx-budget: f16 ctx beyond the 262,144 frontier (on the 140k profile)
+    base140 = load_profile("serve-batch-140k")
+
+    def _over_f16(p):
+        p["server"]["ctx_size"] = 286720
+        p["server"]["ctx_per_slot"] = 286720  # consistent split, but f16 wall
+    p = json.loads(json.dumps(base140))
+    _over_f16(p)
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "mut140.yaml")
+        with open(path, "w") as f:
+            yaml.safe_dump(p, f)
+        rc, out, _ = cfg("validate", path, "--json")
+        fired = any(pr["rule"] == "spec/long-ctx-budget"
+                    for pr in json.loads(out)["problems"])
+        check("negative: spec/long-ctx-budget (f16 beyond frontier)",
+              fired and rc == 1, f"rc={rc} fired={fired}")
+
+
 def main():
     print("== serving-config local tests (no GPU) ==")
     t_self_check()
@@ -412,6 +552,8 @@ def main():
     t_flag_lint()
     t_serving_dev_sh()
     t_env_policy_shell()
+    t_batch_profiles()
+    t_batch_negative()
     print(f"\n{_n_pass} passed, {_n_fail} failed")
     sys.exit(1 if _n_fail else 0)
 
