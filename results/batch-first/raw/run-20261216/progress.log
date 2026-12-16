@@ -151,3 +151,19 @@
 [2026-12-16T21:41:20Z] b2-140kq8-ctl-pre2: 3.89s class=QUIET
 [2026-12-16T21:41:24Z] b2-140kq8-ctl-pre3: 3.63s class=QUIET
 [2026-12-16T21:41:24Z] ARM b2-140kq8-ctl (L/ctrl np=2 ctx=286720:  ) start probe-pre=3.63s(QUIET) sibling=no
+[2026-12-16T21:54:18Z] b2-140kq8-ctl-post1: 3.76s class=QUIET
+[2026-12-16T21:54:22Z] b2-140kq8-ctl-post2: 3.68s class=QUIET
+[2026-12-16T21:54:22Z] ARM b2-140kq8-ctl done (rc=0, class QUIET/QUIET)
+[2026-12-16T21:54:22Z] --- arm b4-96kq4-ctl (priority 3) ---
+[2026-12-16T21:54:26Z] b4-96kq4-ctl-pre1: 3.68s class=QUIET
+[2026-12-16T21:54:30Z] b4-96kq4-ctl-pre2: 3.83s class=QUIET
+[2026-12-16T21:54:33Z] b4-96kq4-ctl-pre3: 3.74s class=QUIET
+[2026-12-16T21:54:33Z] ARM b4-96kq4-ctl (L/ctrl np=4 ctx=393216:  ) start probe-pre=3.74s(QUIET) sibling=no
+[2026-12-16T22:09:26Z] b4-96kq4-ctl-post1: 3.51s class=QUIET
+[2026-12-16T22:09:29Z] b4-96kq4-ctl-post2: 3.69s class=QUIET
+[2026-12-16T22:09:29Z] ARM b4-96kq4-ctl done (rc=0, class QUIET/QUIET)
+[2026-12-16T22:09:29Z] --- arm b8-32kq8-ctl (priority 3) ---
+[2026-12-16T22:09:33Z] b8-32kq8-ctl-pre1: 3.55s class=QUIET
+[2026-12-16T22:09:37Z] b8-32kq8-ctl-pre2: 3.70s class=QUIET
+[2026-12-16T22:09:40Z] b8-32kq8-ctl-pre3: 3.60s class=QUIET
+[2026-12-16T22:09:40Z] ARM b8-32kq8-ctl (L/ctrl np=8 ctx=262144:  ) start probe-pre=3.60s(QUIET) sibling=no

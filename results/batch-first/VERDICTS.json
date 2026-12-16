@@ -173,14 +173,26 @@
     },
     "b2-140kq8": {
       "ctrl": "b2-140kq8-ctl",
-      "ctrl_present": false,
+      "ctrl_present": true,
       "treats": {},
+      "ctrl_agg_tg": 20.43666475935863,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
       "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
     },
     "b4-96kq4": {
       "ctrl": "b4-96kq4-ctl",
-      "ctrl_present": false,
+      "ctrl_present": true,
       "treats": {},
+      "ctrl_agg_tg": 17.691042494186572,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
       "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
     },
     "b8-32kq8": {
@@ -291,13 +303,13 @@
         "treats": {}
       },
       "b2-140kq8": {
-        "ctrl_agg_tg": null,
-        "ctrl_class": null,
+        "ctrl_agg_tg": 20.43666475935863,
+        "ctrl_class": "QUIET",
         "treats": {}
       },
       "b4-96kq4": {
-        "ctrl_agg_tg": null,
-        "ctrl_class": null,
+        "ctrl_agg_tg": 17.691042494186572,
+        "ctrl_class": "QUIET",
         "treats": {}
       },
       "b8-32kq8": {
@@ -326,8 +338,6 @@
   },
   "honest_closes": {
     "missing_arms": [
-      "b2-140kq8-ctl",
-      "b4-96kq4-ctl",
       "b8-32kq8-ctl",
       "b8-8k-ctrl"
     ],
