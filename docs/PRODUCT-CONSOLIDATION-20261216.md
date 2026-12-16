@@ -390,6 +390,142 @@ generic single-stream t/s (docs/ROADMAP-20261216.md §A honest band).
 
 ## 5. Install/packaging proposal
 
+**What ships (the product surface):**
+
+1. **Serving profiles** — `scripts/data/serving_profiles/*.yaml` (the only
+   launch surface, docs/SERVING.md §3-4): the existing `serving-dev.yaml`
+   (productized single-stream, port 8120) + `slice-parity.yaml` (the
+   regression anchor) plus the §1 frozen profile set (serve-product /
+   serve-latency / serve-code / serve-longctx) as new profile files once
+   ratified. Profiles carry the env allowlist with per-knob status fields
+   (docs/SERVING.md §7) — validation state is versioned data.
+2. **Operator docs** — the §2 outline set: knob-semantics table, determinism
+   contract, capacity map, performance map, known-issues ledger. Built on
+   docs/SERVING.md + docs/ENGINE-SLICE.md + docs/MODEL.md + docs/BASELINE.md
+   (the stack pin of record) + this memo's maps.
+3. **Campaign/verification scripts** — the measurement + verification toolkit:
+   scripts/run_baseline.sh (the stamped-baseline convention), scripts/
+   eval_harness.py (ppl/determinism/compare/smoke/mtp-sample verdicts),
+   scripts/serving_dev.sh (validate/serve/smoke/handoff), scripts/
+   engine_slice.sh, the campaign drivers (campaign_allover_launch.sh +
+   parse, w4ext_*, ngram_spec_ab.sh, kv_q4_*), and the probe-gated window
+   acquisition pattern (the sha256-1GB probe discipline the records stamp).
+4. **The pinned-tree recipe** — engine-patches*/ series + the build-flag
+   recipe below + the model artifact recipe (docs/MODEL.md; converter
+   toolchain: scripts/convert_s1_validate.py / convert_s2_select.py /
+   emit_split_gguf.py + validators gguf_validate.py /
+   vet_dispatch_coverage.py — the artifact-side gates).
+
+**What does NOT ship (internal):**
+
+- `kernel-lab/` — the internal lab harness (exact-GGML-dequant microbench +
+  runner scripts): validation tooling, not product surface.
+- Internal campaign scratch — guest `~/arc-infer-*` OUT trees, `scripts_tmp/`;
+  the committed `results/*/raw/` evidence trees stay repo records (committed)
+  but are not part of the install surface.
+- Orchestration state (PLAN.md decision log mechanics, worktree layout,
+  watchdog/heartbeat machinery) — project state, not product.
+
+**Tree-pin / versioning story (the engine = a patched llama.cpp tree):**
+
+- **Stock pin of record**: `0570c9701` = b12992-1-g0570c9701 (docs/BASELINE.md
+  pinned-stack table; the determinism-bisect stock reference).
+- **Production lineage stamps** (each record stamps tree + branch + build):
+  `b2f3b8b0d` (branch fep2-codebook-dot + the W4/T-flip/master-flip working
+  stack — #90/#91 records), `3fa2d131d` (branch gate-up-merge — kv-quant/
+  kv-q4/ngram-spec records), `99b823190` (branch fusion/stage1 —
+  w4-remaining-cells), `ec56d6506` = b12992-27 (branch fp16/packed-2bit —
+  the bf16-gemv pinned control: 27 engine-patch commits on the b12992 base).
+- **Patch series** (repo-committed, format-patch form, each with README
+  provenance): engine-patches/ (0001-0005 router-fused op + 0006-0008 fusion
+  stage1-3), engine-patches-sparsefa/, engine-patches-mtpdv/,
+  engine-patches-fep1/, engine-patches-fep2/, engine-patches-int2/,
+  engine-patches-fp16m/, engine-patches-moecore/, engine-patches-rtindexer/.
+  The release recipe = base pin + the series subset matching the frozen knob
+  matrix (sparsefa + moecore-for-fused-router + the fusion stages; the
+  held-off knobs' series ship as patches but stay default-off).
+- **Build-flag recipe** (the stamped production config — results/bf16-gemv-
+  pr34671/README.md stack pin mirrors the control CMakeCache): icx/icpx
+  2026.1.1 (20260724), cmake 4.2.3, `GGML_SYCL=ON GGML_SYCL_F16=ON
+  GGML_NATIVE=ON GGML_SYCL_SUPPORT_XMX=ON` (+ GGML_SYCL_GRAPH=ON,
+  GGML_SYCL_DNN=ON, GGML_SYCL_TARGET=INTEL, GGML_SYCL_HOST_MEM_FALLBACK=ON,
+  GGML_CCACHE=ON, GGML_LLAMAFILE=ON, GGML_CPU=ON; LLAMA_BUILD_SERVER/TOOLS=ON).
+- **The silent-FP32 trap (must be in the install doc)**: `GGML_SYCL_F16=ON`
+  is REQUIRED for prefill — cmake's default FP32 costs ~39% on pp512
+  (705 -> 432) while tg128 looks fine, so a build that silently drops the
+  flag regresses prefill invisibly in a decode-only check (results/2026-12-12-
+  host-tuning-baseline/README.md addendum; the skill pitfall of record).
+  Verify `GGML_SYCL_F16:BOOL=ON` in CMakeCache before trusting any number;
+  pair with `-cpu host` passthrough for the AVX2/faster-dispatch path
+  (libggml-cpu 0 -> 46,260 AVX2 instrs, same addendum). Operational traps:
+  oneAPI setvars.sh must be sourced (set +u/-u wrap — the unbound-variable
+  silent-death class); the Vulkan ICD pin applies only to the Vulkan path.
+- **Model artifact recipe**: UD-IQ2_XXS split GGUF — part 00001-of-00002 =
+  the ~11 GiB body (bench + serving), part 2 = the PLE n-gram table
+  (~11.5 GB IQ4_NL, host-resident in serving via
+  `-ot per_layer_token_embd=CPU` + `--ple`) (docs/MODEL.md model identity
+  table; docs/ENGINE-SLICE.md §3.4). Split-topology converter requirements
+  (proven): PLE-only part-2 + exact `split.*` KV types —
+  docs/QUANT-CO-DESIGN.md Recommendations #4 (the loader-contract traps:
+  skill reference gguf-split-surgery.md; scripts/val_split_ple.py).
+- **Versioning proposal**: a release stamp = (tree pin + patch-series subset +
+  build flags + model sha256 + stack stamp) — the discipline every record
+  already uses (stack.txt; scripts/run_baseline.sh stamps automatically,
+  docs/BASELINE.md). No new versioning machinery needed; formalize the stamp
+  as the release identifier.
+
 ## 6. Public-narrative proposal
+
+**The censored-public mechanics (already in place).** The GitHub mirror
+(Mo1sture/arc-infer, branch `public` as default) is a REGENERATED view:
+scripts/censor_public.sh runs git filter-repo whole-history censoring from
+master (gpu-host -> gpu-host, gitea-host -> gitea-host, kvm-host -> kvm-host,
+/home/* -> ~), re-attributes authors, and verifies no full auth tokens leaked
+(skill dual-remote hygiene convention). Run after EVERY push to master — it
+drifts silently otherwise. The release must re-run it post-merge.
+
+**What the public branch can honestly claim (the measured ledger, censored
+form — every number below is committed + public-safe once the censor maps the
+host identifiers):**
+
+- The product anchor: ~45 t/s single-stream decode (tg128 45.16 +/- 0.08 /
+  pp512 741.44 +/- 8.73, QUIET verdict-grade) on a 16 GB Arc-class GPU in a
+  KVM guest — the redefined exit-anchor achievement (§4), with the retired
+  2x/~85 t/s criterion stated as retired-and-unmet (the honesty signal).
+- The W4 batch ladder: +11.63/+34.84/+53.88% @32k/64k/96k np2 + 140k x1
+  +149.84%, zero-config, verdict-grade, determinism-identity-verified.
+- The capacity findings: servable KV frontier (f16 <=262,144; q8_0 286,720;
+  q4_0 393,216 = 1.5x with the 2.0x refutation stated) + the decode-neutral-
+  at-depth result (the A100 penalty does not reproduce on Xe2).
+- The workload-class spec-decoding result: +253%/+311% on verbatim-echo code
+  @ 100% acceptance, with the prose/JSON neutrality stated (workload-class
+  honesty).
+- The composite +8.7% over the pinned stock baseline + the MTP-off product
+  answer (net-negative serving legs) + the determinism contract.
+- The closed-negative ledger AS an honesty feature: INT2/F-EP2/persistent-core/
+  graph-capture/MTP-on-for-throughput/fp16-packed-2bit all measured and
+  recorded — the conversion-wall synthesis is a publishable methodology story.
+- The upstream engagement: issue #34322 filed, PR #34671 verified on real
+  hardware (FIX-PARTIAL + f16 PARITY), reply posted (comment 7754113746) —
+  public by nature; the conv2d-dw finding carried in it is public-safe.
+
+**What stays internal:**
+
+- LAN IPs / guest paths / hostnames (the censor handles the mechanics; the
+  narrative must not DEPEND on them — no "ssh to X" claims, no host-topology
+  dependencies in public text).
+- Orchestration state: cap history, watchdog/heartbeat, worktree layout,
+  lane dispatch mechanics, user-interview decision provenance.
+- Host-ops detail: BIOS/IRQ/powercap procedures, disk hygiene, the 5.45
+  sharing coordination with the chunker workstream.
+- Guest scratch paths + raw per-arm CSVs carrying host paths (the committed
+  raw trees are internal-repo content; the public view is the regenerated
+  censored history, not a curated subset).
+- The morning-brief/steering history (internal planning artifacts).
+
+**Proposal**: a public README narrative section (the ledger above, censored
+form) + re-run scripts/censor_public.sh after the release merge; the memo
+itself lives in internal docs/ (master) — the public copy is the regenerated
+view, never a hand-edited fork.
 
 ## 7. Release checklist + open decisions for the user
