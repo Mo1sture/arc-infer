@@ -1,0 +1,586 @@
+0.00.142.930 I srv  llama_server: initializing ...
+0.00.142.955 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.144.533 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.146.251 I srv    load_model: loading model '~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.00.953.017 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.953.032 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.00.953.049 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.00.953.103 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.953.107 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.00.953.123 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.00.953.189 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.00.953.209 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.00.953.226 W model has unused tensor blk.40.attn_v.weight (size = 589824 bytes) -- ignoring
+0.00.953.254 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.00.953.273 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.953.280 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.953.285 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.953.301 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.953.321 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.953.329 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.953.333 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.953.349 W model has unused tensor blk.40.ffn_down_exps.weight (size = 150994944 bytes) -- ignoring
+0.00.953.384 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.00.953.404 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.00.953.424 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.953.444 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.00.953.463 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.00.953.482 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 589824 bytes) -- ignoring
+0.00.953.502 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.00.953.523 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.953.530 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.953.535 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.953.539 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.00.953.556 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.08.018.623 I cmn          init: llama threadpool init, n_threads = 3
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=16 distinct=16 realized=1.000x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=32 distinct=32 realized=1.000x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=48 distinct=48 realized=1.000x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=64 distinct=64 realized=1.000x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=80 distinct=77 realized=1.039x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=96 distinct=90 realized=1.067x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=112 distinct=105 realized=1.067x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=128 distinct=120 realized=1.067x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=144 distinct=132 realized=1.091x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=160 distinct=144 realized=1.111x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=176 distinct=157 realized=1.121x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=192 distinct=170 realized=1.129x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=208 distinct=181 realized=1.149x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=224 distinct=192 realized=1.167x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=240 distinct=206 realized=1.165x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=256 distinct=220 realized=1.164x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=272 distinct=232 realized=1.172x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=288 distinct=244 realized=1.180x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=304 distinct=256 realized=1.188x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=320 distinct=268 realized=1.194x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=336 distinct=279 realized=1.204x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=352 distinct=290 realized=1.214x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=368 distinct=303 realized=1.215x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=384 distinct=316 realized=1.215x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=400 distinct=331 realized=1.208x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=416 distinct=346 realized=1.202x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=432 distinct=362 realized=1.193x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=448 distinct=378 realized=1.185x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=464 distinct=392 realized=1.184x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=480 distinct=406 realized=1.182x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=496 distinct=420 realized=1.181x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=512 distinct=434 realized=1.180x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=528 distinct=447 realized=1.181x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=544 distinct=460 realized=1.183x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=560 distinct=473 realized=1.184x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=576 distinct=486 realized=1.185x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=592 distinct=498 realized=1.189x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=608 distinct=510 realized=1.192x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=624 distinct=525 realized=1.189x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=640 distinct=540 realized=1.185x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=656 distinct=553 realized=1.186x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=672 distinct=566 realized=1.187x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=688 distinct=577 realized=1.192x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=704 distinct=588 realized=1.197x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=720 distinct=599 realized=1.202x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=736 distinct=610 realized=1.207x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=752 distinct=621 realized=1.211x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=768 distinct=632 realized=1.215x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=784 distinct=645 realized=1.216x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=50
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=800 distinct=659 realized=1.214x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=52
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=816 distinct=672 realized=1.214x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=54
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=832 distinct=684 realized=1.216x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=56
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=848 distinct=696 realized=1.218x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=58
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=864 distinct=711 realized=1.215x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=60
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=880 distinct=725 realized=1.214x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=62
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=896 distinct=737 realized=1.216x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=64
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=65
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=66
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=67
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=68
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=69
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=70
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=71
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=72
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=73
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=74
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=75
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=76
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=77
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=78
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=912 distinct=747 realized=1.221x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=928 distinct=757 realized=1.226x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=944 distinct=769 realized=1.228x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=960 distinct=781 realized=1.229x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=976 distinct=793 realized=1.231x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=992 distinct=805 realized=1.232x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1008 distinct=818 realized=1.232x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1024 distinct=831 realized=1.232x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1040 distinct=845 realized=1.231x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1056 distinct=859 realized=1.229x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1072 distinct=873 realized=1.228x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1088 distinct=887 realized=1.227x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1104 distinct=901 realized=1.225x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1120 distinct=915 realized=1.224x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1136 distinct=928 realized=1.224x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1152 distinct=941 realized=1.224x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1168 distinct=954 realized=1.224x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1184 distinct=967 realized=1.224x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1200 distinct=979 realized=1.226x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1216 distinct=991 realized=1.227x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1232 distinct=1004 realized=1.227x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1248 distinct=1017 realized=1.227x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1264 distinct=1030 realized=1.227x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1280 distinct=1043 realized=1.227x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1296 distinct=1056 realized=1.227x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1312 distinct=1069 realized=1.227x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1328 distinct=1083 realized=1.226x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1344 distinct=1097 realized=1.225x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1360 distinct=1108 realized=1.227x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1376 distinct=1119 realized=1.230x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1392 distinct=1135 realized=1.226x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1408 distinct=1151 realized=1.223x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1424 distinct=1165 realized=1.222x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1440 distinct=1179 realized=1.221x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1456 distinct=1193 realized=1.220x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1472 distinct=1207 realized=1.220x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1488 distinct=1220 realized=1.220x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1504 distinct=1233 realized=1.220x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1520 distinct=1246 realized=1.220x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1536 distinct=1259 realized=1.220x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1552 distinct=1272 realized=1.220x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1568 distinct=1285 realized=1.220x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1584 distinct=1298 realized=1.220x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1600 distinct=1311 realized=1.220x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1616 distinct=1323 realized=1.221x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1632 distinct=1335 realized=1.222x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1648 distinct=1345 realized=1.225x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=1664 distinct=1355 realized=1.228x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1680 distinct=1367 realized=1.229x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=128
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1696 distinct=1379 realized=1.230x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=130
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1712 distinct=1392 realized=1.230x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=132
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1728 distinct=1405 realized=1.230x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=134
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1744 distinct=1417 realized=1.231x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=136
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1760 distinct=1429 realized=1.232x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=138
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1776 distinct=1440 realized=1.233x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=140
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=1792 distinct=1453 realized=1.233x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=142
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=143
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=144
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=145
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=146
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=147
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=148
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=149
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=150
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=151
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=152
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=153
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=154
+[mtp-dv-debug] type: src0[2048,1024,256] src1[2048,1,2] ids[8,2] dst[1024,8,2] n=155
+[mtp-dv-debug] type: src0[512,2048,256] src1[512,8,2] ids[8,2] dst[2048,8,2] n=156
+0.16.018.869 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.16.038.188 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.16.038.276 I srv  server_run_i: model loaded
+0.16.038.567 I srv  server_on_li: listening on http://127.0.0.1:8098
+0.18.088.360 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.18.088.407 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=157
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=158
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=159
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=160
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=161
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=162
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=163
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=164
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=165
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=166
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=167
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=168
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=169
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=170
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=171
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=172
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=173
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=174
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=175
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=176
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=177
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=178
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=179
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=180
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=181
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=182
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=183
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=184
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=185
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=186
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=187
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=188
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=189
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=190
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=191
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=192
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=193
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=194
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=195
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=196
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=197
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=198
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=199
+[mtp-dv-debug] B-out-of-(1,8]: src0[512,2048,256] src1[512,8,72] ids[8,72] dst[2048,8,72] n=200
+[mtp-dv-debug] B-out-of-(1,8]: src0[2048,1024,256] src1[2048,1,72] ids[8,72] dst[1024,8,72] n=201
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=1824 distinct=1484 realized=1.229x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=1856 distinct=1515 realized=1.225x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=1888 distinct=1536 realized=1.229x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=1920 distinct=1557 realized=1.233x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=1952 distinct=1582 realized=1.234x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=1984 distinct=1607 realized=1.235x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2016 distinct=1632 realized=1.235x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2048 distinct=1657 realized=1.236x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2080 distinct=1682 realized=1.237x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2112 distinct=1707 realized=1.237x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2144 distinct=1730 realized=1.239x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2176 distinct=1753 realized=1.241x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2208 distinct=1767 realized=1.250x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2240 distinct=1781 realized=1.258x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2272 distinct=1798 realized=1.264x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2304 distinct=1815 realized=1.269x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2336 distinct=1836 realized=1.272x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2368 distinct=1857 realized=1.275x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2400 distinct=1878 realized=1.278x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2432 distinct=1899 realized=1.281x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2464 distinct=1922 realized=1.282x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2496 distinct=1945 realized=1.283x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2528 distinct=1964 realized=1.287x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2560 distinct=1983 realized=1.291x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2592 distinct=2002 realized=1.295x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2624 distinct=2021 realized=1.298x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2656 distinct=2048 realized=1.297x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2688 distinct=2075 realized=1.295x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2720 distinct=2102 realized=1.294x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2752 distinct=2129 realized=1.293x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2784 distinct=2158 realized=1.290x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2816 distinct=2187 realized=1.288x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2848 distinct=2209 realized=1.289x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2880 distinct=2231 realized=1.291x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2912 distinct=2251 realized=1.294x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=2944 distinct=2271 realized=1.296x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=2976 distinct=2298 realized=1.295x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=3008 distinct=2325 realized=1.294x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3040 distinct=2347 realized=1.295x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=3072 distinct=2369 realized=1.297x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3104 distinct=2393 realized=1.297x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=3136 distinct=2417 realized=1.297x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3168 distinct=2444 realized=1.296x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=3200 distinct=2471 realized=1.295x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3232 distinct=2495 realized=1.295x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=3264 distinct=2519 realized=1.296x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3296 distinct=2542 realized=1.297x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=4 n_as=256: cumulative pairs=3328 distinct=2565 realized=1.297x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3360 distinct=2585 realized=1.300x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3392 distinct=2611 realized=1.299x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3424 distinct=2636 realized=1.299x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3456 distinct=2658 realized=1.300x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3488 distinct=2682 realized=1.301x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3520 distinct=2708 realized=1.300x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3552 distinct=2733 realized=1.300x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=4 n_as=256: cumulative pairs=3584 distinct=2757 realized=1.300x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=4 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3600 distinct=2773 realized=1.298x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3616 distinct=2789 realized=1.297x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3632 distinct=2803 realized=1.296x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3648 distinct=2817 realized=1.295x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3664 distinct=2832 realized=1.294x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3680 distinct=2847 realized=1.293x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3696 distinct=2861 realized=1.292x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3712 distinct=2875 realized=1.291x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3728 distinct=2890 realized=1.290x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3744 distinct=2905 realized=1.289x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3760 distinct=2917 realized=1.289x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3776 distinct=2929 realized=1.289x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3792 distinct=2940 realized=1.290x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3808 distinct=2951 realized=1.290x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3824 distinct=2965 realized=1.290x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3840 distinct=2979 realized=1.289x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3856 distinct=2991 realized=1.289x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3872 distinct=3003 realized=1.289x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3888 distinct=3017 realized=1.289x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3904 distinct=3031 realized=1.288x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3920 distinct=3043 realized=1.288x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3936 distinct=3055 realized=1.288x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3952 distinct=3069 realized=1.288x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=3968 distinct=3083 realized=1.287x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=3984 distinct=3096 realized=1.287x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4000 distinct=3109 realized=1.287x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4016 distinct=3121 realized=1.287x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4032 distinct=3133 realized=1.287x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4048 distinct=3149 realized=1.285x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4064 distinct=3165 realized=1.284x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4080 distinct=3178 realized=1.284x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4096 distinct=3191 realized=1.284x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4112 distinct=3204 realized=1.283x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4128 distinct=3217 realized=1.283x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4144 distinct=3232 realized=1.282x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4160 distinct=3247 realized=1.281x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4176 distinct=3262 realized=1.280x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4192 distinct=3277 realized=1.279x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4208 distinct=3293 realized=1.278x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4224 distinct=3309 realized=1.277x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4240 distinct=3321 realized=1.277x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4256 distinct=3333 realized=1.277x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4272 distinct=3348 realized=1.276x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4288 distinct=3363 realized=1.275x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4304 distinct=3377 realized=1.275x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4320 distinct=3391 realized=1.274x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4336 distinct=3404 realized=1.274x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=512 N=2048 B=2 n_as=256: cumulative pairs=4352 distinct=3417 realized=1.274x
+[mtp-dv-debug] SELECT: K=512 N=2048 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4368 distinct=3429 realized=1.274x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4384 distinct=3442 realized=1.274x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4400 distinct=3457 realized=1.273x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4416 distinct=3471 realized=1.272x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4432 distinct=3483 realized=1.272x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4448 distinct=3494 realized=1.273x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4464 distinct=3507 realized=1.273x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+[mtp-dv] node K=2048 N=1024 B=2 n_as=256: cumulative pairs=4480 distinct=3521 realized=1.272x
+[mtp-dv-debug] SELECT: K=2048 N=1024 B=2 n_ids=8 n_as=256
+0.19.536.334 I slot print_timing: id  0 | task 0 | prompt eval time =     428.57 ms /    76 tokens (    5.64 ms per token,   177.33 tokens per second)
+0.19.536.348 I slot print_timing: id  0 | task 0 |        eval time =    1019.31 ms /    16 tokens (   67.95 ms per token,    14.72 tokens per second)
+0.19.536.349 I slot print_timing: id  0 | task 0 |       total time =    1447.88 ms /    92 tokens
+0.19.536.351 I slot print_timing: id  0 | task 0 |    graphs reused =         13
+0.19.536.352 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.19.536.373 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (    1 accepted /     1 generated), mean len =  2.00
+0.19.536.435 I slot      release: id  0 | task 0 | stop processing: n_tokens = 91, truncated = 0
+0.19.538.184 I srv    operator(): operator(): cleaning up before exit...

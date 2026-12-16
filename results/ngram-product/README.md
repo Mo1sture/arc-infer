@@ -59,11 +59,92 @@ L (long-context), N (np2 stacking).
 
 ## Verdict (FILLED AFTER CAMPAIGNS)
 
-_pending_
+### Campaign S — short-ctx workload-class matrix (2026-12-16 05:09-05:17Z) — VERDICT-GRADE
+
+Window: QUIET acquisition (2-consecutive, probes 3.54-3.62s), **all 10 arms
+QUIET-stamped (3.49-3.72s), ZERO violators, sibling clear throughout**, w0
+anchor **44.37 t/s** (>=40 gate PASS; -1.6% vs the merged record's w0 45.09 —
+same healthy class; cross-check vs the 45.16±0.08 baseline era: consistent).
+Control gates: ctrl steady-drift 0.37-0.83% (<=10% PASS); rep-1 JIT dips
+present in both arms (the known class — reported, not gated, per the
+committed drift-gate interpretation). Verdict quantity = all-rep mean;
+steady = reps 2-3; cold = rep 1 (the warm-map stamping discipline, §10).
+
+| workload | config | ctrl t/s | treat t/s | ratio all-rep | steady | acceptance | flip gate |
+|---|---|---|---|---|---|---|---|
+| P2 code/echo | def (24/48/64) | 42.39 | **149.04** | **+251.57%** | **+311.1%** (184.41 vs 44.86) | **1.000** (112/112, 125/125, 125/125) | **RECOMMEND-ON** (min-excl +232.24%) |
+| P2 code/echo | treo (48/2/128) | 42.39 | **189.61** | **+347.26%** | **+466.0%** (253.92 vs 44.86) | **1.000** (88/88, 126/126, 126/126) | **RECOMMEND-ON** (min-excl +322.67%) — see the divergence-class caveat below |
+| P1 prose | treo (48/2/128) | 41.55 | 47.18 | +13.54% | +17.2% (warm ramp) | 0.490 (103/210) | RECOMMEND-ON (min-excl +5.45%) — WARM-MAP ARTIFACT (cold +4.1%; see §warm-map) |
+| P3 JSON | def (24/48/64) | 41.56 | 42.53 | +2.33% | — | 0.500 | **NEUTRAL** (min-excl -4.86% — collapse class, reproduces the merged record's +0.74%) |
+| P4 style-following (NEW) | def (24/48/64) | 40.86 | 53.34 | **+30.53%** | +41.9% (62.13 vs 43.80) | 0.649 | **RECOMMEND-ON** (min-excl +21.77%) |
+| P4 style-following (NEW) | treo (48/2/128) | 40.86 | 43.02 | +5.28% | — | 0.321 | BELOW-BAR (min-excl -1.78%) |
+
+P4 = the NEW style-following class (formulaic incident-report format +
+continuation task; prompt fixed at the tooling commit): **a real win class** —
+the map rides the strong syntactic pattern with divergent content (acceptance
+0.649 — between P2's 1.000 and the ~0.5 collapse/neutral classes). def beats
+treo on it (shorter keys match formulaic patterns better).
+
+Cross-era consistency (this window vs the merged record, same tree commit):
+P2/def +251.57% vs +253.22% (1.7pp); def steady +311.1% vs +310.9%; def
+drafts 112/125/125 vs their 111/125/125 (1-token margins); P3/def +2.33% vs
++0.74% (both NEUTRAL); P1/treo +13.54% vs +15.03% (both warm-map-driven,
+acceptance 0.490 EXACT match). The win class reproduces; the era drift is
+within the control bands.
+
+### The P2/treo anomaly — EXPLAINED from both campaigns' raw files (guardrail finding)
+
+This window measured P2/treo at **+347% all-rep / +466% steady, 100%
+acceptance** — vs the merged record's +19.43% / acc 0.472 on the SAME tree
+commit + SAME byte-identical prompt. The raw files explain it:
+
+- Merged run (results/ngram-spec/raw + host ~/arc-infer-ngram/ab/): treo rep 1
+  = **87/87 accepted, echo trajectory** (the 48-token key DID match on the
+  short prompt — the merged record's "key-length-limited" reading of finding 2
+  is CONTRADICTED by its own rep-1 data); reps 2-3 = **trajectory DIVERGENCE**
+  ("The mode..." instead of the echo continuation; 30/126 and 42/124 partial
+  acceptance) — the warm-map long-draft (n_max=128) config drafted the learned
+  pattern wholesale and verify diverged mid-generation. Their all-rep mean
+  (+19.43%) is that dilution, not a key-length wall.
+- This run: treo reps 2-3 STAYED on-pattern at **126/126** (the warm map
+  drafted the entire 126-token echo pattern in one verify batch — the
+  verify-batch lever at its short-prompt maximum: 291.4 t/s steady-rep peak).
+- The def preset (n_max=64, n_min=48) was 100%-accepted in BOTH campaigns and
+  eras (111-112/125/125 here and there) — **robust**; treo-on-short-prompt is
+  **BIMODAL** (on-pattern reps = huge win; diverged reps = 24-34% acceptance),
+  rep-dependent via the warm-map state.
+
+Product consequence (guardrail §4): on SHORT prompts, prefer the def preset
+(robust 100%); long-draft treo configs carry the warm-map trajectory-divergence
+risk class — their stable territory is LONG context (campaign L measures
+exactly that). The merged record's RECOMMEND-ON(treo)/key-limit conclusion is
+AMENDED-IN-PLACE here: not rewritten (their record stands as measured), but
+this record's matrix carries the corrected mechanism + the robustness ranking.
+
+### Warm-map re-stamp (deliverable 4, §10 discipline)
+
+P1/treo under this window: cold rep-1 +4.1% vs ctrl-cold (36.62 vs 35.18 —
+first-request ≈ neutral, the merged record's artifact class REPRODUCES);
+reps 2-3 ride the rep-1-learned map (43.15, 61.77 — the rep-3 spike is the
+map-learning ramp; steady_drift 35.5% on this arm IS the phenomenon, not
+window noise — the ctrl arms' 0.37-0.83% drift proves the window stable).
+Stamping rule productized: spec profiles on persistent instances disclose
+first-request vs steady separately (the serving-profile-design.md
+spec/warm-map-disclosure rule).
+
+### JSON-collapse class (deliverable 4)
+
+P3/def reproduces NEUTRAL (+2.33%, min-excl -4.86% — below bar; acceptance
+0.500 EXACT match to the merged record). Detection heuristic (HEURISTIC
+label, §12): acceptance < 0.6 OR mean draft < 8 tok WITH no speedup — the P3
+stats here (acc 0.500, +2.33%) + the merged record's (0.500, +0.74%) are
+consistent with it; n=2 windows back the DIRECTION (one era each), the rule
+stays labeled heuristic until a third window. The escape-token class-break
+(#33299) remains the follow-up lever (JSON-escape-aware lookup).
 
 ## Workload-class preset matrix (FILLED AFTER CAMPAIGNS)
 
-_pending_
+_pending_ (S column filled; L/N columns pending)
 
 ## Provenance
 
