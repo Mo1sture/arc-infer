@@ -1,0 +1,26 @@
+# stack.txt — lane C batch-first campaign stack stamp (PRE-REGISTRATION §13)
+# Collected LIVE post-reboot (2026-12-16T20:05Z) — never pinned from docs.
+# Post-reboot discipline: the kernel drifts with apt across reboots; these are
+# the LIVE values at preflight time, re-verified before measurement.
+
+date=2026-12-16T20:05:00Z
+kernel=7.0.0-48-generic  # Linux ubuntuai 7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC (matches lane A's 2026-12-16 stamp — no drift)
+compute-runtime=26.40.40196.15-1~26.04~ppa1  # libze-intel-gpu1 (matches lane A — no drift)
+level-zero=1.34.0-1~26.04~ppa1  # libze1 (matches lane A — no drift)
+oneapi=/opt/intel/oneapi (setvars.sh present)
+tree=~/llama.cpp_mainline branch=gate-up-merge head=3fa2d131d171704e8fd6f807923d9cd3c678ec89 describe=b12992-24-g3fa2d131d
+tree_status=clean (untracked: fp16m_e2e_ab.sh, out.txt — scratch, not lane C)
+build=build-sycl (SYCL=ON F16=ON NATIVE=ON Release — verified in CMakeCache)
+llama-server_sha16=7248584ccedd57d7
+llama-bench_sha16=0a58d1fe7e905727
+libggml-sycl_sha16=6cfcaf1b416650a5  # LIB sha tracked separately (the lib/exe split-brain lesson); persistent-op symbols verified present (moe-persistent linked, .so relinked 04:59Z after moe-persistent.cpp.o 04:39Z)
+model=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf sha16=514843cfeff9b3d6 bytes=11876524128
+powercap=NO_POWERCAP_NODE (intel_rapl loaded, no device node — host PL1 NOT guest-visible; RECORD, do not change; BIOS PL1 12W/128s base may be active post-reboot — host levers user-owned)
+disk_free=42G (92% used)
+mem_total=15G (avail 14G at preflight)
+device=xe bound 0000:01:00.0; dmesg wedge count 0
+preflight_probe=3.68s (QUIET band <=6.2 — post-event page-cache churn relaxed)
+sibling_baseline=no sibling procs (load 0.31 idle)
+persistent-op-knob=GGML_MOE_PERSISTENT (src/llama-context.cpp:347, default OFF); emission gate src/llama-graph.cpp:2464-2490 (decode n_tokens==1)
+w4-knob=GGML_SYCL_SPARSE_FA default ON (ggml-sycl.cpp:164 g_ggml_sycl_enable_sparse_fa=1; zero-config since PR #90)
+census-instrument=GGML_SCHED_DEBUG=2 graph-dump + count_router_census.py pattern (MOE_PERSISTENT op-node presence = firing stamp)

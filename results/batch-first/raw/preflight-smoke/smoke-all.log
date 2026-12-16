@@ -1,0 +1,36 @@
+########## SMOKE serve-batch-echo ##########
+[smoke:serve-batch-echo] port=8123 ctx=8192 np=2 ctx_per_slot=4096 expect_per_slot=4096
+[smoke:serve-batch-echo] health=200
+[smoke:serve-batch-echo] gen content='.\nA. ping B. pong C. ping D. ping\n\nB' predicted_n=16 tps=15.45 GEN_OK
+[smoke:serve-batch-echo] server reports n_slots=2 n_ctx_slot=4096
+[smoke:serve-batch-echo] CTX_SPLIT_OK per_slot=4096 == ctx/np=4096 (slots=2)
+[smoke:serve-batch-echo] DONE health=200 ctx_split=OK
+########## SMOKE serve-batch-long ##########
+[smoke:serve-batch-long] port=8124 ctx=65536 np=2 ctx_per_slot=32768 expect_per_slot=32768
+[smoke:serve-batch-long] health=200
+[smoke:serve-batch-long] gen content='.\nA. ping B. pong C. ping D. ping\n\nB' predicted_n=16 tps=16.05 GEN_OK
+[smoke:serve-batch-long] server reports n_slots=2 n_ctx_slot=32768
+[smoke:serve-batch-long] CTX_SPLIT_OK per_slot=32768 == ctx/np=32768 (slots=2)
+[smoke:serve-batch-long] DONE health=200 ctx_split=OK
+########## SMOKE serve-batch-140k ##########
+[smoke:serve-batch-140k] port=8125 ctx=143360 np=1 ctx_per_slot=143360 expect_per_slot=143360
+[smoke:serve-batch-140k] health=200
+[smoke:serve-batch-140k] gen content='.\nA. ping B. pong C. ping D. ping\n\nB' predicted_n=16 tps=15.95 GEN_OK
+[smoke:serve-batch-140k] server reports n_slots=1 n_ctx_slot=143360
+[smoke:serve-batch-140k] CTX_SPLIT_OK per_slot=143360 == ctx/np=143360 (slots=1)
+[smoke:serve-batch-140k] DONE health=200 ctx_split=OK
+########## SMOKE serve-batch-deep ##########
+[smoke:serve-batch-deep] port=8126 ctx=286720 np=2 ctx_per_slot=143360 expect_per_slot=143360
+[smoke:serve-batch-deep] health=200
+[smoke:serve-batch-deep] gen content='.\nA. ping B. pong C. ping D. ping\n\nB' predicted_n=16 tps=15.75 GEN_OK
+[smoke:serve-batch-deep] server reports n_slots=2 n_ctx_slot=143360
+[smoke:serve-batch-deep] CTX_SPLIT_OK per_slot=143360 == ctx/np=143360 (slots=2)
+[smoke:serve-batch-deep] DONE health=200 ctx_split=OK
+########## SMOKE serve-batch-wide ##########
+[smoke:serve-batch-wide] port=8127 ctx=32768 np=4 ctx_per_slot=8192 expect_per_slot=8192
+[smoke:serve-batch-wide] health=200
+[smoke:serve-batch-wide] gen content='.\nA. ping B. pong C. ping D. ping\n\nB' predicted_n=16 tps=16.48 GEN_OK
+[smoke:serve-batch-wide] server reports n_slots=4 n_ctx_slot=8192
+[smoke:serve-batch-wide] CTX_SPLIT_OK per_slot=8192 == ctx/np=8192 (slots=4)
+[smoke:serve-batch-wide] DONE health=200 ctx_split=OK
+########## SMOKE ALL DONE ##########
