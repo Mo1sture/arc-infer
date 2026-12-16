@@ -14,10 +14,12 @@ worktree ~/arc-infer-wt/ngram-product, off master eaca316.
 **Input record**: results/ngram-spec/README.md (the merged lane's record — verdict
 quantity, configs, workload classes, warm-map artifact, MTP_DV firing all cited there).
 
-**Status**: PRE-REGISTRATION + tooling committed; build-state resolved; S
-campaign launching. Decision rules in PRE-REGISTRATION.md (committed BEFORE
-any data per the ceremony). Measurement campaigns: S (short-ctx class matrix),
-L (long-context), N (np2 stacking).
+**Status**: COMPLETE (2026-12-16). All three campaigns ran on the resolved
+recorded state: S (VERDICT-GRADE QUIET) + N (VERDICT-GRADE QUIET, attempt-3)
++ L (REPORT-ONLY cap — w0 39.70 < 40, rule fired as written). Deliverables
+1-5 all landed in this record + serving-profile-design.md; PR open for
+parent verification (not self-merged). Decision rules in
+PRE-REGISTRATION.md (committed BEFORE any data per the ceremony).
 
 ## Stack pin + build-state resolution (2026-12-16)
 
@@ -225,9 +227,69 @@ the prefill wall + slot floor gate the aggregate win until the prefill-side
 levers land (the lane-C batch-first input: A's verify-batch machinery is the
 decode-side half).
 
-### Campaign L — long-context treo class (deliverable 2)
+### Campaign L — long-context treo class (deliverable 2) — 2026-12-16 06:21-07:11Z
 
-_pending_
+**Grade: REPORT-ONLY** — the pre-registered w0 gate fired as written: w0 anchor
+**39.70 < 40 floor** (QUIET probes 3.6-3.8s throughout, but the tg128 anchor
+rate landed 0.75% under the floor — the rule caps verdict claims, no launder;
+S/N carry the verdict-grade weight). Window class QUIET; all 7 arms rc=0
+QUIET-stamped, zero violators, sibling clear.
+
+**Workload**: the synthetic semi-repetitive agentic transcript (builder:
+scripts/ngram_longctx_prompt.py; /tokenize-verified per arm: 31,801 / 96,766 /
+141,546 tokens for the 32k/96k/140k legs). HONESTY LABEL (carried): PROXY —
+measures the mechanism (long-key match + verify-batch at long ctx), NOT a real
+100k-token agent trace; the real 3-7x class claim (PR #22168's author) stays
+attributed to him.
+
+**Servability (the frontier check, PRE-REGISTRATION §9 arithmetic CONFIRMED)**:
+32k, 96k AND 140k x1 all LOADED + SERVED + measured with spec ON (the
+l140-treo arm ran to completion at ctx 143360 — the W4-ext servable-frontier
+record re-confirms at this campaign's geometry; KV f16 25 KiB/token arithmetic
+held: no load failures anywhere in the ladder).
+
+| leg | ctrl t/s (all-rep) | treat | ratio all-rep | cold (rep1) ratio | warm rep | acceptance | prefill |
+|---|---|---|---|---|---|---|---|
+| 32k | 35.0 | def 34.9 | **-0.3% NEUTRAL** | -19.4% | 42.9 (+16.9% vs ctrl-warm) | 0.290 | 47-48s (~665 t/s) |
+| 32k | 35.0 | treo 36.7 | **+4.8%** (above bar; cold -6.0%) | -6.0% | 42.1 (+14.7%) | 0.253 | 48s |
+| 96k | 31.5 | treo 34.9 | **+11.1%** (above bar; cold -8.2%) | -8.2% | 42.2 (+29.0%) | 0.467 (rep2 0.69) | 205-207s (~470 t/s) |
+| 140k | 29.9 | treo 27.0 | **-9.8% NEGATIVE** | -8.5% | 27.5 (-11.0%) | 0.474 | 362-364s (~390 t/s) |
+
+**Mechanism findings (the deliverable-2 substance)**:
+
+1. **Acceptance collapses on the proxy**: 0.253-0.474 pooled (vs the 4k
+   verbatim-echo class's 1.000) — the bounded-variation transcript defeats
+   n-gram drafts (content varies block-to-block; 24/48-token keys cross
+   variation boundaries). The win does NOT auto-transfer to long context — it
+   tracks the workload's repetitiveness STRUCTURE, measured directly here.
+2. **Wins are warm-map-dependent; cold first-request is NEGATIVE at every
+   size** (-6.0% / -8.2% / -8.5% / -19.4%): the cold map drafts at 1-10%
+   acceptance = pure verify overhead. The map learns the real continuation
+   pattern by rep 2 (96k rep2 acceptance 0.69 → +29% warm) — the warm-map
+   artifact class (S-campaign P1) GENERALIZES to long context, in the win
+   direction this time.
+3. **The acceptance/overhead balance flips NEGATIVE at 140k** (-9.8%): verify
+   batches at 140k context cost more (attention reads scale with ctx) than
+   ~47%-acceptance drafts save. The 96k rep2 pattern does not reproduce.
+4. **Prefill is NOT the wall at these sizes**: 665/470/390 t/s at 32k/96k/140k
+   (6 min worst case); decode degrades gracefully (ctrl 35.0 → 31.5 → 29.9 =
+   -15% from 32k to 140k). The N-campaign's 2.7 t/s "floor" was an np2
+   CONCURRENCY artifact (np1 at 32k decodes 33-37 t/s) — stamped as such.
+5. **The real 3-7x class wall (honest documentation)**: not servability
+   (140k x1 serves with spec ON) and not prefill — it is (a) workload
+   repetitiveness (real agentic traces repeat file contents/command outputs
+   far more than this proxy's bounded variation — the proxy UNDER-estimates
+   the real class; label stamped), (b) cold-map overhead (first-request
+   negative), (c) the 140k overhead flip. A real-trace measurement (the actual
+   ~100k agentic session) is the named follow-up instrument; until then the
+   agentic-long-context class guidance is DEFER (acceptance-gated ON is the
+   named future lever: the collapse-detection heuristic could gate spec per
+   request on acceptance history).
+
+**REPORT-ONLY caveat on every number above**: the bands are directionally
+robust (the acceptance mechanism is measured directly per-rep via draft_n/
+draft_n_accepted + the server-log acceptance lines), but the w0 gate caps
+them at report grade — no verdict-grade product claim rides on the L legs.
 
 ## Workload-class preset matrix (FILLED AFTER CAMPAIGNS)
 
@@ -245,7 +307,7 @@ verdict-grade). Guidance = RECOMMEND-ON / OFF / DEFER per class.
 | **prose/diverse** (P1) | treo (warm cache only) | +13.54% all-rep; **cold first-request +4.1%** (warm-map artifact: rep-3 ramp 61.77 t/s) | +15.03% (same artifact class; acc 0.490 EXACT match) | **OFF for first-request serving; ON only with warm-cache disclosure** (the spec/warm-map-disclosure rule) |
 | prose/diverse (P1) | def/short/k4v | below bar (merged record: +1.7-3.5%) | same | OFF (neutral class) |
 | **JSON tool-calls** (P3) | def | +2.33% (acc 0.500 — collapse class; min-excl -4.86%) | +0.74% (same class) | **OFF** (neutral; the escape-token class-break #33299 = the follow-up lever: JSON-escape-aware lookup) |
-| **agentic-long-context** (L proxy class) | treo/def | _pending — L campaign (REPORT-ONLY cap: w0 39.70 < 40 floor, rule fired as written)_ | 3-7x class = the PR #22168 author's REAL ~100k-token claim (attributed to him) | pending L bands + the wall documentation |
+| **agentic-long-context** (L proxy class) | treo/def | **32k: def -0.3% NEUTRAL / treo +4.8%; 96k: treo +11.1% (cold -8.2%, warm rep2 +29%, acc 0.467/0.69); 140k: treo -9.8% NEGATIVE** — acceptance collapses on the semi-repetitive proxy (0.25-0.47 vs the 4k echo class's 1.000); cold first-request negative at EVERY size; REPORT-ONLY cap (w0 39.70 < 40, rule fired as written) | 3-7x class = the PR #22168 author's REAL ~100k-token claim (attributed to him; the proxy UNDER-estimates it — label stamped) | **DEFER** pending a real-trace measurement; acceptance-gated ON is the named future lever; 140k x1 SERVES with spec ON (frontier confirmed — servability is not the wall; repetitiveness structure + cold overhead + the 140k overhead flip are) |
 | **batch serving np2, bounded ctx** (N@4k) | def | **STACKS +133.7% aggregate** (per-slot +135.9% vs np1, acc 0.952) | — (first measured) | **ON with batch mode** — verify-batch x batch-mode additive in the decode-bound class |
 | batch serving np2, 32k ctx (N@32k) | def | aggregate NEUTRAL -1.18% (prefill-bound wall ~104s/rep; bimodal slot-floor 2.7 t/s spec-independent; fast-slot +28% decode-side signal; acc 0.454) | — | KPI caveat: decode-side lever on a prefill/floor-bound aggregate; prefill-side levers = lane C (batch-first) |
 
@@ -266,4 +328,30 @@ product-relevant def/treo pair).
 
 ## Provenance
 
-_pending_
+- Record: results/ngram-product/README.md (this file) + PRE-REGISTRATION.md
+  (decision rules, committed BEFORE data — a369bb5) + index.csv (aggregate,
+  43 rows) + serving-profile-design.md (deliverable 5 design-of-record) +
+  raw/S/ (64 files) + raw/N/ (81) + raw/N-attempt1/ (10) + raw/N-attempt2/
+  (4) + raw/L/ (48) — one raw file per arm (server logs, gen JSONs with
+  draft_n/draft_n_accepted, wall files, prompt files + tokcounts, probes,
+  progress, stack, window class, w0). Full raw trees on guest
+  ~/arc-infer-ngram-product/{S,N,N-attempt1-ctxsplit,N-attempt2-pidrace,L}/.
+- Scripts (committed before the campaigns ran): scripts/ngram_product_ab.sh
+  (campaign driver: acquisition/preflight/w0/arms/settle-sweep discipline),
+  scripts/ngram_longctx_prompt.py (L workload builder, honesty label),
+  scripts/ngram_product_verdict.py (parser: cold/warm split, stacking verdict,
+  gates).
+- Input record: results/ngram-spec/README.md (the merged lane — verdict
+  quantity, configs, workload classes, warm-map artifact, MTP_DV firing);
+  its raw trees (host ~/arc-infer-ngram/ab/) supplied the P2/treo anomaly
+  resolution (rep-level draft_n/acc_n comparison).
+- Priors: results/sparse-fa-w4-ext/ (servable frontier + W4 band), PR #90
+  (W4 zero-config master flip — gate chain source-verified at this commit:
+  ggml-sycl.cpp:164/:166/:503), results/2026-12-12-host-tuning-baseline/
+  (the 45.16 anchor), docs/SERVING.md (§6.1 determinism contract, §9 slot
+  state, serving_dev.sh profile patterns), docs/ROADMAP-20261216.md §A
+  (the mission), docs/PLAN.md 2026-12-16 03:5xZ (the dispatch + RAM event).
+- Labels: this lane's numbers = MEASURED (S/N verdict-grade QUIET; L
+  REPORT-ONLY per the w0 gate); merged-record numbers = MEASURED (their
+  window); PR #22168's 3-7x agentic class = the author's claim on real traces
+  (attributed, not reproduced here — the proxy label is stamped).

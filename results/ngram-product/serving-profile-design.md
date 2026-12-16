@@ -129,7 +129,15 @@ slots marked _pending_ fill from results/ngram-product/ campaign data.
 - p4 style-following (NEW class) band: **MEASURED +30.53% def (acc 0.649) /
   +5.28% treo below-bar — a real win class; def > treo (raw/S/).** Profile
   3.1's scope extends to style-following/formulaic endpoints.
-- L32/L96/L140 treo-class bands + the wall documentation: _pending_
+- L32/L96/L140 treo-class bands + the wall documentation: **MEASURED**
+  (raw/L/, REPORT-ONLY cap — w0 39.70 < 40): 32k def -0.3% / treo +4.8%;
+  96k treo +11.1% (cold -8.2%, warm +29%, acc rep2 0.69); 140k treo -9.8%
+  NEGATIVE; acceptance collapses on the proxy (0.25-0.47); cold first-request
+  negative at every size; 140k x1 SERVES with spec ON (frontier confirmed);
+  prefill not the wall (665/470/390 t/s at 32k/96k/140k); the np2 2.7 t/s
+  floor = concurrency artifact (np1 32k decodes 33-37). Profile consequence:
+  the agentic profile's spec is acceptance-gated (DEFER default; the
+  spec/long-ctx-budget rule + the collapse-detection heuristic gate it).
 - N-campaign stacking verdicts (np2 aggregate + per-slot + W4 isolate):
   **MEASURED** (raw/N/, attempt-3 verdict-grade): np2@4k **STACKS +133.7%
   aggregate** (per-slot +135.9% vs np1, acc 0.952); np2@32k aggregate NEUTRAL
