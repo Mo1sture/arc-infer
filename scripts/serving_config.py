@@ -67,6 +67,34 @@ SPEC_TYPES = ["none", "draft-simple", "draft-eagle3", "draft-mtp",
 # common/arg.cpp:1746-1758 (-fa on|off|auto)
 FA_VALUES = ["on", "off", "auto"]
 
+# speculative type CLASSES (the serving layer splits MTP/draft from ngram —
+# batch-first design §1.1/§1.4). The two classes carry DIFFERENT policy:
+#   DRAFT types (draft-*) carry the MTP attribution policy — bimodal sampling
+#     (temp0/seed1234 pins), the throwaway warmup-lead, --spec-draft-n-max
+#     (results/2026-12-08-mtp-attribution/README.md §Implications);
+#   NGRAM types (ngram-*) carry the per-instance ngram-map guardrails — the map
+#     is per-server-instance state (mixing workload classes cross-contaminates
+#     it), so warm-map disclosure / first-request stamping / draft-length
+#     guidance apply (results/ngram-product/serving-profile-design.md §4), and
+#     the --spec-ngram-mod-* param flags are profile-reachable
+#     (common/arg.cpp:4367-4387). --spec-default (common/arg.cpp:4847-4856) is
+#     SELF-CONTAINED: it pushes ngram-mod AND sets 24/48/64 in one flag, so the
+#     spec_preset sugar single-sources the preset (never restates the triple).
+DRAFT_TYPES = {"draft-simple", "draft-eagle3", "draft-mtp", "draft-dflash",
+               "draft-dspark", "draft-dflash2", "draft-lilicorr"}
+NGRAM_TYPES = {"ngram-simple", "ngram-map-k", "ngram-map-k4v", "ngram-mod",
+               "ngram-cache"}
+
+# Measured servable total-KV ceilings per KV tier — the capacity map's frontier
+# (docs/BATCH-FIRST-DESIGN-20261216.md §1.3; results/sparse-fa-w4-ext/
+# FRONTIER-MAP.md f16 >196,608 <=262,144 / 286,720 INFEASIBLE; results/kv-quant/
+# q8_0 measured max 286,720; results/kv-q4/ q4_0 ceiling 393,216 = 1.5x f16).
+# ctx_size is the TOTAL (the server splits it across -np slots: per-slot =
+# ctx/np, MEASURED), so it already carries the np factor. ctx_size beyond the
+# tier's measured ceiling is the honest wall (the spec/long-ctx-budget rule);
+# tiers without a measured frontier are not ceiling-checked (honest: unmeasured).
+KV_CTX_CEILING = {"f16": 262144, "q8_0": 286720, "q4_0": 393216}
+
 # SYCL env knobs the serving layer is allowed to set. Each carries its pin
 # citation; `status` tracks who has validated it for SERVING (the kernel-fusion
 # workstream validates bench-path first — docs/KERNEL-FUSION.md §6 path A).
@@ -83,8 +111,21 @@ ENV_KNOBS = {
         "values": ["0", "1"],
     },
     "GGML_SYCL_SPARSE_FA": {
-        "cite": "sparse-gather FA opt-in (default 0; baseline env dumps — "
-                "docs/QWEN4-SEMANTICS.md §9/§11.1)",
+        "cite": "W4 sparse-FA MASTER enable; default ON (zero-config) since "
+                "PR #90 (results/sparse-fa-w4-master-flip/README.md §1-2; gate "
+                "chain: master=FIRING gate fattn-sparse.cpp:472, _T=VARIANT). "
+                "Batch-class load-bearing (results/sparse-fa-w4-ext/ campaign "
+                "table); GGML_SYCL_SPARSE_FA=0 is the W4-isolate override.",
+        "values": ["0", "1"],
+    },
+    "GGML_MOE_PERSISTENT": {
+        "cite": "persistent MoE decode core (GGML_OP_MOE_PERSISTENT); default "
+                "OFF — env read at src/llama-context.cpp:347, emission gated at "
+                "src/llama-graph.cpp:2464-2490 (decode n_tokens==1). B=1 serving "
+                "measured NO-GO (-6.7%, results/persistent-engine-core/); the "
+                "B>1 re-evaluation is the batch-first lane's headline cell "
+                "(design §1.2, firing-census gated). Ships available, never "
+                "defaulted on (docs/PRODUCT-CONSOLIDATION-20261216.md §1).",
         "values": ["0", "1"],
     },
 }
@@ -130,19 +171,28 @@ SECTIONS = {
         "required": ["host", "port", "ctx_size", "n_parallel", "n_batch",
                      "n_ubatch", "fa", "kv_type_k", "kv_type_v", "jinja",
                      "metrics", "slot_save_path", "sampling_pins"],
-        "optional": [],
-        "nullable": ["slot_save_path"],
-        "types": {"host": str, "port": int, "ctx_size": int, "n_parallel": int,
+        "optional": ["ctx_per_slot"],
+        "nullable": ["slot_save_path", "ctx_per_slot"],
+        "types": {"host": str, "port": int, "ctx_size": int,
+                  "n_parallel": int,
                   "n_batch": int, "n_ubatch": int, "fa": str,
                   "kv_type_k": str, "kv_type_v": str, "jinja": bool,
-                  "metrics": bool, "slot_save_path": str, "sampling_pins": bool},
+                  "metrics": bool, "slot_save_path": str, "sampling_pins": bool,
+                  "ctx_per_slot": int},
     },
     "speculative": {
-        "required": ["enabled", "type", "draft_n_max", "cache_type_k"],
-        "optional": [],
-        "nullable": ["cache_type_k"],
+        # draft_n_max/cache_type_k are DRAFT-class fields (MTP attribution);
+        # ngram-class profiles carry n_match/n_min/n_max or spec_preset instead
+        # (batch-first design §1.4; serving-profile-design.md §2.1). The
+        # validation rules scope each field to its class (spec/draft-*).
+        "required": ["enabled", "type"],
+        "optional": ["draft_n_max", "cache_type_k", "n_match", "n_min",
+                     "n_max", "spec_preset"],
+        "nullable": ["draft_n_max", "cache_type_k", "n_match", "n_min",
+                     "n_max", "spec_preset"],
         "types": {"enabled": bool, "type": str, "draft_n_max": int,
-                  "cache_type_k": str},
+                  "cache_type_k": str, "n_match": int, "n_min": int,
+                  "n_max": int, "spec_preset": str},
     },
     "sampling_policy": {
         "required": ["pin_temperature", "pin_seed", "cache_prompt_default",
@@ -360,12 +410,61 @@ def validate_profile(prof, pinned_flags=None):
                 probs.append(("ERROR", "server/kv-type",
                               "%s %r not a supported KV cache type %s "
                               "(common/arg.cpp:281-292)" % (k, v, KV_TYPES)))
+        # ctx-split-explicit validation (design §1.3 — the highest-value schema
+        # addition of the batch family). This tree's server SPLITS --ctx-size
+        # across -np slots (per-slot = ctx/np, MEASURED: results/ngram-product/
+        # README.md campaign N attempt-1 — the n32 legs at --ctx-size 32768 -np 2
+        # 400'd with "exceeds the available context size (16384 tokens)"). A
+        # multi-slot profile states ctx_per_slot explicitly and the product is
+        # validated here; a profile that leaves the split implicit silently
+        # serves ctx/np per slot (the recorded trap class).
         np_ = server.get("n_parallel")
+        cps = server.get("ctx_per_slot")
         if isinstance(np_, int) and not isinstance(np_, bool) and np_ > 1:
-            probs.append(("WARN", "server/multi-slot",
-                          "n_parallel=%d > 1 — multi-slot is designed-later "
-                          "(docs/SERVING.md §5; slice baseline is -np 1, "
-                          "docs/ENGINE-SLICE.md §3.2)" % np_))
+            if isinstance(cps, int) and not isinstance(cps, bool):
+                if isinstance(ctx, int) and not isinstance(ctx, bool) \
+                        and ctx != cps * np_:
+                    probs.append(("ERROR", "server/ctx-split",
+                                  "ctx_size=%r != ctx_per_slot(%r) x n_parallel(%r)"
+                                  " = %r — the server splits --ctx-size across -np "
+                                  "slots (per-slot = ctx/np, MEASURED; "
+                                  "serving-profile-design.md §3.2). The per-slot "
+                                  "geometry must be ctx_size / n_parallel."
+                                  % (ctx, cps, np_, cps * np_)))
+            else:
+                probs.append(("WARN", "server/multi-slot",
+                              "n_parallel=%d > 1 without an explicit ctx_per_slot — "
+                              "the server splits --ctx-size across slots (per-slot "
+                              "= ctx_size/%d, MEASURED). State ctx_per_slot "
+                              "explicitly so the per-slot geometry is reviewable "
+                              "at build time (design §1.3; the batch family's "
+                              "profiles all carry it)." % (np_, np_)))
+        elif isinstance(np_, int) and not isinstance(np_, bool) and np_ == 1 \
+                and isinstance(cps, int) and not isinstance(cps, bool) \
+                and isinstance(ctx, int) and not isinstance(ctx, bool) \
+                and ctx != cps:
+            probs.append(("ERROR", "server/ctx-split",
+                          "np=1: ctx_size=%r != ctx_per_slot=%r" % (ctx, cps)))
+        # spec/long-ctx-budget (design §5.4 guardrail): ctx beyond the MEASURED
+        # servable total-KV frontier for the KV tier is the honest wall. ctx_size
+        # is the TOTAL — it already carries the np factor (the server splits it
+        # per slot), so the comparison is direct; the citation chain is the
+        # capacity map (PRE-REG §9-style arithmetic: design §1.3 grid +
+        # results/sparse-fa-w4-ext/FRONTIER-MAP.md + results/kv-quant/ +
+        # results/kv-q4/). Tiers without a measured frontier are not checked.
+        kt = server.get("kv_type_k")
+        if isinstance(kt, str) and kt in KV_CTX_CEILING and isinstance(ctx, int) \
+                and not isinstance(ctx, bool) and ctx > KV_CTX_CEILING[kt]:
+            probs.append(("ERROR", "spec/long-ctx-budget",
+                          "ctx_size=%r exceeds the measured servable total-KV "
+                          "frontier for KV tier %s (%s tokens; results/"
+                          "sparse-fa-w4-ext/FRONTIER-MAP.md + results/kv-quant/ + "
+                          "results/kv-q4/ via design §1.3). ctx_size is the TOTAL "
+                          "(np factor included — per-slot = ctx/np). Beyond the "
+                          "frontier = the honest wall: the cell is INFEASIBLE "
+                          "until a measured load proves otherwise (no "
+                          "extrapolation beyond the frontier)."
+                          % (ctx, kt, KV_CTX_CEILING[kt])))
         ssp = server.get("slot_save_path")
         if ssp is not None and not isinstance(ssp, str):
             probs.append(("ERROR", "server/slot-save-path",
@@ -376,8 +475,11 @@ def validate_profile(prof, pinned_flags=None):
                           "(server requires an existing directory at startup: "
                           "common/arg.cpp:3683-3692)" % ssp))
 
-    # --- speculative rules ---
+    # --- speculative rules (CLASS-SCOPED: DRAFT vs NGRAM — batch-first design
+    # §1.1/§1.4. The draft class carries the MTP attribution policy; the ngram
+    # class carries the per-instance map guardrails + the ngram-mod params.) ---
     mtp_on = bool(spec.get("enabled")) if spec else False
+    spec_class = None  # "draft" | "ngram" | None
     if spec:
         st = spec.get("type")
         if mtp_on:
@@ -385,10 +487,15 @@ def validate_profile(prof, pinned_flags=None):
                 probs.append(("ERROR", "spec/type",
                               "speculative.type %r not a known speculative type "
                               "%s (common/speculative.cpp:73-85)" % (st, SPEC_TYPES)))
+            elif st in DRAFT_TYPES:
+                spec_class = "draft"
+            elif st in NGRAM_TYPES:
+                spec_class = "ngram"
+        if mtp_on and spec_class == "draft":
             dn = spec.get("draft_n_max")
-            if not isinstance(dn, int) or isinstance(dn, bool) or dn < 0:
+            if dn is None or not isinstance(dn, int) or isinstance(dn, bool) or dn < 0:
                 probs.append(("ERROR", "spec/draft-n-max",
-                              "draft_n_max must be an int >= 0 "
+                              "draft-class speculative requires draft_n_max int >= 0 "
                               "(common/arg.cpp:4223-4231; default 3 "
                               "common/common.h:346)"))
             # MTP sampling policy (attribution record §Implications 1):
@@ -411,6 +518,73 @@ def validate_profile(prof, pinned_flags=None):
                               "lead; keep it enabled for serving "
                               "(results/2026-12-08-mtp-attribution/README.md "
                               "§Implications 1)"))
+        if mtp_on and spec_class == "ngram":
+            # ngram param/preset rules (serving-profile-design.md §2.3 value-domain):
+            preset = spec.get("spec_preset")
+            params = {k: spec.get(k) for k in ("n_match", "n_min", "n_max")}
+            explicit = sorted(k for k, v in params.items() if v is not None)
+            if preset is not None and explicit:
+                probs.append(("ERROR", "spec/preset-conflict",
+                              "spec_preset=%r AND explicit ngram params %s in one "
+                              "profile — single-source the preset (the builder "
+                              "emits --spec-default; restating the triple in two "
+                              "places is the drift class; "
+                              "serving-profile-design.md §2.1/§2.3)"
+                              % (preset, explicit)))
+            if preset is not None and preset != "default":
+                probs.append(("ERROR", "spec/preset-value",
+                              "spec_preset %r not 'default' — the only tree preset "
+                              "is --spec-default (common/arg.cpp:4847-4856: it "
+                              "self-contains ngram-mod + 24/48/64)" % preset))
+            bad_params = [k for k, v in params.items()
+                          if v is not None and (not isinstance(v, int)
+                                                or isinstance(v, bool) or v < 1)]
+            if bad_params:
+                probs.append(("ERROR", "spec/ngram-params",
+                              "ngram params %s must be ints >= 1 (the tree's own "
+                              "sanity class; serving-profile-design.md §2.3)"
+                              % bad_params))
+            else:
+                nmi, nma = params["n_min"], params["n_max"]
+                if nmi is not None and nma is not None and nmi > nma:
+                    probs.append(("ERROR", "spec/ngram-params",
+                                  "n_min (%r) > n_max (%r) — the tree's sanity "
+                                  "class (serving-profile-design.md §2.3)"
+                                  % (nmi, nma)))
+                if explicit and st != "ngram-mod":
+                    probs.append(("ERROR", "spec/ngram-params",
+                                  "explicit ngram params on type %r — the "
+                                  "--spec-ngram-mod-* flags belong to ngram-mod "
+                                  "(common/arg.cpp:4367-4387); other ngram types "
+                                  "run tree defaults" % st))
+            # --- ngram guardrail rules (design §5.4; serving-profile-design.md
+            # §4 rule table). The ngram map is PER-INSTANCE state: these are the
+            # honest-surfacing policy notes every ngram-spec profile carries.
+            probs.append(("WARN", "spec/warm-map-disclosure",
+                          "ngram-spec profile on a persistent instance: disclose "
+                          "the first-request (cold map) vs steady-state (warm map) "
+                          "split — the map persists across requests; cold "
+                          "first-request is NEGATIVE at every measured size "
+                          "(results/ngram-product/README.md campaign L finding 2; "
+                          "design §2.3 item 4)"))
+            probs.append(("WARN", "spec/json-collapse-note",
+                          "JSON-tool-call-heavy endpoint + ngram spec: the collapse "
+                          "class is measured (+2.33% neutral, acceptance 0.500; "
+                          "results/ngram-product/README.md campaign P3; the "
+                          "escape-token class-break #33299 is the follow-up "
+                          "lever). Detection heuristic: acceptance < 0.6 OR mean "
+                          "draft < 8 tok with no speedup (HEURISTIC label)"))
+            probs.append(("WARN", "spec/first-request-stamp",
+                          "measurement/harness runs on ngram-spec profiles must "
+                          "stamp map state per request (cold rep-1 vs warm rep-2+; "
+                          "the request body + map warmth are experimental "
+                          "variables — serving-profile-design.md §4)"))
+            probs.append(("INFO", "spec/moe-draft-length",
+                          "MoE draft-length guidance (dispatch-bound): LONGER "
+                          "drafts win — measured n_max 64 (+251.6%) > 48-k4v "
+                          "(+177%) > 7 (+62.5%); the def preset (24/48/64) is the "
+                          "product preset (results/ngram-product/README.md "
+                          "campaign S; serving-profile-design.md §4)"))
         ctk = spec.get("cache_type_k")
         if ctk is not None and (not isinstance(ctk, str) or ctk not in KV_TYPES):
             probs.append(("ERROR", "spec/kv-type",
@@ -425,14 +599,15 @@ def validate_profile(prof, pinned_flags=None):
             probs.append(("ERROR", "sampling/pin-required",
                           "server.sampling_pins=true requires "
                           "pin_temperature/pin_seed"))
-        if mtp_on and isinstance(pt, (int, float)) and not isinstance(pt, bool) \
+        if spec_class == "draft" and mtp_on \
+                and isinstance(pt, (int, float)) and not isinstance(pt, bool) \
                 and pt != 0:
             probs.append(("WARN", "sampling/mtp-temp",
                           "MTP-on profile pins temperature=%r != 0 — measured "
                           "healthy MTP runs are greedy (temp 0); stochastic "
                           "bodies change the economics (E2, attribution record)"
                           % pt))
-        if samp.get("cache_prompt_default") is True and mtp_on:
+        if samp.get("cache_prompt_default") is True and spec_class == "draft":
             probs.append(("WARN", "sampling/cache-prompt",
                           "cache_prompt_default=true with MTP on: prefix reuse "
                           "is fine for serving, but determinism/measurement "
@@ -613,10 +788,32 @@ def build_profile(prof, pinned_flags=None, validate_first=True):
     if model.get("tensor_overrides"):
         add("-ot", ",".join(model["tensor_overrides"]))
     if spec.get("enabled"):
-        add("--spec-type", spec["type"])
-        add("--spec-draft-n-max", spec["draft_n_max"])
-        if spec.get("cache_type_k"):
-            add("--spec-draft-type-k", spec["cache_type_k"])
+        st = spec.get("type")
+        preset = spec.get("spec_preset")
+        if preset == "default":
+            # single-source the def preset: --spec-default is SELF-CONTAINED
+            # (common/arg.cpp:4847-4856 pushes ngram-mod AND sets 24/48/64 in
+            # one flag) — never restate the triple in two places
+            # (serving-profile-design.md §2.1).
+            add("--spec-default")
+        elif st in NGRAM_TYPES:
+            add("--spec-type", st)
+            if st == "ngram-mod":
+                # the ngram-mod param triple (common/arg.cpp:4367-4387)
+                if spec.get("n_match") is not None:
+                    add("--spec-ngram-mod-n-match", spec["n_match"])
+                if spec.get("n_min") is not None:
+                    add("--spec-ngram-mod-n-min", spec["n_min"])
+                if spec.get("n_max") is not None:
+                    add("--spec-ngram-mod-n-max", spec["n_max"])
+            # other ngram types: --spec-type only (their param-flag families are
+            # not profile-reachable in this increment — scope rule)
+        else:  # draft/MTP class (the MTP-era shape, unchanged)
+            add("--spec-type", st)
+            if spec.get("draft_n_max") is not None:
+                add("--spec-draft-n-max", spec["draft_n_max"])
+            if spec.get("cache_type_k"):
+                add("--spec-draft-type-k", spec["cache_type_k"])
     if server.get("sampling_pins"):
         add("--temp", samp["pin_temperature"])
         add("--seed", samp["pin_seed"])
@@ -647,6 +844,9 @@ def build_profile(prof, pinned_flags=None, validate_first=True):
 
     # --- request policy (the stamped experimental-variable contract) ---
     mtp_on = bool(spec.get("enabled"))
+    spec_type_ = spec.get("type")
+    spec_is_draft = mtp_on and spec_type_ in DRAFT_TYPES
+    spec_is_ngram = mtp_on and spec_type_ in NGRAM_TYPES
     request_policy = {
         "temperature": samp["pin_temperature"] if mtp_on else None,
         "seed": samp["pin_seed"] if mtp_on else None,
@@ -659,7 +859,13 @@ def build_profile(prof, pinned_flags=None, validate_first=True):
             "cache_prompt/n_predict with every logged generation — the request "
             "body is an experimental variable "
             "(results/2026-12-08-mtp-attribution/README.md §Implications 4)."
-            if mtp_on else
+            if spec_is_draft else
+            "ngram-spec: the ngram map is PER-INSTANCE state — stamp the "
+            "request body AND the map-warmth state (cold rep-1 vs warm rep-2+) "
+            "with every logged generation; measurement runs send "
+            "cache_prompt=false per request (results/ngram-product/"
+            "PRE-REGISTRATION.md §6/§10; design §3.3 KPI discipline)."
+            if spec_is_ngram else
             "MTP-off: sampling policy is informational; stamp the request body "
             "anyway for cross-era comparability."),
         "tail_risk": (
@@ -668,7 +874,8 @@ def build_profile(prof, pinned_flags=None, validate_first=True):
             "to GPU-state context (post-unbind/bind, post-long-idle); mechanism "
             "UNVERIFIED — avoid first-MTP-after-long-idle, fire the warmup lead, "
             "keep the fused draft-verify kernel on the backlog "
-            "(results/2026-12-08-mtp-attribution/README.md).") if mtp_on else None,
+            "(results/2026-12-08-mtp-attribution/README.md).") if spec_is_draft
+            else None,
     }
 
     # --- warmup plan ---
@@ -689,6 +896,22 @@ def build_profile(prof, pinned_flags=None, validate_first=True):
     warnings = ["%s: %s" % (r, m) for s, r, m in probs if s == "WARN"]
     errors = ["%s: %s" % (r, m) for s, r, m in probs if s == "ERROR"]
 
+    # --- ctx-split geometry (design §1.3 — the batch family's schema addition) ---
+    # The server SPLITS --ctx-size across -np slots (per-slot = ctx/np,
+    # MEASURED). Exposed in the plan so the launch arithmetic is reviewable:
+    # the per-slot context an operator actually gets at this geometry.
+    np_ = server.get("n_parallel")
+    ctx_ = server.get("ctx_size")
+    ctx_split = {
+        "ctx_size": ctx_,
+        "n_parallel": np_,
+        "ctx_per_slot": server.get("ctx_per_slot"),
+        "per_slot_effective": (ctx_ // np_)
+        if (isinstance(ctx_, int) and not isinstance(ctx_, bool)
+            and isinstance(np_, int) and not isinstance(np_, bool) and np_ > 0)
+        else None,
+    }
+
     return {
         "schema_version": SCHEMA_VERSION,
         "profile": prof.get("profile"),
@@ -696,6 +919,7 @@ def build_profile(prof, pinned_flags=None, validate_first=True):
         "env": env_exports,
         "env_status": {k: prof["env"][k].get("status")
                        for k in prof.get("env", {})},
+        "ctx_split": ctx_split,
         "request_policy": request_policy,
         "warmup": warmup_plan,
         "notes": notes,
@@ -948,6 +1172,97 @@ def self_check():
         assert b["request_policy"]["tail_risk"] is None
         return "MTP-off drops spec flags + tail-risk note"
     ck("mtp_off", t_mtp_off)
+
+    # --- batch-first additions (design §1.3 ctx-split + §5.4 guardrails) ---
+
+    def t_ctx_split_explicit():
+        # mismatch ERRORs; implicit WARNs; consistent is clean (design §1.3)
+        p = _synthetic()
+        p["server"]["n_parallel"] = 2
+        p["server"]["ctx_size"] = 32768
+        p["server"]["ctx_per_slot"] = 8192   # 8192*2 = 16384 != 32768
+        errs = {r for s, r, _ in validate_profile(p, pinned)
+                if s == "ERROR" and r == "server/ctx-split"}
+        assert errs, "ctx-split mismatch not caught"
+        p2 = _synthetic()
+        p2["server"]["n_parallel"] = 2       # no ctx_per_slot -> implicit WARN
+        rules2 = {r for s, r, _ in validate_profile(p2, pinned)}
+        assert "server/multi-slot" in rules2, rules2
+        p3 = _synthetic()
+        p3["server"]["n_parallel"] = 2
+        p3["server"]["ctx_size"] = 65536
+        p3["server"]["ctx_per_slot"] = 32768  # consistent: clean
+        probs3 = validate_profile(p3, pinned)
+        assert not [x for x in probs3 if x[0] == "ERROR"], probs3
+        assert not [x for x in probs3
+                    if x[1] in ("server/ctx-split", "server/multi-slot")], probs3
+        b3 = build_profile(p3, pinned)
+        assert b3["ctx_split"]["per_slot_effective"] == 32768, b3["ctx_split"]
+        return "mismatch ERROR / implicit WARN / consistent clean + plan geometry"
+    ck("ctx_split_explicit", t_ctx_split_explicit)
+
+    def _ngram_synth(**over):
+        p = _synthetic()
+        p["speculative"] = {"enabled": True, "type": "ngram-mod",
+                            "spec_preset": "default", "cache_type_k": None}
+        p["warmup"]["mtp_lead"]["enabled"] = False  # ngram needs no lead (design §1.4)
+        p["speculative"].update(over)  # all overrides are spec-block params
+        return p
+
+    def t_ngram_spec():
+        # valid ngram-def profile: 0 ERRORs, --spec-default emitted, guardrails fire
+        p = _ngram_synth()
+        probs = validate_profile(p, pinned)
+        errs = [x for x in probs if x[0] == "ERROR"]
+        assert not errs, errs
+        rules = {r for s, r, _ in probs}
+        for want in ("spec/warm-map-disclosure", "spec/json-collapse-note",
+                     "spec/first-request-stamp", "spec/moe-draft-length"):
+            assert want in rules, (want, sorted(rules))
+        b = build_profile(p, pinned)
+        a = b["argv"]
+        assert "--spec-default" in a, a
+        assert "--spec-type" not in a and "--spec-draft-n-max" not in a, a
+        assert b["request_policy"]["tail_risk"] is None
+        # preset + explicit params conflict (single-source rule)
+        p2 = _ngram_synth(n_match=24, n_min=48, n_max=64)
+        rules2 = {r for s, r, _ in validate_profile(p2, pinned) if s == "ERROR"}
+        assert "spec/preset-conflict" in rules2, rules2
+        # n_min > n_max (the tree's sanity class)
+        p3 = _ngram_synth()
+        del p3["speculative"]["spec_preset"]
+        p3["speculative"].update({"n_min": 64, "n_max": 48})
+        rules3 = {r for s, r, _ in validate_profile(p3, pinned) if s == "ERROR"}
+        assert "spec/ngram-params" in rules3, rules3
+        # explicit params build the --spec-ngram-mod-* flags (treo shape)
+        p4 = _ngram_synth()
+        del p4["speculative"]["spec_preset"]
+        p4["speculative"].update({"n_match": 48, "n_min": 2, "n_max": 128})
+        a4 = build_profile(p4, pinned)["argv"]
+        for want in ("--spec-type", "--spec-ngram-mod-n-match",
+                     "--spec-ngram-mod-n-min", "--spec-ngram-mod-n-max"):
+            assert want in a4, (want, a4)
+        return "ngram-def --spec-default + guardrails; params conflict/domain/build"
+    ck("ngram_spec", t_ngram_spec)
+
+    def t_long_ctx_budget():
+        # measured-frontier ceilings (design §1.3): beyond = ERROR
+        p = _synthetic()
+        p["server"]["ctx_size"] = 286720      # f16 frontier is 262,144
+        rules = {r for s, r, _ in validate_profile(p, pinned) if s == "ERROR"}
+        assert "spec/long-ctx-budget" in rules, rules
+        p["server"]["kv_type_k"] = "q8_0"     # q8_0 ceiling 286,720 -> clean
+        p["server"]["kv_type_v"] = "q8_0"
+        probs = validate_profile(p, pinned)
+        assert not [x for x in probs
+                    if x[1] == "spec/long-ctx-budget"], probs
+        p["server"]["kv_type_k"] = "q4_0"     # q4_0 ceiling 393,216
+        p["server"]["kv_type_v"] = "q4_0"
+        p["server"]["ctx_size"] = 524288      # beyond q4_0 ceiling
+        rules2 = {r for s, r, _ in validate_profile(p, pinned) if s == "ERROR"}
+        assert "spec/long-ctx-budget" in rules2, rules2
+        return "frontier ceilings enforced (f16/q8_0/q4_0)"
+    ck("long_ctx_budget", t_long_ctx_budget)
 
     n_fail = sum(1 for _, ok, _ in results if not ok)
     return results, n_fail
