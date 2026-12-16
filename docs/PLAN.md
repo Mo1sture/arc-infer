@@ -2545,3 +2545,19 @@ in-repo.
   B2-lite, named follow-ups (real-trace ~100k agentic ngram, W4 census re-run,
   JSON-escape lever). Tomorrow's brief one-shot recreated (42bdfa61d400, 2026-12-17
   05:50 PST) — the fired job recorded that cron sessions lack the cronjob tool.
+- **2026-12-16 (18:5xZ) — STEERING INTERVIEW ANSWERED (clarify form): lane C
+  DISPATCHED; operator-docs deferred post-verdict; B2-lite deferred; follow-ups
+  not armed; fresh session at the next phase boundary**: user's interview
+  answers — Q1 = dispatch the Lane C batch-first package NOW (the §5
+  ship-if-ratified package: serve-batch serving-profile implementation +
+  verdict-grade measurement per the design of record's §3 pre-built plan;
+  worktree arc-infer-wt/batch-first, branch serve/batch-first; SOLE GPU lane;
+  cap 3 with 1 used); Q2 = operator-docs + packaging lane AFTER the lane-C
+  measurement verdict (perf/capacity maps carry the numbers — avoids doc
+  rework); Q3 = B2-lite DEFERRED (issue #34941 posted with the ask; available
+  later); Q4 = SKIPPED (no follow-up armed for now — real-trace ~100k agentic
+  ngram, W4 census re-run, JSON-escape lever remain named steering material);
+  Q5 = FRESH SESSION at the next phase boundary — the parent writes the
+  handoff entry + resume prompt when the lane lands (the user's established
+  pattern). This entry + the 03:5xZ roadmap entry = the steering record; the
+  skill's 07:5xZ block carries the resolution suffix.
