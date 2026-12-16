@@ -2562,3 +2562,33 @@ in-repo.
   pattern). This entry + the 03:5xZ roadmap entry = the steering record; the
   skill's 07:5xZ block carries the resolution suffix.
 - **2026-12-16 (22:17Z) — LANE C OUTCOME: batch-first serving package landed (serve-batch profile family + verdict-grade measurement, 20/20 executed (19 verdict-grade ok + 1 honest-close); PR #117 serve/batch-first -> master OPEN, parent-verified/merged, NOT self-merged)**: the §5 ship-if-ratified package executed per the design of record (docs/BATCH-FIRST-DESIGN-20261216.md) in worktree arc-infer-wt/batch-first. **(1) PROFILES (§5 item 1, DONE)**: 5 serve-batch profiles committed (serve-batch-echo/long/140k/deep/wide, ports 8123-8127) + config-manager additions (ctx_per_slot field + server/ctx-split ERROR; class-scoped DRAFT/NGRAM speculative rules; spec/long-ctx-budget KV-frontier ERROR at f16 262144 / q8_0 286720 / q4_0 393216); suite 105/105 + self-check 18/18; host smoke-verified all 5 (ctx-split = ctx/np confirmed via the server's OWN n_ctx_slot startup line, not assumption). **(2) MEASUREMENT (§3 pre-built plan, verdict-grade)**: campaign run-20261216 on host, PRE-REGISTRATION.md committed BEFORE any data (the ceremony), QUIET window (w0 42.94 PASS floor 40), 20/20 arms executed (19 verdict-grade ok + 1 honest-close the b2-96k-def OOM); the campaign COMPLETED after PR open — the np8 capacity cells (b8-32kq8 22.14 / b8-8k 48.10 t/s) + the q8_0/q4_0 frontier cells all measured. **(3) THE VERDICT (same-window A/B, §3.2)**: the ngram verify-batch / dispatch-elimination conversion band is **ACCEPTANCE-DEPENDENT** — converts on the high-acceptance repetitive class (P2 echo, measured acceptance 1.000): **+262.82% np1 / +273.05% np2@4k** (batch amplifies: np2 agg 192.40 > np1 148.09 t/s); neutral-to-negative on the low-acceptance long-ctx class (L prompt, acceptance 0.09-0.34): -1.62% @32k / -0.05% np4-32k / -11.01% @64k -> **validates the ratified per-class ngram opt-in (no global flip)**. W4 sparse-FA clean **+14.02%** decode contribution @32k np2 (def-vs-w4off isolate; consistent with the +11.63% W4-ext ledger). Persistent MoE op **inert under batch decode** (+0.68%, REPORT-ONLY; source-verified n_tokens==1 emission gate src/llama-graph.cpp:2481 — a B=1 lever; census inconclusive-by-instrument since llama-server emits no SCHED_DEBUG dumps). **Compressed-KV frontier EXTENDED**: q8_0 286720 = 20.44 t/s + q4_0 393216 = 17.69 t/s FIT (past the 96k-f16+spec device-memory OOM), up to the design's KV ceilings — validates serve-batch-deep. **(4) HONEST CLOSES (rule-8, never laundered)**: b2-96k-def MEASURED-NO-RATE (SYCL VMM-pool device-memory OOM — the f16+spec 96k wall); the np8 cells measured after PR open (the only honest-close is the 96k-def OOM). **Record**: results/batch-first/ (README verdicts+band+ledger vs the 45.16 anchor, PRE-REGISTRATION.md, index.csv, VERDICTS.json, raw/run-20261216/ tree); reproducible via scripts/batch_first_campaign.sh + scripts/batch_first_verdict.py. **Follow-ups (not armed)**: llama-bench-based persistent-op census if a verdict-grade firing stamp is ever required (the matrix is COMPLETE — 20/20 executed). The batch-first thesis stands on the acceptance-dependent spec band + the W4/compressed-KV capacity wins, NOT on the persistent op (B=1-only).
+- **2026-12-16 (22:3xZ) — PHASE BOUNDARY HANDOFF (user Q5: fresh session; the
+  parent writes this entry + the resume prompt)**: lane C landed +
+  parent-verified + merged (PR #117 -> 8fd74b1; verification: heads identical
+  beb70a6fb across PR/remote/worktree, 14 commits, clean scope, OUTCOME
+  last-at-EOF, suite 105/105 re-run parent-side, verdict parser re-run on the
+  committed campaign tree rc=0, w0 42.94 PASS floor 40, QUIET window probe
+  3.67s = project-best class, every claimed cell recomputed digit-exact incl.
+  the MEASURED-NO-RATE honest close + persistent-op NOT-FIRED). ALL ROADMAP
+  LANES LANDED: A (#115), B1 (#114 + issue ggml-org/llama.cpp#34941 filed
+  18:12:18Z), C design (#116) + execution (#117), D (#113; §7.2 all ratified
+  by the 18:5xZ interview). The #34322 thread is CLOSED end-to-end (filed ->
+  fixed -> verified -> replied -> follow-up issue). BOARD: master 8fd74b1, 0
+  open PRs, 0 worktrees, 0 lanes, queue EMPTY; host idle+clean (43G free);
+  public tip 928e8dd325. NEXT SESSION FIRST ACTION (pre-approved by the user
+  interview Q2): the operator-docs + packaging lane (memo §7 checklist —
+  implement the ratified §7.2 decisions as the operator doc set +
+  release-stamp packaging; inputs = docs/PRODUCT-CONSOLIDATION-20261216.md
+  §1-§2 outlines + the now-complete batch-first numbers). NOT armed: B2-lite
+  (post-#34391 E2E re-verification — issue #34941 carries the ask), named
+  follow-ups (real-trace ~100k agentic ngram, W4 census via llama-bench,
+  JSON-escape lever), persistent-op census. ORCHESTRATION: watchdog
+  e0d367e29d15 active HOLD (action-log current through the boundary note),
+  brief one-shot 42bdfa61d400 fires 2026-12-17 05:50 PST (cron sessions lack
+  the cronjob tool — recreate the next day's one-shot from an interactive
+  session), heartbeat off (completion-message-driven), RAM 16G event ~03:50Z
+  (QUIET windows attainable — lane C hit probe 3.67s), chunker sharing live
+  (sibling ps-check covers docker/wine/qemu patterns), BIOS PL1 15W
+  persistence user-side (may have reverted at the reboot — verify at next
+  host touch). Resume prompt delivered in chat at the boundary; the skill's
+  phase-boundary UPDATE block mirrors this entry.
