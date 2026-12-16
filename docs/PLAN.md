@@ -2266,3 +2266,26 @@ in-repo.
   ticked. Idempotency fingerprint for any future check: "We built PR #34671
   (head 19d9bfdf)" — DO-NOT-REPOST. Board idle: next steering item = the
   conv2d-dw bf16 gap (engine-side patch lane vs upstream filing) — user-owned.
+- **2026-12-16 (03:5xZ) — ROADMAP STEERING DECISIONS (user: "go with rec on
+  all. i switched to 16gb ram")**: roadmap of record = docs/ROADMAP-20261216.md.
+  (1) Lane A ngram/spec productization + extension DISPATCHED — host GPU lane,
+  sole GPU owner (worktree arc-infer-wt/ngram-product, branch
+  product/ngram-spec). (2) B1 upstream conv2d-dw bf16 gap filing DRAFT
+  dispatched — off-host, DRAFT only, user confirms the text before posting per
+  the UPSTREAM rules (worktree arc-infer-wt/upstream-conv-gap, branch
+  docs/upstream-conv2d-dw-gap). (3) Lane C batch-first design memo DEFERRED
+  until A lands. (4) Lane D productization/consolidation memo dispatched in
+  parallel — off-host (worktree arc-infer-wt/product-consolidation, branch
+  docs/product-consolidation). (5) Quality axis CLOSED as an active workstream
+  on the recorded findings (TYPE-PARITY FLOOR; PPL ladder non-monotonic; Q3_K
+  sweet spot; T2R IQ2_XXS the VRAM-fit pick) — the imatrix checkpoint-retry +
+  per-tier PPL stay PARKED pre-approved options per the 2026-12-10 record.
+  (6) Guest RAM 9.4G -> 16G PULLED by the user: guest rebooted ~03:50Z,
+  verified live (MemTotal 15778504 kB; xe bound; zero wedge lines; zero stale
+  procs; 43G disk free) — infra event: the page-cache-churn blocker is relaxed
+  (QUIET windows more attainable); records stamp the RAM event; post-reboot
+  stack pins re-verified live per discipline (the kernel drifts with apt
+  across reboots). B2 (engine-side conv2d-dw bf16 patch) DEFERRED behind B1 +
+  design-stage band validation. Cap 3 FULL (A GPU-owner; B1+D host-free).
+  Dispatch entries parent-committed docs-only per the DISPATCH-entry rule;
+  fresh worktrees pre-created off this master; watchdog action-log note follows.
