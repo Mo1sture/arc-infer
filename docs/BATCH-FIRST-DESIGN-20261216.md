@@ -797,12 +797,163 @@ the OTHER project's runtime signatures:
 
 ## 4. Open risks + unknowns
 
-(THIS SECTION - stated honestly.)
+Stated honestly (the design-lane brief rule: the band is honestly unknown
+until measured; the evidence levels are stamped, not laundered).
+
+1. **The conversion band is honestly unknown until measured** (roadmap §C:
+   "band honestly unknown until then"). The phase's E2E expectation is the
+   MEASURED stacking ledger (§2.4) - but the TARGET cells (§3.1: np2@64k/96k
+   spec interactions, np4/np8 batch cells, the deep-KV cells) have NO band
+   yet. Their measurement is the follow-up lane's job; until then the design
+   states the ledger, not a projection.
+2. **The persistent-MoE-op-at-B>1 evidence is DESIGN-STAGE / proto-level
+   only** (§1.2). Concretely: the proto's 1.81x/1.83x was a DEGRADED-window
+   lab measurement (probes 7.82/7.42/6.76/6.82/6.91 s vs the 6.2 s bar) against
+   the LAB's WEAKER per-call baseline (split_emul router + f32-dequant expert,
+   ~30-78 GB/s class); the QUIET re-stamp condition was never executed; the
+   production core's B=1 NO-GO (-5.7%...-6.7%) showed dispatch elimination eaten
+   by device-time overhead against the F-EP2-optimized anchor; and whether the
+   op EMITS under a multi-sequence batch decode is unverified (emission gate =
+   decode B=1 + w_scale in {0,1}). The B>1 amortization argument is structural
+   reasoning, not measurement. The dequant/arithmetic tax remains the ceiling
+   (raw-load 217 GB/s vs the ~30-40 GB/s expert path). The op ships default-OFF
+   and its B>1 band is measured (or honestly closed) by the §3 cell.
+3. **Prefill-bound geometry is the measured collision class.** At 32k np2 the
+   aggregate is prefill-bound (~104s/rep - 2x31.8k prompt processing); a
+   decode-side lever cannot win there regardless of effect (§2.3 item 1).
+   Prefill-side levers (chunked prefill, pp-side batching) are NOT in the
+   phase's measured inventory - this design RECORDS the collision, it does not
+   fix it. Fixing it is a separate (unmeasured) lever class.
+4. **Acceptance decays with context length** (0.952 @4k -> 0.454 @32k; the
+   L-proxy pooled 0.25-0.47) - the verify-batch win tracks the workload's
+   repetitiveness STRUCTURE and does NOT auto-transfer to long context
+   (§2.3 item 3). The real-trace agentic measurement (~100k-token session) is
+   the named follow-up instrument; the proxy UNDER-estimates the real class
+   (label stamped). Until it runs, the agentic class is DEFER, not a win.
+5. **Cold first-request is negative at every size** (-6.0%/-8.2%/-8.5%/
+   -19.4%; the cold map drafts at 1-10% acceptance = pure verify overhead  
+   §2.3 item 4). Spec profiles need warm-map disclosure; the first-request
+   serving rate is the honest number, never the warm-rep rate.
+6. **The 140k overhead flip** (treo -9.8% NEGATIVE - verify batches at 140k
+   cost more than ~47%-acceptance drafts save; §2.3 item 5). The long-ctx spec
+   class has a measured negative ceiling at 140k.
+7. **The W4 runtime-firing verification gap at np2@32k** (source-verified gate
+   chain, runtime firing NOT verified; the -0.62% isolate is ambiguous between
+   "below firing trigger" and "absorbed by the slot-floor dominance" - §2.3
+   item 6). The SCHED_DEBUG=2 census re-run is the named follow-up instrument;
+   until it runs, the W4 isolate at that geometry is stamped honestly.
+8. **q4_0 long-ctx PPL is unmeasured** (RAM-bound; the 140k-context KV needs
+   tens of GB; PPL32K rc=124 timeouts / PPL140K rc=134 bad_alloc on the 9.4G
+   guest - results/kv-q4/README.md §(c)). The early greedy divergence at 22k
+   ctx (char 1269) is recorded (expected class for quantized KV at depth; PPL
+   below quantifies it). The q4_0 capacity tier ships with this caveat; the
+   long-ctx PPL pass needs a bigger-RAM machine.
+9. **The slot-floor KPI risk.** If the measurement lane hits the ~2.7 t/s
+   concurrency artifact at a batch geometry, per-slot KPIs must separate it
+   from a decode regression (the np1 reference arm is required - §3.3). A
+   KPI-design miss here would misread a concurrency artifact as a throughput
+   loss.
+10. **Determinism is a probe discipline, not a guarantee.** MTP-OFF is the
+    determinism-sensitive serving cell; the stock intermittent class (fp/race  
+    PASS 3/3 then DIVERGED 3/3 ten minutes later under the same protocol)
+    means determinism probes are lottery tickets (n>=2-3 repeated sessions per
+    build state - docs/SERVING.md §6.1). The 140k greedy stream is knife-edge
+    (rate is the gate, sha recorded not gated - §3.4).
+11. **Host-sharing with the chunker workstream** (since 2026-12-15; sibling
+    ps-checks must cover docker/wine/qemu patterns - §3.5). Guest-visible load
+    gets misattributed to host-neighbor when only arc-infer patterns are
+    checked; the gate absorbs blips as DEFERRED (the campaign-allover run-2
+    precedent).
+12. **Guest-RAM wall (partial).** The 2026-12-16 event (9.4G -> 16G) RELAXED
+    the page-cache-churn blocker, but 26.7G-class loads still exceed 16G guest
+    RAM; long-ctx PPL + full-split passes remain RAM-bound (docs/PRODUCT-
+    CONSOLIDATION-20261216.md §3 known-issue #2). The batch geometries fit
+    (the KV budget is device-side), but the measurement lane's PPL/quality
+    arms at long ctx stay RAM-bound.
+13. **BIOS PL1 persistence verify-pending** (the 03:50Z guest reboot may have
+    reverted the 15W runtime value; BIOS is 12W/128s until the user sets it  
+    docs/ROADMAP-20261216.md §F). Host-lever, user-owned; the phase does not
+    act on it, but a reverted PL1 would depress absolute rates (the w0 gate
+    catches it: w0 < 40 => REPORT-ONLY cap).
+14. **Era / window drift.** Absolutes are era-dependent (the campaign-allover
+    §2.4 era note: tonight's stock absolutes sit ABOVE the 12-08 quiet-band);
+    the verdict-grade quantities are the same-window A/B RATIOS. Cross-era
+    comparisons are recorded, not averaged (§3.2 same-window rule).
+15. **The disk / HF-archive decision is parked** (43G free, 92% used; the
+    113.6G HF source is the archive candidate - docs/ROADMAP-20261216.md §F).
+    Not a batch-phase blocker, but a host-state risk the phase inherits.
 
 ## 5. What ships if ratified
 
-(THIS SECTION - implementation surface: profile YAMLs, operator-doc rows,
-measurement-lane brief skeleton.)
+This lane is DESIGN ONLY (the memo is the deliverable - no profile YAMLs, no
+script edits, no engine changes ship from it). The ratification items below
+gate the implementation + measurement lanes. What ships AFTER ratification:
+
+1. **Profile YAMLs** per the docs/SERVING.md §3-4 config-as-data pattern (the
+   profile is the only launch surface; `scripts/data/serving_profiles/*.yaml`
+   + `scripts/serving_config.py` strict schema + policy rules with citations +
+   `scripts/serving_dev.sh`): the serve-batch family of §1.4 as new profile
+   files  
+   - `serve-batch-echo` (np2 x 4k-per-slot, spec def ON, f16) - the
+     decode-bound stacking class;
+   - `serve-batch-long` (np2 x 32k/64k/96k-per-slot, spec per-class, f16)  
+     the W4 batch-win class;
+   - `serve-batch-140k` (np1 x 140k, spec DEFER, f16 or q8_0) - the W4
+     long-context class;
+   - `serve-batch-deep` (np2 x 140k q8_0 / np4 x 96k q4_0) - the capacity
+     tier;
+   - `serve-batch-wide` (np4-8 x 8k, f16) - the batch-capacity class.
+   Each carries the env allowlist with per-knob status fields (docs/SERVING.md
+   §7) + the **ctx-split-explicit field** (§1.3 - the highest-value schema
+   addition: per-slot ctx explicit or the np x per-slot product validated at
+   build time) + ports 8123+ (the implementation lane assigns).
+2. **Operator-doc rows** (the §2 outline of docs/PRODUCT-CONSOLIDATION-
+   20261216.md): knob-semantics table additions (the `GGML_MOE_PERSISTENT`
+   opt-in status row + the batch-family geometry rows); the capacity map
+   (the §1.3 geometry grid, honest closes included); the performance map (the
+   §2 stacking ledger against the anchor); the known-issues ledger (the batch-
+   phase view of the §1.3 closes + the §4 risks).
+3. **The measurement-lane brief skeleton** = §3 of this memo (arm matrix +
+   gate discipline + KPI design + determinism checks + sibling ps-checks +
+   probe/stack conventions + verdict classes). The follow-up verdict-grade
+   lane commits its OWN PRE-REGISTRATION.md BEFORE any data (the recorded
+   ceremony) against this brief.
+4. **Guardrail-rule additions** (the serving-profile-design.md §4 rule-table
+   additions, lane A's): `spec/warm-map-disclosure` (WARN),
+   `spec/json-collapse-note` (WARN), `spec/first-request-stamp` (WARN),
+   `spec/long-ctx-budget` (ERROR beyond frontier - with the np factor),
+   `spec/moe-draft-length` (INFO); PLUS the batch-family rules this memo
+   adds: the KPI prefill/decode-separation rule (§3.3) and the ctx-split-
+   explicit validation rule (§1.3).
+5. **The ratification items for the user** (numbered; answer in terse codes,
+   the decision-ask convention - docs/PRODUCT-CONSOLIDATION-20261216.md §7.2
+   style):
+   - (1) Ratify the serve-batch profile family + geometry grid (§1.3-1.4)?
+   - (2) Adopt q8_0 as the KV default for the batch profiles (the kv-quant
+     RECOMMEND-ON; decode-neutral, PPL-lossless, +50% servable KV, reopens
+     140k x2)? **Rec: yes** (results/kv-quant/README.md Recommendation).
+   - (3) Dispatch the §3 measurement lane after ratification (the verdict-
+     grade lane that fills the TARGET cells + the persistent-op B>1 cell)?
+   - (4) Include the persistent-MoE-op B>1 re-evaluation in the measurement
+     lane, or defer it (the op ships default-OFF either way)?
+   - (5) The ngram default-flip decision (lane A's gate output is per-class
+     RECOMMEND-ON/OFF/DEFER guidance; the default-flip is parent/user-owned  
+     results/ngram-product/README.md provenance: "the parent/user decides any
+     default-flip").
+6. **What does NOT ship from this lane** (the design-lane boundary): no
+   profile YAMLs, no script/YAML edits, no engine patches, no host commands
+   (this is an off-host design lane - zero ssh/GPU). The memo + the PLAN.md
+   OUTCOME entry + the PR are the deliverable; implementation rides the
+   ratification lanes.
+
+**The ratification chain.** This memo (lane C design of record) -> user/
+parent ratifies §5.5 -> (a) the implementation lane writes the serve-batch
+profile YAMLs + the ctx-split-explicit schema field + the guardrail rules,
+(b) the measurement lane runs the §3 brief against a fresh PRE-REGISTRATION,
+(c) the verdict-grade record lands, and (d) the phase's honest band becomes
+the MEASURED ledger (replacing §2.4's "unknown until measured" for the TARGET
+cells). The governing law is carried throughout: every shipped claim is a
+measured same-window A/B ratio, never a lab ceiling.
 
 ## Citation map (record -> what it owns in this memo)
 
