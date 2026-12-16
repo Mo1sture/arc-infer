@@ -2416,3 +2416,34 @@ in-repo.
   output is per-class guidance), the named follow-ups (real-trace agentic
   measurement, SCHED_DEBUG=2 W4 census, JSON-escape-aware lookup lever, lane
   C batch-first input = the N stacking answer).
+- **2026-12-16 (13:5xZ) — LANE C DISPATCHED (batch-first serving design memo;
+  morning-brief turn, per roadmap sequencing)**: roadmap §C sequencing ("Then:
+  C design memo once A lands") — lane A landed 07:1xZ (PR #115, 4afbfa1), so
+  lane C is UNBLOCKED and its input (the N stacking answer: np2@4k STACKS
+  +133.7% aggregate / np2@32k NEUTRAL prefill-bound) is on master. Dispatched
+  under the cron brief job's idle-board rule ("if the board is idle and a
+  recommended-path lane exists within cap, dispatch it") + AUTONOMOUS
+  CONTINUATION MODE (a lane landing that empties the queue arms the next
+  standing-queue lane; cap 3, 1 used after this dispatch). Off-host design
+  lane (zero ssh/GPU — no contention with host work; sibling chunker worktrees
+  unaffected): worktree arc-infer-wt/batch-first-design, branch
+  docs/batch-first-design (pre-created off this master so the branch carries
+  this entry — the lane's PR legitimately skips PLAN.md scope). Deliverable =
+  docs/BATCH-FIRST-DESIGN-20261216.md, the batch-first phase design of record:
+  serve-batch profile family on the PRODUCT-CONSOLIDATION §1 frozen knob
+  matrix (the parked persistent MoE op's role at B>1 + W4 default + ngram
+  verify-batch + q8_0/q4_0 KV capacity), a stacking ledger vs the redefined
+  ~45 t/s anchor, the honest conversion band per the design-lane brief rule
+  (lab ceiling is not product t/s), and the measurement plan for the follow-up
+  verdict-grade lane (prefill/decode-separation KPI lesson from
+  results/ngram-product/, same-metric-class w0 anchor, window discipline +
+  sibling ps-checks, honest DEFER path). PR NOT self-merged (parent verifies +
+  merges); the lane appends its OUTCOME entry at EOF at landing (keep-both on
+  conflict, chronological after this entry). The three user-owned packages
+  (B1 sign-off, memo §7.2 ratifications, B2-lite option) are UNAFFECTED — they
+  wait on the user regardless (brief §d, results/morning-brief-2026-12-16.md).
+  Watchdog: its next changed-fingerprint tick will see this entry + the new
+  worktree + the master movement — this entry + the action-log note (appended
+  by the parent post-spawn, carrying the child id) ARE the processing record;
+  DO-NOT-REDISPATCH lane C while its transcript is live or its branch carries
+  commits.
