@@ -240,14 +240,19 @@ prompt_for() { # $1=workload (short-ctx arms)
 
 CONSEC_HEALTH_FAIL=0
 # --- short-ctx arm (campaigns S + N-4k). $1=label $2=workload $3=config
-#     $4=np $5=ctx $6=reps $7=n_predict $8=extra_env (e.g. GGML_SYCL_SPARSE_FA=0)
+#     $4=np $5=ctx(server total) $6=reps $7=n_predict $8=extra_env
+#     $9=slot_ctx (per-slot; DEFAULTS to $5 — measured server semantics: this
+#     tree SPLITS --ctx-size across -np slots, per-slot = ctx/np (the n32
+#     attempt-1 400-error evidence: "31801 tokens exceeds available 16384" at
+#     --ctx-size 32768 -np 2). Long-ctx legs pass slot_ctx for prompt sizing.)
 run_arm() {
     local label="$1" wl="$2" cfg="$3" np="$4" ctx="$5" reps="$6" npred="$7" extra_env="${8:-}"
+    local slot_ctx="${9:-$5}"
     local slog="$OUT/server-$label.log" pidf="$OUT/$label.pid" pidf_raw="$OUT/$label.pid.raw"
     local spec_flags prompt pf
     spec_flags="$(spec_flags_of "$cfg")"
     if [ "$wl" = "L32" ]; then
-        pf="$OUT/prompt-L32768.txt"
+        pf="$OUT/prompt-L${slot_ctx}.txt"
     else
         pf="$OUT/.prompt-$label.txt"
         prompt_for "$wl" > "$pf"
@@ -303,9 +308,10 @@ run_arm() {
     CONSEC_HEALTH_FAIL=0
     # L32 workload prompts (N-campaign 32k legs): build against the LIVE server
     # (/tokenize calibration) on first use — cached in $OUT across arms.
+    # Sizing uses the PER-SLOT context (the server splits --ctx-size across -np).
     if [ "$wl" = "L32" ] && [ ! -f "$pf" ]; then
-        log "ARM $label: building L32 workload prompt (calibration via /tokenize)"
-        if ! build_longctx_prompt 32768 "$pf"; then
+        log "ARM $label: building L32 workload prompt (calibration via /tokenize, slot_ctx=$slot_ctx)"
+        if ! build_longctx_prompt "$slot_ctx" "$pf"; then
             log "ARM $label: prompt build FAILED"; stop_pid "$pidf"
             echo "$label,$wl,$cfg,$np,$ctx,$reps,$npred,PROMPT-FAIL,$pre_class,-,$pre,-,-,$t0,-,prompt" >> "$OUT/arm_index.csv"
             return 1
@@ -338,9 +344,20 @@ run_arm() {
         done
     fi
     t1=$(date -u +%FT%TZ)
+    # API-error detection (curl exits 0 on HTTP 4xx/5xx bodies — the n32
+    # attempt-1 lesson: 400s recorded as rc=0): a gen file containing "error"
+    # marks the arm rc=3 (API error) with the body kept as evidence.
+    local gf
+    for gf in "$OUT"/gen-$label-*.json; do
+        [ -f "$gf" ] || continue
+        if grep -q '"error"' "$gf" 2>/dev/null; then
+            rc_last=3
+            log "ARM $label: API ERROR in $(basename "$gf"): $(head -c 160 "$gf")"
+        fi
+    done
     stop_pid "$pidf"
     probe_mark "$label-post"; post="$PROBE_V"; post_class="$(classify "$post")"
-    local note="rc=$rc_last"
+    local note="rc=$rc_last slot_ctx=$slot_ctx"
     echo "$label,$wl,$cfg,$np,$ctx,$reps,$npred,$rc_last,$pre_class,$post_class,$pre,$post,$(sibling_check),$t0,$t1,$note" >> "$OUT/arm_index.csv"
     log "ARM $label done (rc=$rc_last, class $pre_class/$post_class)"
     [ "$rc_last" = "0" ]
@@ -405,6 +422,15 @@ run_arm_long() {
         log "ARM $label rep=$rep rc=$rc_last (rep1=cold-map rep2+=warm-map per §10)"
     done
     t1=$(date -u +%FT%TZ)
+    # API-error detection (the attempt-1 lesson: curl exits 0 on HTTP error bodies)
+    local gf
+    for gf in "$OUT"/gen-$label-*.json; do
+        [ -f "$gf" ] || continue
+        if grep -q '"error"' "$gf" 2>/dev/null; then
+            rc_last=3
+            log "ARM $label: API ERROR in $(basename "$gf"): $(head -c 160 "$gf")"
+        fi
+    done
     stop_pid "$pidf"
     probe_mark "$label-post"; post="$PROBE_V"; post_class="$(classify "$post")"
     echo "$label,$wl,$cfg,1,$ctx,$REPS_L,$N_PREDICT_L,$rc_last,$pre_class,$post_class,$pre,$post,$(sibling_check),$t0,$t1,prompt_tokens=$(cat "$pf.tokcount" 2>/dev/null || echo ?)" >> "$OUT/arm_index.csv"
@@ -584,16 +610,23 @@ run_campaign() { # $1=S|L|N
             # self-contained window (PRE-REGISTRATION §5): the np1 reference arms
             # run IN this campaign's window (the stacking rule's no-collapse check
             # needs a same-window np1-ctrl rate; added before any data exists).
+            # Geometry amendment (attempt-1 finding, recorded in the README): this
+            # tree SPLITS --ctx-size across -np slots (per-slot = ctx/np — the
+            # attempt-1 n32 400s: "31801 exceeds available 16384" at --ctx-size
+            # 32768 -np 2). So: n4 legs run --ctx-size 8192 (= 4096/slot, matching
+            # the n1 reference geometry exactly); n32 legs run --ctx-size 65536
+            # (= 32768/slot — the W4-firing class needs per-slot >= 32k; total
+            # KV 2x32k sits inside the W4-ext-servable frontier).
             # Geometry check is intrinsic: n4-def launches -np 2 + spec; a rejection
             # is recorded as GEOM-REJECTED (a finding), not a crash.
             run_arm n1-ctrl      p2 ctrl 1 4096  "$REPS_S" "$N_PREDICT_S"
             run_arm n1-def       p2 def  1 4096  "$REPS_S" "$N_PREDICT_S"
-            run_arm n4-ctrl      p2 ctrl 2 4096  "$REPS_S" "$N_PREDICT_S"
-            run_arm n4-def       p2 def  2 4096  "$REPS_S" "$N_PREDICT_S"
-            # 32k legs reuse the L32 prompt (W4-firing class; build once here)
-            run_arm n32-ctrl     L32 ctrl 2 32768 "$REPS_S" "$N_PREDICT_S"
-            run_arm n32-def      L32 def  2 32768 "$REPS_S" "$N_PREDICT_S"
-            run_arm n32-def-w4off L32 def 2 32768 "$REPS_S" "$N_PREDICT_S" "GGML_SYCL_SPARSE_FA=0"
+            run_arm n4-ctrl      p2 ctrl 2 8192  "$REPS_S" "$N_PREDICT_S" "" 4096
+            run_arm n4-def       p2 def  2 8192  "$REPS_S" "$N_PREDICT_S" "" 4096
+            # 32k-per-slot legs (W4-firing class; prompt built once here, cached)
+            run_arm n32-ctrl     L32 ctrl 2 65536 "$REPS_S" "$N_PREDICT_S" "" 32768
+            run_arm n32-def      L32 def  2 65536 "$REPS_S" "$N_PREDICT_S" "" 32768
+            run_arm n32-def-w4off L32 def 2 65536 "$REPS_S" "$N_PREDICT_S" "GGML_SYCL_SPARSE_FA=0" 32768
             ;;
         *)
             log "BAD CAMPAIGN=$c"; echo 2 > "$OUT/e2e.done"; exit 2

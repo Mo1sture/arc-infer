@@ -142,6 +142,31 @@ consistent with it; n=2 windows back the DIRECTION (one era each), the rule
 stays labeled heuristic until a third window. The escape-token class-break
 (#33299) remains the follow-up lever (JSON-escape-aware lookup).
 
+### Campaign N — verify-batch x W4 np2 stacking (deliverable 3)
+
+**Attempt-1 finding (2026-12-16 05:26-05:31Z, archived raw: N-attempt1-ctxsplit/):
+this tree's server SPLITS `--ctx-size` across `-np` slots — per-slot available
+context = ctx_size / np.** Evidence: the n32 legs at `--ctx-size 32768 -np 2`
+400'd with `"request (31801 tokens) exceeds the available context size
+(16384 tokens)"` (server log + gen bodies archived). Two recording lessons
+carried into attempt-2 (committed BEFORE the relaunch): (a) geometry fix —
+n4 legs run `--ctx-size 8192` (= 4096/slot, matching the n1 reference geometry
+exactly), n32 legs run `--ctx-size 65536` (= 32768/slot, the W4-firing class
+needs per-slot >= 32k; total KV 2x32k sits inside the W4-ext-servable
+frontier); (b) curl exits 0 on HTTP 4xx/5xx bodies — the attempt-1 400s were
+recorded rc=0; arms now scan gen bodies for `"error"` (rc=3, body kept as
+evidence). Attempt-1's n1/n4 arms (4k class, 76-token prompts — unaffected by
+the split at that scale) are preserved in the archive as measured context.
+Product consequence (serving-profile-design.md): the ctx tier is PER-SLOT —
+a multi-slot profile's `--ctx-size` must carry the np factor; the
+`spec/long-ctx-budget` rule's arithmetic citation must include it.
+
+**Attempt-2 (corrected geometry): _pending_**
+
+### Campaign L — long-context treo class (deliverable 2)
+
+_pending_
+
 ## Workload-class preset matrix (FILLED AFTER CAMPAIGNS)
 
 _pending_ (S column filled; L/N columns pending)

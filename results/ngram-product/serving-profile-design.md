@@ -61,6 +61,13 @@ slots marked _pending_ fill from results/ngram-product/ campaign data.
 - ctx tier: 32768-98304 single-stream (the measured servable frontier; the
   KV arithmetic citation chain = PRE-REGISTRATION §9 + results/sparse-fa-w4-ext/;
   140k x1 only with the load-check; np2 at 96k = the frontier edge).
+- **ctx-split semantics (MEASURED 2026-12-16, N-attempt-1 finding): this
+  tree's server SPLITS --ctx-size across -np slots (per-slot = ctx/np — the
+  400 evidence in results/ngram-product/README.md §N).** A multi-slot profile
+  MUST carry the np factor in its ctx field (e.g., 32k-per-slot at np2 =
+  --ctx-size 65536); the `spec/long-ctx-budget` rule's arithmetic must include
+  the factor, and the profile schema should make per-slot ctx an explicit
+  field (or validate the product) rather than leaving the split implicit.
 - W4-on documented (the 32k+ class is where W4 FIRES — the verify-batch x
   W4 stacking band _pending_ fill from the N-campaign).
 - Slot-state tier ON (agentic sessions = the SSD checkpoint use case,
@@ -109,11 +116,16 @@ slots marked _pending_ fill from results/ngram-product/ campaign data.
 
 ## 6. Measurement inputs (fill-after-campaign index)
 
-- p2 re-anchor band (this window): _pending_
-- p1/p3 re-verification + warm-map re-stamp: _pending_
-- p4 style-following (NEW class) band: _pending_
+- p2 re-anchor band (this window): **MEASURED +251.57% all-rep / +311.1%
+  steady, acc 1.000 (raw/S/)** — reproduces the merged record (1.7pp delta).
+- p1/p3 re-verification + warm-map re-stamp: **MEASURED** (p1-treo +13.54%
+  warm-map-driven, cold +4.1%; p3-def +2.33% NEUTRAL acc 0.500 — raw/S/).
+- p4 style-following (NEW class) band: **MEASURED +30.53% def (acc 0.649) /
+  +5.28% treo below-bar — a real win class; def > treo (raw/S/).** Profile
+  3.1's scope extends to style-following/formulaic endpoints.
 - L32/L96/L140 treo-class bands + the wall documentation: _pending_
-- N-campaign stacking verdicts (np2 aggregate + per-slot + W4 isolate): _pending_
+- N-campaign stacking verdicts (np2 aggregate + per-slot + W4 isolate):
+  _pending_ (attempt-1 = ctx-split finding archived; attempt-2 running).
 - Verdict bands feed the README matrix + the PR summary; the parent/user
   decides any default-flip (this record's gate output is RECOMMEND-ON/OFF
   guidance per class, not a flip decision).
