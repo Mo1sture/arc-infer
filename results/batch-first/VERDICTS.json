@@ -197,14 +197,26 @@
     },
     "b8-32kq8": {
       "ctrl": "b8-32kq8-ctl",
-      "ctrl_present": false,
+      "ctrl_present": true,
       "treats": {},
+      "ctrl_agg_tg": 22.135845373072492,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
       "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
     },
     "b8-8k": {
       "ctrl": "b8-8k-ctrl",
-      "ctrl_present": false,
+      "ctrl_present": true,
       "treats": {},
+      "ctrl_agg_tg": 48.10096032894701,
+      "ctrl_class": "QUIET",
+      "ctrl_gate": {
+        "tps": true,
+        "drift": true
+      },
       "note": "capacity/servability cell (ctrl-only; spec DEFER/per-class)"
     }
   },
@@ -313,13 +325,13 @@
         "treats": {}
       },
       "b8-32kq8": {
-        "ctrl_agg_tg": null,
-        "ctrl_class": null,
+        "ctrl_agg_tg": 22.135845373072492,
+        "ctrl_class": "QUIET",
         "treats": {}
       },
       "b8-8k": {
-        "ctrl_agg_tg": null,
-        "ctrl_class": null,
+        "ctrl_agg_tg": 48.10096032894701,
+        "ctrl_class": "QUIET",
         "treats": {}
       }
     }
@@ -337,10 +349,7 @@
     "batch_capacity_single_to_4": 8.6
   },
   "honest_closes": {
-    "missing_arms": [
-      "b8-32kq8-ctl",
-      "b8-8k-ctrl"
-    ],
+    "missing_arms": [],
     "reason": "absent from arm_index.csv \u2014 scope-ladder drop, deadline, or not-yet-run; each gets an explicit reason in the record README (the honest-close rule, PRE-REG \u00a714), never laundered"
   },
   "gate_discipline": {

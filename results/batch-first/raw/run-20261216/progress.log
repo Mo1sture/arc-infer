@@ -167,3 +167,17 @@
 [2026-12-16T22:09:37Z] b8-32kq8-ctl-pre2: 3.70s class=QUIET
 [2026-12-16T22:09:40Z] b8-32kq8-ctl-pre3: 3.60s class=QUIET
 [2026-12-16T22:09:40Z] ARM b8-32kq8-ctl (L/ctrl np=8 ctx=262144:  ) start probe-pre=3.60s(QUIET) sibling=no
+[2026-12-16T22:17:11Z] b8-32kq8-ctl-post1: 3.54s class=QUIET
+[2026-12-16T22:17:14Z] b8-32kq8-ctl-post2: 3.59s class=QUIET
+[2026-12-16T22:17:14Z] ARM b8-32kq8-ctl done (rc=0, class QUIET/QUIET)
+[2026-12-16T22:17:14Z] --- arm b8-8k-ctrl (priority 3) ---
+[2026-12-16T22:17:18Z] b8-8k-ctrl-pre1: 3.63s class=QUIET
+[2026-12-16T22:17:22Z] b8-8k-ctrl-pre2: 3.68s class=QUIET
+[2026-12-16T22:17:25Z] b8-8k-ctrl-pre3: 3.53s class=QUIET
+[2026-12-16T22:17:25Z] ARM b8-8k-ctrl (L/ctrl np=8 ctx=65536:  ) start probe-pre=3.53s(QUIET) sibling=no
+[2026-12-16T22:17:44Z] ARM b8-8k-ctrl: building L workload prompt (slot_ctx=8192)
+[2026-12-16T22:19:37Z] b8-8k-ctrl-post1: 3.80s class=QUIET
+[2026-12-16T22:19:41Z] b8-8k-ctrl-post2: 3.58s class=QUIET
+[2026-12-16T22:19:41Z] ARM b8-8k-ctrl done (rc=0, class QUIET/QUIET)
+[2026-12-16T22:19:41Z] === campaign done: b1-4k-ctrl:ok b1-4k-def:ok b2-4k-ctrl:ok b2-4k-def:ok b2-32k-ctrl:ok b2-32k-def:ok b2-32k-w4off:ok b2-pers-off:ok b2-pers-on:ok b2-64k-ctrl:ok b2-64k-def:ok b2-96k-ctrl:ok b2-96k-def:FAIL b4-32k-ctrl:ok b4-32k-def:ok b1-140k-ctrl:ok b2-140kq8-ctl:ok b4-96kq4-ctl:ok b8-32kq8-ctl:ok b8-8k-ctrl:ok ===
+[2026-12-16T22:19:41Z] e2e.done rc=0 (ran; per-arm classes + honest closes are in arm_index.csv + the verdict parser)

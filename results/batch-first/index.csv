@@ -18,5 +18,5 @@ b4-32k-def,L,def,4,131072,32768,f16,2,256,0,QUIET,QUIET,3.53,3.70,3.59,3.75,3.72
 b1-140k-ctrl,L,ctrl,1,143360,143360,f16,1,256,0,QUIET,QUIET,3.72,3.85,3.59,3.79,3.60,no,2026-12-16T21:34:32Z,2026-12-16T21:41:04Z,rc=0 slot_ctx=143360 kv=f16,,
 b2-140kq8-ctl,L,ctrl,2,286720,143360,q8_0,1,256,0,QUIET,QUIET,3.86,3.89,3.63,3.76,3.68,no,2026-12-16T21:41:24Z,2026-12-16T21:54:14Z,rc=0 slot_ctx=143360 kv=q8_0,,
 b4-96kq4-ctl,L,ctrl,4,393216,98304,q4_0,1,256,0,QUIET,QUIET,3.68,3.83,3.74,3.51,3.69,no,2026-12-16T21:54:33Z,2026-12-16T22:09:21Z,rc=0 slot_ctx=98304 kv=q4_0,,
-L,ctrl,8,262144,32768,q8_0,1,256,,,,,,,,,,,,not-run: in-progress at PR time (priority-3 capacity cell; scope-ladder drop candidate),,
-L,ctrl,8,65536,8192,f16,1,256,,,,,,,,,,,,not-run: in-progress at PR time (priority-3 capacity cell; scope-ladder drop candidate),,
+b8-32kq8-ctl,L,ctrl,8,262144,32768,q8_0,1,256,0,QUIET,QUIET,3.55,3.70,3.60,3.54,3.59,no,2026-12-16T22:09:40Z,2026-12-16T22:17:06Z,rc=0 slot_ctx=32768 kv=q8_0,,
+b8-8k-ctrl,L,ctrl,8,65536,8192,f16,1,256,0,QUIET,QUIET,3.63,3.68,3.53,3.80,3.58,no,2026-12-16T22:17:25Z,2026-12-16T22:19:32Z,rc=0 slot_ctx=8192 kv=f16,,

@@ -6,10 +6,10 @@ package of the design of record docs/BATCH-FIRST-DESIGN-20261216.md (§5 items
 1+3+4: the serve-batch profile family + the §3 pre-built verdict-grade
 measurement plan + the guardrail-rule additions).
 
-STATUS: priority-1 + priority-2 arms + the q8_0/q4_0 compressed-KV frontier cells
-MEASURED verdict-grade (18 arms + w0 anchor, campaign run-20261216, QUIET window);
-the 2 np8 capacity cells (32kq8/8k) were IN PROGRESS at PR time and are honest-closed
-below. The raw campaign tree is in
+STATUS: campaign run-20261216 COMPLETE (e2e.done rc=0, host left clean) — 20/20
+arms executed: 19 verdict-grade ok + 1 honest-close (the b2-96k-def device-memory
+OOM). The np8 capacity cells (b8-32kq8 22.14 / b8-8k 48.10 t/s) + the q8_0/q4_0
+frontier cells all MEASURED (QUIET window, w0 42.94 PASS). The raw campaign tree is in
 raw/run-20261216/; the parser's stamped output is VERDICTS.json; the per-arm
 index is index.csv. PRE-REGISTRATION.md is the committed decision contract
 (BEFORE any data, per the ceremony). The campaign driver
@@ -67,6 +67,8 @@ sum-of-per-slot tg (decode-side); KPI prefill/decode separation per §3.3.
 | b1-140k | np1 140k L | 28.58 | (ctrl-only) | n/a | capacity cell | 140k servability (spec DEFER/per-class) |
 | b2-140kq8 | np2 140k q8_0 | 20.44 | (ctrl-only) | n/a | capacity cell | compressed-KV frontier FITS (286720 q8_0) |
 | b4-96kq4 | np4 96k q4_0 | 17.69 | (ctrl-only) | n/a | capacity cell | compressed-KV frontier FITS (393216 q4_0) |
+| b8-32kq8 | np8 32k q8_0 | 22.14 | (ctrl-only) | n/a | capacity cell | np8 batch capacity @32k q8_0 |
+| b8-8k | np8 8k f16 | 48.10 | (ctrl-only) | n/a | capacity cell | np8 batch capacity @8k f16 |
 
 The W4 isolate (b2-32k): the clean W4 contribution is def-vs-w4off = 27.376/24.010
 = **+14.02%** decode-side (both spec-ON, differing only in GGML_SYCL_SPARSE_FA),
@@ -160,13 +162,11 @@ the way past it. [raw/…/arm_index.csv rc=0 q8_0/q4_0 rows]
 
 - **b2-96k-def**: MEASURED-NO-RATE — device-memory OOM (above). Explicit reason, not
   laundered into a neutral.
-- **b8-32kq8-ctl, b8-8k-ctrl** (the 2 np8 cells): NOT-RUN at PR time — the campaign
-  was still executing them (scope-ladder drop candidates; np8 dropped first per the
-  ladder). Listed in index.csv with status + VERDICTS.json honest_closes.missing_arms.
-  The q8_0/q4_0 frontier cells (b2-140kq8-ctl 286720-q8_0 = 20.44 t/s, b4-96kq4-ctl
-  393216-q4_0 = 17.69 t/s) MEASURED before PR time and FIT — the compressed-KV frontier
-  IS extended past the 96k-f16 OOM (see the frontier note). Only the 2 np8 cells remain
-  outstanding. [VERDICTS.json honest_closes]
+- (none outstanding) — the campaign COMPLETED after PR open: all 20 arms executed
+  (honest_closes.missing_arms now empty). The only honest-close is the b2-96k-def OOM
+  (above). The np8 capacity cells MEASURED (b8-32kq8 22.14 / b8-8k 48.10 t/s) + the
+  q8_0/q4_0 frontier cells FIT (b2-140kq8 20.44 / b4-96kq4 17.69 t/s) — the compressed-KV
+  frontier IS extended past the 96k-f16 OOM (see the frontier note). [VERDICTS.json]
 
 ## Profile implementation (§5 item 1) — DONE
 
@@ -197,10 +197,8 @@ self-check 18/18. docs/SERVING.md §4.2 rule table extended (+9 rules).
 
 ## Pending / follow-ups (not this lane's blocking scope)
 
-- Priority-3 np8 capacity cells (b8-32kq8-ctl, b8-8k-ctrl): the q8_0/q4_0 frontier
-  cells already MEASURED (the compressed-KV frontier IS extended — see above); the 2
-  np8 cells were in progress at PR time. Complete them on the host, then re-run the
-  parser + re-pull + a follow-up commit closes the matrix at 20/20.
+- (the matrix is COMPLETE — 20/20 executed; the np8 + frontier cells measured after
+  PR open, folded into this record). No measurement follow-ups outstanding.
 - Census instrument fix (llama-bench-based persistent-op census) if a verdict-grade
   firing stamp is ever required.
 - The operator-docs lane + B2-lite remain DEFERRED (user decision; no siblings armed).
