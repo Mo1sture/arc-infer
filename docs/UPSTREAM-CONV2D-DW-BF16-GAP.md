@@ -180,7 +180,235 @@ Alternative (shorter, drops the #34391 status from the title):
 
 ## 4. Draft issue text (post exactly what sits between the markers)
 
-(stub — markers + body, mirroring the 011-bug-results template field headings)
+Postable unit = everything between the markers below, VERBATIM (extraction-time
+asserts: head-prefix + footer-suffix + ASCII-only; never hand-type the body
+into the API call). Filing mechanics at sign-off: ONE issue create (no batch
+submissions), title per §3 with the "Eval bug: " prefix included, body = the
+extracted text, then read-back verification (GET the created issue, exact-match
+the body) and flip this doc's STATUS + append the PLAN.md decision entry in the
+same commit. Cross-references: #34322 (thread + comment 7754113746), #34671,
+#34391, #34164, #34476, #34367 - the issue does NOT re-comment on #34322.
+
+<<<DRAFT-BEGIN
+
+bf16 weights of the ple_conv1d class ([4,1,8192], non-contiguous;
+blk.1.ple_conv1d.weight of Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3) reach the SYCL
+depthwise-conv path, whose kernel-type assert accepts F32/F16 only, and abort
+GGML with rc=134 at that assert in BOTH prefill and decode - the model cannot
+complete a single E2E run on the tested trees. The crash is the sole E2E
+blocker for the #34322 issue model (PR #34671 and its base crash identically
+at the same assert, while flipping only that tensor's type field bf16->f16
+makes the same build complete E2E cleanly), and the kernel-side fix #34391
+merged 42 minutes after the tested PR head - so no post-fix E2E run of this
+model is on record yet, which is the ask at the bottom.
+
+The assert is
+[ggml/src/ggml-sycl/conv2d-dw.cpp#L121-L123](https://github.com/ggml-org/llama.cpp/blob/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb/ggml/src/ggml-sycl/conv2d-dw.cpp#L121-L123)
+at the tested base 467be7e230 (the runtime message cites line 123; the
+statement spans lines 122-123): kernel type must be F32 or F16, input and dst
+must be F32. A bf16 kernel weight trips it before any compute. In current
+trees this weight is a CONV_2D_DW op (routed via ggml_conv_2d_dw_direct by
+#34164), not a MUL_MAT - the 637 ms non-contiguous bf16 GEMV shape of the
+original #34322 report no longer appears as MUL_MAT in the graph; per-op
+instrumentation confirms the bf16 MUL_MAT ops that remain all run the
+contiguous fast path (98-185 us), so the conv op is the blocker.
+
+### Name and Version
+
+- Built from source at two trees, both 2026-12-14: PR #34671 head
+  19d9bfdf177cab1739980ed95861aeca998ca485 (committed 16:27:05Z) and PR #34671
+  base 467be7e230bcba3ba9464fd6b3e594b3c6ed1beb (committed 08:09:00Z); both
+  predate master 330962f16de2 (#34391, merged 17:09:26Z the same day)
+- icx/icpx 2026.1.1 (20260724), CMAKE_BUILD_TYPE=Release, GGML_SYCL=ON,
+  GGML_SYCL_F16=ON, GGML_NATIVE=ON (build gate verified in CMakeCache; the
+  test-backend-ops header confirms GGML_SYCL_DNNL / F16 / SUPPORT_XMX / GRAPH
+  = yes at runtime)
+- GGML_SYCL_HAS_BF16 auto-defines under icx (common.hpp), so the SYCL bf16
+  paths are live in these builds; conv2d-dw.cpp contains zero BF16 references
+  at both tested SHAs (the same git blob at both - see isolation item 1)
+
+### Operating systems
+
+- Linux (Ubuntu 26.04, kernel 7.0.0-48-generic; KVM guest)
+
+### GGML backends
+
+- SYCL
+
+### Hardware
+
+- Intel Arc Pro B50 (16 GB), xe driver 1.18.40196+15 (Level Zero) /
+  NEO 26.40.40196.15, compute-runtime 26.40.40196.15-1~26.04~ppa1,
+  Level Zero 1.34.0-1~26.04~ppa1, oneAPI 2026.1; 3 vCPU / 9.4 GB guest at
+  measurement time
+
+### Models
+
+- Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3 GGUF (~26.7 GB; available from the
+  authors on request, as with #34322), carrying blk.1.ple_conv1d.weight as
+  bf16 [4,1,8192] (tensor #42 of 882 in the file, non-contiguous)
+
+### Problem description & steps to reproduce
+
+Symptom: GGML_ASSERT at
+[ggml/src/ggml-sycl/conv2d-dw.cpp#L121-L123](https://github.com/ggml-org/llama.cpp/blob/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb/ggml/src/ggml-sycl/conv2d-dw.cpp#L121-L123)
+(kernel type F32/F16 only; input and dst F32) aborts GGML with rc=134 when a
+bf16 ple_conv1d-class weight reaches the depthwise-conv path. Both phases
+abort on the tested trees:
+
+- prefill: `llama-bench -m MODEL -ngl 99 -fa 1 -p 512 -n 128 -r 3` crashes
+  during test_prompt compute (the pp512 phase, before any decode runs)
+- decode: a `-p 0` run aborts at the same assert in the decode graph, right
+  after the blk.1 conv-state ops (a per-op instrumented run captured 76 op
+  timings before the crash; the crashing conv op carries no timing line
+  because the abort skips the guard destructor)
+
+Isolation evidence (one campaign, 2026-12-15, Intel Arc Pro B50):
+
+1. PR-neutral / pre-existing: the PR-head 19d9bfdf and PR-base 467be7e230
+   builds crash IDENTICALLY (rc=134, same assert). conv2d-dw.cpp is the same
+   git blob at both SHAs (170 lines, zero BF16 references) -
+   [the file at the PR head](https://github.com/arthw/llama.cpp/blob/19d9bfdf177cab1739980ed95861aeca998ca485/ggml/src/ggml-sycl/conv2d-dw.cpp)
+   - and PR #34671 touches only ggml-sycl.cpp (+100/-18). The gap is
+   pre-existing at the PR base and PR-neutral in both directions.
+2. Sole-blocker proof: recasting only blk.1.ple_conv1d.weight's GGUF type
+   field bf16->f16 (a 4-byte header edit at file offset 10951211; both types
+   are 2 bytes/elem, so no data motion, no requantization) makes the SAME
+   build + model complete E2E cleanly: rc=0, pp512 535.78 +/- 112.89 t/s,
+   tg128 21.81 +/- 3.82 t/s. Same build, same model, only the tensor type
+   differs: crash (bf16) vs clean run (f16). The conv2d-dw bf16 gap is the
+   sole E2E blocker; the build is otherwise E2E-healthy on this model.
+3. Per-op evidence: with drain-based per-op instrumentation
+   (GGML_SYCL_OPTIME=1), the bf16 MUL_MAT ops present in the current graph
+   all run the contiguous fast path (blk.1.ple_value [2048,2048] 98 us;
+   blk.1.ple_key [2048,8192] 185 us; first-occurrence JIT-inflated ops
+   excluded). The blocker is the conv op, not the GEMV/MUL_MAT surface - this
+   gap is distinct from, and downstream of, the #34322 GEMV dispatch gap:
+   after #34164 routed the PLE conv through CONV_2D_DW, the bf16 weight
+   arrives at a kernel that is F32/F16-only.
+
+Relation to #34322 / #34671: the #34671 GEMV fix was verified REAL+SAFE at op
+level on this hardware (the author's UT claim reproduces: 240/240 MUL_MAT
+type_a=bf16.* and 298/298 type_a=f16.* PASS on the PR build; the base tree
+gives identical counts; the f16 regression surface is at parity: PR-head vs
+PR-base tg128 delta -0.31 t/s, inside noise). The full measured verdict is in
+the reply comment posted 2026-12-16T00:06:10Z on #34322 (comment 7754113746).
+The E2E confirmation of that fix on the issue model is what this gap blocks -
+this issue is the dedicated follow-up record.
+
+Status note - the kernel-side fix landed after the tested trees: #34391
+("sycl: fix CONV_2D_DW crash for BF16 on SYCL", merged 2026-12-14T17:09:28Z,
+merge commit 330962f16de2) adds the bf16 kernel path
+([conv2d-dw.cpp#L170-L174](https://github.com/ggml-org/llama.cpp/blob/330962f16de2aa57a27a5a7ba391675f29841302/ggml/src/ggml-sycl/conv2d-dw.cpp#L170-L174)),
+relaxes the type assert to input/dst F32
+([#L135](https://github.com/ggml-org/llama.cpp/blob/330962f16de2aa57a27a5a7ba391675f29841302/ggml/src/ggml-sycl/conv2d-dw.cpp#L135)),
+and extends supports_op to accept a BF16 kernel with a layout-consistency
+check ([ggml-sycl.cpp#L7703-L7708](https://github.com/ggml-org/llama.cpp/blob/330962f16de2aa57a27a5a7ba391675f29841302/ggml/src/ggml-sycl/ggml-sycl.cpp#L7703-L7708)).
+Timeline: merged 42 minutes after the #34671 head commit (16:27:05Z) and
+about 9 hours after its base (08:09:00Z); both tested trees predate it (the
+identical conv2d-dw.cpp blob, zero BF16 references; current master carries the
+bf16 case). #34391's own description names this model family ("ggml-org's
+Qwen4-35B-A3B GGUF, whose blk.1.ple_conv1d.weight is BF16") and reports the
+model running with the fix on an Arc Pro B60 (Q4_K_M), bf16 matching f16
+within noise; without the kernel path, supports_op rejection alone would drop
+decode from 42 to 5.6 t/s (im2col + bf16 mul_mat fallback).
+GGML_SYCL_HAS_BF16 auto-defines under icx, so the bf16 conv path is live by
+default in icx builds; without the define, supports_op rejects a bf16 kernel
+and the op falls back to CPU (no abort).
+
+The ask - E2E re-verification on a post-#34391 tree: no post-fix E2E run of
+this model is on record yet (the fix merged 2026-12-14T17:09Z; our campaign
+ran 2026-12-15 on the pre-fix trees). Given the recast proof (item 2) shows
+the build otherwise E2E-healthy, a post-#34391 tree should complete E2E on the
+bf16 model as-is; we would like that confirmed on record, and we can re-run on
+B50 with the same harness (the -p 512 and -p 0 arms + the recast A/B) if a
+maintainer wants the confirmation. Sibling-backend coverage for completeness:
+Vulkan bf16 conv_2d_dw merged as #34476 (2026-12-13); the CUDA equivalent is
+open as #34367.
+
+Fix directions (direction, not prescription):
+
+1. bf16 support in the conv2d-dw SYCL kernel path - landed as #34391 (this
+   issue tracks its E2E confirmation, not the fix itself).
+2. A graph-level conversion for the ple_conv1d weight class (load-time or
+   graph-level bf16->f16 for this class) - the recast A/B proves an f16 weight
+   class of the same shape completes E2E cleanly, so this remains a valid
+   complement/alternative even with #34391 in tree.
+
+### First Bad Commit
+
+Not bisected - the mechanism is proven by the recast isolation + the
+byte-identical kernel file at PR base/head. Attribution by change history: the
+crash exposure for this model class began with #34164 ("qwen4exp: use
+ggml_conv_2d_dw_direct for the PLE conv", merged 2026-12-10T05:41:41Z), which
+routed the PLE conv through CONV_2D_DW while the SYCL kernel was F32/F16-only
+- before that, the same bf16 weight ran as the (slow, non-crashing) MUL_MAT
+GEMV path that #34322 originally reported. The F32/F16-only assert itself
+predates #34164. The kernel-level gap was closed by #34391 (merged
+2026-12-14T17:09:28Z).
+
+### Relevant log output
+
+<details>
+<summary>Logs</summary>
+
+```console
+$ llama-bench -m Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+...
+ggml/src/ggml-sycl/conv2d-dw.cpp:123: GGML_ASSERT((kernel->type == GGML_TYPE_F32 || kernel->type == GGML_TYPE_F16) && input->type == GGML_TYPE_F32 && dst->type == GGML_TYPE_F32) failed
+... (rc=134; the IDENTICAL line from the PR-head 19d9bfdf and PR-base 467be7e230
+ builds; the decode-only -p 0 run aborts at the same assert after the blk.1
+ conv-state ops)
+
+$ llama-bench -m <recast copy: only blk.1.ple_conv1d.weight type field BF16->F16> -ngl 99 -fa 1 -p 512 -n 128 -r 3
+... pp512 535.78 +/- 112.89 t/s, tg128 21.81 +/- 3.82 t/s (rc=0)
+```
+</details>
+
+<details>
+<summary>Measurement setup, per-arm data, and caveats (click to expand)</summary>
+
+- Host: KVM guest, Intel Arc Pro B50 (LZ 1.18.40196+15 / NEO 26.40.40196.15),
+  kernel 7.0.0-48-generic, 3 vCPU / 9.4 GB; shared with a sibling workload
+  during part of the campaign.
+- Builds: PR head 19d9bfdf (build gate PASS: GGML_SYCL_F16=ON,
+  GGML_NATIVE=ON, icx 2026.1) and PR base 467be7e230 (isolation); an older
+  control tree served the f16 regression surface only.
+- Bench command (all E2E arms): `llama-bench -m MODEL -ngl 99 -fa 1 -p 512
+  -n 128 -r 3`; per-arm probe battery (3 pre + 2 post, sha256-1GB).
+- Window classes per arm: crash arms DEGRADED (probes 10.5-14.7 s), recast and
+  parity arms MARGINAL (7.4-11.8 s) vs the 5.2-6.2 s quiet band; no QUIET
+  window was achievable (host contention + 26.7 GB model page-cache churn on a
+  9.4 GB guest; verified negatives: no sibling processes, no host steal, no
+  swap). The t/s absolutes are therefore depressed; the findings this issue
+  rests on are categorical (crash-vs-clean isolation on one 4-byte type field,
+  identical crash at base and head, UT correctness counts), not
+  absolute-dependent.
+- Recast arm detail: tensor #42/882 blk.1.ple_conv1d.weight, type field
+  BF16->F16 at file offset 10951211; rc=0, pp512 535.78 +/- 112.89, tg128
+  21.81 +/- 3.82 t/s (MARGINAL stamps, sibling=no).
+- f16 regression surface (context for the #34671 verdict): PR-head 26.14 +/-
+  2.72 vs PR-base 26.45 +/- 3.54 tg128 t/s (delta -0.31, inside noise); the
+  older control tree read 29.93 +/- 2.83 (+3.5 = engine-patch tree drift,
+  isolated by the base arm). pp512: PR-head 395.77 +/- 324.84 (high-variance
+  prefill under this regime, recorded as-is), base 559.92 +/- 6.56.
+- Optime caveats: first-occurrence ops are JIT-inflated (the first bf16
+  MUL_MAT, blk.0.ssm_beta_alpha, reads 4.11 s - warmup, not steady state) and
+  are excluded from claims; the instrument validated on 76 ops pre-crash.
+- Full record (commands, per-arm stamps, raw logs, recast recipe): internal
+  lane record, available on request.
+
+</details>
+
+Found during the #34322 fix-verification campaign (arc-infer, B50 engine
+project); every number above is from real hardware runs on the stamped
+environment, cited from the stamped lane record.
+
+---
+
+_Written with Hermes_
+
+DRAFT-END>>>
 
 ## 5. Draft compliance checklist (for the sign-off reviewer)
 
