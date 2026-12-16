@@ -327,9 +327,224 @@ Profile-shape notes (the implementation lane's worklist, design here):
 
 ## 2. Stacking ledger vs the redefined exit anchor
 
-(THIS SECTION - every measured component + band; what stacks additively per
-lane A's N answer; what collides; the honest conversion band the design must
-carry; what the phase cannot achieve alone.)
+### 2.1 The anchor (what the ledger is measured against)
+
+The redefined exit anchor (docs/PRODUCT-CONSOLIDATION-20261216.md §4;
+docs/PLAN.md decision log 2026-12-11 14:5xZ USER INTERVIEW decision (3)
+"EXIT ANCHOR REDEFINED"): **~45 t/s single-stream + the W4 batch-serving
+wins + batch capacity**. The anchor cell: tg128 **45.16 +/- 0.08** / pp512
+**741.44 +/- 8.73**, QUIET verdict-grade, tuned-host era, build 653ee8573,
+tag f16-avx2-baseline (results/2026-12-12-host-tuning-baseline/README.md
+addendum 2026-12-13). True-quiet operational band 44.02-44.97 (#79 lineage  
+the quiet-band reference cited in the W4 records' gate arithmetic). The
+retired >=2x / ~85 t/s single-stream criterion stays recorded as
+retired-and-unmet (the composite of landed levers measured 44.43 t/s = the
+BELOW-50-60-CLASS band, results/campaign-allover/README.md §2.4).
+
+The batch-first phase is measured against THIS anchor with one structural
+fact carried first: **single-stream is orthogonal to the batch phase** (W1
+closed the single-stream KV class - decode is not KV-bound single-stream,
+results/sparse-fa-w4-ext/README.md exit-anchor note; the ngram class does not
+lift generic single-stream t/s, docs/ROADMAP-20261216.md §A honest band). The
+phase's product surface is AGGREGATE serving throughput + capacity, not the
+single-stream anchor rate.
+
+### 2.2 What stacks additively (the measured converting components)
+
+**The lane A N answer (the phase's input - verdict-grade).** verify-batch x
+batch-mode STACKS in the decode-bound class: np2@4k (2 concurrent streams,
+4k-per-slot) aggregate **+133.7%** (ctrl agg 43.6 -> treat agg 101.8 t/s),
+per-slot **+135.9%** vs the np1 reference ctrl 37.2 t/s, acceptance 0.952  
+the two levers are additive where both apply (results/ngram-product/README.md
+campaign N attempt-3; QUIET window w0 42.26 PASS, all 7 arms QUIET-stamped,
+zero violators, sibling clear; the pre-registered stacking rule fired:
+agg >= +3% AND per-slot >= 0.8x np1-ctrl, no collapse). The np1 win class
+re-anchors in the same window: np1@4k def 144.9 t/s (acc 1.000, 362/362) vs
+ctrl 37.2 all-rep.
+
+**The W4 batch ladder (orthogonal component, verdict-grade, zero-config
+shipping state).** The win grows with context across the whole servable band
+(results/sparse-fa-w4-ext/README.md campaign table + results/w4-remaining-
+cells/README.md):
+
+| cell | delta | record |
+|---|---|---|
+| 8k x1 | +0.9% (W1 ladder) | results/w4-remaining-cells/README.md (quoted ladder) |
+| 32k x2 (np2) | +11.63% (19.624 -> 21.907/22.418; drift 0.11%) | C_cont, results/sparse-fa-w4-ext/README.md campaign table |
+| 64k x2 (np2) | +34.84% (15.365 -> 20.718; drift 0.27%) | C_ext1, same record - exceeds the #82 +13-18% @32k band |
+| 96k x2 (np2) | +53.88% (13.198 -> 20.309; drift 0.41%) | C_int, same record |
+| 140k x1 | **+149.84% (11.674 -> 29.167 t/s; drift 0.71%)** | R140_1B, results/w4-remaining-cells/README.md (VERDICT-GRADE-POSITIVE, all arms QUIET 5.92-6.07, census FIRED 150/150) |
+
+Determinism: tokens_sha identity holds in EVERY measured W4 cell (e1fa852d
+239a86bf on all rate arms + cen 4f1439e9a8220728 = the #90 Z1/Z2 value;
+results/sparse-fa-w4-ext/README.md campaign section). Product statements from
+the same record: with W4 ON, serving 64k (20.718) or 96k (20.309) delivers
+MORE aggregate throughput than serving 32k WITHOUT it (+5.6% / +3.5%); W4 cuts
+the ctx-scaling penalty ~3.9x (OFF 32k->96k = -32.7% -> ON = -8.4%).
+
+**Batch capacity (the np-scaling component).** +8.6% single->4 streams,
+plateaus np4->np8 (-0.9%) - the finding stops at 4 streams
+(results/sparse-fa-w4-ext/README.md stacking section, citing the #77-era
+finding; verified in results/w4-remaining-cells/README.md). np8 is servable
+ONLY at 8k ctx (frontier) and is rate-neutral there (gather-tax crossover).
+
+**The ngram workload-class bands (np1 reference; the verify-batch lever).**
+Code/verbatim-echo (P2) def preset +251.57% all-rep / +311.1% steady, acc
+1.000 (the product preset; reproduces the merged record's +253.22%/+310.9%
+within 1.7pp on the same tree commit); treo +347.26%/+466.0% ON-PATTERN reps
+only (BIMODAL on short prompts - the warm-map trajectory-divergence class);
+style-following (P4, NEW class) +30.53% acc 0.649 (def > treo); prose (P1)
+warm-cache-only +13.54% (cold first-request +4.1%); JSON (P3) +2.33% neutral
+(acc 0.500 - collapse class) (results/ngram-product/README.md campaign S +
+preset matrix; QUIET verdict-grade, w0 44.37). Draft-length guidance (MoE,
+dispatch-bound): LONGER drafts win - n_max 64 (+251.6%) > 48-k4v (+177%) > 7
+(+62.5%); bigger verify batch = more dispatch amortization per forward
+(same record, draft-length guidance section).
+
+**The KV capacity component (capacity, not speed).** q8_0: decode-neutral
+-0.53%, PPL-lossless -0.01%, +50% servable KV, reopens 140k x2 (results/
+kv-quant/README.md Verdict + Recommendation); q4_0: 393,216-token ceiling =
+1.5x f16, decode-neutral at 64k AND 140k, 2.0x refuted (results/kv-q4/README
+.md §Verdict). The batch phase uses these as the CAPACITY axis of the geometry
+grid (§1.3) - they do not move t/s.
+
+### 2.3 What collides (the measured collision classes)
+
+1. **The prefill-bound aggregate (the phase's headline collision).** np2@32k
+   aggregate is NEUTRAL **-1.18%** because that cell is PREFILL-bound:
+   ~103-106s per rep is 2x31.8k-token prompt processing, so a decode-side
+   lever (spec) CANNOT show a win on the wall-based aggregate regardless of
+   its effect (results/ngram-product/README.md campaign N structural finding
+   1). The wall is prefill, not decode. The fast slot gained +28% from spec
+   (ctrl fast-slot mean 22.7 vs def 29.0) but could not lift the slow slot's
+   floor => the aggregate stayed put.
+2. **The bimodal slot-floor (an np2 concurrency artifact).** At 32k np2 one
+   slot pins at ~2.7 t/s (369ms/token - the dense-FA/scheduling floor),
+   spec-INDEPENDENT (ctrl 2.7/2.7/2.7, def 2.6/2.7/2.8), while the other runs
+   18-39 t/s. The 4k class has no such floor (both slots 25-27 ctrl / 51-130
+   def). Stamped as an np2 CONCURRENCY artifact: np1 at 32k decodes 33-37 t/s
+   (results/ngram-product/README.md campaign N finding 2 + campaign L finding
+   4). Consequence: per-slot KPIs must not read the floor slot as a decode
+   regression.
+3. **Acceptance decays with context length.** 0.952 (4k verbatim-echo) ->
+   0.454 (32k semi-repetitive transcript); the L-proxy pooled 0.25-0.47 vs
+   the 4k echo class's 1.000 - the win tracks the workload's repetitiveness
+   STRUCTURE (results/ngram-product/README.md campaign N finding 3 + campaign
+   L finding 1). The verify-batch lever does NOT auto-transfer to long
+   context.
+4. **Cold first-request is negative at every size.** -6.0% / -8.2% / -8.5% /
+   -19.4% at 32k/96k/140k/4k-cold (the cold map drafts at 1-10% acceptance =
+   pure verify overhead; the map learns by rep 2 - 96k rep2 acceptance 0.69 ->
+   +29% warm) (results/ngram-product/README.md campaign L finding 2). Spec
+   profiles need warm-map disclosure; never quote a cold win.
+5. **The 140k overhead flip.** treo at 140k is -9.8% NEGATIVE: verify batches
+   at 140k context cost more (attention reads scale with ctx) than ~47%-
+   acceptance drafts save; the 96k rep2 pattern does not reproduce (results/
+   ngram-product/README.md campaign L finding 3). The agentic class is DEFER,
+   not a win.
+6. **The W4 isolate at 32k np2 is -0.62% (noise).** Consistent with BOTH
+   readings: (a) W4 below its firing trigger in this geometry, (b) W4 firing
+   but its decode-side benefit absorbed by the slot-floor dominance on a
+   prefill-bound aggregate. Runtime firing NOT verified (gate chain
+   SOURCE-verified at ggml-sycl.cpp:164/:166/:503; the SCHED_DEBUG=2 census
+   re-run is the named follow-up instrument) (results/ngram-product/README.md
+   campaign N structural finding 4). The W4-ext +11-53% verdict-grade band
+   stands on its own record; this leg neither extends nor contradicts it.
+7. **The 8k class is the gather-tax crossover (neutral).** np4 -0.17% FIRED /
+   np8 +0.76% (campaign); re-measures +1.72% / +2.85% verdict-grade-NEUTRAL
+   (results/sparse-fa-w4-ext/README.md C_stack4/C_stack8 + results/w4-
+   remaining-cells/README.md R08_4D/R08_8B). Firing is NOT the discriminator
+   (np4 FIRES and is neutral) - the KV-bound class is (32k+ wins, 8k neutral).
+8. **MTP-on collides with the batch posture.** MTP is net-negative on the
+   composite build (legB1 fusion prize -4.7% / legB2 MTP-value -11.5%,
+   verdict-grade both eras, results/campaign-allover/README.md §2.3) and the
+   fused draft-verify lane measured -19.0% vs no-MTP (results/mtp-fused-dv/
+   via docs/PLAN.md 2026-12-13 02:5xZ). The batch phase keeps MTP-OFF (§1.1).
+
+### 2.4 The honest conversion band (the design must carry this)
+
+**The rule (docs/ROADMAP-20261216.md §"The governing law" + the design-lane
+brief):** every proposal states its honest E2E conversion band, not a lab
+ceiling - **a lab ceiling is NOT a product t/s gain; lab->E2E translation is
+typically a small fraction of the ceiling.** The measured non-conversions
+calibrate the fraction: INT2 DPAS kernel +123-151% -> +0.73% E2E
+(results/int2-e2e/README.md); RT-indexer kernel 2.3-2.45x -> tg128 -0.5%
+(results/rt-sparse-attn-engine/); the persistent-kernel proto's 1.81x/1.83x
+in-graph -> the production engine core's -5.7%...-6.7% at B=1
+(results/persistent-engine-core/README.md); graph capture's +10-15% bench
+claim REFUTED to +1.29% NEUTRAL (docs/SERVING.md §7 UPDATE 2026-12-09).
+Dispatch-count reduction converts only ~50-75% of modeled (the dispatch-
+ceiling gate+up merge: modeled ~4.5% -> +2.91% combined, docs/PLAN.md
+2026-12-13 23:5xZ entry).
+
+**The E2E expectation this design carries.** The phase's measured wins ARE
+E2E-class quantities (aggregate serving throughput, verdict-grade, same-window
+A/B) - that is precisely why they are in the config (§2.2). The E2E
+expectation is therefore the measured stacking ledger itself, NOT an
+extrapolated compound:
+
+- **Decode-bound class (the converting class):** np2@4k verify-batch x
+  batch-mode +133.7% aggregate / +135.9% per-slot (acc 0.952); the np1 class
+  bands (+251.57%/+311.1% code/echo; +30.53% style-following) as the
+  single-stream reference. This is the phase's headline product claim, and it
+  is workload-class-bounded (repetitiveness structure, §2.3 item 3).
+- **W4 batch class:** +11.63/+34.84/+53.88% @32k/64k/96k np2 + 140k x1
+  +149.84% + batch capacity +8.6% single->4 (plateau np4). Verdict-grade,
+  zero-config, determinism-identity-verified.
+- **Capacity class:** q8_0 reopens 140k x2 + 32k x8; q4_0 reopens 96k x4 +
+  140k x2 and reaches 393,216 (1.5x f16). Capacity, not t/s (§2.2).
+- **The persistent-MoE-op B>1 component:** DESIGN-STAGE - the band is
+  honestly UNKNOWN until the §3 measurement cell reports (roadmap §C: "band
+  honestly unknown until then"). Its proto ceiling (1.81x in-graph) is a lab
+  number against the lab's WEAKER per-call baseline; the production anchor is
+  the F-EP2-optimized MMVQ path (§1.2). It is never quoted as a product t/s
+  gain before that cell.
+
+**What the phase CANNOT achieve alone (the honesty statement):**
+
+1. **Single-stream lift.** The ~45 t/s anchor is orthogonal (W1 class close;
+   the ngram class does not lift generic single-stream, roadmap §A). The batch
+   phase does not move the anchor cell.
+2. **The retired >=2x / ~85 t/s class.** The landed-lever composite measured
+   44.43 t/s = BELOW-50-60-CLASS (results/campaign-allover/README.md §2.4);
+   reaching 85 needs different-arithmetic work (the ~124 t/s roofline is a
+   MODELLED ceiling from measured role rates, never a measured build  
+   docs/QUANT-CO-DESIGN.md §7 via PRODUCT-CONSOLIDATION §2.4 headroom note).
+3. **Prefill-bound aggregates.** At 32k np2 the wall is prefill (~104s/rep);
+   decode-side levers cannot win there (§2.3 item 1). Prefill-side levers
+   (chunked prefill, pp-side batching) are NOT in the phase's measured
+   inventory - the collision class is recorded, not fixed, by this design.
+4. **Batch beyond the f16 frontier.** 140k x2 / np4+ at 64k+ / np8 at grid
+   ctx / np16 are NOT servable on f16 (§1.3 honest closes); the q8_0/q4_0
+   tiers reopen specific cells but the 16 GB wall is the measured boundary.
+5. **np8+ capacity beyond np4.** The +8.6% finding plateaus at np4 (-0.9%
+   np4->np8) (§2.2).
+6. **The agentic long-context 3-7x class.** DEFER: acceptance collapses on
+   the proxy (0.25-0.47), cold overhead is negative at every size, and the
+   140k overhead flips negative (§2.3 items 3-5); the real-trace measurement
+   is the named follow-up instrument (results/ngram-product/README.md campaign
+   L finding 5). The proxy UNDER-estimates the real class (label stamped)  
+   the honest statement is "DEFER pending real-trace measurement", not "no
+   win".
+
+**The stacking ledger against the anchor, one table.** (Every row carries its
+evidence level; the anchor row is the reference, the rest are the phase's
+components.)
+
+| component | band | evidence level | record |
+|---|---|---|---|
+| single-stream anchor (tg128) | 45.16 +/- 0.08 | MEASURED verdict-grade (QUIET) | results/2026-12-12-host-tuning-baseline/README.md addendum |
+| verify-batch x batch np2@4k | +133.7% agg / +135.9% per-slot, acc 0.952 | MEASURED verdict-grade (QUIET) | results/ngram-product/README.md campaign N |
+| W4 @32k/64k/96k np2 | +11.63 / +34.84 / +53.88% | MEASURED verdict-grade (QUIET) | results/sparse-fa-w4-ext/README.md campaign table |
+| W4 @140k x1 | +149.84% | MEASURED verdict-grade (QUIET) | results/w4-remaining-cells/README.md R140_1B |
+| batch capacity single->4 | +8.6% (plateau np4) | MEASURED (#77-era, cited) | results/sparse-fa-w4-ext/README.md stacking section |
+| ngram code/echo (np1) | +251.57%/+311.1%, acc 1.000 | MEASURED verdict-grade (QUIET) | results/ngram-product/README.md campaign S |
+| ngram style-following (np1) | +30.53%, acc 0.649 | MEASURED verdict-grade (QUIET) | same (P4 class) |
+| KV q8_0 / q4_0 | capacity +50% / 1.5x ceiling; decode-neutral | MEASURED verdict-grade (QUIET) | results/kv-quant/ + results/kv-q4/README.md |
+| np2@32k spec aggregate | -1.18% NEUTRAL (prefill-bound) | MEASURED verdict-grade (QUIET) | results/ngram-product/README.md campaign N |
+| agentic long-ctx (L proxy) | 32k -0.3%/+4.8%; 96k +11.1%; 140k -9.8% | MEASURED REPORT-ONLY (w0 39.70 < 40) | results/ngram-product/README.md campaign L |
+| persistent MoE op at B>1 | UNKNOWN (proto 1.81x in-graph, DEGRADED window) | DESIGN-STAGE | results/persistent-kernel-proto/ + results/persistent-engine-core/ |
+| composite stock->all-on (single-stream) | +8.7% (44.43 t/s, BELOW-50) | MEASURED verdict-grade (QUIET) | results/campaign-allover/README.md §2.3-2.4 |
 
 ## 3. Measurement plan for the follow-up verdict-grade lane
 
