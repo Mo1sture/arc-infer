@@ -152,15 +152,36 @@ spec_flags_of() { # $1=config -> flag string (merged record's flag set)
 }
 
 tokenize_count() { # $1=prompt_file -> token count via the server /tokenize (0 on fail)
-    python3 -c 'import json,sys; print(json.dumps({"content": open(sys.argv[1]).read()}))' "$1" \
+    # Robust across server-version body/response shapes: try {"content":...}
+    # then {"prompt":...}; parse {"n_tokens":N} | {"tokens":[...]} | bare list.
+    local py='import json,sys
+def count(resp_text):
+    try:
+        d = json.loads(resp_text)
+    except Exception:
+        return 0
+    if isinstance(d, dict):
+        n = d.get("n_tokens")
+        if n:
+            return int(n)
+        toks = d.get("tokens")
+        if isinstance(toks, list):
+            return len(toks)
+        return 0
+    if isinstance(d, list):
+        return len(d)
+    return 0
+print(count(sys.stdin.read()))'
+    local n
+    n="$(python3 -c 'import json,sys; print(json.dumps({"content": open(sys.argv[1]).read()}))' "$1" \
         | curl -s --max-time 60 -H 'Content-Type: application/json' --data-binary @- \
-            "http://127.0.0.1:$PORT/tokenize" 2>/dev/null \
-        | python3 -c 'import json,sys
-try:
-    d = json.load(sys.stdin)
-    print(d.get("n_tokens") or len(d.get("tokens") or []))
-except Exception:
-    print(0)'
+            "http://127.0.0.1:$PORT/tokenize" 2>/dev/null | python3 -c "$py")"
+    if [ "${n:-0}" = "0" ]; then
+        n="$(python3 -c 'import json,sys; print(json.dumps({"prompt": open(sys.argv[1]).read()}))' "$1" \
+            | curl -s --max-time 60 -H 'Content-Type: application/json' --data-binary @- \
+                "http://127.0.0.1:$PORT/tokenize" 2>/dev/null | python3 -c "$py")"
+    fi
+    echo "${n:-0}"
 }
 
 # L-workload prompt: calibrate (20-block sample) -> size to ctx -> verify via
@@ -170,27 +191,42 @@ build_longctx_prompt() { # $1=ctx_size $2=prompt_file  (server must be UP)
     if [ -f "$pf" ]; then return 0; fi
     local sample="$OUT/.lc-sample.txt"
     python3 "$LONGCTX_BUILDER" --sample-k 20 > "$sample"
-    local st ok=0
+    local st per_block blocks
     st="$(tokenize_count "$sample")"
-    [ "$st" -gt 0 ] || { log "LC-PROMPT: /tokenize failed on sample"; return 1; }
-    local per_block=$(( st / 20 ))
-    [ "$per_block" -gt 0 ] || per_block=1
-    local blocks=$(( (ctx - 512) * 98 / 100 / per_block ))
+    if [ "$st" -gt 0 ]; then
+        per_block=$(( st / 20 ))
+        [ "$per_block" -gt 0 ] || per_block=1
+        blocks=$(( (ctx - 512) * 98 / 100 / per_block ))
+    else
+        # /tokenize unavailable (endpoint/shape variance): char-estimate sizing
+        # with a conservative margin — HONEST STAMP (estimate, not measured).
+        local sc
+        sc="$(wc -c < "$sample")"
+        per_block=$(( sc / 20 * 10 / 36 ))   # chars/block / 3.6 chars-per-token (int math: *10/36)
+        [ "$per_block" -gt 0 ] || per_block=1
+        blocks=$(( (ctx - 512) * 9 / 10 / per_block ))   # target tokens (90%) / per-block est
+        log "LC-PROMPT ctx=$ctx: /tokenize UNAVAILABLE — char-estimate sizing (3.6 c/tok, 90% margin) blocks=$blocks — HONEST ESTIMATE STAMP"
+    fi
     [ "$blocks" -gt 0 ] || blocks=1
     log "LC-PROMPT ctx=$ctx: sample=$st tok/20blk per_block=$per_block blocks=$blocks"
     python3 "$LONGCTX_BUILDER" --blocks "$blocks" --out "$pf"
     # verify + shrink loop (max 3): final prompt must fit ctx - 300
     local i=0 actual
-    actual="$(tokenize_count "$pf")"
-    while [ "$actual" -gt $((ctx - 300)) ] && [ "$i" -lt 3 ]; do
-        blocks=$(( blocks * 95 / 100 ))
-        [ "$blocks" -gt 1 ] || break
-        python3 "$LONGCTX_BUILDER" --blocks "$blocks" --out "$pf"
+    if [ "$st" -gt 0 ]; then
         actual="$(tokenize_count "$pf")"
-        i=$((i + 1))
-    done
-    log "LC-PROMPT ctx=$ctx: FINAL blocks=$blocks tokens=$actual (cap $((ctx - 300)))"
-    echo "$actual" > "$pf.tokcount"
+        while [ "$actual" -gt $((ctx - 300)) ] && [ "$i" -lt 3 ]; do
+            blocks=$(( blocks * 95 / 100 ))
+            [ "$blocks" -gt 1 ] || break
+            python3 "$LONGCTX_BUILDER" --blocks "$blocks" --out "$pf"
+            actual="$(tokenize_count "$pf")"
+            i=$((i + 1))
+        done
+        log "LC-PROMPT ctx=$ctx: FINAL blocks=$blocks tokens=$actual (cap $((ctx - 300)))"
+        echo "$actual" > "$pf.tokcount"
+    else
+        log "LC-PROMPT ctx=$ctx: FINAL blocks=$blocks (estimate — no /tokenize verify)"
+        echo "est:$(wc -c < "$pf")chars" > "$pf.tokcount"
+    fi
 }
 
 prompt_for() { # $1=workload (short-ctx arms)
