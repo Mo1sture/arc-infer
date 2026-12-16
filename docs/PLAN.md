@@ -517,7 +517,7 @@ in-repo.
   option-1 scheduling with the chunker sharing the box): (a) BUILD-AXIS
   BISECT — stock 12-08 pin (0570c9701) worktree+rebuild (49 min) probed
   under the identical slice-parity protocol: run1 PASS 3/3 identical (sha
-  201b79a0…) BUT confirm run2 DIVERGED 3/3 (same protocol/window class,
+  201b79a0...) BUT confirm run2 DIVERGED 3/3 (same protocol/window class,
   10 min apart) → stock determinism INTERMITTENT on tonight's machine;
   patched diverged in EVERY observation (2 configs × 3/3) → series raises
   divergence to 100% but the build axis is NOT cleanly decisive; fp/race
@@ -614,7 +614,7 @@ in-repo.
   `.cache` stays until the imatrix question is decided. (2) D3 imatrix
   follow-up (closing the +12.2% PPL delta) DEFERRED by user — concrete
   path already recorded (results/converter-tier1/README.md §9 D3/D6:
-  prose-bundle corpus 479 KB sha256 56f1b8cc… staged at
+  prose-bundle corpus 479 KB sha256 56f1b8cc... staged at
   ~/models/converter/imatrix_corpus.txt; direct-conversion or
   merged-intermediate imatrix + IQ2 re-quant needs ~55G free — now
   feasible post-cleanup at 56G, .cache decision still open). (3) Phase 2
@@ -1011,7 +1011,7 @@ in-repo.
   (control validates: recorded UD refs 1.1028-1.1032 within +0.1%) = **+12.76% same-window
   — the delta did NOT close** (T2 mean 0.56% worse than tier-1); **spread halved
   (0.087→0.040) — uniformity improved, mean did not**. PLE decomposition: T2 part-2
-  byte-identical to tier-1's (sha e953faa4…; ≠ UD 419b9385…) → delta entirely body-
+  byte-identical to tier-1's (sha e953faa4...; ≠ UD 419b9385...) → delta entirely body-
   attributable. Verdict scoping + confounders (coverage floor proven; type-mix non-identity
   vs UD's IQ2_S-24 class; Q8_0-source requant loss) + follow-ups (watched-continuation-walk
   to 37-55%+, corpus expansion, UD-exact type-file, direct-conversion D3 alternative,
@@ -1022,8 +1022,8 @@ in-repo.
   stall (SIGKILL by explicit PID, non-reproducing; probe re-proved contract 2m12s);
   /dev/zero probe defect (fixed to tier-1 pattern); harness stamp-pin label defect
   (claimed 848682f12 ≠ actual tree b12992-1-g0570c9701 — RUN: lines authoritative).
-  End-state: host df 109G free; artifacts kept (pair shas 51ba7c77…/e953faa4…; imatrix
-  4b11d51e…); intermediates deleted with shas; campaign VAL duplicates deleted 14:47Z
+  End-state: host df 109G free; artifacts kept (pair shas 51ba7c77.../e953faa4...; imatrix
+  4b11d51e...); intermediates deleted with shas; campaign VAL duplicates deleted 14:47Z
   (+50G, restore recipe recorded).
   Cross-lane consistency: the two decisions this entry flagged for parent ratification  were USER-RATIFIED on 2026-12-10 via the master decision log (PR #63 / 8c2dfb2:  'partial-coverage imatrix accepted, Q1 lever ratified'; morning-brief addendum 82e8bba  records the df 24G->74G lever exercise) — the record's ratification flags are resolved.
 - **2026-12-10 (21:2xZ, session resume) — SUBAGENT CAP = 1 (user directive) +
@@ -1361,7 +1361,7 @@ in-repo.
   stream C0 (1×8k, W1-continuity anchor) = **RESOLVABLE-LOSS −6.2%** (the gather
   per-token overhead EXPOSED in a quiet window — refines W1's contended-window
   +0.9% neutral per the W2-amendment "overhead-class effects are what bad windows
-  inflate" lesson). tokens_sha IDENTICAL across every arm + cell (e5f40967…) ⇒
+  inflate" lesson). tokens_sha IDENTICAL across every arm + cell (e5f40967...) ⇒
   W3 determinism holds in the batch regime with the path on. **Batch-capacity
   finding (orthogonal to sparse FA)**: 4 concurrent 8k streams deliver agg ~36.5
   > single 33.6 (+8.6% aggregate from batching = weight-read amortization);
@@ -1379,7 +1379,7 @@ in-repo.
   (suspendable, not inherent) — the user suspended the other KVM VMs ~05:2xZ,
   probes then read 5.3-5.8s QUIET directly; results/2026-12-11-new-era-baseline/
   floor claim amended (D5). **Two honest in-flight amendments**: D4a (the
-  `grep -c … || echo 0` double-output bug corrupted census_index.csv — overflow=0
+  `grep -c ... || echo 0` double-output bug corrupted census_index.csv — overflow=0
   → "0\n0" split rows; regenerated from source, verdict unchanged, annotate-
   never-rewrite) + D7 (the D1 per-slot<5 device-pathology floor MISFIRED on
   healthy C2 off_a1 — agg 36.36, all slots rc=0/complete, but slot3 3.76 tripped
@@ -1447,7 +1447,7 @@ in-repo.
   6.98 pre-probe, post 5.42 valid). Neither arm is surgery-able (both
   valid under the pre-registered rules — the r1 lesson forbids post-hoc
   arm-dropping), so both verdicts STAND; but the honest reading is
-  **F-EP2 is ~neutral (−1%…+1.5%) in E2E context**, with ±4-6% swings
+  **F-EP2 is ~neutral (−1%...+1.5%) in E2E context**, with ±4-6% swings
   riding on which single arm carries each instrument. Cross-binary sign
   history (r2 −5.9 report-only / r3 +6.5 not-verdict / r4 +4.0) is
   noise-floor class. **Literal-vs-substantive §7 tension**: §7's release
@@ -2000,7 +2000,7 @@ in-repo.
   router chain golden semantics). Op-level correctness PASS both backends
   (ids exact, gate 1.19e-7, dst flip-tolerance class); E2E output identical in
   the deterministic zone. Verdict-grade QUIET A-B-A-B tg128: 37.65-38.25 vs
-  40.34-40.55 t/s (−5.7%…−6.7%, drift 1.1%) — the dispatch elimination does
+  40.34-40.55 t/s (−5.7%...−6.7%, drift 1.1%) — the dispatch elimination does
   NOT convert at B=1: the F-EP2-optimized per-call MMVQ anchor is already
   efficient (the inversion lesson, round 2 — the prototype's 1.81x was vs the
   lab's weaker per-call baseline). Variants measured: G=4*cu −9.9%, 16-lane
@@ -2447,3 +2447,78 @@ in-repo.
   by the parent post-spawn, carrying the child id) ARE the processing record;
   DO-NOT-REDISPATCH lane C while its transcript is live or its branch carries
   commits.
+- **2026-12-16 (14:0xZ) — LANE C batch-first serving design COMPLETE
+  (OUTCOME)**: roadmap §C delivered as the design of record —
+  docs/BATCH-FIRST-DESIGN-20261216.md (worktree arc-infer-wt/batch-first-
+  design, branch docs/batch-first-design; off-host design lane, zero
+  ssh/GPU/host commands — no contention with the shared measurement host).
+  SKELETON-FIRST discipline honored (outline + citation-map commit, then one
+  commit per section; 7 doc commits + this entry). DESIGN contents: (1) the
+  serve-batch profile family (serve-batch-echo / -long / -140k / -deep /
+  -wide) on the PRODUCT-CONSOLIDATION §1 FROZEN knob matrix (W4 zero-config
+  ON load-bearing, MTP OFF default + opt-in latency mode, graphs KEEP-OFF,
+  ngram per-workload-class, KV f16/q8_0/q4_0); the batch-driver question
+  answered from the record — np-slot batch + ngram verify-batch are the two
+  MEASURED converting classes, MTP draft-verify stays the named structural
+  driver CANDIDATE for the persistent op, not a serving posture (acceptance
+  decay 0.592 -> 0.415 -> 0.312 blocks B=4-8, results/mtp-fused-dv/); (2) the
+  parked persistent MoE op's role at B>1 (engine-patches-moecore/ 0001-0005,
+  GGML_MOE_PERSISTENT default OFF; proto 1.81x/1.83x in-graph + router 7.1x +
+  expert 1.49x + 2.9x-vs-fusion stamped DESIGN-STAGE — DEGRADED window,
+  lab-baseline caveat, QUIET re-stamp never executed; production-core B=1
+  NO-GO -5.7%...-6.7% carried; the B>1 re-evaluation cell is gated on FIRING
+  verification first — emission gate is decode B=1 + w_scale {0,1},
+  multi-sequence emission unverified); (3) the geometry grid (np2/np4 x ctx
+  tiers x KV tiers x spec on/off) against the measured capacity map (servable
+  f16: 32k x2/x4, 64k x2, 96k x2, 140k x1, 8k x8/x4; q8_0 reopens 140k x2 at
+  286,720 + 32k x8; q4_0 ceiling 393,216 = 1.5x f16, 2.0x refuted in 3 slot
+  configs; honest closes stated) + the ctx-split semantics arithmetic (this
+  tree splits --ctx-size across -np slots, per-slot = ctx/np — MEASURED
+  results/ngram-product/ N-attempt-1; multi-slot profiles carry the np
+  factor; the ctx-split-EXPLICIT schema field = the highest-value addition);
+  (4) the stacking ledger vs the redefined ~45 t/s anchor (tg128 45.16 +/-
+  0.08): what stacks ADDITIVELY per lane A's N answer (np2@4k verify-batch x
+  batch-mode +133.7% aggregate / +135.9% per-slot, acc 0.952 — additive in
+  the decode-bound class; W4 ladder +11.63/+34.84/+53.88% @32k/64k/96k np2 +
+  140k x1 +149.84%; batch capacity +8.6% single->4 plateau np4; ngram class
+  bands; KV = capacity not speed) vs what COLLIDES (np2@32k aggregate NEUTRAL
+  -1.18% — the cell is PREFILL-bound ~104s/rep, the wall is prefill not
+  decode; bimodal 2.7 t/s slot-floor = np2 concurrency artifact, np1@32k
+  decodes 33-37 t/s; acceptance decay 0.952 -> 0.454 -> proxy 0.25-0.47;
+  cold first-request negative at every size; 140k treo -9.8% flip; W4 isolate
+  -0.62% @32k with the firing-verification stamp; 8k gather-tax neutral;
+  MTP-on net-negative); the HONEST CONVERSION BAND (lab ceiling is not
+  product t/s — INT2 +123-151% kernel -> +0.73% E2E, RT-indexer 2.3-2.45x ->
+  -0.5%, persistent proto 1.81x -> -6% at B=1, graph capture +10-15% claim ->
+  +1.29% refuted; dispatch-count reduction converts ~50-75% of modeled; what
+  the phase CANNOT achieve alone: single-stream lift, the retired >=2x/85 t/s
+  class, prefill-bound aggregates, batch beyond the f16 frontier, np8+
+  capacity, the agentic 3-7x class); (5) the measurement plan for the
+  follow-up verdict-grade lane (arm matrix spec on/off x np x ctx tier x KV
+  tier with P/T status + scope-reduction ladder; flip gate all-rep >= +3% AND
+  min-excl >= +3% AND verdict-grade; w0 control -p 512 -n 128 -r 3 SAME
+  metric class as the anchor, floor >= 40, w0 < 40 => REPORT-ONLY; window
+  classes QUIET <=6.2s / MARGINAL <=12s; 2-consecutive acquisition + 180-min
+  deadline fallback + honest stamps; per-arm class-post stamps = campaign
+  truth (3 pre + 2 post); violator re-run budget (1 per arm, max 2, standing
+  => rc=3 never laundered); honest DEFER rc=2/3 path; KPI prefill/decode
+  SEPARATION + per-slot rates (the lane A lesson — aggregate-throughput KPIs
+  at long ctx mask the decode signal); tokens_sha determinism identity across
+  knob states + the 140k knife-edge caveat (rate is the gate); sibling
+  ps-checks covering the chunker workstream's docker/wine/qemu signatures +
+  three-way attribution; probe-battery sha256-1GB + stack-stamp (run_baseline
+  .sh auto) + trivial-kernel preflight + rc=4 device-suspect path); (6) open
+  risks stated honestly (the band is honestly unknown until measured; the
+  persistent-op-at-B>1 evidence is proto-level only; prefill-bound geometry
+  is the measured collision class; q4_0 long-ctx PPL RAM-bound; determinism
+  probe discipline; host-sharing). GRADES: every quantitative claim cites its
+  committed record (file + section); window-class/era caveats carried;
+  evidence-level stamps (MEASURED verdict-grade / REPORT-ONLY / DESIGN-STAGE)
+  on every component; ASCII-preferred prose in the deliverable doc. PR:
+  docs/batch-first-design -> master opened (parent verifies + merges; NOT
+  self-merged). Next after ratification (memo §5.5): the implementation lane
+  (serve-batch profile YAMLs + ctx-split-explicit schema field + guardrail
+  rules) + the measurement lane (memo §3 brief against a fresh
+  PRE-REGISTRATION). The user-owned packages (B1 sign-off, memo §7.2
+  ratifications, B2-lite option) are UNAFFECTED — they wait on the user
+  regardless.
