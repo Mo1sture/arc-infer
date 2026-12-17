@@ -93,28 +93,119 @@ patch series + build flags + the release stamp (§7), not a packaged binary
 
 ## 3. The patch-series subset for the release
 
-[STUB — memo §5 lines 439-446. The release recipe = base pin + the series
-subset matching the frozen knob matrix: engine-patches/ (0001-0005 router-
-fused op + 0006-0008 fusion stage1-3) + engine-patches-sparsefa/ +
-engine-patches-moecore/ (the moecore-for-fused-router piece). The held-off
-knobs' series ship as patches but stay default-off: engine-patches-fep1/,
--fep2/, -int2/, -fp16m/, -mtpdv/, -rtindexer/ (each with its adoption-hold
-record citation).]
+All series are repo-committed (format-patch form, each with a README
+provenance — memo §5 lines 439-446). The release recipe (memo §5 line
+444-446): **base pin + the series subset matching the frozen knob matrix —
+"sparsefa + moecore-for-fused-router + the fusion stages"; the held-off
+knobs' series ship as patches but stay default-off.** Directory mapping of
+that phrasing: engine-patches-sparsefa/ + engine-patches-moecore/ +
+engine-patches/ (the router-fused op 0001-0005 + the fusion stages
+0006-0008).
+
+### 3.1 The release subset (ships, in the frozen knob state)
+
+| series | contents | provenance (README) | release state |
+|---|---|---|---|
+| `engine-patches/` | 0001-0005 GGML_OP_ROUTER_FUSED (the production fused MoE router op: core decl + CPU reference + SYCL fused_1wg kernel + gated llama emission + serial-guard fix) + 0006-0008 fusion stage1-3 (shexp router+indexer qk / expert gate+up merge / small-k stream GEMV + ssm b+a merge) | base 0570c9701; series branch engine-op-router-fused, 5 commits format-patched (engine-patches/README.md) | SHIPS — production lineage: the fused-router op is verdict-grade +7.4% tg128 (docs/KERNEL-FUSION.md); the composite's legA3 runtime-knob leg (+11.3%, carrying the entire composite) includes it (results/campaign-allover/README.md §2.3) |
+| `engine-patches-sparsefa/` | the sparse-FA / QSA indexer series: W2 GGML_OP_TOP_K_MASK SYCL kernel + W3 deterministic index-order 3-pass compaction (the determinism contract + loud overflow guard) | base 324f4e7c2 on F-EP1 3f185857e on engine-op c0589dc8c lineage (merge-order rule: both prior commits stay intact); design of record docs/SPARSE-FA.md + results/sparse-fa-design/ (PR #52); implementation results/kernel-sparsefa-impl/README.md | SHIPS — the W4 sparse-FA class's foundation. The W4 variant + master-flip state (the #90 zero-config default-ON) must be PRESENT in the release build: the flip is a 2-line change captured as a committed delta diff + pre-flip snapshots (results/sparse-fa-w4-master-flip/evidence/master_flip.delta.diff; rollback recipe = restore snapshot + rebuild), applied over the working-stack convention (tree+stack provenance stamps, §2). Gate A (docs/RELEASE-GATES.md §1) verifies the zero-config state at release time — both default sites (static-init + env-fallback) |
+| `engine-patches-moecore/` | 0001-0005 GGML_OP_MOE_PERSISTENT (the persistent MoE decode core: decl + CPU reference + SYCL persistent kernel + gated emission + the default-OFF A/B-verdict commit) | base 99b823190 (fusion/stage1); series branch persistent/moe-core; tip 653ee8573 = "GGML_MOE_PERSISTENT default OFF (tg128 A/B verdict NO-GO)" (engine-patches-moecore/README.md) | SHIPS as patches — runtime stays **DEFAULT-OFF** (the adoption-hold posture): B=1 serving measured NO-GO -6.7% (results/persistent-engine-core/); NOT-FIRED under batch decode — a B=1 lever (results/batch-first/README.md persistent-op cell); the env knob is in the serving allowlist with "ships available, never defaulted on" (scripts/serving_config.py ENV_KNOBS) |
+
+### 3.2 The held-off series (ship as patches, stay default-off)
+
+| series | contents | adoption-hold record (the default-off basis) |
+|---|---|---|
+| `engine-patches-mtpdv/` | 0001 MTP fused draft-verify kernel + 0002 head-skip-catchup | MTP is shipped as the OPT-IN latency mode only (serve-latency; §7.2 3a); the fused kernel is the production form when opted in (results/mtp-posture-memo/README.md §2.4/H-2) |
+| `engine-patches-fep1/` | 0001 MMVQ IQ2_XXS dot uint64 grid-entry load reduction | F-EP1 — the composite's tree-delta leg is flat -2.3% (results/campaign-allover/README.md legA2) |
+| `engine-patches-fep2/` | 0001 F-EP2-A codebook dot | adoption hold: verdict-grade +0.09% NEUTRAL, FLIP-GATE STAYS-OFF (results/fe-p2-e2e-r5/RESULTS.md) |
+| `engine-patches-int2/` | 0001 native INT2 DPAS expert path + GGML_SYCL_INT2 knob | adoption hold: steady-set +0.73% < +3.0% flip gate => STAYS-OFF (kernel +123-151% lab win does not convert — the dispatch-bound lesson; results/int2-e2e/README.md) |
+| `engine-patches-fp16m/` | 0001 fp16-packed 2-bit expert + GGML_SYCL_FP16M knob | kernel-level negative: ESIMD-bound routes -29.7% to -41.8% vs control, all shapes both passes (results/fp16-packed-2bit/README.md) |
+| `engine-patches-rtindexer/` | 0001-0003 GGML_OP_RT_INDEXER + Vulkan RT backend (Intel RTU ray query) + llama integration (GGML_RT_INDEXER knob) | opt-in, E2E NEUTRAL -0.5% @ tg128 (QUIET 12/12 verdict-grade; results/rt-sparse-attn-engine/) |
+
+The governance rule these rows encode (memo §0; docs/OPERATOR.md §1.2):
+component-proven kernels with undemonstrated or verdict-grade-NEUTRAL E2E
+effects stay behind opt-in knobs with default OFF (the merge-before-adoption
+pattern) — their series ship so the knobs remain available for re-measurement,
+never defaulted on.
+
+### 3.3 Apply mechanics (the series READMEs' conventions)
+
+- Apply with `git am` (format-patch form); the READMEs carry the commit
+  provenance (shas + messages) for regeneration.
+- **cmake re-configure is REQUIRED after adding sources**: ggml-sycl's
+  CMakeLists uses `file(GLOB *.cpp)` at configure time — new sources land
+  only at configure time (verified: build.make carries the moe-persistent
+  references after re-configure — engine-patches-moecore/README.md build
+  notes; the engine-patches/ README's build note is the precedent).
+- The `GGML_OP_COUNT` static asserts (ggml.c) pin the op count — bumped
+  102 -> 103 by the moecore 0001 (an op-count assert failure is the
+  signature of a series applied without the count bump).
+- Shared-lib provenance rule: when a source flip lands in libggml-sycl.so,
+  the EXE sha is UNCHANGED by design — track the LIB sha separately, and run
+  knob-string censuses on the LIB (an exe-only grep is the recorded
+  false-negative class: the #90 census read exe=0 / lib=8 —
+  results/sparse-fa-w4-master-flip/README.md §4).
 
 ## 4. Build-flag recipe + the silent-FP32 trap
 
-[STUB — memo §5 lines 447-462. icx/icpx 2026.1.1 (20260724), cmake 4.2.3, the
-full flag list (GGML_SYCL=ON GGML_SYCL_F16=ON GGML_NATIVE=ON
-GGML_SYCL_SUPPORT_XMX=ON + GGML_SYCL_GRAPH=ON, GGML_SYCL_DNN=ON,
-GGML_SYCL_TARGET=INTEL, GGML_SYCL_HOST_MEM_FALLBACK=ON, GGML_CCACHE=ON,
-GGML_LLAMAFILE=ON, GGML_CPU=ON; LLAMA_BUILD_SERVER/TOOLS=ON — results/
-bf16-gemv-pr34671/README.md stack pin mirrors the control CMakeCache).
-THE SILENT-FP32 TRAP section: GGML_SYCL_F16=ON REQUIRED — the FP32 default
-costs ~39% pp512 (705 -> 432) invisible in decode-only checks; verify
-GGML_SYCL_F16:BOOL=ON in CMakeCache before trusting any number; pair with
--cpu host passthrough (libggml-cpu 0 -> 46,260 AVX2 instrs); oneAPI
-setvars.sh sourcing with the set +u/-u wrap (the unbound-variable silent-death
-class); the Vulkan ICD pin (VK_ICD_FILENAMES) for the Vulkan path.]
+**Toolchain** (docs/BASELINE.md pinned-stack table + the bf16-gemv control
+record): icx/icpx **2026.1.1 (build 20260724)**, cmake **4.2.3**,
+CMAKE_BUILD_TYPE=Release.
+
+**The flag recipe** (memo §5 lines 447-452; mirrored from the control
+CMakeCache — results/bf16-gemv-pr34671/README.md "Build flags"):
+
+```
+GGML_SYCL=ON GGML_SYCL_F16=ON GGML_NATIVE=ON GGML_SYCL_SUPPORT_XMX=ON
+GGML_SYCL_GRAPH=ON GGML_SYCL_DNN=ON GGML_SYCL_TARGET=INTEL
+GGML_SYCL_HOST_MEM_FALLBACK=ON GGML_CCACHE=ON GGML_LLAMAFILE=ON
+GGML_CPU=ON GGML_VULKAN=OFF GGML_CUDA=OFF
+LLAMA_BUILD_SERVER=ON LLAMA_BUILD_TOOLS=ON LLAMA_BUILD_TESTS=ON
+```
+
+(The control record also lists the PR-build deviations LLAMA_BUILD_UI=OFF /
+LLAMA_BUILD_EXAMPLES=OFF — recorded there, not part of the production
+recipe.) Note: `GGML_SYCL_GRAPH=ON` is a COMPILE-time flag (graph support
+compiled in); the RUNTIME knob `GGML_SYCL_ENABLE_GRAPH` stays OFF — the
+graph-capture claim was refuted verdict-grade (docs/SERVING.md §7 UPDATE
+2026-12-09; docs/OPERATOR.md §1.1). Build flags are not runtime knobs
+(docs/OPERATOR.md §1.2).
+
+### 4.1 THE SILENT-FP32 TRAP (the install doc's mandatory warning)
+
+- **`GGML_SYCL_F16=ON` is REQUIRED for prefill.** cmake's default is FP32,
+  which costs **~39% on pp512 (705 -> 432) while tg128 (decode) looks
+  fine** — a build that silently drops the flag regresses prefill badly and
+  is INVISIBLE in a decode-only check (results/2026-12-12-host-tuning-
+  baseline/README.md addendum: "The mid-investigation pp512 'regression'
+  (705->432) was purely the FP32/FP16 flag (F16=OFF), not the build or the
+  CPU"; llama.cpp SYCL.md: "FP16 recommended"; memo §5 lines 453-459 — the
+  trap is a build-flag trap, not a knob).
+- **VERIFY `GGML_SYCL_F16:BOOL=ON` in CMakeCache before trusting any
+  number** (the verification step; the same addendum + memo §5 line 458).
+- **Pair with `-cpu host` passthrough** for the AVX2/faster-dispatch path:
+  the passthrough removed the emulation tax and AVX2 sped the CPU dispatch
+  path (libggml-cpu 0 -> 46,260 AVX2 instructions; the guest reports Intel
+  N100 + AVX2/FMA/BMI2 instead of qemu64 — same addendum).
+
+### 4.2 Environment-sourcing traps
+
+- **oneAPI setvars.sh must be sourced, wrapped `set +u` / `-u`**: setvars.sh
+  references unset variables — with nounset active, a violation inside the
+  sourced file silently kills the script (the error is swallowed by the
+  redirect): the recorded silent-death class. The wrap is implemented in
+  scripts/run_baseline.sh:42-46 + scripts/serving_dev.sh:105-108 ("oneAPI
+  setvars.sh trips nounset — run_baseline.sh:41-45"); memo §5 lines 461-462.
+- **The Vulkan ICD pin applies ONLY to the Vulkan path**: pin
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json` — the system
+  carries 9 ICDs and enumeration noise silently falls back to llvmpipe
+  (scripts/run_baseline.sh:8,50-53 pins it for Vulkan runs; the committed
+  raw copy carries ICD_JSON=/usr/share/vulkan/icd.d/intel_icd.json —
+  results/2026-12-09-quiet-campaign/raw/quiet20261209r/scripts/
+  run_baseline.sh:51). The silent-fallback cost class is recorded: a wedged
+  device degraded an arm to "silent llvmpipe CPU fallback, 0.48 t/s for
+  69 min (INVALID — archived)" (results/2026-12-07-baseline/
+  incident_gpu_wedge_20261207/README.md). The SYCL path does not need the
+  ICD pin (memo §5 line 462).
 
 ## 5. Model artifact recipe
 
