@@ -1,0 +1,91 @@
+# serve-code.yaml — the FROZEN product profile set (memo §1 shape 3, ratified
+# §7.2 2a): the code/structured workload class carrying the ngram def preset.
+# SKELETON — grows in follow-up commits; schema-valid throughout.
+#
+# Citation pointers:
+#   frozen shape:     docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 3 +
+#                     §7.2 item 2a (per-workload-class guidance; serve-code
+#                     carries the preset; generic serving stays OFF)
+#   workload band:    results/ngram-spec/README.md results table (+253.22%
+#                     all-rep / +310.9% steady verbatim-echo code @ 100%
+#                     acceptance, def preset 24/48/64) +
+#                     results/ngram-product/README.md campaign S (+251.57% /
+#                     +311.1%, RECOMMEND-ON the product preset)
+#   guardrails:       results/ngram-product/README.md (map persists across
+#                     requests; first-request treo ~neutral; never quote treo as
+#                     a first-request win; stamp per-request map warmth)
+#   port map: 8133
+schema_version: 1
+profile: serve-code
+description: >
+  Code/structured workload-class profile (SKELETON): serve-product shape + the
+  ngram --spec-default def preset (24/48/64) ON. The +253.22%/+310.9% verbatim-
+  echo-code band @ 100% acceptance is the workload-class basis; generic
+  single-stream serving stays spec-OFF (§7.2 2a).
+
+provenance:
+  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 3 + §7.2 2a"
+  band: "results/ngram-spec/README.md (+253.22%/+310.9% @ 100% acc) + results/ngram-product/README.md campaign S"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8133
+  ctx_size: 4096       # the measured vehicle geometry (ngram-spec record: --ctx-size 4096)
+  ctx_per_slot: 4096
+  n_parallel: 1
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: q8_0      # ratified §7.2 1c shipped KV default
+  kv_type_v: q8_0
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-code
+  sampling_pins: true
+
+speculative:
+  enabled: true
+  type: ngram-mod
+  spec_preset: default   # the builder emits the tree's self-contained --spec-default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false     # ngram path needs no mtp_lead (MTP-collapse policy, not ngram)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON; graphs KEEP-OFF; MTP-OFF
+
+notes:
+  - "SKELETON: provenance/notes grow in follow-up commits (the guardrail rows + band citation land there)."

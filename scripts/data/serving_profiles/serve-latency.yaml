@@ -1,0 +1,88 @@
+# serve-latency.yaml — the FROZEN product profile set (memo §1 shape 2,
+# ratified §7.2 3a): the opt-in MTP latency mode. SKELETON — grows in
+# follow-up commits; schema-valid throughout.
+#
+# Citation pointers:
+#   frozen shape:     docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 2 +
+#                     §7.2 item 3a (MTP opt-in profile ONLY)
+#   measured envelope: results/mtp-posture-memo/README.md §2.3 (47.1-47.3 t/s @
+#                     0.775-0.788 acceptance, E9/E10, 12-09 quiet serving-dev)
+#   MTP policy pieces: docs/SERVING.md §6 (sampling pins temp0/seed1234,
+#                     warmup.mtp_lead, tail-risk note) + §6.1 (best-effort
+#                     determinism ONLY — MTP-off is the stable cell)
+#   serving-leg negatives: results/campaign-allover/README.md §2.3 (legB1 -4.7%
+#                     / legB2 -11.5%, verdict-grade both eras)
+#   port map: 8129
+schema_version: 1
+profile: serve-latency
+description: >
+  Opt-in MTP latency-mode profile (SKELETON): serve-product shape + --spec-type
+  draft-mtp with the SERVING.md §6 policy pieces. Advertises best-effort
+  determinism ONLY; measured envelope 47.1-47.3 t/s @ 0.775-0.788 acceptance.
+
+provenance:
+  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 2 + §7.2 3a"
+  envelope: "results/mtp-posture-memo/README.md §2.3 (47.1-47.3 t/s @ 0.775-0.788)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8129
+  ctx_size: 8192
+  ctx_per_slot: 8192
+  n_parallel: 1
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: q8_0      # ratified §7.2 1c shipped KV default
+  kv_type_v: q8_0
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-latency
+  sampling_pins: true  # --temp 0 --seed 1234 server-side (SERVING.md §6 pin)
+
+speculative:
+  enabled: true
+  type: draft-mtp
+  draft_n_max: 2       # measured-probe value (serving-dev precedent; tree default 3)
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0   # MTP-on requires the temp0/seed1234 pins (spec/sampling-pin)
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: true      # throwaway lead after /health (SERVING.md §6 policy piece)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON; graphs KEEP-OFF; MTP is the spec flag, not an env knob
+
+notes:
+  - "SKELETON: provenance/notes grow in follow-up commits (tail-risk note + envelope citation land there)."

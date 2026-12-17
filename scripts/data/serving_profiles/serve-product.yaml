@@ -1,0 +1,96 @@
+# serve-product.yaml — the FROZEN product profile set (memo §1, ratified
+# §7.2 2026-12-16): the generic single-stream anchor. SKELETON — grows in
+# follow-up commits (notes/provenance enrichment); schema-valid throughout
+# (the suite's glob-validate requires every profile clean at every commit).
+#
+# Citation pointers (the record each piece cites):
+#   frozen matrix:   docs/PRODUCT-CONSOLIDATION-20261216.md §1 (lines 56-105)
+#   anchor cell:     results/2026-12-12-host-tuning-baseline/README.md
+#                    addendum 2026-12-13 (tg128 45.16±0.08 / pp512 741.44±8.73,
+#                    QUIET verdict-grade, build 653ee8573, f16-avx2-baseline)
+#   W4 zero-config:  results/sparse-fa-w4-master-flip/README.md §1-2 (PR #90;
+#                    master=FIRING gate, T-knob=VARIANT; profile does NOT
+#                    override — default-ON)
+#   KV reconciliation: docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 item 1c
+#                    (q8_0 shipped default) vs §1 matrix row (f16 measurement
+#                    basis); results/kv-quant/README.md Recommendation;
+#                    results/kv-q4/README.md §Verdict
+#   determinism:     docs/SERVING.md §6.1 (MTP-OFF = the contract of record)
+#   port map:        8128 (8121/8122 reserved ngram-class; 8123-8127 batch
+#                    family; 8130-8132 mtp_dv_validate.sh dry-runs)
+schema_version: 1
+profile: serve-product
+description: >
+  Generic single-stream anchor profile (SKELETON): W4 zero-config ON, MTP OFF,
+  graphs OFF, ngram OFF, q8_0 KV (ratified §7.2 1c shipped default). The
+  measured product cell tg128 45.16±0.08 / pp512 741.44±8.73 (f16-KV
+  measurement basis) is the anchor this profile carries.
+
+provenance:
+  matrix: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 (frozen knob matrix) + §7.2 1c (KV ratified)"
+  anchor: "results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13 (45.16±0.08 / 741.44±8.73, f16-KV basis)"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU
+
+server:
+  host: 127.0.0.1
+  port: 8128
+  ctx_size: 8192
+  ctx_per_slot: 8192
+  n_parallel: 1
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: q8_0      # ratified §7.2 1c shipped KV default (decode-neutral -0.53%)
+  kv_type_v: q8_0
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-product
+  sampling_pins: true
+
+speculative:
+  # MTP OFF + ngram OFF (the frozen matrix generic posture, §7.2 2a/3a).
+  # Pre-populated ngram block = the one-flag flip, dormant while disabled.
+  enabled: false
+  type: ngram-mod
+  spec_preset: default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0
+  pin_seed: 1234
+  cache_prompt_default: true
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: false     # MTP-off: no draft-verify lead policy (SERVING.md §6)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0
+
+env: {}   # W4 zero-config default-ON (no override); graphs KEEP-OFF; MTP-OFF
+
+notes:
+  - "SKELETON: provenance/notes grow in follow-up commits (this commit establishes the schema-valid frozen shape)."
