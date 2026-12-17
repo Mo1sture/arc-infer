@@ -363,19 +363,155 @@ spec/long-ctx-budget rule ERRORs any profile ctx beyond its tier's ceiling
 
 ## 4. Performance map (baseline + win bands + tok/J)
 
-[STUB — built from memo §2.4 (lines 247-317) + results/batch-first/ +
-results/ngram-product/. Content: the anchor (tg128 45.16±0.08 / pp512
-741.44±8.73 QUIET verdict-grade — results/2026-12-12-host-tuning-baseline/
-README.md addendum 2026-12-13; prior-era rows + the true-quiet band
-44.02-44.97 #79 lineage); the W4 win ladder (+11.63/+34.84/+53.88% @32k/64k/
-96k np2 + 140k x1 +149.84% — results/sparse-fa-w4-ext/ +
-results/w4-remaining-cells/README.md R140_1B); the ngram workload-class bands
-(+253.22%/+310.9% echo class; the batch-first acceptance-dependent verdict
-+262.82%/+273.05% vs -1.62/-0.05/-11.01% low-acceptance —
-results/ngram-spec/ + results/ngram-product/ + results/batch-first/README.md);
-the composite (+8.7%, BELOW-50 band — results/campaign-allover/README.md §2.3-
-2.4); tok/J ~0.85 pkg-rail rule (the rail must be quoted with every number);
-the headroom context (~124 t/s roofline = MODELLED).]
+The performance table the operator doc ships. **Same-window rule**: numbers
+are only comparable same-window (docs/ENGINE-SLICE.md §8 host-state-
+volatility rule) — every row carries its window class + era, and cross-era
+absolutes are never mixed (disagreements are recorded, not averaged —
+results/batch-first/PRE-REGISTRATION.md §5). Evidence-level stamps:
+MEASURED verdict-grade / REPORT-ONLY / MODELLED.
+
+### 4.1 Baseline (the anchor cell)
+
+| metric | value | class/era | record |
+|---|---|---|---|
+| tg128 | **45.16 ± 0.08** | QUIET verdict-grade, tuned-host era | results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13 (build 653ee8573, tag f16-avx2-baseline: -cpu host passthrough + GGML_NATIVE=ON + GGML_SYCL_F16=ON; f16-KV measurement basis — §0.3) |
+| pp512 | **741.44 ± 8.73** | same | same addendum |
+| prior era tg128/pp512 | 40.85 ± 0.41 / 705.29 ± 9.83 | QUIET, pre-passthrough era | same record's main table (build b2f3b8b0d) |
+| Vulkan incumbent tg128 | 38.25 ± 0.50 | same era | same record (the SYCL-flip note: the tuned host favors the CPU-dispatch-heavy SYCL path) |
+| true-quiet operational band | 44.02-44.97 | #79 lineage | cited as the quiet-band reference in results/sparse-fa-w4-ext/README.md gate arithmetic + results/w4-remaining-cells/README.md measurement base + docs/ARCHITECTURAL-RETHINK-20261212.md exit-anchor line |
+
+The anchor sits at/above the ~45 t/s product criterion and above the
+true-quiet band ceiling 44.97 — measured, not projected (memo §4). Anchor
+re-decision context: the >=2x / ~85 t/s single-stream criterion was RETIRED
+as exhausted with the current kernel set by user decision (2026-12-11
+interview; memo §4) — the product anchor is ~45 t/s single-stream + the W4
+batch component + batch capacity, and the retired criterion stays recorded
+as unmet (the honesty signal).
+
+### 4.2 The W4 win ladder (all verdict-grade, zero-config shipping state)
+
+The win grows with context across the whole servable band (+0.9% @8k x1 ->
++149.8% @140k x1):
+
+| cell | delta | record |
+|---|---|---|
+| 8k x1 | +0.9% (W1 ladder) | results/w4-remaining-cells/README.md (quoted ladder) |
+| 32k x2 | +11.63% (agg 19.624 -> 21.907/22.418; drift 0.11%) | results/sparse-fa-w4-ext/README.md campaign table C_cont (PIT-CHECK 2 reproduces the #82 +13.44% band) |
+| 64k x2 | +34.84% (15.365 -> 20.718; drift 0.27%) — EXCEEDS the #82 +13-18% @32k band | same, C_ext1 (census FIRED ns2=150/300) |
+| 96k x2 | +53.88% (13.198 -> 20.309; drift 0.41%) | same, C_int |
+| 140k x1 | **+149.84% (11.674 -> 29.167 t/s; drift 0.71%)** | results/w4-remaining-cells/README.md R140_1B (VERDICT-GRADE-POSITIVE, all arms QUIET 5.92-6.07, census FIRED 150/150) |
+| 8k x4 / 8k x8 | neutral (gather-tax crossover): -0.17% / +0.76% (#91); +1.72% / +2.85% verdict-grade re-measures | results/sparse-fa-w4-ext/README.md C_stack4/C_stack8; results/w4-remaining-cells/README.md R08_4D (+1.72%, drift 2.44%, sha identity e1fa852d239a86bf) / R08_8B (+2.85%, drift 0.86%) |
+
+- Context-scaling penalty cut by W4: OFF 32k->96k = -32.7% (19.624 ->
+  13.198); ON = -8.4% (~3.9x cut) (results/sparse-fa-w4-ext/README.md
+  conversion-band section). Product statement from the same record: with W4
+  ON, serving 64k (20.718) or 96k (20.309) delivers MORE aggregate
+  throughput than serving 32k WITHOUT it (+5.6% / +3.5%).
+- Batch-capacity component: +8.6% single->4 streams, plateaus np4->np8
+  (-0.9%) — the finding stops at 4 streams (same record stacking section;
+  verified results/w4-remaining-cells/README.md).
+- W4 isolate contribution (batch-first campaign): +14.02% decode @32k np2
+  (def-vs-w4off clean isolate; consistent with the +11.63% ledger cell —
+  results/batch-first/README.md verdict table).
+- Determinism identity holds in EVERY cell (§2 — tokens_sha).
+
+### 4.3 ngram workload-class bands (the acceptance-dependent conversion)
+
+**The phase's core finding (results/batch-first/README.md "The conversion
+band")**: the ngram verify-batch / dispatch-amortization lever's win is
+**acceptance-dependent** — measured across two workload classes in one
+campaign:
+
+- **High-acceptance repetitive class** (P2 fib-echo, measured acceptance
+  1.000): converts big — **+262.82% np1** (40.82 -> 148.09 t/s) /
+  **+273.05% np2 aggregate** (51.57 -> 192.40 t/s) @ 4k; the batch regime
+  AMPLIFIES it (results/batch-first/README.md b1-4k/b2-4k, VERDICT-GRADE-
+  POSITIVE, QUIET w0 42.94). Reproduced on the np1 class: +253.22% all-rep /
+  +310.9% steady (144.38 vs 40.88 / 180.06 vs 43.82) @ 100.0% acceptance,
+  mean draft length 56.5-63.5 (results/ngram-spec/README.md results table,
+  QUIET 22/22 arms, w0 45.09 = -0.16% vs the 45.16 baseline) + cross-era
+  +251.57%/+311.1% (results/ngram-product/README.md campaign S, w0 44.37).
+- **Low-acceptance long-ctx class** (L agentic-transcript proxy prompt,
+  measured acceptance 0.09-0.34): does NOT convert — **-1.62% @32k** /
+  **-0.05% @np4-32k** / **-11.01% @64k** (draft overhead without acceptance
+  benefit; the 96k-f16+spec cell OOM'd — §3.2 honest close)
+  (results/batch-first/README.md).
+
+This validates the ratified per-class opt-in (§7.2 2a): a global flip would
+tax the low-acceptance long-ctx class. The workload-class matrix of record
+(results/ngram-product/README.md preset matrix):
+
+| class | config | band | guidance |
+|---|---|---|---|
+| code/verbatim-echo (P2) | def (24/48/64) | +251.57%/+311.1% @ 1.000 (verdict-grade) | **RECOMMEND-ON — THE product preset** (robust: 100% acceptance in BOTH eras) — serve-code carries it |
+| code/verbatim-echo (P2) | treo (48/2/128) | +347.26%/+466.0% on-pattern reps only — BIMODAL on short prompts (warm-map trajectory divergence; the merged era's +19.43% was mixed-mode dilution) | RECOMMEND-ON with the divergence caveat — def is the robust default, treo the max-lever option |
+| style-following/formulaic (P4 — NEW class) | def | +30.53% (acc 0.649), steady +41.9% (verdict-grade) | RECOMMEND-ON — a real win class (map rides strong syntax, content diverges); def > treo (+5.28% below-bar) |
+| prose/diverse (P1) | treo (warm cache only) | +13.54% all-rep; cold first-request +4.1% (warm-map artifact) | OFF for first-request serving; ON only with warm-cache disclosure (§0.4) |
+| prose/diverse (P1) | def/short/k4v | below bar (+1.74-3.47% merged era) | OFF (neutral class) |
+| JSON tool-calls (P3) | def | +2.33% (acc 0.500 — collapse class; min-excl -4.86%) | OFF (neutral; the escape-token class-break #33299 = the follow-up lever) |
+| agentic-long-context (L proxy) | treo/def | 32k -0.3% NEUTRAL / 96k +11.1% (cold -8.2%, warm rep2 +29%) / 140k -9.8% NEGATIVE — acceptance collapses on the proxy (0.25-0.47); cold first-request negative at EVERY size; REPORT-ONLY cap (w0 39.70 < 40, rule fired as written) | **DEFER** pending a real-trace ~100k measurement (the named follow-up instrument); the PR #22168 author's real 3-7x class claim stays attributed to him (the proxy UNDER-estimates it — label stamped) |
+| batch serving np2 bounded ctx (N@4k) | def | STACKS +133.7% aggregate (per-slot +135.9%, acc 0.952) | ON with batch mode — verify-batch x batch-mode additive in the decode-bound class (serve-batch-echo) |
+
+Framing: this is the governing law's demonstrated CONVERTING class (verify-
+batch speculation = a dispatch-amortizer) — workload-class-bounded, NOT a
+generic single-stream t/s lift (docs/ROADMAP-20261216.md §A honest band;
+memo §4). Draft-length guidance (MoE, dispatch-bound): LONGER drafts win —
+measured n_max 64 (+251.6%) > 48-k4v (+177%) > 7 (+62.5%); the def preset is
+the robust product choice.
+
+### 4.4 Composite (stock -> all-on) + the MTP serving legs
+
+(results/campaign-allover/README.md §2.3, verdict-grade QUIET, drift 3.0%):
+
+- legA1 (composite headline): 40.89 -> 44.43 t/s = **+8.7%**.
+- legA3 (same-binary runtime knobs): +11.3% — carries the entire composite;
+  legA2 (tree-delta + F-EP1): -2.3% flat; additivity check EXACT:
+  (1-0.023) x (1+0.113) = +8.7% = legA1.
+- Decision band (§2.4): all_on_mean_tg128 = 44.43 -> **BELOW-50-60-CLASS
+  (further kernel work needed)** — the composite did NOT reach the retired
+  2x/~85 class (the anchor was redefined for exactly this reason — §4.1).
+- MTP serving legs: legB1 (fusion prize on all-on) **-4.7%** / legB2 (MTP
+  value on all-on) **-11.5%** — verdict-grade, both eras (prior eras -4.4%/
+  -4.7%): MTP-on is net-NEGATIVE for serving throughput; MTP-OFF is the
+  throughput product answer (§7.2 3a; results/mtp-posture-memo/README.md
+  H-1/H-2 + E3/E4).
+
+### 4.5 tok/J (rail-stamped — the rule: quote the rail with every number)
+
+- Baseline decode: **~0.85 tok/J on the PKG rail** (tg512 40.44 t/s at 47.8W
+  package over the decode window; avg card rail 68.7W near the 70W TBP, pkg
+  47.2W — results/2026-12-12-host-tuning-baseline/README.md Results +
+  Comparison sections).
+- The old 1.378 tok/J was the THROTTLED state (20.16W pkg masking
+  efficiency — same record caveat): healthy decode trades ~2.4x package
+  power for ~2x throughput — absolute performance is much higher; per-token
+  efficiency is lower because the GPU is working harder.
+- Composite era: all-on bench arms 2.01-2.09 tok/J vs stock 1.89-1.92
+  (+~8%, proportional to the t/s gain at similar pkg W); serving arms
+  1.48-1.85 (results/campaign-allover/README.md plain-English summary +
+  §2.1-2.2 arm tables).
+- Rail methodology: energy2_input = pkg rail (tok/J attribution), energy1_
+  input = card rail (context); µJ counters (docs/BASELINE.md power
+  measurement methodology). **Every tok/J number carries its rail.**
+
+### 4.6 Headroom context ("what's left")
+
+- The ~124 t/s roofline class = 3.7x stock is a MODELLED ceiling from
+  measured role rates, NOT a measured build (docs/QUANT-CO-DESIGN.md §7).
+- The conversion-wall law (docs/ROADMAP-20261216.md §"The governing law";
+  memo §0): the engine is dispatch-bound at B=1 (~1,900 dispatches/tok ~=
+  the whole token period) and memory-bound elsewhere; individual op/kernel
+  wins consistently DON'T convert to E2E; dispatch-count reduction converts
+  only partially (~50-75% of modeled). The levers that DO convert are
+  dispatch-AMORTIZERS: the batch regime (B>1) and verify-batch speculation
+  (ngram proved the class — §4.3).
+- The persistent-engine-core route at B=1 measured NO-GO (-6%; stage-3
+  verdict on record — docs/ROADMAP-20261216.md off-roadmap + §C); the
+  batch-first thesis rests on the acceptance-dependent spec band + the
+  W4/compressed-KV capacity wins, NOT on the persistent op (§3.2/§5).
+- The adoption-hold governance: component-proven kernels with undemonstrated
+  or verdict-grade-NEUTRAL E2E effects stay behind opt-in knobs with default
+  OFF (INT2 / F-EP2 / fp16-packed-2bit — §1.1 table rows; memo §0).
 
 ## 5. Known-issues ledger
 
