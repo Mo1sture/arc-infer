@@ -243,16 +243,123 @@ The contract of record (docs/SERVING.md §6.1, product contract 2026-12-09):
 
 ## 3. Capacity map (servable KV frontier + memory walls)
 
-[STUB — built from memo §2.3 (lines 193-245) + the batch-first frontier
-extension. Content: the frontier table (f16 >196,608 <=262,144 / q8_0 286,720
-= 20.44 t/s / q4_0 393,216 = 17.69 t/s — results/batch-first/README.md +
-results/sparse-fa-w4-ext/FRONTIER-MAP.md + results/kv-quant/ +
-results/kv-q4/README.md §(a)); the servable batch geometries + honest closes
-(140k x2 not servable on f16; the b2-96k-def f16+spec VMM OOM MEASURED-NO-RATE
-honest close — results/batch-first/README.md); the three memory walls (16 GB
-VRAM wall; guest-RAM wall incl. the 9.4G->16G event; decode-neutral-at-depth
-— the A100 55%-penalty non-reproduction); KV/token modelled values + the
-measured-bracket caveat.]
+The capacity table the operator doc ships. Every cell is a MEASURED server
+load-success cell (FEASIBLE = load rc 0 + /health + mini-gen rc 0; INFEASIBLE
+= load fail — the honest memory class); honest INFEASIBLE rows are included,
+never dropped. The governing statement (results/kv-quant/README.md Verdict):
+**the KV tiers convert to CAPACITY, not speed** — on Xe2 the "cut bytes"
+insight buys servable KV (1.5x), not decode throughput (FA_DPAS reads
+quantized KV natively, fattn.cpp:257 source-verified, so the byte cut does
+not move tg128 either).
+
+### 3.1 The servable-KV frontier (the tightened map of record)
+
+| KV tier | servable total-KV frontier | vs f16 ceiling | record |
+|---|---|---|---|
+| f16 | > 196,608 and <= 262,144 tokens (measured bracket); 286,720 re-stamped INFEASIBLE | 1.0x | results/sparse-fa-w4-ext/FRONTIER-MAP.md + README frontier section; 286,720 re-stamp: results/kv-quant/README.md frontier table (F140_2) |
+| q8_0 | measured max 286,720 (Q140_2 FEASIBLE — reopens the W4-closed 140k x2 cell, mini 40.4 t/s np2); bracket (286,720, 393,216] (Q96_4 INFEASIBLE) | up to ~1.09x measured max | results/kv-quant/README.md (frontier + Recommendation: RECOMMEND-ON drop-in default, decode-neutral -0.53%, PPL-lossless -0.01%, +50% servable KV); bracket tightening: results/kv-q4/README.md §(a) Reference brackets |
+| q4_0 | **measured ceiling 393,216 tokens single-stream = 1.5x the f16 ceiling** (S393_1 np1 FEASIBLE, mini 8.76 t/s); bracket (393,216, 458,752] (S458_1 INFEASIBLE); 524,288 INFEASIBLE in THREE slot configs (np1/np2/np8) — the 2.0x bracket claim does NOT survive measurement | 1.5x | results/kv-q4/README.md §(a) capacity ladder (PR #107 follow-up; the wall is total-KV memory, not per-slot SSM-state overhead — the slot-count separation at 524,288 is decisive) |
+
+The tightening story (why this table, not the earlier one): results/kv-quant/
+README.md's frontier first bracketed q4_0 "up to 2.0x (524,288)"; the
+results/kv-q4/README.md §(a) binary search refuted it — 458,752 INFEASIBLE
+(np1), 524,288 INFEASIBLE in np1/np2/np8 alike -> the ceiling is 393,216
+(1.5x), and the "~400k tokens" model claim holds. The per-token math note
+below (§3.5) carries the same lesson: the MEASURED bracket, not the per-token
+math, is the answer.
+
+### 3.2 The batch-first frontier extension (results/batch-first/README.md)
+
+The lane-C campaign (run-20261216, QUIET, w0 42.94 PASS floor 40) EXTENDED
+the measured frontier past the f16 wall — the compressed-KV capacity cells
+all FIT where the f16+spec cell OOM'd:
+
+- **b2-140kq8** (np2 x 140k, q8_0, total-KV 286,720): **20.44 t/s** — the
+  q8_0 tier measured FIT at the 286,720 ceiling (validates serve-batch-deep's
+  canonical geometry + serve-longctx's tier).
+- **b4-96kq4** (np4 x 96k, q4_0, total-KV 393,216): **17.69 t/s** — the q4_0
+  tier measured FIT at the 393,216 ceiling (validates serve-longctx's
+  documented q4_0 option).
+- **b1-140k** (np1 x 140k, f16): 28.58 t/s single-stream servability at the
+  f16 frontier cell.
+- **np8 capacity cells**: b8-32kq8 (np8 x 32k q8_0, 262,144) = 22.14 t/s +
+  b8-8k (np8 x 8k f16, 65,536) = 48.10 t/s — the np8 capacity verdicts
+  (measured after PR open, folded into the record).
+- **The honest close (MEASURED-NO-RATE, never laundered)**: b2-96k-def
+  (np2 x 96k f16 + spec ON) CRASHED the server — SYCL VMM-pool allocation
+  failure (ggml_sycl_pool_vmm::alloc -> ggml_sycl_error -> ggml_abort) + the
+  startup `common_fit_params: failed to fit` warning. The 96k x2 f16 KV + the
+  spec working memory exceeds the 16 GB card; the ctrl (no spec) fits
+  (19.62 t/s), the def tips it over — a DETERMINISTIC capacity limit, not
+  transient. This is the f16-KV+spec frontier at 96k np2; the compressed-KV
+  cells above are the way past it (raw evidence: server-b2-96k-def.log,
+  arm_index rc=7).
+
+### 3.3 Servable batch geometries on 16 GB (f16 KV, W4 zero-config)
+
+Servable (results/sparse-fa-w4-ext/README.md frontier section): **32k x2,
+32k x4, 64k x2, 96k x2, 140k x1, 8k x8, 8k x4**. Honest closes (measured
+product limits, not defects — the doc states them as the honest closes):
+**140k x2 NOT servable on f16** (needs 286,720 > the 262,144 bracket), every
+np4+ at 64k+, ALL np8 at grid ctx (32k+), ALL np16 (results/sparse-fa-w4-ext/
+README.md frontier + stacking sections; results/w4-remaining-cells/README.md).
+The q8_0 tier REOPENS 140k x2 (286,720 FEASIBLE, mini 40.4 t/s np2 —
+results/kv-quant/README.md) and 32k x8 (262,144, mini 63.4 t/s np8); the q4_0
+tier reaches 393,216 single-stream (results/kv-q4/README.md §(a)). The batch
+capacity component stops at 4 streams: +8.6% single->np4, PLATEAU np4->np8
+(-0.9%) — the finding is closed at np4 on f16 (results/sparse-fa-w4-ext/
+README.md stacking section; verified results/w4-remaining-cells/README.md).
+
+### 3.4 The three memory walls (the doc must separate them)
+
+1. **16 GB VRAM wall (the card)**: the ~11 GiB model body (part-1 UD-IQ2_XXS)
+   resident leaves a KV budget in [3.75, 5.00) GiB — the measured servable-KV
+   bracket (results/sparse-fa-w4-ext/FRONTIER-MATH.md + FRONTIER-MAP.md).
+   Tier note: Q3_K part-1 15.18 GiB is borderline vs B50 usable 15.09-15.93
+   GiB (results/converter-quality-axis/tiers-extra/README.md VRAM-fit rows) —
+   the VRAM-fit product pick is T2R IQ2_XXS (+12.55% PPL delta)
+   (docs/QUANT-CO-DESIGN.md Recommendations #7; quality axis CLOSED
+   2026-12-12 on the TYPE-PARITY FLOOR findings).
+2. **Guest-RAM wall (the 9.4G -> 16G event)**: on the 9.4G guest, oversized
+   model loads (26.7G VAL / 11.9G UD) drove page-cache reclaim churn that
+   blocked QUIET stamps (results/bf16-gemv-pr34671/README.md window-quality
+   caveat), and the long-ctx PPL ladder died on RAM (PPL32K rc=124 timeouts,
+   PPL140K rc=134 bad_alloc — "the 140k-context KV alone needs tens of GB";
+   results/kv-q4/README.md §(c)). The 2026-12-16 event (guest RAM 9.4G -> 16G,
+   MemTotal 15778504 kB verified live; docs/ROADMAP-20261216.md §F +
+   docs/PLAN.md 03:5xZ entry) RELAXED the page-cache-churn blocker —
+   verdict-grade QUIET windows are more attainable (lane A hit the project's
+   best probes 3.4-4.0s post-event; lane C hit 3.67s). What is STILL blocked:
+   26.7G-class loads still exceed 16G guest RAM, so full-split / oversized-
+   artifact PPL passes and long-ctx KV PPL remain RAM-bound; per-tier PPL +
+   the imatrix checkpoint-retry stay PARKED pre-approved ("parked, not dead"
+   — docs/ROADMAP-20261216.md §E; §7.2 item 8a ratified keep-parked).
+3. **Decode-at-depth is NOT capacity-bound on Xe2**: q8_0/q4_0 decode is
+   neutral at 64k AND 140k — clean-subset ratios -0.41% (q8_0) / -0.09%
+   (q4_0) at 64k and -0.18% / +0.76% at 140k (results/kv-q4/README.md §(b)
+   + Verdict; the clean-round within-round means -0.37%/-0.48% at 64k and
+   -0.13%/+0.82% at 140k tell the same story). The A100's 55%-of-f16@64K
+   per-step-dequant penalty does NOT reproduce — FA_DPAS reads quantized KV
+   directly on Xe2 XMX (fattn.cpp:257 source-verified; the kernel census
+   confirms the DPAS path: 90x DPAS decode on q8_0/q4_0 vs 90x VEC on f16 —
+   results/kv-quant/README.md Mechanism). Capacity tiers cost capacity math,
+   not decode rate. Worst-case min depth ratio across all measured cells:
+   q8_0 -3.49% / q4_0 -2.08% (96k contention triple — contention-compressed,
+   stamped) — both far inside the -15%/-20% gates.
+
+### 3.5 KV/token math + the measured-bracket rule
+
+Modelled values for the math section (results/kv-quant/README.md frontier
+note): f16 22.0 KiB (arch) / 20.25 (measured anchor); q8_0 ~11.7 KiB; q4_0
+~6.2 KiB. THE CAVEAT (results/kv-q4/README.md §(a) per-token math note): the
+modelled q4_0 6.19 KiB/token footprint UNDERSTATES the effective load wall —
+at 393,216 tokens the cache is ~2.4 GiB by the model, but the load wall lands
+between 393,216 and 458,752 across types (f16 262,144 / q8_0 286,720 measured
+maxima). **The measured bracket, not the per-token math, is the answer** —
+the config manager's KV_CTX_CEILING (scripts/serving_config.py: f16 262144 /
+q8_0 286720 / q4_0 393216) encodes exactly these measured ceilings, and the
+spec/long-ctx-budget rule ERRORs any profile ctx beyond its tier's ceiling
+(no extrapolation beyond the measured frontier).
 
 ## 4. Performance map (baseline + win bands + tok/J)
 
