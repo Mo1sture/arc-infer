@@ -1,31 +1,75 @@
-# serve-code.yaml — the FROZEN product profile set (memo §1 shape 3, ratified
-# §7.2 2a): the code/structured workload class carrying the ngram def preset.
-# SKELETON — grows in follow-up commits; schema-valid throughout.
+# serve-code.yaml — the FROZEN product profile set (memo §1 shape 3,
+# docs/PRODUCT-CONSOLIDATION-20261216.md §1 lines 89-94; ratified §7.2 2a:
+# per-workload-class guidance — serve-code carries the ngram preset, generic
+# serving stays OFF): the code/structured workload class.
 #
-# Citation pointers:
-#   frozen shape:     docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 3 +
-#                     §7.2 item 2a (per-workload-class guidance; serve-code
-#                     carries the preset; generic serving stays OFF)
-#   workload band:    results/ngram-spec/README.md results table (+253.22%
-#                     all-rep / +310.9% steady verbatim-echo code @ 100%
-#                     acceptance, def preset 24/48/64) +
-#                     results/ngram-product/README.md campaign S (+251.57% /
-#                     +311.1%, RECOMMEND-ON the product preset)
-#   guardrails:       results/ngram-product/README.md (map persists across
-#                     requests; first-request treo ~neutral; never quote treo as
-#                     a first-request win; stamp per-request map warmth)
-#   port map: 8133
+# Frozen posture (memo §1 shape 3 + §7.2 item 2a): serve-product + ngram
+# --spec-default preset ON (the tree's 24/48/64 ngram-mod preset — the builder
+# emits the tree's SELF-CONTAINED --spec-default flag, common/arg.cpp:4847-
+# 4856; single-sourced via spec_preset, never restating the triple). The
+# ratified decision (2a): per-workload-class guidance ONLY — no global tree-
+# default flip; this profile is the product home of the preset.
+#
+# Workload-class band (the number this profile carries):
+#   +253.22% all-rep / +310.9% steady on verbatim-echo code @ 100.0%
+#   acceptance, mean draft length 56.5-63.5 (results/ngram-spec/README.md
+#   results table — the def config, QUIET verdict-grade, 22/22 arms, w0 45.09
+#   = -0.16% vs the 45.16 baseline). Reproduced cross-era: +251.57% all-rep /
+#   +311.1% steady @ 1.000 acceptance (results/ngram-product/README.md
+#   campaign S — the RECOMMEND-ON "product preset" row; 1.7pp cross-era delta,
+#   within the control bands). Batch-regime amplification (the np2 class):
+#   +273.05% aggregate @ 4k np2, acceptance 1.000 (results/batch-first/README.md
+#   b2-4k) — that is the serve-batch-echo profile's cell, cited here as the
+#   class's batch regime, NOT this profile's geometry.
+#   HONESTY: this is a dispatch-amortizer win, workload-class-bounded — it
+#   does NOT lift generic single-stream t/s (docs/ROADMAP-20261216.md §A
+#   honest band; memo §4 "what the achievement is NOT"). The class is the
+#   repetitiveness STRUCTURE (verbatim-echo code), not prose/JSON.
+#
+# Guardrail rows (memo §1 lines 107-112 — carried in full; the config manager
+# surfaces three of them as validate-time WARNs on this profile):
+#   * the ngram map PERSISTS ACROSS REQUESTS in a server instance (per-instance
+#     state — one instance per workload class; mixing classes cross-contaminates
+#     the map; results/ngram-product/serving-profile-design.md §3.4).
+#   * first-request serving rate for the treo config is ~NEUTRAL even though
+#     reps 2-3 read +15% (warm-map artifact — results/ngram-spec/README.md
+#     finding 5; the cold first-request is NEGATIVE at every measured size on
+#     the long-ctx proxy class — results/ngram-product/README.md campaign L
+#     finding 2). NEVER quote treo as a first-request win.
+#   * stamp per-request map warmth as an EXPERIMENTAL VARIABLE (cold rep-1 vs
+#     warm rep-2+ — the spec/first-request-stamp WARN; measurement runs stamp
+#     the map state with every logged generation).
+#   * the JSON-collapse class (spec/json-collapse-note WARN): +2.33% neutral,
+#     acceptance 0.500 (results/ngram-product/README.md campaign P3) — the
+#     escape-token class-break #33299 is the follow-up lever.
+#
+# Geometry: np1 x 4096 — the MEASURED VEHICLE geometry (the ngram-spec record:
+# "--ctx-size 4096", results/ngram-spec/README.md vehicle + protocol; the
+# batch-first 4k-class cells ran --ctx-size 4096 at np1 — PRE-REGISTRATION
+# §7). The win class is bounded-ctx; long-ctx code workloads carry the
+# prefill/decode KPI caveat (the serve-batch-long lesson — a decode-side lever
+# reads NEUTRAL on a prefill-bound aggregate) and belong to the DEFER class
+# pending the real-trace ~100k agentic measurement (campaign L finding 5).
+#
+# Port: 8133 (frozen product-set port; 8130-8132 are claimed by
+# scripts/mtp_dv_validate.sh dry-run defaults — see the serve-product header's
+# port map of record).
 schema_version: 1
 profile: serve-code
 description: >
-  Code/structured workload-class profile (SKELETON): serve-product shape + the
-  ngram --spec-default def preset (24/48/64) ON. The +253.22%/+310.9% verbatim-
-  echo-code band @ 100% acceptance is the workload-class basis; generic
-  single-stream serving stays spec-OFF (§7.2 2a).
+  The code/structured workload-class profile (ratified §7.2 2a): serve-product
+  shape + the ngram --spec-default def preset (24/48/64) ON. The +253.22%
+  all-rep / +310.9% steady verbatim-echo-code band @ 100% acceptance is the
+  workload-class basis (reproduced +251.57%/+311.1% cross-era). Generic
+  single-stream serving stays spec-OFF; this profile is the preset's product
+  home. q8_0 KV (ratified §7.2 1c).
 
 provenance:
-  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 3 + §7.2 2a"
-  band: "results/ngram-spec/README.md (+253.22%/+310.9% @ 100% acc) + results/ngram-product/README.md campaign S"
+  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 3 (lines 89-94) + §7.2 item 2a (per-workload-class guidance; no global flip)"
+  band: "results/ngram-spec/README.md results table (+253.22% all-rep / +310.9% steady, 100.0% acceptance, mean draft 56.5-63.5, def config) + results/ngram-product/README.md campaign S (+251.57%/+311.1% @ 1.000 — the RECOMMEND-ON product-preset row)"
+  guardrails: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 lines 107-112 + results/ngram-spec/README.md finding 5 (warm-map artifact) + results/ngram-product/README.md campaign L finding 2 (cold first-request negative) + serving-profile-design.md §3.4/§4 (per-instance map state)"
+  batch_regime: "results/batch-first/README.md b2-4k (+273.05% aggregate @ np2 4k, acceptance 1.000 — the class's batch regime; serve-batch-echo's cell)"
+  vehicle: "results/ngram-spec/README.md vehicle + protocol (--ctx-size 4096, REPS=3, n_predict=128, temp0/seed1234/cache_prompt=false) + results/batch-first/PRE-REGISTRATION.md §7 (4k-class geometry)"
 
 model:
   arch: qwen4exp
@@ -33,41 +77,41 @@ model:
   path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
   ngl: 99
   tensor_overrides:
-    - per_layer_token_embd=CPU
+    - per_layer_token_embd=CPU   # PLE host-resident serving convention (docs/ENGINE-SLICE.md §3.4)
 
 server:
   host: 127.0.0.1
-  port: 8133
-  ctx_size: 4096       # the measured vehicle geometry (ngram-spec record: --ctx-size 4096)
-  ctx_per_slot: 4096
+  port: 8133           # frozen product-set port (8130-8132 claimed by mtp_dv_validate.sh)
+  ctx_size: 4096       # the MEASURED vehicle geometry (ngram-spec record; the win class is bounded-ctx)
+  ctx_per_slot: 4096   # explicit (uniform across the family; trivial at np1)
   n_parallel: 1
   n_batch: 2048
   n_ubatch: 512
   fa: "on"
-  kv_type_k: q8_0      # ratified §7.2 1c shipped KV default
+  kv_type_k: q8_0      # ratified §7.2 1c shipped default (the band cells were f16-KV measured — decode-neutral, see notes)
   kv_type_v: q8_0
   jinja: true
   metrics: true
   slot_save_path: ~/arc-infer-serving/slots-code
-  sampling_pins: true
+  sampling_pins: true  # server-side --temp 0 --seed 1234 (MTP-off determinism posture)
 
 speculative:
   enabled: true
   type: ngram-mod
-  spec_preset: default   # the builder emits the tree's self-contained --spec-default
+  spec_preset: default   # the builder emits the tree's self-contained --spec-default (ngram-mod + 24/48/64 in one flag — common/arg.cpp:4847-4856); NEVER restate the triple (spec/preset-conflict ERROR rule)
   cache_type_k: null
 
 sampling_policy:
   pin_temperature: 0
   pin_seed: 1234
-  cache_prompt_default: true
+  cache_prompt_default: true   # serving posture; MEASUREMENT runs send cache_prompt=false per request + stamp the map-warmth state (the guardrail rows)
   n_predict_max: 4096
   stamp_fields: [temperature, seed, cache_prompt, n_predict]
 
 warmup:
   server_warmup: true
   mtp_lead:
-    enabled: false     # ngram path needs no mtp_lead (MTP-collapse policy, not ngram)
+    enabled: false     # ngram path needs no mtp_lead (that is MTP-collapse policy, not ngram policy — serving-profile-design.md §3.1)
     n_predict: 32
     prompt: "Warmup."
 
@@ -83,9 +127,14 @@ context_tiers:
     cpu_share: null
   prefix_reuse:
     exact: true
-    kv_shift_chunks: 0
+    kv_shift_chunks: 0 # --cache-reuse gated off for qwen4exp (docs/SERVING.md §5.3)
 
-env: {}   # W4 zero-config default-ON; graphs KEEP-OFF; MTP-OFF
+env: {}   # W4 zero-config default-ON; graphs KEEP-OFF; MTP-OFF — the ngram spec is the spec FLAG, not an env knob
 
 notes:
-  - "SKELETON: provenance/notes grow in follow-up commits (the guardrail rows + band citation land there)."
+  - "Band: +253.22% all-rep / +310.9% steady on verbatim-echo code @ 100.0% acceptance, mean draft length 56.5-63.5 (results/ngram-spec/README.md results table, QUIET verdict-grade, w0 45.09); reproduced cross-era +251.57%/+311.1% @ 1.000 (results/ngram-product/README.md campaign S). MEASUREMENT-BASIS honesty: the band cells were f16-KV measured; this profile ships q8_0 (ratified §7.2 1c, decode-neutral -0.53% — results/kv-quant/README.md Recommendation)."
+  - "Workload-class bounded: the win tracks the repetitiveness STRUCTURE (verbatim-echo code), NOT prose (def/short/k4v below the +3% bar; treo +15.03% is the warm-map artifact) and NOT JSON (collapse class +2.33%/+0.74% neutral). It does NOT lift generic single-stream t/s (docs/ROADMAP-20261216.md §A honest band). The style-following/formulaic class is a real additional win (+30.53% def, acceptance 0.649 — results/ngram-product/README.md campaign S P4); the agentic-long-context class is DEFER pending the real-trace ~100k measurement (campaign L)."
+  - "Guardrail rows of record (memo §1 lines 107-112): (1) the ngram map PERSISTS ACROSS REQUESTS in a server instance — one instance per workload class, mixing classes cross-contaminates the map; (2) first-request serving rate for the treo config is ~NEUTRAL (reps 2-3 read +15% on the warm map) — NEVER quote treo as a first-request win; the cold first-request is NEGATIVE at every measured long-ctx size (campaign L finding 2); (3) stamp per-request map warmth as an EXPERIMENTAL VARIABLE (cold rep-1 vs warm rep-2+) with every logged generation."
+  - "Draft-length guidance (MoE, dispatch-bound): LONGER drafts win — measured n_max 64 (+251.6%) > 48-k4v (+177%) > 7 (+62.5%) on the verbatim-echo class; the def preset (24/48/64) is the robust product choice (100% acceptance in BOTH eras/campaigns); the treo long-draft configs carry the short-prompt trajectory-divergence risk (bimodal — results/ngram-product/README.md §anomaly) and belong to long-context service."
+  - "Long-ctx code workloads: the prefill/decode KPI caveat applies (at 32k the aggregate is PREFILL-bound and a decode-side lever reads NEUTRAL on it regardless of effect; the bimodal slot-floor is an np2 concurrency artifact — results/ngram-product/README.md campaign N findings 1-2). The 140k treo class measured -9.8% NEGATIVE (campaign L finding 3) — serve-longctx ships spec DEFER."
+  - "MTP-OFF = the determinism contract (docs/SERVING.md §6.1); W4 zero-config default-ON (PR #90). Measurement runs: cache_prompt=false + explicit temp0/seed + the map-warmth stamp per request."
