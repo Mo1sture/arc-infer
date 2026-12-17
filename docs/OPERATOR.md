@@ -121,16 +121,78 @@ validate-time WARN rules are the enforcement surface.
 
 ## 1. Knob-semantics table (what FIRES vs what SELECTS a variant)
 
-[STUB — built from memo §2.1 (lines 120-164). Content: the #90 gate-chain
-lesson (master GGML_SYCL_SPARSE_FA = FIRING gate fattn-sparse.cpp:472;
-T-knob = VARIANT selector; cites results/sparse-fa-w4-master-flip/README.md
-§2); the full knob table (every frozen knob row from memo §1's matrix with
-its citation: SPARSE_FA / SPARSE_FA_T / MARGIN / DEBUG / FEP2 / INT2 / FP16M /
-ENABLE_GRAPH / RT_INDEXER / GGML_MOE_PERSISTENT / --spec-type draft-mtp /
---spec-type ngram-mod + --spec-default / -ctk/-ctv / -ot per_layer_token_embd
-+ --ple); the operator rules (env allowlist + status field docs/SERVING.md §7;
-FIRING-vs-VARIANT discipline + the UNSET-arm rule; build flags are not
-runtime knobs; request body = experimental variable).]
+The central operator table: for every knob, whether it gates FIRING (whether
+the path runs at all), selects the VARIANT (which kernel/config runs when it
+fires), or is tuning/diagnostic-only. The governance lesson is the #90
+gate-chain trace (results/sparse-fa-w4-master-flip/README.md §2 — the complete
+eligibility-gate chain traced in source before the master flip landed):
+
+- **`GGML_SYCL_SPARSE_FA` (master) = the FIRING gate.** `sparse_fa_enabled()`
+  returns it ONLY (fattn-sparse.cpp:17-19); the caller gate is
+  `fattn-sparse.cpp:472` (`if (!sparse_fa_enabled() || !sparse_fa_applicable(...))
+  return false;`). Default-ON (unset = on) since PR #90 — the flip touched
+  BOTH default sites (static-init ggml-sycl.cpp:163 + env-fallback :502).
+- **`GGML_SYCL_SPARSE_FA_T` = the VARIANT selector** — it selects the variant
+  once the master fires (default-ON since PR #84; sites :165/:504).
+- The census found EXACTLY 4 sparse knobs (master / T / MARGIN / DEBUG) —
+  **no third default-off knob gates the path**; the shape/physics gates
+  (`sparse_fa_applicable`: T-gate :214, stream-gate :218-220, MIN_RATIO/
+  MARGIN) are eligibility CONDITIONS, not knobs, and are unchanged by flips.
+- The #84 residual-dependency class is the cautionary tale: flipping ONLY the
+  T-knob (a VARIANT selector) left the path gated behind the still-default-off
+  master — a variant flip that never fires. A default-flip must therefore
+  trace the COMPLETE chain and record which knob gates FIRING vs selects the
+  VARIANT (docs/RELEASE-GATES.md Gate A makes this a pre-release gate).
+
+### 1.1 The frozen knob table (every memo §1 matrix row, with citations)
+
+| knob / flag | role | frozen default | citation |
+|---|---|---|---|
+| `GGML_SYCL_SPARSE_FA` | **FIRING gate (master)** — `sparse_fa_enabled()` returns it ONLY; caller gate fattn-sparse.cpp:472 | ON (unset = on) | results/sparse-fa-w4-master-flip/README.md §2 (static-init ggml-sycl.cpp:163 + env-fallback :502, both flipped by PR #90); memo §1 matrix line 65 |
+| `GGML_SYCL_SPARSE_FA_T` | **VARIANT selector** (T-knob) — selects the variant once the master fires | ON | results/sparse-fa-w4-master-flip/README.md §2 (#84 flip; sites :165/:504); memo §1 line 66 |
+| `GGML_SYCL_SPARSE_FA_MARGIN` | tuning parameter (256) | 256 | results/sparse-fa-w4-master-flip/README.md §2 (:166/:505); memo §1 line 67 class |
+| `GGML_SYCL_SPARSE_FA_DEBUG` | **DIAGNOSTIC-ONLY** — log-emission guards (:529/:651), never eligibility gates | 0 | results/sparse-fa-w4-master-flip/README.md §2 (census: exactly 4 knobs); memo §1 line 68 class |
+| shape/physics gates (`sparse_fa_applicable`: T-gate :214, stream-gate :218-220, MIN_RATIO/MARGIN) | NOT knobs — eligibility conditions, unchanged by flips | n/a | results/sparse-fa-w4-master-flip/README.md §2 |
+| `GGML_SYCL_FEP2` (F-EP2 codebook dot) | variant gate | OFF (adoption hold) | results/fe-p2-e2e-r5/RESULTS.md (verdict-grade +0.09% NEUTRAL, FLIP-GATE STAYS-OFF); results/int2-e2e/README.md (common.hpp:856 default); memo §1 line 68 |
+| `GGML_SYCL_INT2` (native INT2 DPAS expert) | variant gate | OFF (adoption hold) | results/int2-e2e/README.md (steady-set +0.73% < +3.0% gate => STAYS-OFF; kernel +123-151% lab win does not convert — the dispatch-bound lesson); memo §1 line 69 |
+| `GGML_SYCL_FP16M` (fp16-packed 2-bit) | variant gate | OFF (kernel-level negative) | results/fp16-packed-2bit/README.md (ESIMD-bound routes -29.7% to -41.8% vs v1b control, all shapes both passes); memo §1 line 70 |
+| `GGML_SYCL_ENABLE_GRAPH` (graph capture) | build/runtime graph-capture gate | OFF (refuted — KEEP-OFF) | docs/SERVING.md §7 UPDATE 2026-12-09 (+10-15% bench claim REFUTED: serving +1.29% / VAL -0.3% / UD -1.1% verdict-grade); results/2026-12-09-quiet-campaign/ §6.8; memo §1 line 71 |
+| `GGML_RT_INDEXER` (RT-indexer path) | opt-in RT-indexer path gate | OFF (E2E neutral) | results/rt-sparse-attn-engine/ (NEUTRAL -0.5% @ tg128, QUIET 12/12 verdict-grade); memo §1 line 72 class |
+| `GGML_MOE_PERSISTENT` (persistent MoE decode core) | variant gate — ships available, NEVER defaulted on | OFF | scripts/serving_config.py ENV_KNOBS (env read src/llama-context.cpp:347, emission gated src/llama-graph.cpp:2464-2490, decode n_tokens==1); results/persistent-engine-core/ (B=1 NO-GO -6.7%); results/batch-first/README.md (NOT-FIRED under batch decode, +0.68% REPORT-ONLY — a B=1 lever; the census is inconclusive-by-instrument: llama-server emits no SCHED_DEBUG dumps) |
+| `--spec-type draft-mtp` / `--spec-draft-n-max` | MTP drafting (server flags; the model's own head auto-loads) | OFF (opt-in via serve-latency only — §7.2 3a) | docs/SERVING.md §2 table (common/speculative.cpp:73-85; common/arg.cpp:854, 4223-4231); results/mtp-posture-memo/README.md H-1/H-2; memo §1 line 73 class |
+| `--spec-type ngram-mod` / `--spec-default` preset (24/48/64) | ngram/prompt-lookup speculation (server flags; --spec-default is self-contained) | OFF (per-workload-class guidance — §7.2 2a; serve-code carries the preset ON) | results/ngram-spec/README.md (the tree's 24/48/64 default preset; Recommendation); results/ngram-product/README.md (preset matrix); common/arg.cpp:4847-4856 (--spec-default); memo §1 line 74 class |
+| `-ctk` / `-ctv` (KV cache type) | KV cache type selector (f16 / q8_0 / q4_0 among the pin's 10 types) | **q8_0 shipped default (§7.2 1c ratified); f16 = the measurement basis of the anchor cell; q4_0 = documented very-long-context option (393,216)** | results/kv-quant/README.md Recommendation (q8_0: decode-neutral -0.53%, PPL-lossless -0.01%, +50% servable KV, reopens 140k x2) + results/kv-q4/README.md §Verdict (q4_0 capacity option; the 2.0x/524,288 bracket refuted in 3 slot configs); memo §1 line 75 row (pre-ratification text) reconciled per §0.3 |
+| `-ot per_layer_token_embd=CPU` + `--ple` | PLE table placement (host-resident part-2) | REQUIRED in serving (the split-topology convention) | docs/MODEL.md (model identity table); docs/ENGINE-SLICE.md §3.4; common/arg.cpp:2740-2744; memo §1 line 76 class |
+
+### 1.2 Operator rules (the governance the records encode)
+
+- **Env allowlist + status field** (docs/SERVING.md §7): only measured/
+  documented knobs may appear in a profile (`ENV_KNOBS` in
+  scripts/serving_config.py — unknown knob = ERROR `env/unknown-knob`); each
+  knob carries `pending|validated|rejected` status, and enabling a `pending`
+  knob at `1` WARNs (`env/pending-enable`) — validation state is versioned
+  data (a flip is a one-line profile edit + commit). Apply-with-override:
+  caller-set env WINS over the plan's values, reported never silent
+  (`serving_dev.sh export_env_policy`) — that is how A/B control arms run.
+- **FIRING vs VARIANT discipline**: a default-flip must trace the COMPLETE
+  eligibility-gate chain in source and record which knob gates FIRING vs
+  selects the VARIANT; a variant-knob flip can leave the path gated behind
+  another default-off knob (the #84 residual-dependency class, resolved by
+  #90). Zero-config verification needs an explicit UNSET arm mode — adoption
+  instruments that pass every knob explicitly never test the flipped default
+  (the #90 verifier's sp=unset arm; docs/RELEASE-GATES.md Gate A). Env-knob
+  defaults typically live at TWO sites (static initializer + env-fallback
+  read) — flip BOTH and re-trace the chain at both.
+- **Build flags are not runtime knobs**: `GGML_SYCL_F16` and friends are
+  compile-time (CMakeCache); the silent-FP32 trap is a build-flag trap, not a
+  knob (docs/PACKAGING.md §4 — GGML_SYCL_F16=ON is REQUIRED; the FP32 default
+  costs ~39% pp512, 705 -> 432, invisible in decode-only checks).
+- **Request body = experimental variable**: determinism/measurement runs pin
+  temperature=0 / seed / cache_prompt=false / n_predict per request and stamp
+  them with the record (docs/SERVING.md §6 policy table;
+  results/2026-12-08-mtp-attribution/README.md §Implications 4 — E2 showed
+  sampling params change the economics; results/ngram-spec/README.md
+  protocol section). The ngram map-warmth state is stamped too (§0.4 row 4).
 
 ## 2. Determinism contract
 
