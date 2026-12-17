@@ -209,25 +209,150 @@ graph-capture claim was refuted verdict-grade (docs/SERVING.md §7 UPDATE
 
 ## 5. Model artifact recipe
 
-[STUB — memo §5 lines 463-470 + docs/MODEL.md. UD-IQ2_XXS split GGUF: part
-00001-of-00002 = the ~11 GiB body (bench + serving), part 2 = the PLE n-gram
-table (~11.5 GB IQ4_NL, host-resident in serving via -ot
-per_layer_token_embd=CPU + --ple); the docs/MODEL.md identity table; the
-split-topology converter requirements (PLE-only part-2 + exact split.* KV
-types — docs/QUANT-CO-DESIGN.md Recommendations #4; the loader-contract traps;
-scripts/val_split_ple.py).]
+**The artifact**: Qwen4-35B-A3B **UD-IQ2_XXS split GGUF** (the product
+artifact — served throughout; docs/BASELINE.md addendum 2026-12-12). The
+identity table of record is docs/MODEL.md (dumped with scripts/gguf_model_info.py
+at the pinned tree; regenerate when the model changes):
+
+| key | value (docs/MODEL.md identity table) |
+|---|---|
+| arch / quant | `qwen4exp` ("Qwen4-35B-A3B", general.size_label 256x23B); imatrix-tuned mixed (Unsloth), headline IQ2_XXS; general.file_type=19, split into 2 parts (911 + 1 tensors) |
+| topology | 41 blocks / 2048 hidden / 248320 vocab; MoE 256 experts top-8 (expert FFN dim 512); hybrid 30 SSM/GDN + 11 full attention (full_attention_interval=4); GQA 16 q / 2 kv heads; RoPE freq_base 1e7, dimension_sections=[11,11,10,0], rope dim 64; hyper-connections count=4 low_rank=256 |
+| PLE | per-layer n-gram embeddings (ngram_size 3, 16 heads × ~10M vocab, dim 128); the table lives in PART 2 as `per_layer_token_embd.weight` [128, 160003584] IQ4_NL (~11.5 GB) |
+| MTP head | `nextn_predict_layers=1`; tensors nextn.{eh_proj, hc_head_up/down, enorm/hnorm/hc_head_norm} (the serve-latency opt-in mode's draft head) |
+| context | metadata 1048576 (the user serves 140k-180k; the servable frontier is §3 of docs/OPERATOR.md — capacity is the measured wall, not the metadata) |
+
+**Split accounting** (docs/MODEL.md roofline section, corrected 2026-12-07):
+part 00001-of-00002 = the ~11.06 GiB BODY (fits the ~16.7 GiB device);
+part 2 = the ~10.7 GiB PLE table alone; the full split = 21.78 GiB (what
+llama-bench reports) exceeds the device, so the host-side component is the
+PLE table. **Bench topology**: plain `-ngl 99` with no -ot overrides — the
+body is VRAM-resident, PLE rows are lazy-read from host mmap (TENSOR_READ_
+LAZY >4 GiB auto-lazy, llama-model-loader.cpp:1185-1210). **Serving
+topology**: place the table explicitly — `-ot per_layer_token_embd=CPU` +
+`--ple` (the convention every profile carries; docs/ENGINE-SLICE.md §3.4;
+common/arg.cpp:2740-2744). PLE is TENSOR_READ_LAZY per-tensor -> CPU_Mapped
+in ANY topology — the isolation is a LAYOUT requirement, not a perf fix
+(measured; the gguf-split-surgery reference's finding).
+
+**Split-topology converter requirements** (the proven loader contract —
+docs/QUANT-CO-DESIGN.md Recommendations #4; hand-written split files fail
+at load with "tensor not found" unless the loader-visible split metadata is
+present):
+
+- sibling expansion happens ONLY if the passed file's KV carries
+  `split.count > 1`;
+- `split.no` / `split.count` are UINT16 (type 2); `split.tensors.count` is
+  INT32 (type 5) = the TOTAL across parts;
+- a PLE-only part must contain EXACTLY ONE tensor named
+  `per_layer_token_embd.weight`;
+- validator: scripts/val_split_ple.py (the split-surgery validator);
+  artifact-side gates: scripts/gguf_validate.py (the GGUF loader-contract
+  validator) + scripts/vet_dispatch_coverage.py (the dispatch-coverage gate —
+  rules-as-data; UNMEASURED is first-class, the tool never invents rates).
+
+**Converter toolchain** (docs/CONVERTER.md; the S1-S5 pipeline):
+scripts/convert_s1_validate.py + convert_s2_select.py + emit_split_gguf.py +
+the run_*.sh drivers; fixture suite scripts/test_converter_stages.py. The
+HF converter source note: newer llama.cpp trees carry convert_hf_to_gguf.py
+as a THIN WRAPPER — the architecture registry + name/hparams mappings live in
+the conversion/ package (grep the PACKAGE before concluding an arch is
+unsupported). Type-size/containment tables must be derived from the pinned
+build's libggml-base via C probe, NEVER hardcoded — GGUF tensor type IDs
+drift across llama.cpp versions (removed types leave holes; the IQ range has
+been renumbered): re-derive names from the pinned tree's ggml/include/ggml.h
+enum before recording any numbers.
+
+**Model stamp**: the campaign stack.txt files stamp the model sha
+(`model_sha=514843cfeff9b3d6` — results/w4-remaining-cells/raw/*/stack.txt +
+results/batch-first/raw/run-20261216/stack.txt: the part-1 sha, 16-hex-char
+prefix form). The release stamp (§7) records the FULL sha256, LIVE-collected
+at release time (never pinned from docs — results/batch-first/
+PRE-REGISTRATION.md §0).
 
 ## 6. Operational traps worth operator visibility
 
-[STUB — curated from the records + the project skill's pitfall ledger, each
-row cited: the wedge classes (USM host-pointer fault; the TIMEOUT-class
-model-load wedge — guest-side recovery futile, host-side power cycle + the
-verification ladder); the lib-vs-exe sha tracking (shared-lib pattern — an
-exe-only grep is the recorded false-negative class); the census instrument
-limits (llama-server emits no SCHED_DEBUG dumps); the GPU preflight rule
-(RUN a trivial kernel — binding + enumeration prove ALIVE, not EXECUTING);
-the env-knob scoping rule (export inside the detached launcher); the explicit-
-PID discipline (never pkill -f).]
+Curated from the records — each row cites the record that owns it. These are
+the traps that burned a campaign or produced a wrong verdict when unnamed.
+
+1. **The wedge classes (three distinct ones — recovery differs).**
+   (a) The 2026-12-07 incident class: a campaign arm wedged the xe device
+   mid-run (dmesg "Kernel-submitted job timed out" -> GT0 reset -> "Xe has
+   declared device wedged"); DRM device reset + PCI FLR were NOT sufficient;
+   downstream arms degraded in order (device-memory map failure -> "No
+   devices found" -> SILENT llvmpipe CPU fallback, 0.48 t/s for 69 min —
+   INVALID, archived) (results/2026-12-07-baseline/
+   incident_gpu_wedge_20261207/README.md). (b) The device-hang class at
+   depth: the first PPL32K-f16 chunk hung the B50 (MMIO reads 0xffffffff /
+   PCI config 0xFF "unknown header type 7f") -> the Proxmox HOST-side QEMU
+   power cycle was required; guest-side recovery was futile (results/kv-q4/
+   README.md §"Window + campaign events" — the S425_1 INFEASIBLE row is a
+   wedge artifact, stamped not laundered). (c) The verification-ladder rule
+   after ANY recovery: binding + enumeration prove the device ALIVE, not
+   that kernels EXECUTE — run the ladder (fresh boot -> driver rebind ->
+   sysfs bound-device list -> dmesg hung-task count -> sycl-ls enumeration
+   -> trivial-kernel RUN with a magic-checked valid model) before trusting
+   the device (results/ngram-product/PRE-REGISTRATION.md §0 +
+   results/batch-first/PRE-REGISTRATION.md §0 — "the recorded wedge-class
+   trap"; the w4-adopt lane's wedge-guarded verification re-run is the
+   precedent — results/sparse-fa-w4-adopt/README.md).
+2. **The server-campaign wedge guard**: a D-state process + frozen server
+   log + never-healthy for several minutes -> abort the campaign fail-fast
+   (HEALTH-FAIL + wedge-guard stamp in arm_index) instead of burning each
+   arm's health-wait envelope on a dead device (scripts/batch_first_campaign.
+   sh — the guard row; the preflight is "[0] stack stamp + trivial-kernel
+   preflight (the wedge-class trap: RUN a kernel)").
+3. **lib-vs-exe sha tracking (the shared-lib pattern)**: when a source flip
+   lands in libggml-sycl.so, the EXE sha is UNCHANGED by design — track the
+   LIB sha separately, and run knob-string censuses on the LIB: an exe-only
+   grep is the recorded false-negative class (the #90 census read exe=0 /
+   lib=8 — results/sparse-fa-w4-master-flip/README.md §4).
+4. **Census instrument limits**: llama-server emits no GGML_SCHED_DEBUG
+   graph dumps (llama-bench does — the W2/W4 census precedent), so a "0 op
+   lines" census against llama-server is INCONCLUSIVE-BY-INSTRUMENT, not
+   proven absence (results/batch-first/README.md persistent-op cell). The
+   short-census artifact class: a short-census INERT reading was a
+   slot-trickle artifact (resolved: FIRES-AT-NS8) — census instruments must
+   use long-census (n_predict=64) or stamp the class REPORT-ONLY
+   (results/sparse-fa-w4-ext/README.md C_stack8 + np8probe resolution;
+   docs/OPERATOR.md §5 row 8).
+5. **Explicit-PID discipline**: never `pkill -f` (the safety-hook class +
+   the pgrep self-match class — the probe pattern sits in the probe shell's
+   own argv); stop servers by explicit PID (the serving_dev.sh /
+   engine_slice.sh convention — docs/SERVING.md §9 "explicit-PID stop
+   (never pkill)"; the campaign drivers' orphan_sweep is explicit-PID kill +
+   port settle — results/ngram-product/README.md campaign N attempt-2 fixes).
+6. **The frozen-vCPU MHz artifact**: the guest's /proc/cpuinfo MHz is a
+   FROZEN reporting artifact (constant across reboots and under load —
+   806.400 MHz on all 3 vCPUs pre- AND post-reboot) — never judge host
+   health from it; health verdicts come from real inference arms against the
+   recorded bands + the sha256-1GB real-vs-user gap as the throttle
+   signature (real >> user = quota/throttling; real ~= user but slow =
+   genuinely slow vCPUs) (results/2026-12-08-postreboot-baseline/README.md;
+   docs/BASELINE.md power methodology).
+7. **A guest reboot does NOT necessarily clear KVM-host-side degradation**:
+   if inference stays depressed after reboot, the cause sits above the guest
+   (host cgroup quota on the qemu process, host governor/power cap, or
+   neighbor-VM contention — none visible from inside the guest)
+   (results/2026-12-08-postreboot-baseline/README.md).
+8. **Probe-gated window discipline is load-bearing** (full spec:
+   docs/RELEASE-GATES.md §3): acquisition stamps are NOT campaign truth —
+   per-arm class-post stamps are (a window that passes 2-consecutive
+   acquisition can die within MINUTES of the first arm); the w0 anchor must
+   carry the SAME metric class as the campaign anchor being compared; rc=3
+   DEFER is a valid stamped outcome, never laundered
+   (results/batch-first/PRE-REGISTRATION.md §1-§3).
+9. **Re-running a documented repro script**: override its output dir to a
+   FRESH path (the OUT= env override — scripts/batch_first_campaign.sh
+   `BASE_OUT="${OUT:-...}"` convention) so the new window's evidence never
+   clobbers the previous window's logs — both records cite their own
+   evidence (the campaign-workflow fresh-OUT rule).
+10. **Disk churn**: check live df before disk-dependent decisions — free
+    space churns with model artifacts (the HF source 117G + campaign/probe
+    trees + build dirs); historical free-space constraints in older records
+    are void (docs/BASELINE.md host-state section; docs/ROADMAP-20261216.md
+    §F — the 43G-free/92%-used state + the SHARD-KEEP HF source, §5 ledger
+    row 6).
 
 ## 7. The FORMALIZED RELEASE STAMP (the release identifier)
 
