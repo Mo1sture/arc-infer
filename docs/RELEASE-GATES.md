@@ -263,7 +263,8 @@ PASS.
   is 42-45; cross-check vs the 45.16 +/- 0.08 f16-avx2 baseline —
   results/2026-12-12-host-tuning-baseline/README.md addendum).
 - **w0 < 40 => REPORT-ONLY cap** (the L-campaign precedent: w0 39.70 < 40
-  fired AS WRITTEN — results/sparse-fa-w4-ext/README.md; the cap is stamped,
+  fired AS WRITTEN — results/ngram-product/README.md campaign L + the rule
+  carried in results/batch-first/PRE-REGISTRATION.md §3; the cap is stamped,
   the campaign still runs, the numbers are reported capped).
 - The w0 readings are committed (w0_value.txt + w0_gate.txt — the stamp
   inventory, §4.3).
