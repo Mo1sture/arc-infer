@@ -1,10 +1,15 @@
 # OPERATOR — the release operator doc set (knob semantics, determinism contract, capacity map, performance map, known-issues ledger)
 
-STATUS: SKELETON (operator-docs + packaging lane, 2026-12-17; docs/PLAN.md
-decision log 13:5xZ dispatch entry). Grows in follow-up commits; every
-quantitative claim will cite its committed record (file + section), with
-evidence-level stamps (MEASURED verdict-grade / REPORT-ONLY / SPEC) and
-window-class/era caveats carried.
+STATUS: IMPLEMENTED (operator-docs + packaging lane, 2026-12-17; docs/PLAN.md
+decision log 13:5xZ dispatch entry; memo §7 checklist items 1/3 — the §2
+operator-doc set + the §3 known-issues ledger). Every quantitative claim
+cites its committed record (file + section), with evidence-level stamps
+(MEASURED verdict-grade / REPORT-ONLY / MODELLED / SPEC) and window-class/
+era caveats carried. Companion deliverables of the same lane: the frozen
+profile YAMLs (scripts/data/serving_profiles/serve-{product,latency,code,
+longctx}.yaml), docs/PACKAGING.md (the §5 packaging recipe + the formalized
+release stamp), docs/RELEASE-GATES.md (the §7.1 item-5 verification-gate
+spec — SPEC-ONLY, for the follow-up host measurement lane).
 
 Built from the memo §2 outline (docs/PRODUCT-CONSOLIDATION-20261216.md §2,
 lines 114-318 — each section below names the record it is built from) + the
@@ -515,11 +520,38 @@ the robust product choice.
 
 ## 5. Known-issues ledger
 
-[STUB — built from memo §3 (lines 319-334) distilled + the lane findings.
-Content: the 8 memo rows (bf16 conv2d-dw gap / PPL-RAM walls / determinism
-intermittent / host-sharing coordination / BIOS PL1 persistence / disk
-hygiene / W4 frontier closes / W4 short-census artifact class) + the lane
-additions: the batch-first honest-close list (b2-96k-def MEASURED-NO-RATE —
-never laundered), the persistent-MoE-op NOT-FIRED note (n_tokens==1 emission
-gate src/llama-graph.cpp:2481 — a B=1 lever; census inconclusive-by-instrument),
-the determinism caveats. Every row cites the record that owns it.]
+The release's honest-issues register — a distilled version of memo §3 (lines
+319-334) + the lane findings landed since (lane A #115, lane C #117). Every
+row cites the record that owns it; the state column is the issue's live state
+as of this writing.
+
+| # | issue | state | record |
+|---|---|---|---|
+| 1 | **bf16 conv2d-dw gap** — the issue model's bf16 ple_conv1d weight reaches conv2d-dw (F32/F16-only assert) and crashes E2E on master-era trees in BOTH phases (prefill: prhead+prbase byte-identical = PRE-EXISTING, PR-neutral; decode: Arm D same assert). PR #34671 verified FIX-PARTIAL (op-level real+safe: bf16 nc kernel live ggml-sycl.cpp:2474 @19d9bfdf, branch-2 gate L4213, UT 240/240 bf16 + 298/298 f16 PASS; f16 PARITY: PR delta -0.31 t/s within noise) but the issue model's E2E is UNMEASURABLE until the conv gap closes. Arm E isolation proof: recast the issue tensor bf16->f16 -> E2E clean rc=0 (tg128 21.81±3.82, MARGINAL) = the conv gap is the SOLE E2E blocker. **B1 upstream filing DONE**: issue ggml-org/llama.cpp#34941 filed 2026-12-16T18:12:18Z (verification/status issue for the conv2d-dw bf16 gap post-#34391; read-back verified 12227 chars; DO-NOT-REPOST fingerprint recorded). The #34322 thread is CLOSED end-to-end (filed -> fixed -> verified FIX-PARTIAL+PARITY -> reply comment 7754113746 -> follow-up #34941). B2 engine-side patch DEFERRED behind B1 + design-stage band validation (the ESIMD unpack/mingle tax killed fp16-mingled -30-42%; value = model-class enablement, not a t/s win). | open, tracked (B1 filed; B2 deferred) | results/bf16-gemv-pr34671/README.md Verdict §1-6; docs/UPSTREAM-BF16-GEMV-GATE.md; docs/UPSTREAM-CONV2D-DW-BF16-GAP.md; PLAN.md 18:12Z entry |
+| 2 | **PPL/RAM walls** — the 2026-12-16 RAM event (9.4G -> 16G, MemTotal 15778504 kB verified) RELAXED the page-cache-churn blocker that kept per-arm probes at 7.4-14.7s during the bf16-gemv lane — verdict-grade QUIET windows are more attainable (lane A 3.4-4.0s, lane C 3.67s stamps). STILL blocked: 26.7G-class oversized loads exceed 16G guest RAM; long-ctx PPL (32k rc=124 timeouts / 140k rc=134 bad_alloc on 9.4G; "needs a bigger-RAM machine") remains RAM-bound; per-tier PPL + imatrix checkpoint-retry stay PARKED pre-approved (§7.2 8a ratified keep-parked; "parked, not dead"). The q4_0 long-ctx PPL is UNMEASURED with it — the capacity tier ships with that caveat (the PR #107 gates q4_0 <= +1.5% / q8_0 <= +0.5% remain the acceptance bar for a bigger-RAM re-run). | mitigated + parked | §3.4 wall 2; results/kv-q4/README.md §(c); results/bf16-gemv-pr34671/README.md window-quality caveat; docs/ROADMAP-20261216.md §E/§F |
+| 3 | **Determinism intermittent (stock tree)** — stock 0570c9701 PASS 3/3 then DIVERGED 3/3 ten minutes later, same protocol/window (fp/race class); patched tree systematic in BOTH configs; per-patch bisect SKIPPED by user decision — the product answer (the MTP-OFF contract, §2) IS the deliverable. Intermittent-class claims need n>=2-3 repeated sessions per build state (the lottery-ticket lesson; Gate B). | contract in force | docs/SERVING.md §6.1; results/2026-12-09-quiet-campaign/ §6.5-6.7; docs/RELEASE-GATES.md §2 |
+| 4 | **Host-sharing coordination (chunker workstream)** — 5.45 shared again since 2026-12-15 (user directive); sibling ps-check discipline must cover the OTHER project's runtime signatures (docker/wine/qemu patterns — guest-visible load gets misattributed to host-neighbor when only arc-infer patterns are checked); three-way probe attribution (chunker-native-toolchain / host-neighbor / clean) per the bf16-gemv lane protocol; a live example: the campaign-allover run-2 blips were the chunker workstream's host activity, absorbed as DEFERRED by the gate. | standing protocol | docs/ROADMAP-20261216.md §F; results/bf16-gemv-pr34671/README.md host-state section; results/campaign-allover/README.md §1 window timeline |
+| 5 | **BIOS PL1 persistence pending** — the 15W runtime value (powercap-set -p intel-rapl) may have reverted at the 03:50Z guest reboot; BIOS is still 12W/128s until the user sets OC Tweaker -> Long Duration Power Limit = 15W (TAU 128s). Guest powercap is EMPTY (intel_rapl loaded, no device node — the host PL1 is not guest-visible), so a guest reboot does not revert the host runtime value unless the host rebooted independently; a reverted PL1 would depress absolute rates — the w0 gate catches it (w0 < 40 => REPORT-ONLY cap), it is not laundered. Recorded as 'verify at next host touch' — host levers are user-owned (§7.2 6a ratified). | verify-pending | docs/ROADMAP-20261216.md §F; results/2026-12-12-host-tuning-baseline/README.md host state section; results/ngram-product/README.md power-cap-state note |
+| 6 | **Disk hygiene** — 43G free (92% used); the 113.6G HF source (~/models/hf/, SHARD-KEEP policy, multi-tier re-quant enabler) is the obvious archive candidate — decision PARKED with the quality axis (§7.2 7a ratified keep-until-reopen). | parked | docs/ROADMAP-20261216.md §F; docs/PLAN.md 03:5xZ entry |
+| 7 | **W4 frontier closes** — 140k x2 not servable on 16 GB (f16); np8 capacity plateaus np4 (-0.9%); all np16 not servable; the 8k class is the gather-tax crossover (neutral). These are measured product limits, not defects — the doc states them as the honest closes (§3.3). | closed-negative | results/sparse-fa-w4-ext/README.md frontier + stacking sections; results/w4-remaining-cells/README.md |
+| 8 | **W4 short-census artifact class** — the np8 short-census INERT reading was a slot-trickle artifact (resolved: FIRES-AT-NS8, 430 lines, raw/np8probe/); future census instruments must use long-census (n_predict=64) or stamp the class REPORT-ONLY. | closed (instrument lesson) | results/sparse-fa-w4-ext/README.md C_stack8 row + np8probe resolution; docs/RELEASE-GATES.md §1 (the census rule) |
+
+### 5.1 Lane findings added since the memo (lane A #115 + lane C #117)
+
+| # | finding | state | record |
+|---|---|---|---|
+| 9 | **The batch-first honest-close list** — b2-96k-def MEASURED-NO-RATE (the np2 x 96k f16+spec device-memory OOM: SYCL VMM-pool alloc failure + `common_fit_params: failed to fit`; deterministic capacity limit; the ctrl cell is valid at 19.62 t/s). Explicit reason, never laundered into a neutral (§3.2). The campaign otherwise COMPLETED 20/20 (honest_closes.missing_arms empty; the np8 + frontier cells measured after PR open and folded in). | recorded (rule-8 style) | results/batch-first/README.md "The 96k device-memory frontier" + "Honest closes"; VERDICTS.json honest_closes |
+| 10 | **The persistent-MoE-op NOT-FIRED note** — the persistent MoE op is INERT under batch decode: A/B +0.68% (noise), stamped REPORT-ONLY (firing stamp NOT-FIRED). Two bases, neither overclaimed: (1) source-verified emission gate `n_tokens == 1` (src/llama-graph.cpp:2481) — fires only on single-token decode, so it cannot fire under np2 batch decode; (2) the census is INCONCLUSIVE-BY-INSTRUMENT, not a clean NOT-FIRED — llama-server emits no GGML_SCHED_DEBUG graph dumps (llama-bench does — the W2/W4 census precedent), so "0 op lines" reflects the instrument not capturing dumps. A llama-bench-based census is the named follow-up instrument if a verdict-grade firing stamp is ever required. The consistent MTP B=1 NO-GO precedent (-6.7%) closes the loop: the persistent op is a B=1 lever, not a batch-regime lever — the batch-first thesis does NOT rest on it. | recorded (REPORT-ONLY) | results/batch-first/README.md "Persistent-op cell" + raw census-pers-firing.txt; scripts/serving_config.py ENV_KNOBS (GGML_MOE_PERSISTENT) |
+| 11 | **The long-ctx treo bands are REPORT-ONLY** — campaign L's w0 gate fired as written (w0 39.70 < 40 floor): the 32k/96k/140k treo bands (+4.8%/+11.1%/-9.8%, the acceptance-collapse mechanism, the cold-first-request negatives) are directionally robust but capped at report grade — NO verdict-grade product claim rides on the L legs. The agentic-class DEFER guidance (§4.3) carries the cap. | recorded (grade cap) | results/ngram-product/README.md campaign L + PRE-REGISTRATION.md §3 (the w0-floor rule) |
+| 12 | **The determinism caveats** — carried in full by §2 (the contract of record): MTP-off = the only stable cell; the stock intermittent class; the n>=2-3-sessions rule; the per-patch bisect skip. The release-stamp verification re-runs the MTP-off-cell probes as Gate B (docs/RELEASE-GATES.md §2) — a determinism regression at release time is caught there, not discovered in the field. | contract in force | §2; docs/RELEASE-GATES.md §2 |
+
+### 5.2 What the ledger is NOT
+
+The ledger carries no open DEFECTS against the shipped product surface: every
+row is either (a) an upstream/model-class gap tracked outside the engine
+(row 1), (b) a measured product limit stated as an honest close (rows 7-8),
+(c) a parked user-owned decision (rows 2/5/6), (d) a standing operating
+protocol (row 4), or (e) a contract in force with its verification gate
+(rows 3/11/12). The engine-side surface ships with its known-issues register
+attached — the honesty signal is the point (memo §6: the closed-negative
+ledger is a publishable methodology story).
