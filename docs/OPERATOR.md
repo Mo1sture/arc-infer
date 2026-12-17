@@ -19,19 +19,105 @@ surface).
 
 ## 0. The frozen profile set (the launch surface)
 
-[STUB — grows next. Content: the profile inventory table (the 7 existing +
-the 4 new frozen profiles: name / port / workload class / spec posture / KV
-tier / basis-cell citation); the port map (8081 user / 8097-8100 probes+slice
-/ 8120 serving-dev / 8121-8122 reserved ngram-class / 8123-8127 batch family /
-8130-8132 mtp_dv_validate dry-runs / 8128+8129+8133+8134 the frozen product
-set); the KV-tier reconciliation note (memo §1 matrix row vs §7.2 1c
-ratification — cites BOTH sources + the anchor-honesty citation:
-results/2026-12-12-host-tuning-baseline/README.md addendum;
-results/kv-quant/README.md Recommendation; results/kv-q4/README.md §Verdict);
-the guardrail rows from memo §1 lines 107-112 (ngram map persists across
-requests in a server instance; first-request treo rate ~neutral; never quote
-treo as a first-request win; stamp per-request map warmth as an experimental
-variable).]
+The profile is the ONLY launch surface (docs/SERVING.md §3-4 — config-as-data:
+`scripts/data/serving_profiles/*.yaml` + `scripts/serving_config.py` validate/
+build + `scripts/serving_dev.sh` serve/smoke/stop). Strict schema (unknown
+keys are ERRORs), policy rules carry pin citations, env knobs carry
+`pending|validated|rejected` status fields (docs/SERVING.md §7), and the
+suite is the regression anchor (scripts/test_serving_config.py — 151/151
+with the frozen product set's `t_product_profiles` coverage; self-check
+18/18). The frozen product set (the 4 profiles this lane adds) implements
+memo §1's shapes on the §7.2-ratified knob matrix; the batch family (5
+profiles, ports 8123-8127) implements the lane-C batch-first phase
+(results/batch-first/README.md §"Profile implementation").
+
+### 0.1 Profile inventory
+
+| profile | port | class | spec | KV | geometry | basis cell (record) |
+|---|---|---|---|---|---|---|
+| slice-parity | 8100 | regression anchor (verified engine-slice config; NOT a serving recommendation) | draft-mtp n_max 2 | f16 | np1 x 8192 | docs/ENGINE-SLICE.md §4 + results/2026-12-08-engine-slice/README.md |
+| serving-dev | 8120 | productized single-stream DEV increment | draft-mtp n_max 2 (env graph knob status=pending) | f16 | np1 x 8192 | scripts/data/serving_profiles/serving-dev.yaml (dev-increment posture; the frozen generic anchor is serve-product) |
+| serve-batch-echo | 8123 | batch-first, decode-bound stacking (echo class) | ngram def preset ON | f16 | np2 x 4k (ctx 8192) | +133.7% agg / +135.9% per-slot @ acc 0.952 (results/ngram-product/README.md campaign N attempt-3); +273.05% @ acc 1.000 (results/batch-first/README.md b2-4k) |
+| serve-batch-long | 8124 | batch-first, W4 batch-win class | OFF (pre-populated one-flag opt-in) | f16 | np2 x 32k (ctx 65536) | W4 ladder +11.63/+34.84/+53.88% @32k/64k/96k np2 (results/sparse-fa-w4-ext/README.md campaign table) |
+| serve-batch-140k | 8125 | batch-first, W4 long-context class | DEFER (acceptance-gated) | f16 | np1 x 140k (ctx 143360) | +149.84% @140k x1 (results/w4-remaining-cells/README.md R140_1B); 28.58 t/s servability (results/batch-first/README.md b1-140k) |
+| serve-batch-deep | 8126 | batch-first, capacity tier | OFF (pre-populated) | q8_0 (q4_0 np4 x 96k variant documented) | np2 x 140k (ctx 286720) | q8_0 286,720 FEASIBLE mini 40.4 t/s np2 (results/kv-quant/README.md Q140_2); 20.44 t/s (results/batch-first/README.md b2-140kq8); q4_0 393,216 = 17.69 t/s np4 (results/batch-first/README.md b4-96kq4) |
+| serve-batch-wide | 8127 | batch-first, batch-capacity class | OFF (pre-populated) | f16 | np4 x 8k (ctx 32768) | +8.6% single->4 streams, plateau np4 -0.9% (results/sparse-fa-w4-ext/README.md stacking section); b8 cells 22.14/48.10 t/s (results/batch-first/README.md) |
+| **serve-product** | **8128** | FROZEN generic single-stream anchor | OFF (MTP/ngram/graphs) | q8_0 | np1 x 8192 | anchor cell tg128 45.16±0.08 / pp512 741.44±8.73 (results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13; f16-KV measurement basis — §0.3) |
+| **serve-latency** | **8129** | FROZEN opt-in MTP latency mode (§7.2 3a) | draft-mtp n_max 2 | q8_0 | np1 x 8192 | envelope 47.1-47.3 t/s @ 0.775-0.788 acceptance (results/mtp-posture-memo/README.md §2.3 E9/E10; f16-KV basis — §0.3); best-effort determinism ONLY (§2) |
+| **serve-code** | **8133** | FROZEN code/structured class (§7.2 2a) | ngram def preset ON (24/48/64 via --spec-default) | q8_0 | np1 x 4096 | +253.22% all-rep / +310.9% steady @ 100.0% acceptance (results/ngram-spec/README.md results table); reproduced +251.57%/+311.1% (results/ngram-product/README.md campaign S) |
+| **serve-longctx** | **8134** | FROZEN very-long-context class (§7.2 1c) | DEFER (acceptance-gated) | q8_0 (q4_0 393,216 option documented) | np1 x 140k (ctx 143360) | W4 +149.84% @140k x1 load-bearing (results/w4-remaining-cells/README.md R140_1B); q8_0 286,720 / q4_0 393,216 frontier (§3) |
+
+### 0.2 Port map of record
+
+8081 user service / 8097-8099 campaign + probe ports (batch_first_campaign
+8097; campaign_allover + probes 8099) / 8100 slice-parity (engine_slice
+default) / 8120 serving-dev / 8121-8122 RESERVED for a future ngram-class
+profile (lane A proposal — docs/BATCH-FIRST-DESIGN-20261216.md §"Port
+allocation") / 8123-8127 the serve-batch family / **8128 serve-product /
+8129 serve-latency / 8133 serve-code / 8134 serve-longctx** (the frozen
+product set — this lane) / 8130-8132 scripts/mtp_dv_validate.sh dry-run
+defaults. Campaign-time transient ports (8202-8209, 8215-8217 class) belong
+to the w4/kv campaign OUT trees and are not profile reservations. The
+dispatch's "8128-8131 free" was CORRECTED on verification: 8130-8132 are
+claimed by mtp_dv_validate.sh, so the frozen set takes 8128/8129 + 8133/8134
+(test-asserted no-collision: t_product_profiles).
+
+### 0.3 KV-tier reconciliation (the §1 matrix row vs the §7.2 1c ratification)
+
+Both sources, explicitly:
+
+- docs/PRODUCT-CONSOLIDATION-20261216.md §1 frozen-matrix row (line 73,
+  written PRE-ratification): "f16 default for the shipped baseline profiles;
+  q8_0 RECOMMEND-ON as the KV default; q4_0 = documented very-long-context
+  capacity option".
+- docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 item 1c (RATIFIED 2026-12-16
+  ~18:12Z, "go with recs" delegation — PLAN.md 18:12Z decision-log entry):
+  "(c) q8_0 default + q4_0 as the documented very-long-context capacity
+  option" (393,216 tok = 1.5x f16).
+
+IMPLEMENTED POSTURE (this lane): **q8_0 = the shipped KV default** for the
+frozen product set (all 4 new profiles carry `-ctk q8_0 -ctv q8_0`);
+**q4_0 = the documented very-long-context capacity option** (serve-longctx's
+documented variant at the 393,216-token ceiling; §3 capacity map); **f16
+remains the MEASUREMENT BASIS of the anchor cell** — the anchor tg128
+45.16±0.08 / pp512 741.44±8.73 was measured with f16 KV
+(results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13, QUIET
+verdict-grade, build 653ee8573, tag f16-avx2-baseline), and the batch
+family's basis cells are f16-measured likewise (serve-batch-echo/long/140k/
+wide ship f16 to match their basis cells — lane C's honest-basis posture).
+The q8_0 default is carry-safe because it is MEASURED decode-neutral:
+-0.53% (44.31 vs 44.55 f16, 5 rounds QUIET), PPL-lossless -0.01%, +50%
+servable KV (results/kv-quant/README.md Recommendation + Decode-effect
+verdict set; results/kv-q4/README.md §Verdict). Every band/anchor citation
+in this doc set that was f16-measured carries the basis note with it (the
+profile YAMLs do the same) — the anchor interpretation carries to the q8_0
+tier within the measured noise band, and no citation claims a q8_0-tier
+measurement that was not run.
+
+### 0.4 Guardrail rows (memo §1 lines 107-112 — carried in full)
+
+1. **The ngram map persists across requests in a server instance** — it is
+   per-instance state; one instance per workload class (mixing classes
+   cross-contaminates the map — results/ngram-product/serving-profile-design.md
+   §3.4). The config manager surfaces this as the spec/warm-map-disclosure
+   WARN on every ngram-spec profile.
+2. **First-request serving rate for the treo config is ~neutral** even though
+   reps 2-3 read +15% (the warm-map artifact — results/ngram-spec/README.md
+   finding 5; the cold first-request is NEGATIVE at every measured long-ctx
+   size: -6.0%/-8.2%/-8.5%/-19.4% — results/ngram-product/README.md campaign
+   L finding 2).
+3. **Never quote treo as a first-request win** — the treo band is a serving-
+   cache posture, not a first-request win (results/ngram-spec/README.md
+   Recommendation; the ngram-product preset matrix carries the corrected
+   robustness ranking: def is the robust 100%-acceptance preset in BOTH
+   eras, treo is bimodal on short prompts).
+4. **Stamp per-request map warmth as an experimental variable** (cold rep-1
+   vs warm rep-2+ — the spec/first-request-stamp WARN; measurement runs stamp
+   the request body AND the map-warmth state with every logged generation).
+
+These four rows bind serve-code (the preset's product home) and every ngram
+opt-in flip on any profile; the docs/OPERATOR.md §1 knob table and the
+validate-time WARN rules are the enforcement surface.
 
 ## 1. Knob-semantics table (what FIRES vs what SELECTS a variant)
 
