@@ -2592,3 +2592,53 @@ in-repo.
   persistence user-side (may have reverted at the reboot — verify at next
   host touch). Resume prompt delivered in chat at the boundary; the skill's
   phase-boundary UPDATE block mirrors this entry.
+- **2026-12-17 (13:5xZ) — OPERATOR-DOCS + PACKAGING LANE DISPATCHED (the
+  boundary's pre-approved next-session first action; morning-brief cron run
+  42bdfa61d400)**: dispatched per the 22:3xZ boundary entry ("NEXT SESSION FIRST
+  ACTION (pre-approved by user interview Q2): the operator-docs + packaging lane
+  (memo §7 checklist — implement the ratified §7.2 decisions as the operator doc
+  set + release-stamp packaging)"). The Q2 precondition is SATISFIED: the lane-C
+  measurement verdict landed + merged (#117 `8fd74b1`, results/batch-first/), so
+  the perf/capacity maps carry final numbers — no doc rework. Board at dispatch:
+  master `06a62ef` == origin, 0 open PRs (Gitea API HTTP 200 empty list), 0
+  worktrees, 0 lanes, cap 3 with 0 used; host passive-checked idle (load 0.29,
+  42G free, no lane processes); the sibling chunker workstream holds another
+  session's children (host CPU work) — this lane is **OFF-HOST** (zero host
+  commands, zero contention). **MISSION** (memo §7.1 items 1/3/4 + the §7.2
+  ratifications, all 8 at recs per the 18:12Z entry): (1) the §1 frozen
+  profile-set YAMLs — serve-product / serve-latency / serve-code / serve-longctx
+  against the SERVING.md §4 config-as-data pattern + the lane-C config-manager
+  schema (ctx_per_slot, KV-frontier ERRORs f16 262144/q8_0 286720/q4_0 393216),
+  implementing §7.2 1c (q8_0 KV default + q4_0 documented very-long-context
+  option), 2a (per-class ngram guidance — serve-code carries the preset, generic
+  serving OFF), 3a (MTP opt-in profile = serve-latency only); (2) the §2
+  operator-doc set (knob-semantics table incl. FIRES-vs-SELECTS, determinism
+  contract = MTP-OFF per SERVING.md §6.1, capacity map with the batch-first
+  frontier, performance map with the 45.16±0.08/741.44±8.73 anchor + win bands +
+  tok/J) + the §3 known-issues ledger; (3) the §5 packaging recipe (tree pin +
+  patch-series subset + build-flag recipe incl. the silent-FP32 trap
+  GGML_SYCL_F16=ON + model artifact recipe) + the formalized release stamp (tree
+  pin + series + flags + model sha + stack stamp) as the release identifier
+  (§7.2 4a); (4) the §7.1 item-5 verification gates **SPEC-ONLY** (zero-config
+  UNSET-arm verification + determinism probes n>=2-3 sessions MTP-off cell +
+  same-day campaign anchor — the follow-up host measurement lane RUNS them; the
+  docs lane never touches the host GPU). **INPUTS**:
+  docs/PRODUCT-CONSOLIDATION-20261216.md §1-§7 (memo of record),
+  results/batch-first/ (README + VERDICTS.json + index.csv — the now-complete
+  numbers), results/ngram-product/, results/sparse-fa-w4-ext/ +
+  results/w4-remaining-cells/, results/kv-quant/ + results/kv-q4/,
+  results/2026-12-12-host-tuning-baseline/ (anchor addendum), docs/SERVING.md,
+  docs/BASELINE.md, docs/MODEL.md, docs/ENGINE-SLICE.md,
+  scripts/data/serving_profiles/ (the 7 existing YAMLs = the pattern),
+  scripts/serving_dev.sh + the config manager. **CONVENTIONS**: worktree
+  arc-infer-wt/operator-docs, branch product/operator-docs (created at this
+  master so the branch carries this entry — the lane's PR legitimately skips
+  PLAN.md dispatch scope; the lane appends its OUTCOME entry at EOF at landing);
+  PR via the Gitea API, NOT self-merged (parent verifies + merges); ASCII-
+  preferred prose in deliverables; every quantitative claim cites its committed
+  record (file + section); work-style mandate: skeleton commit first, the record
+  grows in many small commits, never one huge response. **SAME TURN**: morning
+  brief committed (results/morning-brief-2026-12-17.md); watchdog action-log
+  note appended (DO-NOT-REDISPATCH markers); the 2026-12-18 brief one-shot
+  recreated (one-shots do not recur); scripts/censor_public.sh re-run after the
+  master push. Cap after dispatch: 3 with 1 used.
