@@ -1,0 +1,133 @@
+# serve-latency.yaml — the FROZEN product profile set (memo §1 shape 2,
+# docs/PRODUCT-CONSOLIDATION-20261216.md §1 lines 84-88; ratified §7.2 3a:
+# MTP opt-in profile ONLY): the opt-in MTP latency mode.
+#
+# Frozen posture (memo §1 shape 2 + §7.2 item 3a): serve-product + --spec-type
+# draft-mtp with the SERVING.md §6 policy pieces. RATIFIED exposure: opt-in
+# profile ONLY (3a) — the spec flag is NOT additionally exposed for operator
+# ad-hoc use beyond this profile; MTP stays OFF everywhere else (the
+# throughput answer: verdict-grade serving-leg negatives -4.7% legB1 / -11.5%
+# legB2, two eras — results/campaign-allover/README.md §2.3;
+# results/mtp-posture-memo/README.md H-1/H-2).
+#
+# Measured envelope (the number this profile advertises): 47.1-47.3 t/s @
+# 0.775-0.788 acceptance (results/mtp-posture-memo/README.md §2.3 E9/E10 —
+# two agreeing samples, 12-09 QUIET serving-dev profile, harness-default
+# prompt, temp0/seed1234/cache_prompt=false; the ratified "~47 t/s @ 0.78"
+# is this pair). Era caveat: measured on the serving-dev profile (f16-KV
+# measurement basis, build b12992-6-gc0589dc8c era) — this profile ships q8_0
+# (ratified §7.2 1c); the envelope citation carries the f16-basis honesty note
+# (q8_0 decode-neutral -0.53% — results/kv-quant/README.md Recommendation).
+#
+# Determinism posture (§7.2 3a + docs/SERVING.md §6.1): this profile advertises
+# BEST-EFFORT determinism ONLY — MTP-on bit-exact greedy serving is
+# UNAVAILABLE (the stock intermittent class; pinning sampling cannot make
+# MTP-on bit-exact). Determinism-sensitive serving = the MTP-OFF profiles
+# (serve-product / serve-code / serve-longctx), the contract of record.
+#
+# The §6 policy pieces (docs/SERVING.md §6 table — every piece BUILT):
+#   * sampling pins temp0/seed1234 server-side (sampling_pins: true;
+#     stock MTP is bimodal; measured healthy runs are greedy —
+#     results/2026-12-08-mtp-attribution/README.md §Implications 1; the
+#     spec/sampling-pin ERROR rule makes the pins mandatory for MTP-on).
+#   * warmup.mtp_lead enabled (the throwaway 32-tok generation after /health,
+#     before real traffic — E3's within-session rising trend is a mitigation
+#     LEAD, unverified; the spec/warmup-lead WARN keeps the deviation visible
+#     when disabled).
+#   * tail-risk note (request_policy.tail_risk carries it automatically for
+#     the draft class; the collapse mode ~0.4x is real but unexplained —
+#     avoid first-MTP-after-long-idle / post-device-reset contexts;
+#     results/2026-12-08-mtp-attribution/README.md).
+#   * request body = stamped experimental variable (stamp_fields; measurement
+#     runs send cache_prompt=false per request — the serving posture keeps
+#     prefix reuse ON, hence the expected sampling/cache-prompt WARN).
+#
+# draft_n_max: 2 — the measured-probe value (scripts/mtp_probe.sh:71; the
+# serving-dev + slice-parity precedent; the tree default is 3, common.h:346).
+# The 47.1-47.3 envelope was measured at this value's profile shape.
+#
+# Port: 8129 (frozen product-set port; see the serve-product header's port map
+# of record). MTP-OFF stays the contract everywhere else; one instance per
+# workload class.
+schema_version: 1
+profile: serve-latency
+description: >
+  The opt-in MTP latency-mode profile (ratified §7.2 3a — opt-in ONLY):
+  serve-product shape + --spec-type draft-mtp with the SERVING.md §6 policy
+  pieces (sampling pins, warmup lead, tail-risk note). Advertises best-effort
+  determinism ONLY (MTP-on is not bit-exact — docs/SERVING.md §6.1); measured
+  envelope 47.1-47.3 t/s @ 0.775-0.788 acceptance. q8_0 KV (ratified §7.2 1c).
+
+provenance:
+  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 2 (lines 84-88) + §7.2 item 3a (ratified: opt-in profile ONLY)"
+  envelope: "results/mtp-posture-memo/README.md §2.3 E9/E10 (47.3 t/s @ 0.788 + 47.1 t/s @ 0.775, two agreeing samples, 12-09 QUIET serving-dev profile — f16-KV measurement basis)"
+  mtp_policy: "docs/SERVING.md §6 (the policy-piece table: sampling pins / warmup lead / tail-risk / stamped request body) + §6.1 (best-effort determinism; MTP-off = the stable cell)"
+  throughput_answer: "results/campaign-allover/README.md §2.3 (legB1 -4.7% / legB2 -11.5%, verdict-grade both eras) + results/mtp-posture-memo/README.md H-1/H-2 (MTP-off by default; opt-in retained)"
+  kv_reconciliation: "docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 item 1c (q8_0 shipped default) + results/kv-quant/README.md Recommendation (decode-neutral -0.53%) — the envelope's f16-basis honesty note"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU   # PLE host-resident serving convention (docs/ENGINE-SLICE.md §3.4)
+
+server:
+  host: 127.0.0.1
+  port: 8129           # frozen product-set port
+  ctx_size: 8192       # bounded posture (the envelope was measured at this geometry's serving-dev profile)
+  ctx_per_slot: 8192   # explicit (uniform across the family; trivial at np1)
+  n_parallel: 1
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: q8_0      # ratified §7.2 1c shipped default (the envelope citation carries the f16-basis note)
+  kv_type_v: q8_0
+  jinja: true
+  metrics: true
+  slot_save_path: ~/arc-infer-serving/slots-latency
+  sampling_pins: true  # --temp 0 --seed 1234 server-side (the §6 sampling-pin policy piece; spec/sampling-pin ERROR rule)
+
+speculative:
+  enabled: true
+  type: draft-mtp      # the model's own MTP head auto-loads (common/speculative.cpp:76; common/common.cpp:1727)
+  draft_n_max: 2       # measured-probe value (scripts/mtp_probe.sh:71; serving-dev precedent; tree default 3, common.h:346)
+  cache_type_k: null   # draft KV type left at default
+
+sampling_policy:
+  pin_temperature: 0   # MTP-on requires the pins (stock MTP is bimodal; healthy runs are greedy — attribution §Implications 1)
+  pin_seed: 1234
+  cache_prompt_default: true   # serving posture; measurement runs override per-request (cache_prompt=false) — the expected sampling/cache-prompt WARN
+  n_predict_max: 4096
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true
+  mtp_lead:
+    enabled: true      # the §6 policy piece: throwaway lead after /health, before real traffic (E3 lead, unverified — fire it anyway)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false
+  ssd_state:
+    enabled: true
+  expert_cache:
+    mib: 0
+    cpu_share: null
+  prefix_reuse:
+    exact: true
+    kv_shift_chunks: 0 # --cache-reuse gated off for qwen4exp (docs/SERVING.md §5.3)
+
+env: {}   # W4 zero-config default-ON; graphs KEEP-OFF; MTP is the SPEC FLAG here, not an env knob
+
+notes:
+  - "Envelope: 47.1-47.3 t/s @ 0.775-0.788 acceptance (results/mtp-posture-memo/README.md §2.3 E9/E10 — two agreeing samples, 12-09 QUIET). MEASUREMENT-BASIS honesty: measured on the serving-dev profile with f16 KV; this profile ships q8_0 (ratified §7.2 1c, decode-neutral -0.53% — results/kv-quant/README.md Recommendation)."
+  - "Determinism: BEST-EFFORT ONLY (docs/SERVING.md §6.1) — pinning sampling cannot make MTP-on bit-exact; the stock intermittent class applies (stock 0570c9701 PASS 3/3 then DIVERGED 3/3 ten minutes later, same protocol/window). Determinism-sensitive serving = the MTP-OFF profiles (the contract of record)."
+  - "Throughput posture: MTP-on is verdict-grade NET-NEGATIVE for serving throughput (-4.7% legB1 / -11.5% legB2, two eras — results/campaign-allover/README.md §2.3); this profile exists for the LATENCY mode only (the ratified §7.2 3a opt-in, memo H-2: not deleted, not default)."
+  - "Tail risk: the MTP collapse mode (~0.4x) is real but unexplained — avoid first-MTP-after-long-idle / post-device-reset contexts; the warmup lead is a lead, not a verified fix (results/2026-12-08-mtp-attribution/README.md; the request_policy.tail_risk carries the full note)."
+  - "Measurement runs: send cache_prompt=false + explicit temp0/seed per request and stamp them with the record (the request body is an experimental variable — attribution §Implications 4; SERVING.md §6 policy table)."

@@ -1,0 +1,149 @@
+# serve-product.yaml — the FROZEN product profile set (memo §1 shape 1,
+# docs/PRODUCT-CONSOLIDATION-20261216.md §1 lines 79-83; the §7.2 ratifications
+# of 2026-12-16 implement it): the generic single-stream ANCHOR profile.
+#
+# Frozen knob posture (memo §1 matrix, lines 63-74 — every cell cited there):
+#   W4 sparse-FA:  ZERO-CONFIG default-ON — the profile does NOT override the
+#     knobs. GGML_SYCL_SPARSE_FA (master, FIRING gate fattn-sparse.cpp:472) +
+#     GGML_SYCL_SPARSE_FA_T (VARIANT selector) are default-ON since PR #90/#84
+#     (results/sparse-fa-w4-master-flip/README.md §1-2; the gate-chain trace:
+#     master static-init ggml-sycl.cpp:163 + env-fallback :502, T-knob :165/:504,
+#     no third default-off knob gates the path). GGML_SYCL_SPARSE_FA=0 is the
+#     campaign W4-isolate override (results/batch-first/README.md b2-32k W4
+#     isolate), not a serving setting.
+#   MTP:    OFF (the determinism contract of record — docs/SERVING.md §6.1;
+#     MTP-on is the opt-in latency mode = serve-latency, §7.2 3a).
+#   graphs: OFF/KEEP-OFF (no GGML_SYCL_ENABLE_GRAPH in env — the +10-15% bench
+#     claim was REFUTED verdict-grade: serving +1.29% / VAL -0.3% / UD -1.1%,
+#     docs/SERVING.md §7 UPDATE 2026-12-09; results/2026-12-09-quiet-campaign/
+#     §6.8). Note serving-dev.yaml's graph-env slot is the DEV increment's
+#     pending-validation artifact, not the frozen product posture.
+#   ngram:  OFF (generic serving stays spec-OFF — §7.2 2a per-workload-class
+#     guidance; the code/structured class carries the preset = serve-code).
+#   KV:     q8_0 — the RATIFIED §7.2 1c shipped KV default. RECONCILIATION
+#     (memo §1 matrix row line 73 predates ratification; §7.2 item 1c
+#     supersedes): the matrix row said "f16 default for the shipped baseline
+#     profiles; q8_0 RECOMMEND-ON as the KV default"; the ratified posture is
+#     "(c) q8_0 default + q4_0 as the documented very-long-context capacity
+#     option" -> q8_0 IS the shipped KV default here, and f16 remains the
+#     MEASUREMENT BASIS of the anchor cell. Anchor-honesty citation: tg128
+#     45.16±0.08 / pp512 741.44±8.73 was measured with f16 KV
+#     (results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13,
+#     QUIET verdict-grade, build 653ee8573, tag f16-avx2-baseline); q8_0 is
+#     decode-neutral -0.53% (44.31 vs 44.55, 5 rounds QUIET) / PPL-lossless
+#     -0.01% / +50% servable KV (results/kv-quant/README.md Recommendation +
+#     results/kv-q4/README.md §Verdict) — the anchor interpretation carries
+#     to the q8_0 tier within the measured noise band.
+#
+# Geometry: np1 x 8192 (the bounded generic posture — serving-dev precedent;
+# the very-long-context class is serve-longctx; the operator may raise ctx
+# within the KV tier's measured frontier — the spec/long-ctx-budget rule
+# enforces the ceiling at build time: f16 262,144 / q8_0 286,720 / q4_0
+# 393,216, results/batch-first/PRE-REGISTRATION.md §7 + scripts/
+# serving_config.py KV_CTX_CEILING).
+#
+# Port: 8128. Port map of record: 8081 user service / 8097-8100 campaign +
+# probe ports / 8100 slice / 8120 serving-dev / 8121-8122 RESERVED for a
+# future ngram-class profile (docs/BATCH-FIRST-DESIGN-20261216.md §"Port
+# allocation", lane A proposal) / 8123-8127 the serve-batch family / 8130-8132
+# scripts/mtp_dv_validate.sh dry-run defaults / 8128+8129+8133+8134 the frozen
+# product set (this lane's assignment; the dispatch's "8128-8131 free" was
+# corrected on verification — 8130-8132 are claimed).
+#
+# KPI discipline: single-stream-first productization (docs/SERVING.md §5.4);
+# MTP-OFF keeps the greedy-determinism contract (docs/ENGINE-SLICE.md §5.1);
+# measurement/determinism runs send cache_prompt=false + explicit temp0/seed
+# per request (the request body is a stamped experimental variable —
+# results/2026-12-08-mtp-attribution/README.md §Implications 4).
+schema_version: 1
+profile: serve-product
+description: >
+  The frozen generic single-stream anchor profile: W4 zero-config ON (no env
+  override — default-ON since PR #90), MTP OFF (the determinism contract),
+  graphs KEEP-OFF (refuted), ngram OFF (generic serving, §7.2 2a), q8_0 KV
+  (the ratified §7.2 1c shipped default; f16 remains the anchor cell's
+  measurement basis). The measured product cell tg128 45.16±0.08 / pp512
+  741.44±8.73 (QUIET verdict-grade, f16-KV basis) is the anchor this profile
+  carries.
+
+provenance:
+  matrix: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 (frozen knob matrix, lines 63-74) + §1 shape 1 (lines 79-83)"
+  ratification: "docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 header (RATIFIED 2026-12-16 ~18:12Z, all 8 at recs: 1c 2a 3a 4a 5a 6a 7a 8a) + PLAN.md 18:12Z entry"
+  anchor: "results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13 (tg128 45.16±0.08 / pp512 741.44±8.73, QUIET verdict-grade, build 653ee8573, tag f16-avx2-baseline, f16-KV measurement basis)"
+  kv_reconciliation: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 matrix line 73 (pre-ratification: f16 baseline / q8_0 RECOMMEND-ON) vs §7.2 item 1c (ratified: q8_0 default + q4_0 long-ctx option); results/kv-quant/README.md Recommendation (decode-neutral -0.53%, PPL-lossless -0.01%, +50% servable KV) + results/kv-q4/README.md §Verdict"
+  w4_zero_config: "results/sparse-fa-w4-master-flip/README.md §1-2 (PR #90 master flip; gate chain: master=FIRING fattn-sparse.cpp:472, T=VARIANT, sites :163/:502 + :165/:504)"
+  determinism: "docs/SERVING.md §6.1 (MTP-OFF = the contract of record) + docs/ENGINE-SLICE.md §5.1 (greedy determinism) + results/sparse-fa-w4-ext/README.md (tokens_sha identity holds in every measured cell)"
+  graphs_off: "docs/SERVING.md §7 UPDATE 2026-12-09 (+10-15% bench claim REFUTED: serving +1.29% / VAL -0.3% / UD -1.1%) + results/2026-12-09-quiet-campaign/ §6.8"
+  ngram_off: "docs/PRODUCT-CONSOLIDATION-20261216.md §7.2 item 2a (per-workload-class guidance; generic serving stays OFF) + results/ngram-product/README.md workload-class preset matrix"
+
+model:
+  arch: qwen4exp
+  family: Qwen4-35B-A3B-UD-IQ2_XXS
+  path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+  ngl: 99
+  tensor_overrides:
+    - per_layer_token_embd=CPU   # PLE host-resident serving convention (docs/ENGINE-SLICE.md §3.4; common/arg.cpp:2740-2744)
+
+server:
+  host: 127.0.0.1
+  port: 8128           # frozen product-set port (see the port map of record in the header)
+  ctx_size: 8192       # bounded generic posture (serving-dev precedent); long-ctx class = serve-longctx
+  ctx_per_slot: 8192   # explicit (uniform across the family; trivial at np1)
+  n_parallel: 1        # single-stream-first productization (docs/SERVING.md §5.4)
+  n_batch: 2048
+  n_ubatch: 512
+  fa: "on"
+  kv_type_k: q8_0      # the RATIFIED §7.2 1c shipped KV default (decode-neutral; see the header reconciliation)
+  kv_type_v: q8_0
+  jinja: true
+  metrics: true        # /metrics Prometheus endpoint (common/arg.cpp:3661-3667; server.cpp:188)
+  slot_save_path: ~/arc-infer-serving/slots-product   # per-profile slots dir (no cross-profile collision)
+  sampling_pins: true  # server-side --temp 0 --seed 1234 (the MTP-OFF determinism contract)
+
+speculative:
+  # MTP OFF + ngram OFF — the frozen generic posture (§7.2 2a/3a). The ngram
+  # block is pre-populated (family convention) so a class opt-in on THIS
+  # instance would be a one-flag flip; the product home of the ngram preset is
+  # serve-code (the workload-class profile), and generic serving ships OFF.
+  enabled: false
+  type: ngram-mod
+  spec_preset: default
+  cache_type_k: null
+
+sampling_policy:
+  pin_temperature: 0   # greedy (the determinism contract; MTP-off cell)
+  pin_seed: 1234
+  cache_prompt_default: true   # serving posture: prefix reuse ON; measurement runs override per-request (cache_prompt=false)
+  n_predict_max: 4096  # serving guardrail
+  stamp_fields: [temperature, seed, cache_prompt, n_predict]
+
+warmup:
+  server_warmup: true  # load-time empty-run warmup (default-on; common/common.cpp:1514-1553)
+  mtp_lead:
+    enabled: false     # MTP-off: the throwaway lead is MTP-collapse policy, not applicable (docs/SERVING.md §6)
+    n_predict: 32
+    prompt: "Warmup."
+
+context_tiers:
+  device_kv:
+    enabled: true
+  host_kv:
+    enabled: false     # -nkvo is PCIe-costly; not sound at bounded ctx with the body device-resident (docs/SERVING.md §5.1)
+  ssd_state:
+    enabled: true      # slot save/restore/erase endpoints (docs/SERVING.md §9 contract)
+  expert_cache:
+    mib: 0             # UD body fits the device (docs/QWEN4-SEMANTICS.md §7); revisit for >VRAM MoE tiers
+    cpu_share: null
+  prefix_reuse:
+    exact: true        # cache_prompt common-prefix reuse (server-context.cpp:4100-4104)
+    kv_shift_chunks: 0 # --cache-reuse gated off for qwen4exp (IMROPE can_shift chain; docs/SERVING.md §5.3)
+
+env: {}   # the frozen matrix: W4 zero-config default-ON (no override); graphs KEEP-OFF; MTP-OFF; ngram-OFF
+
+notes:
+  - "Anchor cell: tg128 45.16±0.08 / pp512 741.44±8.73 (results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13, QUIET verdict-grade, build 653ee8573, tag f16-avx2-baseline). MEASUREMENT-BASIS honesty: that cell was measured with f16 KV; this profile ships q8_0 (ratified §7.2 1c) — decode-neutral -0.53% / PPL-lossless -0.01% / +50% servable KV (results/kv-quant/README.md Recommendation + results/kv-q4/README.md §Verdict), so the anchor interpretation carries within the measured noise band."
+  - "W4 sparse-FA is LOAD-BEARING for the batch classes but needs NO knob here: zero-config default-ON since PR #90 (master=FIRING gate fattn-sparse.cpp:472, T=VARIANT; results/sparse-fa-w4-master-flip/README.md §1-2). The profile env stays EMPTY — that is the zero-config shipping state."
+  - "Determinism: MTP-OFF = the contract of record (docs/SERVING.md §6.1); the W4 path does not touch it — tokens_sha identity holds in every measured cell (results/sparse-fa-w4-ext/README.md campaign section; results/sparse-fa-w4-adopt/ 7/7 hard gates). Measurement runs send cache_prompt=false + explicit temp0/seed per request."
+  - "KV-tier reconciliation of record: memo §1 matrix line 73 (f16 baseline / q8_0 RECOMMEND-ON) predates the §7.2 1c ratification (q8_0 default + q4_0 documented very-long-context option); the ratified posture is implemented here (q8_0 shipped), f16 remains the anchor's measurement basis, and the q4_0 393,216-token ceiling lives in serve-longctx + the capacity map (docs/OPERATOR.md §3)."
+  - "ctx is operator-raisable within the KV tier's measured frontier (q8_0 ceiling 286,720; the spec/long-ctx-budget rule ERRORs beyond it at build time — scripts/serving_config.py KV_CTX_CEILING, results/batch-first/PRE-REGISTRATION.md §7). No extrapolation beyond the measured frontier."
+  - "One instance per workload class; the ngram map is per-instance state (relevant when the pre-populated spec block is flipped — see serve-code + the guardrail rows in docs/OPERATOR.md §0)."

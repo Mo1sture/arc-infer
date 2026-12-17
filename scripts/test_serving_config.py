@@ -541,6 +541,91 @@ def t_batch_negative():
               fired and rc == 1, f"rc={rc} fired={fired}")
 
 
+# ------------------------------------------------- frozen product profile set
+# The memo §1 frozen profile set (docs/PRODUCT-CONSOLIDATION-20261216.md §1,
+# ratified §7.2 2026-12-16; operator-docs lane implements). Same pattern as
+# t_batch_profiles: validate clean + build deterministic + no invented flags +
+# the frozen geometry/spec-class assertions.
+PRODUCT_PROFILES = ["serve-product", "serve-latency", "serve-code",
+                    "serve-longctx"]
+
+
+def t_product_profiles():
+    """The frozen product set: validate clean (0 ERRORs), build deterministic,
+    flag-lint clean, and the frozen per-profile geometry (port / ctx / np / KV
+    tier / spec flags) per the memo §1 matrix + §7.2 ratifications."""
+    for name in PRODUCT_PROFILES:
+        rc, out, err = cfg("validate", name)
+        check(f"validate {name} exits 0", rc == 0,
+              f"rc={rc} {err[-150:]} {out[-150:]}")
+        rc2, out2, _ = cfg("validate", name, "--json")
+        try:
+            probs = json.loads(out2)["problems"]
+        except Exception:
+            probs = None
+            check(f"{name}: validate --json parses", False)
+        if probs is not None:
+            errs = [p for p in probs if p["severity"] == "ERROR"]
+            check(f"{name}: 0 ERRORs", not errs,
+                  "; ".join(p["rule"] for p in errs[:3]))
+        rb1, o1, _ = cfg("build", name, "--json")
+        rb2, o2, _ = cfg("build", name, "--json")
+        check(f"build {name} deterministic", rb1 == 0 and rb2 == 0 and o1 == o2)
+        if rb1 != 0:
+            continue
+        plan = json.loads(o1)
+        a = plan["argv"]
+        # ctx-split arithmetic: per_slot_effective == ctx_size // n_parallel
+        cs = plan["ctx_split"]
+        check(f"{name}: ctx_split per-slot arithmetic",
+              cs["per_slot_effective"] == cs["ctx_size"] // cs["n_parallel"],
+              str(cs))
+        if cs["ctx_per_slot"] is not None:
+            check(f"{name}: declared ctx_per_slot matches split",
+                  cs["ctx_per_slot"] == cs["per_slot_effective"], str(cs))
+        # flag lint: every flag in the pinned table
+        tab = json.load(open(PINNED))
+        known = set(tab["flags"].keys())
+        unknown = [f for f in a
+                   if (f.startswith("--") or (f.startswith("-") and len(f) == 2))
+                   and f not in known]
+        check(f"{name}: no invented flags", not unknown, str(unknown[:5]))
+    # per-profile frozen-geometry assertions (the memo §1 matrix + §7.2 recs)
+    geo = {  # name: (port, ctx_size, n_parallel, kv, expected spec flags)
+        "serve-product": (8128, 8192, 1, "q8_0", []),
+        "serve-latency": (8129, 8192, 1, "q8_0",
+                          ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"]),
+        "serve-code": (8133, 4096, 1, "q8_0", ["--spec-default"]),
+        "serve-longctx": (8134, 143360, 1, "q8_0", []),
+    }
+    for name, (port, ctx, np_, kv, want) in geo.items():
+        rc, out, _ = cfg("build", name, "--json")
+        if rc != 0:
+            check(f"{name} geometry build", False, "build failed")
+            continue
+        a = json.loads(out)["argv"]
+        d = {}
+        for i in range(len(a) - 1):
+            if a[i].startswith("-"):
+                d[a[i]] = a[i + 1]
+        check(f"{name}: port {port}", d.get("--port") == str(port),
+              str(d.get("--port")))
+        check(f"{name}: ctx-size {ctx}", d.get("--ctx-size") == str(ctx),
+              str(d.get("--ctx-size")))
+        check(f"{name}: -np {np_}", d.get("-np") == str(np_), str(d.get("-np")))
+        check(f"{name}: kv tier {kv} (ratified §7.2 1c)",
+              d.get("--cache-type-k") == kv and d.get("--cache-type-v") == kv,
+              f"{d.get('--cache-type-k')}/{d.get('--cache-type-v')}")
+        for w in want:
+            check(f"{name}: emits {w}", w in a, " ".join(want))
+        # the frozen product-set ports must not collide with the existing map
+        # (8120 serving-dev / 8123-8127 batch family / 8130-8132 mtp_dv)
+    ports = [8128, 8129, 8133, 8134]
+    taken = [8100, 8120, 8123, 8124, 8125, 8126, 8127, 8130, 8131, 8132]
+    check("frozen product ports do not collide with the existing map",
+          not (set(ports) & set(taken)), str(set(ports) & set(taken)))
+
+
 def main():
     print("== serving-config local tests (no GPU) ==")
     t_self_check()
@@ -554,6 +639,7 @@ def main():
     t_env_policy_shell()
     t_batch_profiles()
     t_batch_negative()
+    t_product_profiles()
     print(f"\n{_n_pass} passed, {_n_fail} failed")
     sys.exit(1 if _n_fail else 0)
 

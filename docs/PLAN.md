@@ -2642,3 +2642,62 @@ in-repo.
   note appended (DO-NOT-REDISPATCH markers); the 2026-12-18 brief one-shot
   recreated (one-shots do not recur); scripts/censor_public.sh re-run after the
   master push. Cap after dispatch: 3 with 1 used.
+- **2026-12-17 (14:3xZ) — OPERATOR-DOCS + PACKAGING LANE OUTCOME: all four
+  work packages delivered on product/operator-docs (PR opened for parent
+  verification + merge; NOT self-merged).** WP1: the §1 frozen profile set —
+  serve-product (8128, W4 zero-config no-override, MTP/graphs/ngram OFF, q8_0
+  per §7.2 1c w/ the anchor-honesty reconciliation citing BOTH memo §1 f16
+  basis + §7.2 1c ratification) / serve-latency (8129, opt-in draft-mtp,
+  47.1-47.3 t/s @ 0.775-0.788 envelope, best-effort determinism) / serve-code
+  (8133, ngram def-preset via spec_preset -> --spec-default, +253.22%/+310.9%
+  band) / serve-longctx (8134, np1 x 140k q8_0 default tier, q4_0 393,216
+  capacity option documented, spec DEFER per campaign L); test suite extended
+  (+t_product_profiles: 0-ERROR validate, build determinism, flag lint,
+  frozen geometry, port-collision check) — suite 151/151 + self-check 18/18.
+  WP2: docs/OPERATOR.md §0-§5 IMPLEMENTED (profile inventory + port map +
+  KV-tier reconciliation; knob-semantics table w/ the #90 gate-chain lesson
+  — master GGML_SYCL_SPARSE_FA = FIRING gate, T-knob = VARIANT selector,
+  exactly-4-knob census, all frozen rows cited; determinism contract —
+  MTP-OFF = contract of record, tokens_sha identity shas, n>=2-3 sessions
+  rule; capacity map — the measured frontier f16 <=262,144 / q8_0 286,720 /
+  q4_0 393,216 = 1.5x w/ the 2.0x refutation stated; performance map — the
+  anchor + win bands w/ window-class caveats; known-issues ledger — memo §3
+  distilled w/ live states + lane findings + honest closes). WP3:
+  docs/PACKAGING.md §1-§8 IMPLEMENTED (what ships/does-NOT; tree-pin of
+  record 0570c9701 + production lineage stamps + the 653ee8573 anchor-build
+  sha identity; the patch-series subset — release subset engine-patches +
+  sparsefa + moecore w/ the #90 flip delta-diff capture + Gate A linkage,
+  held-off series w/ their adoption-hold records, apply mechanics incl. the
+  cmake re-configure + GGML_OP_COUNT + lib-sha tracking; the build-flag
+  recipe + THE silent-FP32 trap section; the model artifact recipe —
+  UD-IQ2_XXS split GGUF + the split-topology loader contract; 10 operational
+  traps w/ citations; the FORMALIZED RELEASE STAMP — schema + LIVE-collect
+  discipline + the batch-first stack.txt worked example + the first
+  release's doc-time stamp w/ PENDING marked; the §7.2 5a public-narrative
+  scope as a release-time action list — the lane pushes nothing to GitHub).
+  WP4: docs/RELEASE-GATES.md §0-§4 IMPLEMENTED (SPEC-ONLY — the follow-up
+  host lane instantiates §4 into its own PRE-REGISTRATION.md): Gate A
+  zero-config UNSET-arm verification (#90 sp=unset instrument lesson, the
+  chain re-trace at BOTH default sites, the A0-A6 arm matrix, the
+  zero-config identity formula); Gate B determinism probes (n>=3 sessions,
+  the eval_harness pattern, the knife-edge caveat, per-build-state stamps);
+  Gate C the same-day campaign anchor + window discipline (w0 same-metric-
+  class rule + the >=40 floor, the canonical probe battery, per-arm stamps =
+  campaign truth, the 180-min deadline honest-fallback, the verdict
+  classes, the KPI prefill/decode separation); the executable arm-matrix +
+  gate-formula + stamp-inventory spec per the batch-first precedent.
+  VERIFICATION: scripts/test_serving_config.py 151/151 + self-check 18/18;
+  all 4 profiles validate rc=0 (serving_dev.sh validate, NO_SETVARS=1);
+  YAML-parse OK; citation spot-checks green (the w0-floor precedent
+  citation fixed to ngram-product campaign L). FLAGS: (1) port deviation —
+  the dispatch said 8128-8131 free but 8130-8132 are claimed by
+  mtp_dv_validate.sh dry-runs -> the product set uses 8128/8129/8133/8134
+  (recorded in OPERATOR.md §0 port map + enforced by the test collision
+  check); (2) the KV-tier reconciliation applies the RATIFIED §7.2 1c
+  posture (q8_0 shipped default + q4_0 documented capacity option) w/ the
+  anchor citation kept honest (f16 measurement basis cited alongside);
+  (3) doc-location choice: docs/OPERATOR.md + docs/PACKAGING.md +
+  docs/RELEASE-GATES.md (flat docs/ — matches the existing doc set; the
+  memo §2 outline's sections map 1:1 to the file sections); (4) the gate
+  spec is SPEC-ONLY by design — the release stamp's verification field
+  stays PENDING until the follow-up lane runs the gates.
