@@ -196,14 +196,50 @@ eligibility-gate chain traced in source before the master flip landed):
 
 ## 2. Determinism contract
 
-[STUB — built from memo §2.2 (lines 166-191). Content: MTP-OFF = the contract
-of record (docs/SERVING.md §6.1); the stock intermittent class (stock
-0570c9701 PASS 3/3 then DIVERGED 3/3 ten minutes later — results/
-2026-12-09-quiet-campaign/ §6.5-6.7); the n>=2-3 sessions rule (the
-lottery-ticket lesson); W4 determinism identity (tokens_sha holds in every
-measured cell — results/sparse-fa-w4-ext/ + results/sparse-fa-w4-adopt/ 7/7
-gates); probe discipline (cache_prompt=false + explicit temp0/seed per
-request).]
+The contract of record (docs/SERVING.md §6.1, product contract 2026-12-09):
+
+- **MTP-OFF = bit-exact greedy serving — the only stable cell.** It keeps the
+  greedy-determinism contract recorded in docs/ENGINE-SLICE.md §5.1. The
+  frozen product set honors it: serve-product / serve-code / serve-longctx
+  are MTP-OFF (the contract cell); serve-latency is the opt-in best-effort
+  exception (§7.2 3a). **W4 does not touch the contract**: tokens_sha
+  identity holds in EVERY measured cell — e1fa852d239a86bf on all W4 rate
+  arms (cross-build sha continuity for the geometry) + cen sha
+  4f1439e9a8220728 = the #90 Z1/Z2 value (results/sparse-fa-w4-ext/README.md
+  campaign section; results/sparse-fa-w4-master-flip/README.md §5 — the Z1
+  master-UNSET and Z2 master=0-explicit arms produce the IDENTICAL sha =
+  on-vs-off token match). #89 ADOPT-VERIFIED 7/7 hard gates include the
+  determinism identity A4=A5=A6 + on-vs-off 100% token match
+  (results/sparse-fa-w4-adopt/README.md).
+- **MTP-ON = best-effort only.** Pinning sampling cannot make MTP-on
+  bit-exact; the measured healthy-mode envelope is acceptance 0.775-0.788 @
+  ~47 t/s serving decode (docs/SERVING.md §6.1;
+  results/mtp-posture-memo/README.md §2.3 E9/E10 — 47.3 @ 0.788 + 47.1 @
+  0.775, two agreeing samples). serve-latency advertises best-effort
+  determinism ONLY and carries the §6 policy pieces (sampling pins, warmup
+  lead, tail-risk note).
+- **The stock intermittent class.** The patched tree diverged 3/3 in BOTH
+  configs (slice-parity + serving-dev, quiet window — results/
+  2026-12-09-quiet-campaign/ §6.5-6.7), while stock 0570c9701 proved
+  INTERMITTENT: PASS 3/3 identical, then DIVERGED 3/3 ten minutes later under
+  the same protocol/window -> fp/race class; the build axis is
+  directional-not-decisive (docs/SERVING.md §6.1). Per-patch bisect was
+  SKIPPED by user decision 2026-12-09 — the product answer IS the contract;
+  a revisit stays cheap via the host stock worktree + warm ccache.
+- **Probe discipline (the lottery-ticket lesson).** Determinism probes are
+  lottery tickets on this stack: NEVER close a causal verdict on a single
+  run — intermittent-class claims need n>=2-3 repeated sessions per build
+  state (docs/SERVING.md §6.1; the recorded lesson: stock PASS 3/3 then
+  DIVERGED 3/3 ten minutes later, same protocol/window). The measurement
+  posture = cache_prompt=false + explicit temp0/seed per request
+  (docs/SERVING.md §6 policy table; scripts/eval_harness.py run_greedy).
+  The pre-release gate spec carries this as Gate B
+  (docs/RELEASE-GATES.md §2 — n>=2-3 sessions per build state, the MTP-off
+  cell, per-session build-state stamping).
+- **The ngram map-warmth caveat is a determinism-adjacent experimental
+  variable**: on ngram-spec profiles the map persists across requests (§0.4),
+  so cold/warm reps are distinct experimental conditions — stamp map state
+  with every logged generation (the spec/first-request-stamp rule).
 
 ## 3. Capacity map (servable KV frontier + memory walls)
 
