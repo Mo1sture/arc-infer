@@ -1,8 +1,9 @@
 # PACKAGING — the install/packaging recipe + the formalized release stamp
 
-STATUS: SKELETON (operator-docs + packaging lane, 2026-12-17; docs/PLAN.md
-decision log 13:5xZ dispatch entry). Grows in follow-up commits; every
-quantitative claim cites its committed record (file + section).
+STATUS: IMPLEMENTED (operator-docs + packaging lane, 2026-12-17; docs/PLAN.md
+decision log 13:5xZ dispatch entry). Sections §1-§8 complete; every
+quantitative claim cites its committed record (file + section). Release-time
+values (the §7.4 stamp's PENDING fields, the §8.1 actions) are marked.
 
 Built from memo §5 (docs/PRODUCT-CONSOLIDATION-20261216.md §5, lines 391-475)
 + the §7.2 ratifications 4a (repo + scripts + docs + formalized release stamp,
@@ -356,23 +357,173 @@ the traps that burned a campaign or produced a wrong verdict when unnamed.
 
 ## 7. The FORMALIZED RELEASE STAMP (the release identifier)
 
-[STUB — memo §5 lines 471-475 (§7.2 4a). The stamp = (tree pin + patch-series
-subset + build flags + model sha256 + stack stamp) — the discipline every
-record already uses (stack.txt; scripts/run_baseline.sh stamps automatically;
-docs/BASELINE.md). Concrete stamp template + a worked example citing
-results/batch-first/raw/run-20261216/stack.txt (the LIVE-collected precedent:
-never pinned from docs). No new versioning machinery needed — formalize the
-stamp as the release identifier.]
+**The rule** (memo §7.2 4a ratification: repo + scripts + docs + a
+formalized release stamp — NO binary packaging; memo §5 lines 471-475): the
+release identifier IS the stamp — (tree pin + patch-series subset + build
+flags + model sha256 + stack stamp). This formalizes the discipline every
+record already uses: scripts/run_baseline.sh stamps automatically (tree +
+bin/bench/lib shas + model sha + kernel + cr/lz + compiler +
+acquisition_class), every campaign record carries a stack.txt in its raw
+tree, docs/BASELINE.md stamps the pinned-stack table. No new versioning
+machinery — the stamp pattern IS the release identifier.
+
+### 7.1 The stamp schema (every field LIVE-collected at release time)
+
+```
+release_stamp:
+  date_utc:          <date -u +%FT%TZ>
+  tree_pin:          <git describe --always + full sha of the release tree>
+  patch_series:      <the §3 subset applied, each with its README provenance>
+  build_flags:       <the §4 recipe; GGML_SYCL_F16:BOOL=*** VERIFIED in
+                     CMakeCache — the silent-FP32 trap, §4.1>
+  bin_sha:           <sha256 of llama-server/llama-cli (16-hex-char prefix form)>
+  bench_sha:         <sha256 of llama-bench>
+  lib_sha:           <sha256 of libggml-sycl.so — tracked SEPARATELY by
+                     design: source flips leave the EXE sha unchanged (§3.3, §6.3)>
+  model_sha256:      <FULL sha256 of the split GGUF part 1, sha256sum LIVE at
+                     release time (the records stamp the 16-hex-char prefix
+                     form — 514843cfeff9b3d6; the release stamp carries the
+                     full sha)>
+  kernel:            <uname -r>
+  cr:                <intel-oneapi-compilers / runtime version (dpkg-query form)>
+  lz:                <level-zero version>
+  compiler:          <icx --version>
+  acquisition_class: <QUIET / MARGINAL / DEGRADED — the window class of any
+                     perf claim the release carries (RELEASE-GATES.md §3)>
+  profiles:          <the 4 frozen profile files + their serving_config.py
+                     --validate status (0 ERROR each)>
+  verification:      <the RELEASE-GATES.md gate outcomes — the stamp is only
+                     STAMPED after the gates pass (§0); a deferred gate is
+                     stamped as DEFERRED, never laundered>
+```
+
+### 7.2 The discipline
+
+- **LIVE-collected, never pinned from docs** — every value above is read
+  from the release-time environment (git / sha256sum / CMakeCache / uname /
+  dpkg-query / icx --version), exactly as run_baseline.sh does it
+  automatically and as every campaign's stack.txt records (the batch-first
+  precedent — §7.3). The one doc-pinned exception: the patch-series
+  provenance shas come from the series READMEs (committed provenance).
+- **Every record of the release build cites the stamp** — the stamp is the
+  release identifier; campaign records, the release note, and the public
+  narrative all cite it (the tree+stack pattern the records already use,
+  now with a release-level identifier).
+- **Perf claims inherit the acquisition_class** — a number with no window
+  class is not verdict-grade (the window-class caveat discipline,
+  OPERATOR.md §4; results/batch-first/PRE-REGISTRATION.md §2).
+- **The stamp is written at release time** — §7.3 is the format worked
+  example; §7.4 is the doc-time state of THIS release (values pending
+  marked).
+
+### 7.3 Worked example — the LIVE-collected precedent (a committed record)
+
+The batch-first campaign's stack stamp (results/batch-first/raw/
+run-20261216/stack.txt — committed, verbatim):
+
+```
+batch-first campaign stack stamp
+date=2026-12-16T20:16:59Z
+tree=b12992-24-g3fa2d131d head=3fa2d131d171704e8fd6f807923d9cd3c678ec89
+bin_sha=7248584ccedd57d7 bench_sha=0a58d1fe7e905727 lib_sha=6cfcaf1b416650a5
+model_sha=514843cfeff9b3d6
+kernel=7.0.0-48-generic cr=26.40.40196.15-1~26.04~ppa1 lz=1.34.0-1~26.04~ppa1
+acquisition_class=QUIET
+```
+
+Every field above was read LIVE from the host at campaign time (the
+run_baseline.sh stamp block); the release stamp is the same pattern with
+the release-specific fields (patch_series / build_flags / profiles /
+verification) added.
+
+### 7.4 The first release's stamp — doc-time state (this PR)
+
+The product-surface release = this branch landing: the 4 frozen profiles +
+the operator-doc set + the packaging recipe + the gate spec. The stamp at
+doc time (release-time values marked PENDING — collected at merge per §7.2):
+
+```
+release_stamp (doc-time form — 2026-12-17, product/operator-docs lane):
+  tree_pin:          PENDING (the merge sha of product/operator-docs;
+                     production lineage per §2: stock 0570c9701 ->
+                     b2f3b8b0d -> 3fa2d131d -> 99b823190 -> ec56d6506;
+                     anchor build 653ee8573 = f16-avx2-baseline tag,
+                     results/2026-12-12-host-tuning-baseline/ addendum)
+  patch_series:      the §3.1 subset (engine-patches + sparsefa + moecore;
+                     the #90 flip delta-diff present — Gate A verifies)
+  build_flags:       the §4 recipe (GGML_SYCL_F16:BOOL=ON verified)
+  model_sha256:      514843cfeff9b3d6 (16-hex prefix form, as recorded —
+                     FULL sha256 PENDING, sha256sum LIVE at release)
+  profiles:          serve-product / serve-latency / serve-code /
+                     serve-longctx — all validate 0-ERROR, deterministic
+                     builds (scripts/test_serving_config.py, this branch)
+  verification:      PENDING — the follow-up host lane executes
+                     RELEASE-GATES.md §1-§4 and stamps the results
+```
 
 ## 8. Public-narrative scope (§7.2 5a — release-time action list)
 
-[STUB — memo §6 (lines 477-529) + §7.2 item 5a. The censored-ledger list as
-a release-time ACTION list (the parent runs scripts/censor_public.sh after
-merges — this lane pushes nothing to GitHub): the measured ledger items that
-can be honestly claimed in censored form (the anchor + the retired-criterion
-honesty signal; the W4 ladder; the capacity findings + the 2.0x refutation;
-the workload-class spec result + the prose/JSON neutrality; the composite +
-the MTP-off answer + the determinism contract; the closed-negative ledger as
-an honesty feature; the upstream engagement #34322/#34671/#34941) + what
-stays internal (LAN IPs/paths/hostnames; orchestration state; host-ops detail;
-raw per-arm CSVs carrying host paths; the morning-brief/steering history).]
+**Mechanics** (memo §6 lines 479-487): the GitHub mirror (Mo1sture/
+arc-infer, branch `public` as default) is a REGENERATED view —
+scripts/censor_public.sh runs git filter-repo whole-history censoring from
+master (the host-identifier maps: gpu-host -> gpu-host, gitea-host
+-> gitea-host, kvm-host -> kvm-host, /home/* -> ~), re-attributes authors, and
+verifies no full auth token leaked. Run it after EVERY push to master — it
+drifts silently otherwise. **The release must re-run it post-merge.** This
+lane pushes NOTHING to GitHub (the §7.2 5a scope: the parent runs the
+censor after merges).
+
+### 8.1 The release-time action list
+
+1. Run the verification gates (RELEASE-GATES.md §1-§4 — the follow-up host
+   lane's campaign); the release stamp (PACKAGING.md §7) is only stamped
+   after they pass; a deferred gate is stamped DEFERRED, never laundered.
+2. Fill in the release stamp's PENDING fields (§7.4) + commit.
+3. Merge; then re-run scripts/censor_public.sh (post-merge, per the skill's
+   dual-remote hygiene convention).
+4. The public README narrative section = the censored ledger below (memo §6
+   lines 489-513) — regenerated view, never a hand-edited fork.
+5. The memo itself lives in internal docs/ (master); the public copy is the
+   regenerated censored history, not a curated subset.
+
+### 8.2 The measured ledger — what the public branch can honestly claim
+(censored form; every number committed + public-safe once the censor maps
+the host identifiers — memo §6 lines 489-507)
+
+- The product anchor: ~45 t/s single-stream decode (tg128 45.16 +/- 0.08 /
+  pp512 741.44 +/- 8.73, QUIET verdict-grade) on a 16 GB Arc-class GPU in a
+  KVM guest — the redefined exit-anchor achievement (memo §4), with the
+  retired 2x/~85 t/s criterion stated as retired-and-unmet (the honesty
+  signal).
+- The W4 batch ladder: +11.63/+34.84/+53.88% @32k/64k/96k np2 + 140k x1
+  +149.84%, zero-config, verdict-grade, determinism-identity-verified.
+- The capacity findings: servable KV frontier (f16 <=262,144; q8_0 286,720;
+  q4_0 393,216 = 1.5x with the 2.0x refutation stated) + the
+  decode-neutral-at-depth result (the A100 penalty does not reproduce on
+  Xe2).
+- The workload-class spec-decoding result: +253%/+311% on verbatim-echo
+  code @ 100% acceptance, with the prose/JSON neutrality stated
+  (workload-class honesty).
+- The composite +8.7% over the pinned stock baseline + the MTP-off product
+  answer (net-negative serving legs) + the determinism contract.
+- The closed-negative ledger AS an honesty feature: INT2/F-EP2/persistent-
+  core/graph-capture/MTP-on-for-throughput/fp16-packed-2bit all measured and
+  recorded — the conversion-wall synthesis is a publishable methodology story.
+- The upstream engagement: issue #34322 filed, PR #34671 verified on real
+  hardware (FIX-PARTIAL + f16 PARITY), reply posted (comment 7754113746);
+  #34941 filed (conv2d-dw bf16 gap) — public by nature; the findings carried
+  in them are public-safe.
+
+### 8.3 What stays internal (memo §6 lines 509-521)
+
+- LAN IPs / guest paths / hostnames (the censor handles the mechanics; the
+  narrative must not DEPEND on them — no "ssh to X" claims, no host-topology
+  dependencies in public text).
+- Orchestration state: cap history, watchdog/heartbeat, worktree layout, lane
+  dispatch mechanics, user-interview decision provenance.
+- Host-ops detail: BIOS/IRQ/powercap procedures, disk hygiene, the host-
+  sharing coordination with sibling workstreams.
+- Guest scratch paths + raw per-arm CSVs carrying host paths (the committed
+  raw trees are internal-repo content; the public view is the regenerated
+  censored history, not a curated subset).
+- The morning-brief/steering history (internal planning artifacts).
