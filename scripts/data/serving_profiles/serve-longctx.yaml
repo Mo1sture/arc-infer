@@ -1,32 +1,73 @@
 # serve-longctx.yaml — the FROZEN product profile set (memo §1 shape 4,
-# ratified §7.2 1c): the very-long-context class with the KV tiers. SKELETON —
-# grows in follow-up commits; schema-valid throughout.
+# docs/PRODUCT-CONSOLIDATION-20261216.md §1 lines 95-99; ratified §7.2 1c:
+# q8_0 default + q4_0 as the documented very-long-context capacity option):
+# the very-long-context class.
 #
-# Citation pointers:
-#   frozen shape:     docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 4 +
-#                     §7.2 item 1c (q8_0 default + q4_0 documented
-#                     very-long-context capacity option, 393,216 = 1.5x f16)
-#   W4 load-bearing:  results/w4-remaining-cells/README.md R140_1B (+149.84%
-#                     @140k x1, 11.674 -> 29.167 t/s, VERDICT-GRADE-POSITIVE)
-#   capacity cells:   results/batch-first/README.md (b1-140k 28.58 t/s f16
-#                     servability; q8_0 286,720 = 20.44 / q4_0 393,216 = 17.69
-#                     frontier extension) + results/kv-q4/README.md §(a) (S393_1
-#                     np1 393,216 q4_0 FEASIBLE) + results/kv-quant/README.md
-#   spec DEFER:       results/ngram-product/README.md campaign L finding 3
-#                     (140k treo -9.8% NEGATIVE — acceptance-gated)
-#   port map: 8134
+# Frozen posture (memo §1 shape 4): profile 1 (serve-product) with the KV tier
+# q8_0 — the default-capacity tier (the 286,720-token frontier; q8_0 reopens
+# the 140k x2 cell that f16 cannot serve) — or q4_0 (the 393,216-token ceiling
+# = 1.5x f16) as the DOCUMENTED very-long-context capacity option per the
+# capacity map (memo §2.3). W4 ON is LOAD-BEARING here: the 140k x1 cell is
+# 11.7 -> 29.2 t/s with W4 (+149.84%, results/w4-remaining-cells/README.md
+# R140_1B row — VERDICT-GRADE-POSITIVE, all arms QUIET 5.92-6.07, census FIRED
+# 150/150). W4 is zero-config default-ON (PR #90) — no knob needed.
+#
+# Capacity cells of record (the servability basis — server load-success cells):
+#   * f16 140k x1 (143,360): FEASIBLE + measured — b1-140k 28.58 t/s single-
+#     stream servability (results/batch-first/README.md capacity cell) + the
+#     W4 +149.84% cell above (the f16-basis rate cell).
+#   * q8_0 286,720 (np2 x 140k): FEASIBLE, mini 40.4 t/s np2 (results/kv-
+#     quant/README.md frontier Q140_2) + the batch-first frontier-extension
+#     cell b2-140kq8 20.44 t/s (results/batch-first/README.md — the q8_0 tier
+#     measured FIT past the 96k-f16+spec VMM OOM wall).
+#   * q4_0 393,216 single-stream (np1): FEASIBLE, mini 8.76 t/s (results/kv-
+#     q4/README.md §(a) S393_1 — the ceiling cell; bracket (393,216, 458,752];
+#     the 2.0x/524,288 claim refuted in three slot configs np1/np2/np8) + the
+#     batch-first frontier-extension cell b4-96kq4 17.69 t/s np4 (results/
+#     batch-first/README.md).
+#   This profile's CANONICAL geometry is the measured single-stream cell:
+#   np1 x 143,360 (140k) on q8_0. The q4_0 ceiling variant (ctx_size 393,216,
+#   np1 — S393_1 measured FEASIBLE) is the documented option; the operator
+#   varies ctx_size + ctx_per_slot together and the spec/long-ctx-budget rule
+#   enforces the tier ceiling at build time (q8_0 286,720 / q4_0 393,216).
+#
+# Spec posture: DEFER (acceptance-gated) — the 140k treo arm measured -9.8%
+# NEGATIVE (verify batches at 140k cost more — attention reads scale with ctx —
+# than ~47%-acceptance drafts save; the 96k rep2 pattern does NOT reproduce —
+# results/ngram-product/README.md campaign L finding 3). The ngram block is
+# pre-populated so the gated opt-in is a one-flag flip pending the real-trace
+# ~100k agentic measurement (the named follow-up instrument); DEFAULT OFF.
+#
+# KPI discipline (the serve-batch-140k lesson, carried): prefill is NOT the
+# wall at 140k (665/470/390 t/s at 32k/96k/140k — results/ngram-product/
+# README.md campaign L finding 4); the decode-side rate is the quantity. The
+# 140k greedy stream is knife-edge across runs (rate is the stable quantity;
+# the sha is recorded not gated).
+#
+# Port: 8134 (frozen product-set port; see the serve-product header's port map
+# of record). Relationship to the batch family: serve-batch-140k (8125) is the
+# f16-basis np1 x 140k cell; serve-batch-deep (8126) is the np2 x 140k q8_0
+# BATCH cell; THIS profile is the product family's single-stream very-long-
+# context class on the ratified q8_0 default tier with the q4_0 option
+# documented. MTP-OFF; one instance per workload class.
 schema_version: 1
 profile: serve-longctx
 description: >
-  Very-long-context class profile (SKELETON): single-stream np1 x 140k on q8_0
-  KV (the ratified §7.2 1c default tier), W4 zero-config ON (load-bearing: the
-  +149.84% @140k x1 cell), spec DEFER. The q4_0 393,216-token ceiling (1.5x f16)
-  is the documented very-long-context capacity option.
+  The very-long-context class profile (ratified §7.2 1c): single-stream np1 x
+  140k on q8_0 KV (the shipped default tier; the 286,720-token frontier), W4
+  zero-config ON (load-bearing: the +149.84% @140k x1 cell), spec DEFER
+  (acceptance-gated; the 140k treo -9.8% NEGATIVE class). The q4_0 393,216-
+  token ceiling (1.5x f16, bracket (393,216, 458,752]) is the documented
+  very-long-context capacity option.
 
 provenance:
-  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 4 + §7.2 1c"
-  w4_cell: "results/w4-remaining-cells/README.md R140_1B (+149.84% @140k x1)"
-  capacity: "results/kv-quant/README.md + results/kv-q4/README.md §(a) + results/batch-first/README.md"
+  shape: "docs/PRODUCT-CONSOLIDATION-20261216.md §1 shape 4 (lines 95-99) + §7.2 item 1c (q8_0 default + q4_0 documented very-long-context option)"
+  w4_cell: "results/w4-remaining-cells/README.md R140_1B (+149.84% @140k x1, 11.674 -> 29.167 t/s, VERDICT-GRADE-POSITIVE, census FIRED 150/150)"
+  capacity_f16: "results/batch-first/README.md b1-140k (28.58 t/s single-stream servability at 140k f16) + results/sparse-fa-w4-ext/FRONTIER-MAP.md (f16 servable >196,608 <=262,144)"
+  capacity_q8: "results/kv-quant/README.md frontier (Q140_2 286,720 FEASIBLE, mini 40.4 t/s np2) + results/batch-first/README.md b2-140kq8 (20.44 t/s — the frontier extension past the 96k-f16+spec VMM OOM)"
+  capacity_q4: "results/kv-q4/README.md §(a) (S393_1 np1 393,216 FEASIBLE = 1.5x f16; bracket (393,216, 458,752]; 524,288 refuted in 3 slot configs) + results/batch-first/README.md b4-96kq4 (17.69 t/s np4)"
+  spec_defer: "results/ngram-product/README.md campaign L finding 3 (140k treo -9.8% NEGATIVE; acceptance collapse 0.25-0.47 on the semi-repetitive proxy)"
+  kpi: "results/ngram-product/README.md campaign L finding 4 (prefill NOT the wall at 140k: 390 t/s) + docs/BATCH-FIRST-DESIGN-20261216.md §3.4 (knife-edge: rate is the gate, sha recorded not gated)"
 
 model:
   arch: qwen4exp
@@ -34,18 +75,18 @@ model:
   path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
   ngl: 99
   tensor_overrides:
-    - per_layer_token_embd=CPU
+    - per_layer_token_embd=CPU   # PLE host-resident serving convention (docs/ENGINE-SLICE.md §3.4)
 
 server:
   host: 127.0.0.1
-  port: 8134
-  ctx_size: 143360     # 140k x1 (np1: per-slot == total); q8_0 ceiling is 286,720
-  ctx_per_slot: 143360 # explicit (uniform across the family; np1 trivial)
+  port: 8134           # frozen product-set port
+  ctx_size: 143360     # 140k x1 — the measured single-stream cell; q8_0 ceiling 286,720 (q4_0 variant: 393,216)
+  ctx_per_slot: 143360 # explicit (uniform across the family; trivial at np1)
   n_parallel: 1
   n_batch: 2048
   n_ubatch: 512
   fa: "on"
-  kv_type_k: q8_0      # ratified §7.2 1c default tier; q4_0 393,216 = documented option
+  kv_type_k: q8_0      # the ratified §7.2 1c default tier; q4_0 393,216 = the documented very-long-context option
   kv_type_v: q8_0
   jinja: true
   metrics: true
@@ -54,7 +95,9 @@ server:
 
 speculative:
   # DEFER (acceptance-gated): the L-proxy 140k treo class measured -9.8%
-  # NEGATIVE. Pre-populated so the gated opt-in is a one-flag flip; DEFAULT OFF.
+  # NEGATIVE (verify overhead > draft savings at 140k). Pre-populated so the
+  # gated opt-in is a one-flag flip; DEFAULT OFF pending the real-trace ~100k
+  # agentic measurement (the named follow-up instrument).
   enabled: false
   type: ngram-mod
   spec_preset: default
@@ -78,7 +121,7 @@ context_tiers:
   device_kv:
     enabled: true
   host_kv:
-    enabled: false
+    enabled: false     # -nkvo is PCIe-costly; the compressed-KV tiers answer long-ctx with capacity, not host RAM
   ssd_state:
     enabled: true
   expert_cache:
@@ -86,9 +129,15 @@ context_tiers:
     cpu_share: null
   prefix_reuse:
     exact: true
-    kv_shift_chunks: 0
+    kv_shift_chunks: 0 # --cache-reuse gated off for qwen4exp (docs/SERVING.md §5.3)
 
-env: {}   # W4 zero-config default-ON (load-bearing here); graphs KEEP-OFF; MTP-OFF
+env: {}   # W4 zero-config default-ON (LOAD-BEARING here); graphs KEEP-OFF; MTP-OFF
 
 notes:
-  - "SKELETON: provenance/notes grow in follow-up commits (the q4_0 ceiling variant + capacity citations land there)."
+  - "W4 is LOAD-BEARING at this class: the 140k x1 cell is 11.674 -> 29.167 t/s with W4 (+149.84%, results/w4-remaining-cells/README.md R140_1B — VERDICT-GRADE-POSITIVE, all arms QUIET 5.92-6.07, census FIRED 150/150). Zero-config default-ON (PR #90) — no knob; GGML_SYCL_SPARSE_FA=0 is the isolate override, not a serving setting."
+  - "Capacity map of record (the capacity tiers convert to CAPACITY, not speed — decode-neutral at 64k AND 140k: clean-subset ratios -0.41% q8_0 / -0.09% q4_0 at 64k, -0.18%/+0.76% at 140k — results/kv-q4/README.md §(b); the A100 55%-of-f16@64K penalty does NOT reproduce on Xe2, FA_DPAS reads quantized KV directly, fattn.cpp:257): f16 servable >196,608 <=262,144; q8_0 measured max 286,720 (20.44 t/s np2 batch-first cell); q4_0 ceiling 393,216 = 1.5x f16 (17.69 t/s np4 batch-first cell; bracket (393,216, 458,752]; 2.0x/524,288 refuted)."
+  - "MEASUREMENT-BASIS honesty: the 140k rate cells (28.58 t/s b1-140k; +149.84% R140_1B) were f16-KV measured; this profile ships q8_0 (ratified §7.2 1c, decode-neutral -0.53% / PPL-lossless -0.01% — results/kv-quant/README.md Recommendation). The q4_0 long-ctx PPL is UNMEASURED (RAM-bound: PPL32K rc=124 timeouts / PPL140K rc=134 bad_alloc on the 9.4G guest — results/kv-q4/README.md §(c)); the capacity tier ships with that caveat (the PR #107 gates q4_0 <= +1.5% / q8_0 <= +0.5% remain the acceptance bar for a bigger-RAM re-run)."
+  - "Spec DEFER (acceptance-gated): the 140k treo class measured -9.8% NEGATIVE + the cold first-request is NEGATIVE at every long-ctx size (-6.0%/-8.2%/-8.5%/-19.4% — results/ngram-product/README.md campaign L findings 2-3, REPORT-ONLY cap w0 39.70 < 40). The opt-in is a one-flag flip pending the real-trace ~100k agentic measurement; acceptance-gated ON is the named future lever."
+  - "KPI discipline: prefill is NOT the wall at 140k (390 t/s — campaign L finding 4); the decode-side rate is the quantity. The 140k greedy stream is knife-edge across runs (rate is the stable quantity; the sha is recorded not gated — design §3.4). The np2 slot-floor class (~2.7 t/s at 32k np2) does NOT occur at np1 (np1@32k decodes 33-37 t/s — campaign N finding 2)."
+  - "q4_0 ceiling variant: ctx_size 393,216 at np1 (S393_1 measured FEASIBLE, mini 8.76 t/s prefill-included sanity rate — a servability cell, NOT a verdict-grade throughput number). The operator varies ctx_size + ctx_per_slot together; the spec/long-ctx-budget rule enforces the tier ceiling at build time. No extrapolation beyond the measured frontier."
+  - "MTP-OFF = the determinism contract (docs/SERVING.md §6.1). Relationship to the batch family: serve-batch-140k (8125) = the f16-basis np1 cell; serve-batch-deep (8126) = the np2 x 140k q8_0 BATCH cell; this profile = the product family's single-stream very-long-context class."
