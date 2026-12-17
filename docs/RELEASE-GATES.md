@@ -1,7 +1,9 @@
 # RELEASE-GATES — the pre-release verification-gate spec (SPEC-ONLY)
 
-STATUS: SKELETON (operator-docs + packaging lane, 2026-12-17; docs/PLAN.md
-decision log 13:5xZ dispatch entry). Grows in follow-up commits.
+STATUS: IMPLEMENTED (operator-docs + packaging lane, 2026-12-17; docs/PLAN.md
+decision log 13:5xZ dispatch entry). The gate spec §0-§4 is complete — the
+follow-up host lane instantiates §4 into its own PRE-REGISTRATION.md and
+executes.
 
 SPEC-ONLY: this doc is the gate spec the FOLLOW-UP HOST MEASUREMENT LANE
 executes — the docs lane never runs host commands (zero ssh, no GPU, no
@@ -243,29 +245,210 @@ inventory; batch-first PRE-REG §13):
 
 ## 3. Gate C — the same-day campaign anchor + window discipline
 
-[STUB — memo §7.1 item 5 + results/batch-first/PRE-REGISTRATION.md §1-§4.
-Content: the w0 control (llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 3 — the
-SAME metric class as the campaign anchor being compared; a pp-class anchor
-silently shifts the gate); the floor (tg128 >= 40 t/s; w0 < 40 => REPORT-ONLY
-cap, the L-campaign precedent w0 39.70 fired as written); the window classes
-(QUIET <=6.2s / MARGINAL <=12s / else DEGRADED — the canonical sha256-1GB
-probe battery); the acquisition rule (2-consecutive + sibling clear + the
-180-min deadline fallback to the best STABLE window with an HONEST class stamp,
-never laundered); per-arm class-post stamps = CAMPAIGN TRUTH (acquisition
-stamps are not — the mid-campaign-degradation rule); the violator re-run
-budget (ONE pre-registered re-run per violator, suffix -b2, replaces its base;
-max 2 per campaign; a standing violation => rc=3 DEFER, never laundered); the
-DEFERRED-is-a-valid-outcome rule.]
+**The rule** (memo §7.1 item 5 + results/batch-first/PRE-REGISTRATION.md
+§1-§4 — the committed precedent the spec carries): every rate claim the
+release makes is measured in a SAME-DAY campaign with a w0 control anchor,
+window-class probes, and per-arm class stamps. Verdict-grade claims require
+QUIET per-arm stamps + ZERO band excursions + w0 gate PASS + control gates
+PASS.
+
+### 3.1 The w0 control anchor (the same-day anchor)
+
+- **The command**: `llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 3` — the
+  tg128 decode class, **the SAME metric class as the campaign anchor being
+  compared** (the anchor is a tg128 rate; a pp-class anchor silently shifts
+  the gate — the recorded rule; batch-first PRE-REG §3 citing
+  docs/ROADMAP-20261216.md / campaign-allover §2).
+- **The floor**: **tg128 >= 40 t/s** (the W0_FLOOR; the quiet control class
+  is 42-45; cross-check vs the 45.16 +/- 0.08 f16-avx2 baseline —
+  results/2026-12-12-host-tuning-baseline/README.md addendum).
+- **w0 < 40 => REPORT-ONLY cap** (the L-campaign precedent: w0 39.70 < 40
+  fired AS WRITTEN — results/sparse-fa-w4-ext/README.md; the cap is stamped,
+  the campaign still runs, the numbers are reported capped).
+- The w0 readings are committed (w0_value.txt + w0_gate.txt — the stamp
+  inventory, §4.3).
+
+### 3.2 The window classes + the probe battery (canonical, band-comparable)
+
+- **The probe command** (the canonical battery — band-comparable with
+  results/ngram-product/ + results/ngram-spec/ + results/batch-first/):
+  `/usr/bin/time -f "%e" bash -c "head -c 1G /dev/urandom | sha256sum
+  >/dev/null"` (elapsed seconds).
+- **The bands**: **QUIET <=6.2s, MARGINAL <=12s, else DEGRADED** (the
+  dispatch-stated classes; batch-first PRE-REG §1).
+- **Per-arm class stamps = CAMPAIGN TRUTH**: every arm carries **3 pre + 2
+  post** probes. QUIET arm = all 5 readings <=6.2s; MARGINAL = all <=12s;
+  else DEGRADED.
+- **Acquisition stamps (window_class.txt) are NOT campaign truth** — the
+  per-arm stamps are (the recorded mid-campaign-degradation rule: a window
+  that passes 2-consecutive acquisition can die within MINUTES of the first
+  arm — results/batch-first/README.md).
+- **Verdict-grade product claims require QUIET per-arm stamps with ZERO band
+  excursions + w0 gate PASS + control gates PASS**; MARGINAL/DEGRADED arms are
+  reported with their honest class and cap the claim at REPORT-ONLY for that
+  leg — the cap is stamped PER LEG, not per campaign (batch-first PRE-REG §1).
+
+### 3.3 The acquisition rule + the deadline
+
+- **Acquisition**: poll the probe at ~30s cadence until **2 CONSECUTIVE**
+  readings <=6.2s with sibling clear (the W2-amend pattern; batch-first
+  PRE-REG §2).
+- **Deadline**: acquisition start + **180 min**. On deadline: PROCEED with
+  the best available window (the lowest probe class achieved) and stamp its
+  class HONESTLY (never launder, never hide — the bf16-lane rule-2 template,
+  results/bf16-gemv-pr34671/).
+- **DEGRADED best-available**: the campaign STILL RUNS (ratio-class evidence —
+  ratios robust, absolutes depressed — the 2026-12-08 recast precedent) but
+  every product claim caps at REPORT-ONLY until a QUIET window exists.
+
+### 3.4 The control gates + the violator re-run budget
+
+- **Control gates per leg**: ctrl arm t/s >= 15 (GATE_TPS) AND rep-to-rep
+  drift <= 10% (the drift gate computed on the STEADY set — reps 2..N mutual
+  spread; the rep-1 JIT/warmup dip is a known class present in BOTH arms and
+  is REPORTED, not gated — the ngram script's committed interpretation: a raw
+  all-rep gate fails healthy arms; batch-first PRE-REG §3).
+- **The violator re-run budget**: ONE pre-registered re-run per violator arm
+  (suffix -b2, replaces its base in the final set), max 2 re-runs per
+  campaign; a standing violation => **rc=3, never laundered** (batch-first
+  PRE-REG §3).
+
+### 3.5 The verdict classes + the DEFERRED-is-valid rule
+
+- **VERDICT-GRADE-POSITIVE / -NEUTRAL / -NEGATIVE**: QUIET per-arm stamps +
+  w0 PASS + control gates PASS, with the flip gate (a treat leg is
+  RECOMMEND-ON-class iff all-rep ratio >= +3% AND min-excl >= +3% AND
+  verdict-grade; below bar => NEUTRAL — report the band; negative or collapse
+  => OFF/NEGATIVE guidance — batch-first PRE-REG §4).
+- **REPORT-ONLY**: capped — w0 < 40, or MARGINAL/DEGRADED arms, or a missing
+  firing/census stamp.
+- **DEFERRED (rc=2/3)**: a VALID stamped outcome — committed with report-only
+  numbers, never dropped (batch-first PRE-REG §2).
+- **The same-window rule**: same-window A/B ratios ONLY; the merged/prior
+  records' numbers are the REFERENCE band; every verdict is computed from
+  THIS campaign's own ctrl arms in THIS window; cross-era absolutes are never
+  mixed; where two eras disagree, the disagreement is RECORDED, not averaged
+  (batch-first PRE-REG §5).
+
+### 3.6 The KPI design (prefill/decode separation — the lane-A lesson)
+
+- **Separates prefill from decode**: pp-class and tg-class rates are reported
+  SEPARATELY, never folded into one wall-based aggregate that masks the decode
+  signal (batch-first PRE-REG §8: at long ctx the wall-based aggregate is
+  PREFILL-bound and slot rates are BIMODAL — a ~2.7 t/s floor slot dominates
+  the wall; a decode-side lever reads NEUTRAL on the aggregate regardless of
+  its real effect — measured: fast-slot +28% from spec while the aggregate
+  stayed -1.18%).
+- **Reports per-slot rates**: the bimodal slot-floor must not be read as a
+  decode regression; the fast-slot decode signal is the decode-side truth the
+  aggregate hides.
+- **Stamps the prefill/decode split per arm** (the wall-file + gen-JSON
+  convention); at bounded ctx (4k class) the aggregate IS the decode-bound
+  verdict; at long ctx the PRIMARY verdict quantity is the decode-side (tg-
+  class) rate + acceptance.
+- **Cold/warm map stamping** (every spec arm): rep-1 (COLD map) vs reps-2..N
+  (WARM map) reported SEPARATELY — cold first-request is negative at every
+  size; never quote a spec win as a first-request win (the memo §1 guardrail
+  rows — OPERATOR.md §0; batch-first PRE-REG §8).
 
 ## 4. The executable arm-matrix + gate-formula spec
 
-[STUB — the deliverable format (the batch-first PRE-REGISTRATION §7 table
-pattern): the arm-matrix table (arm id / geometry / env state / expected
-class / prior reference), the gate formulas (explicit pass/fail conditions per
-gate, with the citation of the rule's origin), the stamp inventory (the files
-the campaign must commit: arm_index.csv, per-arm response jsons, server logs,
-window_class.txt, w0_value.txt, w0_gate.txt, stack.txt, census-*.txt,
-probes.log, e2e.done), the sibling ps-check requirement (the chunker
-workstream signatures: docker/wine/qemu patterns — three-way attribution),
-and the honest-close rule (rule-8: missing/failed cells are stamped with their
-explicit reason, never laundered into a neutral).]
+The deliverable format (the batch-first PRE-REGISTRATION §7 table pattern —
+the follow-up lane instantiates this section into its own PRE-REGISTRATION.md
+arm matrix; the ctx-split arithmetic it carries: this tree's server SPLITS
+--ctx-size across -np slots, per-slot = ctx/np — 32k-per-slot at np2 =
+--ctx-size 65536).
+
+### 4.1 The arm matrix (Gate A + B + C, instantiated)
+
+| arm id | gate | geometry / env state | expected class | prior reference |
+|---|---|---|---|---|
+| A0_preflight | A | np1@8k, device health | rc 0/0 + probes | master-flip P0_preflight |
+| A1_zerocfg_master | A | SPARSE_FA+T UNSET, np2@32k | FIRES | #90 Z1 (fa_total=300 / fa_ns2=150) |
+| A2_explicit_on | A | SPARSE_FA=1, same geometry | sha == A1 | #90 A6 class |
+| A3_explicit_off | A | SPARSE_FA=0 | fa_total==0 | #90 Z2 |
+| A4_zerocfg_off_class | A | FEP2/INT2/FP16M/GRAPH/PERSISTENT/MTP/ngram UNSET | all OFF | memo §1 frozen matrix |
+| A5_optin_mtp | A | serve-latency argv | draft active | results/mtp-posture-memo/ |
+| A6_optin_ngram | A | serve-code argv | ngram active | results/ngram-spec/ + ngram-product/ |
+| B1..B3 | B | MTP-off, n>=3 sessions, per geometry class | token-identical | OPERATOR.md §2 contract |
+| C0_w0 | C | llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 3 | tg128 >= 40 | the anchor band 42-45 |
+| C1..Cn | C | the profile smoke-verify + rate legs the release claims carry | per-arm class stamps | batch-first PRE-REG §12 |
+
+The profile smoke-verify arms (C1.., the batch-first PRE-REG §12 pattern):
+serve (serving_dev.sh serve / the profile's constructed argv) -> bounded
+non-streaming + streaming check -> confirm the CTX-SPLIT semantics hold
+(per-slot available ctx == ctx_size / n_parallel) -> stop (explicit PID,
+never pkill). A profile that fails the smoke or whose ctx-split does not hold
+is fixed before the release cites it. The trivial-kernel preflight (A0) runs
+before the first smoke serve.
+
+### 4.2 The gate formulas (the explicit pass/fail table)
+
+| gate | formula | rule origin |
+|---|---|---|
+| A zero-config identity | A1 == A2: rc 0/0 + census firing state equal + tokens_sha identical | #90 sp=unset lesson (master-flip §5) |
+| A off-class silence | A3 fa_total==0; A4 every opt-in path OFF-class | #90 Z2 gate |
+| A census class | FIRED / SILENT / REPORT-ONLY stamped per census, long-census n_predict=64 or the REPORT-ONLY stamp | short-census artifact lesson (w4-ext C_stack8) |
+| B determinism | n>=3 sessions token-identical, MTP-off, per build state | SERVING.md §6.1 + the lottery-ticket rule |
+| C w0 floor | tg128 >= 40 else REPORT-ONLY cap | batch-first PRE-REG §3 (the L-campaign precedent) |
+| C control gates | ctrl t/s >= 15 AND steady-set drift <= 10% | batch-first PRE-REG §3 (GATE_TPS) |
+| C window classes | per-arm 3 pre + 2 post probes; QUIET <=6.2s / MARGINAL <=12s / else DEGRADED; acquisition stamps are not truth | batch-first PRE-REG §1-§2 |
+| C verdict | RECOMMEND-ON iff all-rep >= +3% AND min-excl >= +3% AND verdict-grade | batch-first PRE-REG §4 |
+| exit codes | 0 ran / 2 DEFERRED / 3 standing band violation / 4 device-suspect | batch-first PRE-REG §2 |
+
+### 4.3 The stamp inventory (the files the campaign commits)
+
+The batch-first raw-tree pattern (results/batch-first/raw/run-20261216/ —
+every file below is a committed precedent):
+
+- `stack.txt` (the tree/build/model/kernel/compiler stamp — §2.5)
+- `arm_index.csv` (the per-arm rows: arm, geometry, env state, rc, probes,
+  sibling, class stamps — the position-based-parse caveat, §1.4)
+- per-arm `gen-*.json` (the generation responses — the token streams + shas)
+- per-arm `server-*.log` (the server logs)
+- `prompt-*.txt` (+ `.tokcount` — the generated inputs, verified against
+  /tokenize before each arm)
+- `window_class.txt` (the acquisition log — NOT campaign truth, §3.2)
+- `w0_value.txt` + `w0_gate.txt` (the w0 anchor readings + gate state)
+- `census-*.txt` (the firing censuses — the FIRED/SILENT stamps)
+- `probes.log` + `progress.log` + `preflight-bench.log` (the probe + progress
+  + preflight records)
+- `e2e.done` (the completion marker — set only after the gate evaluation
+  succeeds; the crash-marker class: a failed gate parser is a CRASH artifact,
+  removed + re-evaluated, never a gate fail — master-flip §5.1)
+
+### 4.4 The sibling ps-check + the honest-close rule
+
+- **The sibling ps-check** (the shared-host discipline, batch-first PRE-REG
+  §11): before EVERY arm launch + probe burst, the bracket-pattern ps-check
+  `[l]lama-server [l]lama-bench [l]lama-cli [n]inja [c]make --build [q]uantize
+  [i]matrix [r]un_convert [k]nob_ab [f]ep2 [s]parse_fa [q]emu-aarch64
+  [w]ine64 docker (exec|run|start)` + the sibling workstream's native build
+  signatures. SELF-exclusion (this campaign's own procs — the self-match
+  class, PACKAGING.md §6.5); dockerd idle = the boot system service, NOT
+  sibling activity. `sibling_active=yes/no` stamped per arm; elevated probes
+  get THREE-WAY attribution (sibling-native / host-neighbor / clean-lane);
+  the guest swap columns are checked too (the CPU-heavy-job-depresses-probes
+  trap). Overlap is recorded, not auto-voiding (the bar decides).
+- **The honest-close rule**: missing/failed cells are stamped with their
+  explicit reason (rc=2 DEFERRED + the reason), never laundered into a
+  neutral. The scope-reduction ladder pattern (batch-first PRE-REG §7): drop
+  from the TOP if the time-box/window bites; the NEVER-drop cells (the
+  re-anchor cells + the headline cells); every dropped cell gets an honest
+  close.
+- **The record + commit discipline** (batch-first PRE-REG §14):
+  results/<campaign>/ = README.md (verdicts + the conversion band) +
+  PRE-REGISTRATION.md (the instantiated spec) + index.csv (the per-arm rows)
+  + raw/<campaign>/ (the §4.3 stamp inventory). The rules-changed-after-data
+  ceremony applies to the instantiated PRE-REGISTRATION (§0).
+
+### 4.5 Gate C exit
+
+- **PASS** = the w0 gate PASS + every claimed leg's per-arm stamps QUIET +
+  the control gates PASS => the rate claims are VERDICT-GRADE.
+- **REPORT-ONLY** = w0 < 40, or MARGINAL/DEGRADED arms => the claims are
+  capped + stamped (the campaign still commits as a valid record).
+- **DEFERRED (rc=2/3)** = a valid stamped outcome (a standing band violation
+  or a budget-dead cell) — committed with report-only numbers.
+- The release stamp's `verification` field (PACKAGING.md §7.1) carries the
+  gate outcomes; DEFERRED gates are stamped DEFERRED, never laundered.
