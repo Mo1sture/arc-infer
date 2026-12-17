@@ -11,24 +11,85 @@ the §6 list, as a release-time action list).
 
 ## 1. What ships / what does NOT (the product surface)
 
-[STUB — memo §5 lines 393-427. Ships: the serving profiles (scripts/data/
-serving_profiles/*.yaml — the only launch surface), the operator docs (this
-set + OPERATOR.md), the campaign/verification scripts (run_baseline.sh,
-eval_harness.py, serving_dev.sh, engine_slice.sh, the campaign drivers, the
-probe-gated window acquisition pattern), the pinned-tree recipe (§2-§5 below).
-NOT ships: kernel-lab/ (internal validation tooling), internal campaign
-scratch (guest ~/arc-infer-* OUT trees, scripts_tmp/), orchestration state.]
+**What ships** (memo §5 lines 393-417):
+
+1. **Serving profiles** — `scripts/data/serving_profiles/*.yaml` (the ONLY
+   launch surface, docs/SERVING.md §3-4): `serving-dev.yaml` (productized
+   single-stream, port 8120) + `slice-parity.yaml` (the regression anchor) +
+   the §1 frozen profile set (`serve-product` / `serve-latency` /
+   `serve-code` / `serve-longctx`, ports 8128/8129/8133/8134 — this lane) +
+   the serve-batch family (8123-8127, lane C — results/batch-first/README.md
+   §"Profile implementation"). Profiles carry the env allowlist with
+   per-knob `pending|validated|rejected` status fields (docs/SERVING.md §7) —
+   validation state is versioned data (a status flip is a one-line profile
+   edit + commit).
+2. **Operator docs** — the §2 outline set as implemented: docs/OPERATOR.md
+   (knob-semantics table, determinism contract, capacity map, performance
+   map, known-issues ledger) + this doc (the install/packaging recipe + the
+   release stamp) + docs/RELEASE-GATES.md (the verification-gate spec), built
+   on docs/SERVING.md + docs/ENGINE-SLICE.md + docs/MODEL.md +
+   docs/BASELINE.md (the stack pin of record) + the memo's maps
+   (docs/PRODUCT-CONSOLIDATION-20261216.md §2).
+3. **Campaign/verification scripts** — the measurement + verification
+   toolkit: scripts/run_baseline.sh (the stamped-baseline convention),
+   scripts/eval_harness.py (ppl/determinism/compare/smoke/mtp-sample
+   verdicts), scripts/serving_dev.sh (validate/serve/smoke/stop/handoff),
+   scripts/engine_slice.sh, the campaign drivers (campaign_allover_launch.sh
+   + parse, w4ext_*, ngram_spec_ab.sh, ngram_product_ab.sh, kv_q4_*,
+   batch_first_campaign.sh + batch_first_verdict.py), and the probe-gated
+   window acquisition pattern (the sha256-1GB probe discipline the records
+   stamp — results/batch-first/PRE-REGISTRATION.md §1-§2).
+4. **The pinned-tree recipe** — the engine-patches*/ series (§3) + the
+   build-flag recipe (§4) + the model artifact recipe (§5; converter
+   toolchain: scripts/convert_s1_validate.py / convert_s2_select.py /
+   emit_split_gguf.py + the validators gguf_validate.py /
+   vet_dispatch_coverage.py — the artifact-side gates, docs/CONVERTER.md).
+
+**What does NOT ship (internal)** (memo §5 lines 419-427):
+
+- `kernel-lab/` — the internal lab harness (exact-GGML-dequant microbench +
+  runner scripts): validation tooling, not product surface.
+- Internal campaign scratch — guest `~/arc-infer-*` OUT trees, `scripts_tmp/`;
+  the committed `results/*/raw/` evidence trees stay repo records (committed)
+  but are not part of the install surface.
+- Orchestration state — PLAN.md decision-log mechanics, worktree layout,
+  watchdog/heartbeat machinery — project state, not product.
 
 ## 2. Tree-pin of record + production lineage stamps
 
-[STUB — memo §5 lines 429-438. Stock pin of record: 0570c9701 =
-b12992-1-g0570c9701 (docs/BASELINE.md pinned-stack table; the determinism-
-bisect stock reference). Production lineage stamps: b2f3b8b0d (branch
-fep2-codebook-dot + the W4/T-flip/master-flip working stack — the #90/#91
-records), 3fa2d131d (branch gate-up-merge — kv-quant/kv-q4/ngram-spec
-records), 99b823190 (branch fusion/stage1 — w4-remaining-cells), ec56d6506 =
-b12992-27 (branch fp16/packed-2bit — the bf16-gemv pinned control: 27
-engine-patch commits on the b12992 base).]
+The engine is a PATCHED llama.cpp tree; the versioning story is tree pins +
+patch series + build flags + the release stamp (§7), not a packaged binary
+(§7.2 4a ratified: repo + scripts + docs + formalized release stamp).
+
+- **Stock pin of record**: `0570c9701` = b12992-1-g0570c9701 (docs/BASELINE.md
+  pinned-stack table — "llama.cpp SYCL build | pin b12992-1-g0570c9701,
+  icx/icpx, GGML_SYCL=ON GGML_SYCL_F16=ON"; the determinism-bisect stock
+  reference — docs/SERVING.md §6.1 + results/2026-12-09-quiet-campaign/).
+- **Production lineage stamps** (each record stamps tree + branch + build —
+  memo §5 lines 433-438):
+
+| stamp | branch / state | the records stamped on it |
+|---|---|---|
+| `b2f3b8b0d` | fep2-codebook-dot + the W4/T-flip/master-flip working stack (the W4 implementation + the #84 T-flip as an uncommitted working-tree stack on that base — the provenance convention: stamps cite tree+stack) | the #90/#91 records (results/sparse-fa-w4-master-flip/README.md §2 "Live tree: HEAD b2f3b8b0d"; results/sparse-fa-w4-ext/ + FRONTIER-MAP.md stack stamp) |
+| `3fa2d131d` | gate-up-merge (GGML_FUSE_GATE_UP default ON — the dispatch-ceiling lane's committed expert gate+up merge) | the kv-quant / kv-q4 / ngram-spec records (results/kv-quant/README.md "Tree / build @ 3fa2d131d"; results/ngram-spec/README.md stack pin; the batch-first campaign stack.txt tree=b12992-24-g3fa2d131d) |
+| `99b823190` | fusion/stage1 | results/w4-remaining-cells/README.md ("Tree @ 99b823190 branch fusion/stage1") — the 140k x1 +149.84% cell's tree |
+| `ec56d6506` | fp16/packed-2bit = b12992-27 (b12992 + 27 engine-patch commits) | the bf16-gemv pinned control (results/bf16-gemv-pr34671/README.md — the pinned-control tree: 240/240 bf16 + 298/298 f16 UT class) |
+
+- **The anchor cell's build stamp**: `653ee8573` (tag f16-avx2-baseline —
+  results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13:
+  the 45.16±0.08 / 741.44±8.73 anchor was measured on this build). Note the
+  sha identity worth carrying: `653ee8573` is ALSO the moecore series' 0005
+  commit — "llama: GGML_MOE_PERSISTENT default OFF (tg128 A/B verdict NO-GO)"
+  (engine-patches-moecore/README.md provenance) — i.e. the anchor was
+  measured on a tree state carrying the persistent-MoE op present but
+  DEFAULT-OFF, consistent with the frozen knob matrix (§1 of
+  docs/OPERATOR.md). Both records cite the sha; the identity is stated as
+  fact from them, not inferred beyond.
+- **The stamp discipline** (docs/BASELINE.md): "Every benchmark run must
+  stamp: llama.cpp pin, compute-runtime, Level Zero, kernel, host, UTC
+  timestamp (scripts/run_baseline.sh does this automatically)" — the
+  per-campaign stack.txt files are the live instances of this discipline
+  (§7; results/batch-first/raw/run-20261216/stack.txt is the worked example).
 
 ## 3. The patch-series subset for the release
 
