@@ -146,15 +146,100 @@ rows are verified UNSET, not assumed) and the opt-in arms' mechanism state
 
 ## 2. Gate B — determinism probes under the §2.2 contract
 
-[STUB — memo §7.1 item 5 + docs/SERVING.md §6.1. Content: n>=2-3 repeated
-sessions per build state (never close on one run — the lottery-ticket lesson:
-stock PASS 3/3 then DIVERGED 3/3 ten minutes later, same protocol/window);
-the MTP-off cell (the only stable cell; MTP-on = best-effort); the probe
-command pattern (eval_harness.py determinism --repeats 3 --n_predict 64;
-cache_prompt=false + explicit temp0/seed per request); the pass formula
-(token-identity across sessions; the fixture-protocol discipline); the
-build-state stamping requirement (each session stamped with the tree/build
-state — a determinism verdict is per build state, never cross-state).]
+**The contract of record**: MTP-OFF = the determinism contract (docs/SERVING.md
+§6.1; OPERATOR.md §2). The MTP-OFF cell is the ONLY stable cell; MTP-on is
+best-effort and is probed REPORT-ONLY (its acceptance class fluctuates by
+workload — the serve-latency profile's honesty note). The determinism verdict
+is per BUILD STATE, never cross-state.
+
+### 2.1 The n>=2-3 sessions rule (the lottery-ticket lesson)
+
+**Never close a causal verdict on a single run**: determinism probes are
+lottery tickets on this stack — the recorded lesson is stock PASS 3/3 then
+DIVERGED 3/3 TEN MINUTES LATER, same protocol, same window (docs/SERVING.md
+§6.1; OPERATOR.md §2.2). Intermittent-class claims need **n>=2-3 repeated
+sessions per build state** (the rule the batch-first PRE-REGISTRATION §9
+carries: "Determinism probes are lottery tickets on this stack — never close
+a causal verdict on a single run"). The release gate instantiates it as:
+
+- **>= 3 sessions** per build state per geometry class (the minimum; 2 is the
+  floor the rule admits — 3 is the spec's default).
+- Each session = a fresh server instance (fresh ngram map — the warm-map
+  artifact control; batch-first PRE-REG §6) + the probe battery below.
+- A session that diverges is recorded WITH its readings — the divergence
+  pattern (which token index, which session) is part of the record (the
+  intermittent-class stamping discipline).
+
+### 2.2 The probe command pattern
+
+The instrument is the existing harness (scripts/eval_harness.py, the
+`determinism` subcommand — greedy repeated-run stability):
+
+```
+scripts/eval_harness.py determinism \
+    --url http://127.0.0.1:<port> \
+    --prompt-file <fixture> \
+    --n-predict 64 \
+    --repeats 3 \
+    --seed 1234
+```
+
+(the CLI defaults are n-predict 64 / repeats 3 / seed 1234 — the harness's
+greedy_determinism check compares the repeated runs' token streams). The
+request-body discipline per probe (the measurement-posture discipline — the
+MTP attribution record's experimental-variable lesson; batch-first PRE-REG
+§6): **temperature=0, seed=1234, cache_prompt=false per request** — the
+cache-prompt=false is load-bearing: a cached prefix across sessions can mask
+cross-session drift (the harness's per-request body carries it).
+
+### 2.3 The pass formula
+
+- **PASS** = all n sessions token-identical (the full token stream equal
+  across sessions) in the MTP-off cell, per build state, per geometry class.
+- **FAIL** = any cross-session divergence in the MTP-off cell at a bounded
+  (non-knife-edge) geometry.
+- **The MTP-on cell** (if probed): best-effort class — recorded with its
+  acceptance readings, never gated on token identity alone (the draft
+  mechanism's best-effort determinism, OPERATOR.md §2).
+- **The fixture protocol**: a FIXED prompt fixture per geometry class (the
+  wiki.test.raw corpus class — the corpus sha recorded; the 4k-class verbatim
+  prompts per batch-first PRE-REG §7), bounded n_predict, the same fixture
+  across all n sessions (a fixture change mid-campaign = a new record).
+
+### 2.4 The knife-edge caveat (stamped, not laundered)
+
+The 140k-class greedy stream is knife-edge across runs — all 4 arm shas were
+distinct at R140_1B; "the RATE is the stable quantity" (batch-first
+PRE-REGISTRATION §9; results/w4-remaining-cells/README.md). The 140k-class
+cells carry the noisy-gate caveat: **the RATE comparison is the gate, the sha
+is recorded not gated**. The lane stamps which class each cell is in
+(deterministic / knife-edge) per geometry — the caveat is part of the record,
+never a post-hoc excuse.
+
+### 2.5 The build-state stamping requirement
+
+Every session is stamped with the tree/build state — the stack.txt convention
+(tree head+branch, bin/bench/LIB shas, model sha, request body, prompt/config
+inventory; batch-first PRE-REG §13):
+
+- **A determinism verdict is per build state** — the stamp travels with every
+  session's readings; two sessions from different build states never compare.
+- **The lib/exe split-brain lesson**: the LIB sha is stamped SEPARATELY (a
+  source flip can land in libggml-sycl.so leaving the EXE sha unchanged —
+  PACKAGING.md §3.3/§6.3); a determinism verdict stamps BOTH.
+- The tokens_sha values recorded per session are BUILD-STATE stamps — re-
+  collected at the release build, never copied from a prior record (the shas
+  in OPERATOR.md §2 are the #89/#90-era stamps, cited as precedent).
+
+### 2.6 Gate B exit
+
+- **PASS** = every probed cell (MTP-off, per geometry class) meets the §2.3
+  formula with n>=3 sessions, per build state.
+- **DEFERRED (rc=2)** = a geometry class could not be probed within the
+  budget (stamped with the reason — the honest-close rule, §4.4).
+- **FAIL** = a bounded-geometry divergence in the MTP-off cell — the release
+  stamp is NOT stamped on a Gate B FAIL (the determinism contract is the
+  product's; OPERATOR.md §2.2).
 
 ## 3. Gate C — the same-day campaign anchor + window discipline
 
