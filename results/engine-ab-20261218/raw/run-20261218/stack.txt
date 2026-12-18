@@ -1,0 +1,50 @@
+=== engine-ab stack stamp 2026-12-18T07:18:15Z ===
+--- kernel/driver
+7.0.0-48-generic
+--- engine tree
+3fa2d131d171704e8fd6f807923d9cd3c678ec89
+gate-up-merge
+heads/gate-up-merge
+?? fp16m_e2e_ab.sh
+?? out.txt
+-rwxrwxr-x 1 ubuntuai ubuntuai 725440 Dec 16 05:00 ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+--- e2dd tree
+e2dd959dea2a65f86019e6e99ad0c593d58eded1
+tags/b13258-151-ge2dd959de
+e2dd959de sycl: bring scalar transpose to SYCL (#34236)
+-rwxrwxr-x 1 ubuntuai ubuntuai 725800 Dec 18 06:07 ~/llama-e2dd959de/build-sycl/bin/llama-bench
+--- sha256 (bench + sycl lib)
+0a58d1fe7e905727e8369ff8c4b45c5f08fa6d1d0633070b22a9e9b876841b09  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+3b4d19fe9c99a72c572760426e2b162833793d971705067c0ce6715b66097206  ~/llama-e2dd959de/build-sycl/bin/llama-bench
+1fdfa6312a3dc14f6fbaa739585798346f54ecea55ebae737c788e4695751365  ~/llama-e2dd959de/build-sycl/bin/libggml-sycl.so
+6cfcaf1b416650a5e7b236e689545aebd3eec15248891ce98920ece68a5f2722  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so
+--- CMakeCache GGML_* diff (engine vs e2dd)
+49a50
+> GGML_HEXAGON_STUB:BOOL=OFF
+108a110
+> GGML_SYCL_XMX_EMULATION:BOOL=OFF
+115a118
+> GGML_VULKAN_SHADERC_SHARED:BOOL=OFF
+118d120
+< GGML_VULKAN_SPIRV_INCLUDE_DIR:PATH=
+diff_rc=1
+--- build type + compiler
+~/llama.cpp_mainline/build-sycl/CMakeCache.txt:CMAKE_BUILD_TYPE:STRING=Release
+~/llama.cpp_mainline/build-sycl/CMakeCache.txt:CMAKE_CXX_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icpx
+~/llama.cpp_mainline/build-sycl/CMakeCache.txt:CMAKE_C_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icx
+~/llama-e2dd959de/build-sycl/CMakeCache.txt:CMAKE_BUILD_TYPE:STRING=Release
+~/llama-e2dd959de/build-sycl/CMakeCache.txt:CMAKE_CXX_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icpx
+~/llama-e2dd959de/build-sycl/CMakeCache.txt:CMAKE_C_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icx
+--- model
+-rw-rw-r-- 1 ubuntuai ubuntuai 11876524128 Dec  6 01:52 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+514843cfeff9b3d6
+--- host state
+Fri Dec 18 07:18:24 AM UTC 2026
+0.30 0.15 0.11 1/246 246161
+Mem:           15408        1773        1026          14       12954       13635
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  439G   41G  92% /
+--- ldd lib resolution (setvars sourced)
+	libggml-sycl.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1 (0x0000736d40600000)
+	libggml-base.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-base.so.1 (0x0000736d465c3000)
+	libggml-sycl.so.1 => ~/llama-e2dd959de/build-sycl/bin/libggml-sycl.so.1 (0x00007737bd200000)
+	libggml-base.so.1 => ~/llama-e2dd959de/build-sycl/bin/libggml-base.so.1 (0x00007737c2ecc000)

@@ -1,0 +1,15 @@
+=== engine-ab summary 2026-12-18T07:21:19Z ===
+rcA=0 rcB=0
+--- build stamps
+build: 3fa2d131d (13016)
+build: e2dd959de (13409)
+--- result lines (raw)
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       727.10 ± 22.40 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         42.74 ± 0.44 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       1032.88 ± 3.20 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         33.33 ± 0.67 |
+--- arm_index.csv
+ts_utc,arm,rc,wall_s,pre1,pre2,pre3,post1,post2
+2026-12-18T07:20:08Z,A-engine,0,28,3.61:QUIET,3.53:QUIET,3.59:QUIET,3.60:QUIET,3.56:QUIET
+2026-12-18T07:21:08Z,B-e2dd,0,31,3.62:QUIET,3.60:QUIET,3.62:QUIET,3.76:QUIET,3.54:QUIET
+smoke: {"choices":[{"text":" Paris. The capital","index":0,"logprobs":null,"finish_reason":"length"}],"created":1797578503,"model":"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf","system_fingerprint":"b13016-3fa2d131d","object":"text_completion","usage":{"completion_tokens":4,"prompt_t
