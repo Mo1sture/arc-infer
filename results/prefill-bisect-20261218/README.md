@@ -10,7 +10,14 @@ the engine tree's upstream-sync plan"). MEASURE + RECOMMEND ONLY — the serving
 build was NOT switched; the serving tree's binaries/build dir were NOT
 modified (verified: bench sha256 0a58d1fe... unchanged across the lane).
 
-STATUS: <FILLED AT LANE CLOSE — in-flight>
+STATUS: **COMPLETE 2026-12-18** — verdict: the T1 XMX/GEMM series
+(e07f2c6cb+6e782a1e6+399702005+ef7927ca1) is the prefill LEVER (+45.70%
+pp512, +6.66% tg128 in-window, QUIET, -b2-clean); T2 QSA/topk cluster is
+LEVER-class alone (+18.43%) but subsumed by T1 (full-tree e2dd ≈ T1 alone);
+T3 not needed. Upstream-sync plan: cherry-pick the T1 series (~0 adaptation).
+Serving NOT switched (bench sha 0a58d1fe... unchanged; final PID 304837,
+/health ok). Three windows run (W1, W1b2, W2), all QUIET, total serving
+downtime ~11 min vs the 45-min budget.
 
 ## 1. The range this lane bisects (base resolution)
 
@@ -82,9 +89,10 @@ the kernels").
 |---|---|
 | commits | `fd214da4e` (top-k mask op) -> `d521ac526` (qwen4exp QSA row lists) -> `7dcd1aff8` (top_k_rows SYCL) |
 | apply | all three conflicted (engine-local parallel implementations); resolutions recorded in raw/t2-qsa-topk/pick-log.txt: supports_op engine-strict case kept + upstream kernel adopted (fd214da4e); ops.cpp function block + dispatch entry reconstructed, duplicate saxpy line removed, internal-ops.cu took theirs (CUDA dead in this build), cparams kept engine block (d521ac526); CUSTOM supports_op case appended after engine TOP_K_MASK case, enclosing functions verified bool-returning (7dcd1aff8) |
-| tree | worktree `~/llama-eng-ab/t2-qsa-topk` detached at 3fa2d131d, stack HEAD `70b23e7f3`; build in flight (launched 09:51Z) |
-| W2 window | scheduled after build (arms-w2.txt: engine + t2-qsa-topk) |
-| verdict | <FILL AT WINDOW> |
+| tree | worktree `~/llama-eng-ab/t2-qsa-topk` detached at 3fa2d131d, stack HEAD `70b23e7f3`; bench sha256 `68f04da9...`, F16=ON verified, icpx Release banner, 31-min build with ZERO compile errors (raw/t2-qsa-topk/) |
+| W2 window | QUIET (acquisition 3.61-4.04s; arm probes 3.42-3.66s; siblings idle; serving down-interval subset of the 3m23s window total; restored PID 304837, /health ok, smoke ok) |
+| results | engine baseline in-window: pp512 734.68 +/- 10.24 (1.39%) / tg128 44.31 +/- 0.91; **t2-qsa-topk: pp512 870.09 +/- 4.08 (rel-sd 0.47% — CLEAN, no first-use-JIT contamination this time) / tg128 45.61 +/- 0.46** |
+| **verdict** | **LEVER-class on its own**: pp512 **+18.43%** vs in-window engine baseline (>= +10%), tg128 +2.93% (guard passes), drift gates pass. SUBSUMED by T1 for the sync plan — see §4 overlap inference. |
 
 ### T3 — residual stack — NOT NEEDED
 
@@ -104,6 +112,8 @@ cluster add anything on top), not gap-closing.
 | e2dd (full upstream tree) W1 | 1012.68 +/- 47.67 | **+44.64%** (reproduces engine-ab's +42.05% within window drift) |
 | engine baseline W1b2 | 730.99 +/- 18.62 | — |
 | **T1 series (4 commits) W1b2** | **1065.02 +/- 4.66** | **+45.70%** |
+| engine baseline W2 | 734.68 +/- 10.24 | — |
+| **T2 cluster (3 commits) W2** | **870.09 +/- 4.08** | **+18.43%** |
 
 The T1 GEMM/XMX series alone recovers **>= 100%** of the upstream prefill
 gain: +45.70% vs the in-window engine baseline, at or above e2dd's in-window
@@ -116,6 +126,18 @@ images. Decode: T1 +6.66% tg128 (improvement), e2dd -18.65% tg128 (the
 engine-ab decode regression reproduces in-window) — the prefill lever does
 NOT require accepting the decode regression; the regression lives in other
 commits of the range, not in T1.
+
+**Overlap inference (T2 subsumed by T1)**: T2 alone = +18.43%, T1 alone =
++45.70%, but the FULL upstream tree (e2dd = T1 + T2 + the other 19 sycl
+commits) = +44.64% ≈ T1 alone. Normalized ratios: e2dd/engine = 1.446 vs
+T1/engine = 1.457 — within 1% of each other (cross-window engine-baseline
+drift is +4.3%, measurement resolution ~±5%). Conclusion: the full-tree
+prefill gain is bottlenecked at ~+45%; T2's marginal contribution ON TOP of
+T1 is ≈ 0 within measurement resolution for this model+geometry. A T1+T2
+combined stack would test this directly but is a 4th build unit — over the
+pre-registered stack cap (T1/T2/T3 = 3) — so it is recorded as the
+decisive remaining test for a future lane, not run here. The sync plan
+(§5) therefore recommends T1-only; T2 is an optional follow-up.
 
 ## 5. Upstream-sync plan (the deliverable)
 
@@ -151,10 +173,17 @@ RECOMMEND ONLY — this lane did NOT switch the serving build).**
    contract, and a re-baseline of the engine arm's pp/tg anchors (the
    historical bands 34.87-36.98 / 42-45 tg are pre-series; post-series
    expect ~46-47 tg / ~1065 pp on this model+geometry).
-5. T2 (QSA/top-k cluster): verdict <FILL AT WINDOW> — if NOT-LEVER, it stays
-   OUT of the sync plan (the engine's parallel TOP_K_MASK implementation
-   already covers the same ground for this model); if it adds anything on
-   top of T1, it joins the plan as a follow-up pick.
+5. T2 (QSA/top-k cluster): **LEVER-class alone (+18.43% pp512 / +2.93%
+   tg128, W2 QUIET) but SUBSUMED by T1** — the full upstream tree (e2dd,
+   which contains T1+T2+19 others) measures +44.64% ≈ T1 alone (+45.70%),
+   so T2's marginal contribution on top of T1 is ≈ 0 within measurement
+   resolution for this model+geometry (§4 overlap inference). Recommendation:
+   T2 stays OUT of the sync plan's critical path; it is an optional
+   follow-up (a T1+T2 combined stack is the decisive test, deferred as a
+   future lane — over this lane's pre-registered stack cap). If a future
+   geometry/model shows a residual QSA-path bottleneck, T2's picks
+   (fd214da4e+d521ac526+7dcd1aff8, conflict resolutions already worked out
+   in raw/t2-qsa-topk/pick-log.txt) are the ready-made unit.
 
 ## 6. Anomalies + honest closes
 
@@ -171,7 +200,10 @@ RECOMMEND ONLY — this lane did NOT switch the serving build).**
   violator handling: ONE -b2 re-run (W1b2), which replaced the base in the
   final set and came back clean (rel-sd 0.44%) — proving the compile cost is
   one-time-per-kernel-image and cached at the driver level. The contaminated
-  W1 reading is kept in the record, NOT laundered.
+  W1 reading is kept in the record, NOT laundered. Refinement: the class is
+  MAGNITUDE-dependent — T2's fresh kernel image showed NO first-use
+  contamination (W2 first-run rel-sd 0.47%); only T1's large ESIMD grouped-
+  GEMM image compile is expensive enough to contaminate the -r 3 aggregate.
 - **e2dd decode regression reproduces**: e2dd tg128 -18.65% in-window
   (matches engine-ab's -22.02%) — context for the sync plan: the full
   upstream tree's prefill gain ships with a decode cost; the T1 series does

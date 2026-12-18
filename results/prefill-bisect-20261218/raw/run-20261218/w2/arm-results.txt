@@ -1,0 +1,10 @@
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       734.68 ± 10.24 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         44.31 ± 0.91 |
+build: 3fa2d131d (13016)
+-- engine:
+build: 3fa2d131d (13016)
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |        870.09 ± 4.08 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         45.61 ± 0.46 |
+build: 70b23e7f3 (13019)
+-- t2-qsa-topk:
+build: 70b23e7f3 (13019)
