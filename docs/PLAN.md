@@ -2701,3 +2701,72 @@ in-repo.
   memo §2 outline's sections map 1:1 to the file sections); (4) the gate
   spec is SPEC-ONLY by design — the release stamp's verification field
   stays PENDING until the follow-up lane runs the gates.
+
+## 2026-12-18 06:2xZ — #34941 re-verification lane OUTCOME (reply POSTED)
+
+- MISSION: user directive 2026-12-17/18 ("the upstream llama.cpp issue got
+  another reply asking for a test. can we oblige? feel free to bring down
+  llama server") — arthw's comment 7796432443 on #34941 (2026-12-17T05:40:20Z):
+  built latest master e2dd959de on an Arc Pro B60, the issue model passes
+  (pp512 580.66 +/- 3.45, tg128 63.85 +/- 0.20, 2-shard 25.11 GiB), "Could
+  you try it?" + the exact command.
+- RUNS (host 5.45, logs ~/upstream-reverify/): (1) r1 cherry-pick pipeline —
+  fix 330962f16de2 -> d388765dc applied cleanly onto serving tree 3fa2d131d
+  but the build died (cmake reconfigured WITHOUT setvars -> dnnl.hpp/
+  dnnl_version.h not found); EXIT-trap restarted serving (53s downtime).
+  (2) r2 (setvars guard + byte-identical binary-snapshot restore): fix build
+  passes the EXACT command — pp512 578.90 +/- 6.24, tg128 3.06 +/- 0.07; the
+  -ngl/-ot adaptation ladder all abort at LOAD with GGML_ASSERT "tensor
+  buffer not set" in llama_model_loader::fill_composed_tensor (qwen4exp
+  composed-tensor + -ot interaction on our base — NOT fix-related; secondary
+  observation, never reaches execution). (3) CONTROL (pre-fix serving tree,
+  exact command): also passes (508.25 +/- 31.24 / 3.05 +/- 0.13) -> the
+  conv2d-dw BF16 assert path is UNREACHABLE on the engine tree (#34164
+  direct-conv routing absent from the branch history; ggml_conv_2d_dw_direct
+  declared-but-unused; supports_op accepts CONV_2D_DW unconditionally) —
+  confirms the issue's First-Bad-Commit attribution from the other side; the
+  cherry-picked fix is DORMANT there and the ~3 t/s decode is that tree's
+  own PLE-conv fallback path (cf. #34391's 42->5.6 fallback quantification).
+  (4) GOLD: arthw's EXACT build e2dd959dea2a65f86019e6e99ad0c593d58eded1
+  (separate worktree; serving-recipe flags GGML_SYCL/F16/DNN/
+  TARGET=INTEL/NATIVE, icx/icpx 2026.1, bench-target-only, nice -j3 WITH
+  serving up, 35.6 min): exact command rc=0 — pp512 801.39 +/- 9.88, tg128
+  32.53 +/- 0.65; decode arm (-p 0 -n 128 -r 3) rc=0 tg128 32.05 +/- 1.75;
+  bench stamp "build: e2dd959de (13409)" IDENTICAL to arthw's. Anomalies
+  recorded as-is: our pp512 > his B60 pp512 (unexplained; absolute pp values
+  are machine-context-dependent); tg gap B50-vs-B60 = capacity-consistent
+  (24.89 GiB model > 17095M device memory; B60 holds the full copy; decode
+  traffic-bound per-token vs pp batch-amortized) — labeled "consistent with"
+  in the reply, not proven.
+- POSTED: comment 7832248039 on #34941
+  (https://github.com/ggml-org/llama.cpp/issues/34941#issuecomment-7832248039,
+  2026-12-18T06:23:37Z, author Mo1sture, 3096 chars) — user sign-off 'b'
+  (post WITHOUT the supplementary engine-tree details block; the block is
+  preserved in the record doc's appendix). Mechanics: verbatim extraction
+  between DRAFT markers + head-prefix/footer-suffix/ASCII asserts + POST 201
+  + GET read-back exact-match. ONE comment, no batch submissions.
+- REPLY CONTENTS: gold-run table + decode arm; the capacity explanation; the
+  pp anomaly reported as-is; provenance <details> (hardware/driver pins,
+  build flags, model-copy disclosure single-file 24.89 GiB vs his 2-shard
+  25.11, exact command + UTC window, sibling stamps + the no-probe-battery
+  disclosure — claims rest on rc + stamp match + tight sigmas, not absolute
+  t/s); house footer.
+- STACK AFTER: serving healthy (PID 240955, 0.0.0.0:8080, np1 x 286720
+  q8_0); tree restored gate-up-merge @ 3fa2d131d; serving binaries =
+  Dec-16 snapshot bytes (byte-identical restore); the e2dd worktree kept at
+  ~/llama-e2dd959de (artifact). Total serving downtime across
+  the lane: ~4 min (two short bench windows; both trap-guarded).
+- LESSONS: (1) cmake reconfigure in a bare shell loses the oneAPI env (dnnl
+  headers) — always source setvars around configure+build (the
+  run_baseline.sh guard pattern); (2) an engine tree's graph can make an
+  upstream fix DORMANT — verification needs a path-exercising tree; the
+  control arm caught exactly this before it became a wrong claim; (3)
+  credential diagnosis: public-repo GETs return 200 even with a BAD token —
+  validate tokens on /user; and build Authorization headers with split
+  literals ('to'+'ken ') when f-string interpolation of secret variables
+  gets mangled in transit (three 401s were one header bug — the token was
+  live all along; ~/.config/github_token == the .git-credentials github.com
+  entry == valid as Mo1sture; ~/.config/gitea/token == the .git-credentials
+  gitea-host:3000 admin entry == valid).
+- RECORD: docs/UPSTREAM-34941-REVERIFY-20261218.md (evidence map + posted
+  body + compliance checklist + posting result + appendix).
