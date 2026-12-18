@@ -1,0 +1,197 @@
+=== engine CMakeCache: full non-default flag set for replication
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_C_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icx
+CMAKE_C_FLAGS:STRING=
+CMAKE_CXX_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icpx
+CMAKE_CXX_FLAGS:STRING=
+CMAKE_EXE_LINKER_FLAGS:STRING=
+CMAKE_INSTALL_PREFIX:PATH=/usr/local
+CMAKE_SHARED_LINKER_FLAGS:STRING=
+GGML_ACCELERATE:BOOL=ON
+GGML_ALL_WARNINGS_3RD_PARTY:BOOL=OFF
+GGML_AMX_BF16:BOOL=OFF
+GGML_AMX_INT8:BOOL=OFF
+GGML_AMX_TILE:BOOL=OFF
+GGML_AVX2:BOOL=OFF
+GGML_AVX512_BF16:BOOL=OFF
+GGML_AVX512:BOOL=OFF
+GGML_AVX512_VBMI:BOOL=OFF
+GGML_AVX512_VNNI:BOOL=OFF
+GGML_AVX:BOOL=OFF
+GGML_AVX_VNNI:BOOL=OFF
+GGML_BACKEND_DIR:PATH=
+GGML_BACKEND_DL:BOOL=OFF
+GGML_BIN_INSTALL_DIR:PATH=bin
+GGML_BLAS:BOOL=OFF
+GGML_BLAS_VENDOR:STRING=Generic
+GGML_BMI2:BOOL=OFF
+GGML_BUILD_EXAMPLES:BOOL=OFF
+GGML_BUILD_TESTS:BOOL=OFF
+GGML_CCACHE:BOOL=ON
+GGML_CCACHE_FOUND:FILEPATH=/usr/bin/ccache
+GGML_CPU_ALL_VARIANTS:BOOL=OFF
+GGML_CPU_ARM_ARCH:STRING=
+GGML_CPU:BOOL=ON
+GGML_CPU_HBM:BOOL=OFF
+GGML_CPU_KLEIDIAI:BOOL=OFF
+GGML_CPU_POWERPC_CPUTYPE:STRING=
+GGML_CPU_REPACK:BOOL=ON
+GGML_CUDA:BOOL=OFF
+GGML_CUDA_CCCL_VERSION:STRING=
+GGML_CUDA_COMPRESSION_MODE:STRING=size
+GGML_CUDA_FA_ALL_QUANTS:BOOL=OFF
+GGML_CUDA_FA:BOOL=ON
+GGML_CUDA_FA_QUANTS:STRING=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3
+GGML_CUDA_FORCE_CUBLAS:BOOL=OFF
+GGML_CUDA_FORCE_MMQ:BOOL=OFF
+GGML_CUDA_GRAPHS:BOOL=ON
+GGML_CUDA_NCCL:BOOL=ON
+GGML_CUDA_NO_PEER_COPY:BOOL=OFF
+GGML_CUDA_NO_VMM:BOOL=OFF
+GGML_ET:BOOL=OFF
+GGML_ET_SYSEMU:BOOL=OFF
+GGML_F16C:BOOL=OFF
+GGML_FMA:BOOL=OFF
+GGML_GPROF:BOOL=OFF
+GGML_HEXAGON:BOOL=OFF
+GGML_HIP:BOOL=OFF
+GGML_HIP_EXPORT_METRICS:BOOL=OFF
+GGML_HIP_GRAPHS:BOOL=ON
+GGML_HIP_MMQ_MFMA:BOOL=ON
+GGML_HIP_NO_VMM:BOOL=ON
+GGML_HIP_RCCL:BOOL=OFF
+GGML_HRX:BOOL=OFF
+GGML_INCLUDE_INSTALL_DIR:PATH=include
+GGML_LASX:BOOL=ON
+GGML_LIB_INSTALL_DIR:PATH=lib
+GGML_LLAMAFILE:BOOL=ON
+GGML_LSX:BOOL=ON
+GGML_LTO:BOOL=OFF
+GGML_METAL:BOOL=OFF
+GGML_METAL_EMBED_LIBRARY:BOOL=OFF
+GGML_METAL_MACOSX_VERSION_MIN:STRING=
+GGML_METAL_NDEBUG:BOOL=OFF
+GGML_METAL_SHADER_DEBUG:BOOL=OFF
+GGML_METAL_STD:STRING=
+GGML_METAL_TARGET_OS:STRING=macos
+GGML_MUSA:BOOL=OFF
+GGML_MUSA_GRAPHS:BOOL=OFF
+GGML_MUSA_MUDNN_COPY:BOOL=OFF
+GGML_NATIVE:BOOL=ON
+GGML_OPENCL_ADRENO_BIN_KERNELS_FETCH:BOOL=ON
+GGML_OPENCL:BOOL=OFF
+GGML_OPENCL_EMBED_KERNELS:BOOL=ON
+GGML_OPENCL_PROFILING:BOOL=OFF
+GGML_OPENCL_TARGET_VERSION:STRING=300
+GGML_OPENCL_USE_ADRENO_BIN_KERNELS:BOOL=ON
+GGML_OPENCL_USE_ADRENO_KERNELS:BOOL=ON
+GGML_OPENMP:BOOL=ON
+GGML_OPENMP_FETCH:BOOL=OFF
+GGML_OPENVINO:BOOL=OFF
+GGML_RPC:BOOL=OFF
+GGML_RVV:BOOL=ON
+GGML_RV_ZFH:BOOL=ON
+GGML_RV_ZICBOP:BOOL=ON
+GGML_RV_ZIHINTPAUSE:BOOL=ON
+GGML_RV_ZVFBFWMA:BOOL=OFF
+GGML_RV_ZVFH:BOOL=ON
+GGML_SANITIZE_ADDRESS:BOOL=OFF
+GGML_SANITIZE_THREAD:BOOL=OFF
+GGML_SANITIZE_UNDEFINED:BOOL=OFF
+GGML_SCCACHE_FOUND:FILEPATH=GGML_SCCACHE_FOUND-NOTFOUND
+GGML_SCHED_MAX_COPIES:STRING=4
+GGML_SCHED_NO_REALLOC:BOOL=OFF
+GGML_SSE42:BOOL=OFF
+GGML_STATIC:BOOL=OFF
+GGML_SYCL:BOOL=ON
+GGML_SYCL_DEVICE_ARCH:STRING=
+GGML_SYCL_DNN:BOOL=ON
+GGML_SYCL_F16:BOOL=ON
+GGML_SYCL_GRAPH:BOOL=ON
+GGML_SYCL_HOST_MEM_FALLBACK:BOOL=ON
+GGML_SYCL_SUPPORT_LEVEL_ZERO_API:BOOL=ON
+GGML_SYCL_SUPPORT_XMX:BOOL=ON
+GGML_SYCL_TARGET:STRING=INTEL
+GGML_VIRTGPU_BACKEND:BOOL=OFF
+GGML_VIRTGPU:BOOL=OFF
+GGML_VULKAN:BOOL=OFF
+GGML_VULKAN_CHECK_RESULTS:BOOL=OFF
+GGML_VULKAN_DEBUG:BOOL=OFF
+GGML_VULKAN_MEMORY_DEBUG:BOOL=OFF
+GGML_VULKAN_RUN_TESTS:BOOL=OFF
+GGML_VULKAN_SHADER_DEBUG_INFO:BOOL=OFF
+GGML_VULKAN_SHADERS_GEN_TOOLCHAIN:FILEPATH=
+GGML_VULKAN_SPIRV_INCLUDE_DIR:PATH=
+GGML_VULKAN_VALIDATE:BOOL=OFF
+GGML_VXE:BOOL=ON
+GGML_WEBGPU:BOOL=OFF
+GGML_WEBGPU_CPU_PROFILE:BOOL=OFF
+GGML_WEBGPU_DEBUG:BOOL=OFF
+GGML_WEBGPU_GPU_PROFILE:BOOL=OFF
+GGML_WEBGPU_JSPI:BOOL=ON
+GGML_XTHEADVECTOR:BOOL=OFF
+GGML_ZDNN:BOOL=OFF
+GGML_ZENDNN:BOOL=OFF
+SYCL_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icpx
+SYCL_COMPILER_VERSION:STRING=20260101
+SYCL_INCLUDE_DIR:FILEPATH=/opt/intel/oneapi/compiler/2026.1/include
+SYCL_INCLUDE_SYCL_DIR:FILEPATH=/opt/intel/oneapi/compiler/2026.1/include/sycl
+SYCL_LANGUAGE_VERSION:STRING=202012
+SYCL_LIBRARY_DIR:FILEPATH=/opt/intel/oneapi/compiler/2026.1/lib
+SYCL_LIBRARY:FILEPATH=/opt/intel/oneapi/compiler/2026.1/lib/libsycl.so
+SYCL_PACKAGE_DIR:STRING=/opt/intel/oneapi/compiler/2026.1
+=== e2dd worktree registration
+~/llama.cpp_mainline    3fa2d131d [gate-up-merge]
+~/arc-infer-fep2/r5-src b2f3b8b0d (detached HEAD)
+~/llama-e2dd959de       e2dd959de (detached HEAD)
+~/llama.cpp_stockpin    0570c9701 (detached HEAD)
+=== topo order of the 26 sycl commits (cherry-pick order for bisect fallback)
+4f96610ea vulkan : support strided F32 inputs for OUT_PROD (#33538)
+e07f2c6cb sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+6dfe9daa3 sycl : fix get_rows int overflow (#33657)
+fd214da4e sycl : Implement top_k mask (#33697)
+309dc3403 sycl : support weight scales in MUL_MAT and MUL_MAT_ID (#33385)
+6e782a1e6 sycl: XMX enablement 2/4 - Complete type support (#32730)
+602843bab sycl: optimize NVFP4 decode-only by decoding UE4M3 scale from its bits and vec_dot optimisation (#32981)
+f7c9e791e sycl: support non-contiguous src0 in SCALE (#32784)
+e571a692a sycl: reject unsupported GQA ratios for DKQ=576/DV=512 flash attention (#33323)
+dee6fc6a4 sycl: fix convert_unary_nc range overflow with large ne01 (#33696)
+e578dffa8 sycl: support indexed bias in FLASH_ATTN_EXT (#34061)
+d6affb538 sycl: lightning indexer VEC and XMX optimization (#31313)
+399702005 sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+0f8f3d7b9 sycl: fix GROUP_NORM for batched inputs (#33797)
+df459bc3f sycl: support non-contiguous f32 src0 in OUT_PROD (#33544)
+cc08aba60 sycl: support multi-token (ne12 <= 8) in MoE MMVQ kernels (#33903)
+77e37107f ggml : let MUL_MAT and MUL_MAT_ID write a BF16 result (CPU, CUDA) (#33024)
+dc93509ad ggml: add PTQ1_0, ternary at group 128 (#29672)
+330962f16 sycl: fix CONV_2D_DW crash for BF16 on SYCL (#34391)
+fdbe49388 sycl : fix sigmoid, hardsigmoid, silu, hardswish in test-backend-ops (#34459)
+123d31f78 sycl: report per-tile memory on multi-tile PVC and refuse buffers that exceed VRAM. \n\nAssisted-by: Claude Fable 5.2 (#34435)
+ef7927ca1 sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+3f4c934b9 ggml : BF16 for SSM_CONV and the q, k, v of GATED_DELTA_NET (CPU, CUDA) (#34215)
+692475695 sycl: port CUDA's Inkling 2 fusions (#34401)
+7dcd1aff8 sycl: support ggml_internal_top_k_rows (#34569)
+e2dd959de sycl: bring scalar transpose to SYCL (#34236)
+=== SYCL FA-with-rows support in e2dd? (S4 feasibility: does fattn read a rows src?)
+3310:        res->add_fused_node({kv_rows ? LLM_FUSED_OP_FLASH_ATTN_KV_ROWS : LLM_FUSED_OP_FLASH_ATTN, cur, il});
+=== engine tree: does it have LLM_FUSED_OP_FLASH_ATTN_KV_ROWS / fused_top_k_mask cparams?
+src/llama-cparams.h:47:    bool fused_top_k_mask;   // use fused top-k sparse attention mask
+src/llama-cparams.h:60:    bool fused_kv_rows;      // unified cache: attend to the cells of each sequence only (ggml_flash_attn_ext_rows)
+=== d521ac526 full file list (what the QSA-rows unit touches)
+ ggml/src/ggml-backend-meta.cpp     |   2 +
+ ggml/src/ggml-cpu/ops.cpp          | 179 +++++++++++++++++++++++-
+ ggml/src/ggml-cuda/internal-ops.cu |   8 ++
+ ggml/src/ggml-cuda/top-k-mask.cu   | 271 +++++++++++++++++++++++++++++++++++++
+ ggml/src/ggml-cuda/top-k-mask.cuh  |   2 +
+ src/llama-context.cpp              |   4 +-
+ src/llama-cparams.h                |   2 +-
+ src/llama-graph.cpp                |   4 +-
+ src/models/models.h                |   6 +-
+ src/models/qwen4exp.cpp            | 129 ++++++++++++++++--
+ tests/test-backend-ops.cpp         |  88 ++++++++++++
+ 11 files changed, 681 insertions(+), 14 deletions(-)
+=== 7dcd1aff8 full file list
+ ggml/src/ggml-sycl/ggml-sycl.cpp  |  16 ++
+ ggml/src/ggml-sycl/top-k-mask.cpp | 326 ++++++++++++++++++++++++++++++++++++++
+ ggml/src/ggml-sycl/top-k-mask.hpp |   3 +
+ 3 files changed, 345 insertions(+)

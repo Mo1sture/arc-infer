@@ -1,0 +1,77 @@
+=== who creates the series files (dependency mapping)
+-- fused-gemm-esimd-xe2.cpp:
+   ADDED by 399702005 sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+-- grouped-gemm-core.hpp:
+   ADDED by ef7927ca1 sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+-- xmx-compat.hpp:
+   ADDED by e07f2c6cb sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+-- inkling2.cpp:
+   ADDED by 692475695 sycl: port CUDA's Inkling 2 fusions (#34401)
+=== ef7927ca1 references to xmx-compat/d6affb538-era symbols?
+4
+-// The kernel is built for one grouped_gemm_arch: the dpas width NW (the columns of B one dpas takes, the
+-template <typename HW_, int MR_> struct grouped_gemm_arch {
+-using grouped_gemm_xe2   = grouped_gemm_arch<ggml_sycl_xmx::xe2, GROUPED_GEMM_MR>;
+-using grouped_gemm_xehpg = grouped_gemm_arch<ggml_sycl_xmx::xehpg, 16>;
+-template <typename A> static constexpr bool grouped_gemm_built() {
++        grouped_gemm_core<F, T, A, NT, KS, false> core;
++        // One k step at a time (grouped_gemm_core): the format's stored bits for the MR rows, and the 16 k
+-                grouped_gemm_esimd::a_halves av;
+=== 399702005 content (small):
+diff --git a/ggml/src/ggml-sycl/fused-gemm-esimd-xe2.cpp b/ggml/src/ggml-sycl/fused-gemm-esimd-xe2.cpp
+new file mode 100644
+index 000000000..788443954
+--- /dev/null
++++ b/ggml/src/ggml-sycl/fused-gemm-esimd-xe2.cpp
+@@ -0,0 +1,4 @@
++// The Xe2 / Xe-HPC (dpas 16 wide) instances of the ESIMD grouped GEMM, in a device image of their own:
++// see fused-gemm-esimd.cpp.
++#define GGML_SYCL_GROUPED_GEMM_ESIMD_NW 16
++#include "fused-gemm-esimd.cpp"
+diff --git a/ggml/src/ggml-sycl/fused-gemm-esimd.cpp b/ggml/src/ggml-sycl/fused-gemm-esimd.cpp
+index bc00ff4dd..e6617aa2f 100644
+--- a/ggml/src/ggml-sycl/fused-gemm-esimd.cpp
++++ b/ggml/src/ggml-sycl/fused-gemm-esimd.cpp
+@@ -1,5 +1,17 @@
+ #include "fused-gemm-esimd.hpp"
+ 
++// This file is compiled twice: as itself, it instantiates the Xe-HPG kernels (dpas 8 wide), and
++// fused-gemm-esimd-xe2.cpp includes it with GGML_SYCL_GROUPED_GEMM_ESIMD_NW 16 for the Xe2 / Xe-HPC
++// ones. Two translation units are two JIT device images, so a device only builds the image of its own
++// dpas width. DG2 has no 2D block loads, and IGC (2.40.13) crashes instead of rejecting the 2 KB ones
++// of the 16-wide f16/bf16 kernels when it builds them for acm-g10; and each device's first MoE prefill
++// compiles half the kernels.
++#ifndef GGML_SYCL_GROUPED_GEMM_ESIMD_NW
++#    define GGML_SYCL_GROUPED_GEMM_ESIMD_NW 8
++#endif
++static_assert(GGML_SYCL_GROUPED_GEMM_ESIMD_NW == 8 || GGML_SYCL_GROUPED_GEMM_ESIMD_NW == 16,
++              "the dpas widths of Xe-HPG and of Xe2 / Xe-HPC");
++
+ #include <sycl/ext/intel/esimd.hpp>
+ #include <sycl/ext/intel/esimd/xmx/dpas.hpp>
+ #include <sycl/ext/intel/experimental/grf_size_properties.hpp>
+@@ -1651,13 +1663,15 @@ static int ggml_sycl_grouped_gemm_esimd_mode() {
+     return g_ggml_sycl_mmid_esimd;
+ }
+ 
++#if GGML_SYCL_GROUPED_GEMM_ESIMD_NW == 8
+ bool ggml_sycl_grouped_gemm_esimd_enabled() {
+-#if defined(GGML_SYCL_SUPPORT_XMX)
++#    if defined(GGML_SYCL_SUPPORT_XMX)
+=== weight scale: ggml_get_src_scale definition + setters (e2dd)
+=== stockpin worktree state + any build dir
+0570c970176489f4e89d9168822e1b0516a349d0
+~/llama.cpp_stockpin/build-cpu
+~/llama.cpp_stockpin/build-sycl
+~/llama.cpp_stockpin/build-xcframework.sh
+~/llama.cpp_stockpin/build_cpu.log
+llama.cpp_stockpin
+stockllama.cpp
+=== TOP_K_MASK op declaration: engine-local or base?
+fb9cd2828 ggml: GGML_OP_RT_INDEXER — RT sparse-attention indexer op (JUNO++ ray x box mapping + CPU reference)
+9f630d1f5 ggml: GGML_OP_MOE_PERSISTENT op declaration (core)
+99b823190 fusion stage 1: shexp router gate row + indexer q/k merge
+8d3d0c5e7 ggml: GGML_OP_ROUTER_FUSED op declaration (core)
+1
+=== does base qwen4exp parse indexer hparams (T0 would run QSA)?
+43

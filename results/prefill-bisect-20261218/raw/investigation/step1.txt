@@ -1,0 +1,18 @@
+=== base confirmation
+0570c970176489f4e89d9168822e1b0516a349d0 Aaron St George Fri Dec 4 09:54:45 2026 -0700 | docs : add kernel routing guidance to the Loom kernel style guide (#33569)
+merge-base gate-up-merge vs e2dd:
+0570c970176489f4e89d9168822e1b0516a349d0
+describe:
+b12992-1-g0570c9701
+b13258-151-ge2dd959de
+range count:
+416
+=== sycl-touching commits in range
+26
+=== grep sycl/perf keywords
+26
+=== disk
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  439G   41G  92% /
+465M	~/llama.cpp_mainline/build-sycl
+306M	~/llama-e2dd959de/build-sycl
+1009M	~/.cache/ccache
