@@ -1,0 +1,4 @@
+acquisition start 2026-12-18T07:18:33Z deadline_min=12
+2026-12-18T07:18:36Z acquisition probe 3.62 QUIET consec=0 load=0.47 0.19 0.13
+2026-12-18T07:19:05Z acquisition probe 3.63 QUIET consec=1 load=0.31 0.18 0.12
+QUIET acquired 2026-12-18T07:19:05Z consec=2 (acquisition stamp; per-arm stamps are truth)

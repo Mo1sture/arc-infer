@@ -2770,3 +2770,76 @@ in-repo.
   gitea-host:3000 admin entry == valid).
 - RECORD: docs/UPSTREAM-34941-REVERIFY-20261218.md (evidence map + posted
   body + compliance checklist + posting result + appendix).
+
+## 2026-12-18 07:2xZ — engine-ab lane OUTCOME: same-window engine-vs-master-era A/B — NO MIGRATION (primary decode -22.02%; pp512 +42.05% recorded as a follow-up candidate)
+
+- MISSION: user-authorized same-window A/B (host 5.45, B50, serving downtime
+  approved, budget <=45 min): bench the UD serving model on (a) the custom
+  engine tree (gate-up-merge @ 3fa2d131d, Dec-16 snapshot binaries) and (b)
+  the master-era build e2dd959de (worktree, Dec-18 build) with byte-identical
+  commands in ONE GPU-exclusive window; decide whether a $0 serving-stack
+  migration is indicated. PRE-REGISTRATION.md committed BEFORE data (recipe
+  resolution + the +/-5% decision rule + Gate C window discipline + the
+  deep-ctx skip decision); the recipe resolved from the records (batch-first
+  w0 anchor instrument + the 45.16 baseline index row): `-ngl 99 -fa 1 -p
+  512 -n 128 -r 3`, NO -ot (the bench records never used it; PLE lazy-read
+  makes it placement-neutral on the bench path), no ctx/KV overrides, zero
+  env knobs (the serving posture).
+- WINDOW: QUIET acquired 07:19:05Z (2 consec 3.62/3.63; the 12-min deadline
+  never approached); per-arm stamps ALL QUIET (15/15 probes 3.53-3.76s,
+  zero excursions — verdict-grade eligible, no REPORT-ONLY cap); sibling
+  ps-stamps negative at EVERY boundary (qemu-ga + idle dockerd only; no
+  chunker/wine/qemu/ninja activity); trivial-kernel preflight rc=0; deep-ctx
+  secondary SKIPPED per the pre-registered recipe-absence rule (the
+  batch-first 140k cells are server-prompt arms, not llama-bench recipes —
+  honest close).
+- RESULTS (rc=0/rc=0; wall 28s/31s; identical commands, identical env, ldd-
+  verified library isolation): engine tg128 42.74 +/- 0.44 + pp512 727.10
+  +/- 22.40 (stamp `build: 3fa2d131d (13016)`); e2dd tg128 33.33 +/- 0.67 +
+  pp512 1032.88 +/- 3.20 (stamp `build: e2dd959de (13409)` — identical to
+  arthw's, provenance-confirmed). Deltas: tg128 -22.02% (PRIMARY, <= -5%
+  band -> e2dd WORSE -> record + close), pp512 +42.05% (SECONDARY, >= +5%
+  band; per pre-reg a pp-only signal never flips the primary alone).
+  VERDICT: **NO MIGRATION** — the engine tree stays the serving build. The
+  engine arm reproduced its anchor band in-window (tg128 42.74 IN the 42-45
+  quiet control class: -0.20 vs w0 42.94, -2.42 vs 45.16; pp512 -1.9% vs
+  741.44); e2dd tg128 sits below EVERY historical UD band (real regression,
+  same window => not a regime artifact); e2dd pp512 1032.88 is a NEW
+  all-time-band measurement (+39.3% above the 741.44 ceiling — reference-
+  era comparison only, the verdict is the same-window delta).
+- ATTRIBUTION: code, not flags — the CMakeCache GGML_* diff is 4 inert
+  cache-entry lines (3 new default-off upstream options + 1 removed empty
+  path; EVERY effective flag identical: SYCL/F16/DNN/GRAPH/HOST_MEM_FALLBACK/
+  SUPPORT_XMX/TARGET=INTEL/NATIVE/Release/icx-icpx 2026.1 both). The -22%/
+  +42% split = the engine tree's custom decode-path work (fused-router
+  +7.4% verdict-grade class, INT2 DPAS) vs ~250+ commits of upstream SYCL
+  prefill work across the base gap. Knob-set drift recorded as-is (engine
+  SPARSE_FA default-ON + T/TOP_K_MASK; e2dd SPARSE_FA default-OFF +
+  LIGHTNING_INDEXER) — both arms zero-config; W4 inert at the 512-ctx
+  geometry either way.
+- FOLLOW-UP CANDIDATE (recorded, NOT actioned): the e2dd prefill gain is a
+  real upstream lever — a commit-bisect lane over the b12992-era ->
+  b13258-151 SYCL prefill changes would quantify it for any future TTFT-
+  sensitive posture + feed the upstream-sync plan. The migration list had
+  the rule fired RECOMMEND (it did not): serving-config revalidation,
+  deep-ctx cells, smoke, provenance/release-stamp re-pin, Gate A/B/C re-run.
+- VERIFICATION: serving restored + verified (downtime ~3m16s of the 45-min
+  budget: stop 07:18:26 -> restart healthy 07:21:42 UTC; PID 247265 +
+  pidfile updated; /health 200 {"status":"ok"} verified in-lane AND
+  independently post-lane; smoke completion served; serving binary UNCHANGED
+  — fingerprint b13016-3fa2d131d in the smoke response; the lane measured
+  and recommended, it did not switch the stack). Stack stamps LIVE-collected
+  (stack.txt: both git HEADs, bench+lib sha256s, mtimes, model sha
+  514843cfeff9b3d6, kernel 7.0.0-48-generic, ldd isolation).
+- FLAGS: (1) the split verdict reported as-is (primary governs per pre-reg);
+  (2) engine pp512 rep-sd 22.40 (3.1% spread) = the widest reading, within
+  the 10% drift gate, instrument prints aggregates only (no per-rep lines —
+  the printed mean IS the verdict quantity); (3) engine bench mtime Dec 16
+  05:00 vs the task expectation 05:01 (1-min delta; the cp -a snapshot
+  restore preserves the snapshot mtime; sha-pinned); (4) the engine tree
+  carries 2 untracked sibling-lane files (recorded; binary sha-pinned);
+  (5) build-number stamp drift 13016 vs 13409 = tree-base age, expected.
+- RECORD: results/engine-ab-20261218/ (README verdict tables + PRE-
+  REGISTRATION.md pre-data contract + raw/run-20261218/ full stamp tree);
+  host artifacts ~/upstream-reverify/engine-ab/run-20261218/. PR opened for
+  parent verify+merge (NOT self-merged).
