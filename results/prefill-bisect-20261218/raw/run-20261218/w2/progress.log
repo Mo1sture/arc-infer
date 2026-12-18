@@ -1,0 +1,32 @@
+[2026-12-18T10:27:40Z] === window W2 start (OUT=~/upstream-reverify/prefill-bisect/w2) ===
+[2026-12-18T10:27:49Z] stack.txt written
+[2026-12-18T10:27:51Z] === PHASE 1: stop server (authorized window W2) ===
+[2026-12-18T10:27:51Z] SIBLING[pre-stop]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 279836 ubuntuai llama-server ~/llama.cpp_mainline/build-sycl/bin/llama-server -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 --ctx-size 286720 -fa on --cache-type-k q8_0 --cache-type-v q8_0 -np 1 -b 2048 -ub 512 -ot per_layer_token_embd=CPU --temp 0 --seed 1234 --slot-save-path ~/arc-infer-serving/slots-longctx --metrics --jinja --host 0.0.0.0 --port 8080; 299942 ubuntuai wineserver /usr/lib/x86_64-linux-gnu/wine/wineserver; 299963 ubuntuai winedevice.exe C:\windows\system32\winedevice.exe; 300536 ubuntuai winedevice.exe C:\windows\system32\winedevice.exe; 300560 ubuntuai winedevice.exe C:\windows\system32\winedevice.exe; 300732 ubuntuai bash bash -c cd '~/issue85p3-gate.2174434/neg_sqlite3A' && WINEPREFIX='~/issue85p3-gate.2174434/prefix' WINEDEBUG=-all timeout 120 wine witness_sqlite3_A_default.prot -version >o.out 2>o.err; echo $? >o.rc;
+[2026-12-18T10:27:51Z] stopping server PID=279836 (SIGTERM)
+[2026-12-18T10:27:52Z] server PID=279836 stopped after ~2s
+[2026-12-18T10:27:57Z] renderD128 free after ~6s
+[2026-12-18T10:27:57Z] === PHASE 2: acquisition (deadline stop+12min, 2 consec QUIET) ===
+[2026-12-18T10:27:57Z] SIBLING[acq]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 299942 ubuntuai wineserver /usr/lib/x86_64-linux-gnu/wine/wineserver; 299963 ubuntuai winedevice.exe C:\windows\system32\winedevice.exe; 300536 ubuntuai winedevice.exe C:\windows\system32\winedevice.exe;
+[2026-12-18T10:28:01Z] acq probe 4.04 QUIET consec=0
+[2026-12-18T10:28:26Z] SIBLING[acq]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:28:30Z] acq probe 3.61 QUIET consec=1
+[2026-12-18T10:28:30Z] window QUIET acquired (2 consec)
+[2026-12-18T10:28:30Z] === PHASE 3: trivial-kernel preflight (-p 0 -n 8 -r 1, cap 300s) ===
+[2026-12-18T10:28:30Z] SIBLING[pre-preflight]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:28:47Z] preflight rc=0
+[2026-12-18T10:28:47Z] ARM engine: llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 1200s)
+[2026-12-18T10:28:47Z] SIBLING[engine-pre]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:29:32Z] SIBLING[engine-post]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:29:33Z] ARM engine rc=0 wall=28s pre=[3.66:QUIET 3.57:QUIET 3.54:QUIET] post=[3.43:QUIET 3.47:QUIET]
+[2026-12-18T10:29:33Z] ARM t2-qsa-topk: llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 1200s)
+[2026-12-18T10:29:33Z] SIBLING[t2-qsa-topk-pre]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:30:30Z] SIBLING[t2-qsa-topk-post]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:30:30Z] ARM t2-qsa-topk rc=0 wall=39s pre=[3.53:QUIET 3.47:QUIET 3.42:QUIET] post=[3.58:QUIET 3.61:QUIET]
+[2026-12-18T10:30:30Z] === PHASE 5: post-window battery + restart ===
+[2026-12-18T10:30:30Z] SIBLING[post-battery-pre]:  1142 root qemu-ga /usr/sbin/qemu-ga; 1477 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-18T10:30:40Z] RESTART: launching serve-longctx via ~/arc-infer-serving/launch-longctx-max.sh
+[2026-12-18T10:31:03Z] RESTART: HEALTHY after ~20s PID=304837 body={"status":"ok"}
+smoke: {"choices":[{"finish_reason":"length","index":0,"message":{"role":"assistant","content":"","reasoning_content":"The user asks a simple factual question:"}}],"created":1797589867,"model":"~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf","system_fingerprint":"b13016-3fa2d131d","object":"chat.completion","usage":{"completion_tokens":8,"prompt_tokens":27,"total_tokens":35,"prompt_to
+[2026-12-18T10:31:07Z] smoke check recorded
+[2026-12-18T10:31:07Z] === window W2 COMPLETE ===
+[2026-12-18T10:31:07Z] WINDOW W2 EXIT rc=0

@@ -1,0 +1,29 @@
+=== new-file presence in engine tree (cherry-pick feasibility)
+  engine lacks xmx-compat.hpp
+  engine lacks grouped-gemm-core.hpp
+  engine lacks inkling2.cpp
+  engine lacks inkling2.hpp
+  engine HAS lightning-indexer.cpp
+  engine lacks fused-gemm-esimd-xe2.cpp
+  engine HAS int2x.hpp
+=== did engine touch fused-gemm/layout/esimd files since base?
+  (empty = engine never touched them)
+=== fused_top_k_mask / fused_kv_rows defaults: engine tree
+src/llama-context.cpp:327:    cparams.fused_top_k_mask = true;
+src/llama-context.cpp:434:        cparams.fused_kv_rows = false;
+47:    bool fused_top_k_mask;   // use fused top-k sparse attention mask
+=== e2dd defaults for the same
+~/llama-e2dd959de/src/llama-context.cpp:358:    cparams.fused_top_k_mask = true;
+~/llama-e2dd959de/src/llama-context.cpp:408:        cparams.fused_kv_rows = false;
+~/llama-e2dd959de/src/llama-context.cpp:772:        cparams.fused_kv_rows = cparams.flash_attn;
+~/llama-e2dd959de/src/llama-context.cpp:773:        resolve(llm_fused_op_flash_attn_kv_rows_probe, cparams.fused_kv_rows);
+~/llama-e2dd959de/src/llama-context.cpp:787:        resolve(llm_fused_op_top_k_mask_probe, cparams.fused_top_k_mask);
+~/llama-e2dd959de/src/llama-cparams.h:47:    bool fused_top_k_mask;   // use fused top-k sparse attention mask
+~/llama-e2dd959de/src/llama-cparams.h:51:    bool fused_kv_rows;      // flash attention over K/V row lists (ggml_flash_attn_ext_rows): per-sequence cells of a unified cache, k-pool selections
+=== ggml_get_src_scale: what carries weight scales (e2dd ggml core)
+=== UD model tensor types (host gguf-py)
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    from gguf.gguf_reader import GGUFReader
+  File "~/llama-e2dd959de/gguf-py/gguf/__init__.py", line 2, in <module>
+    from .lazy import *

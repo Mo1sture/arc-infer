@@ -1,0 +1,41 @@
+=== base tree (0570c9701) ggml-sycl contents:
+154
+  base HAS fused-gemm-esimd.cpp
+  base HAS fused-gemm.cpp
+  base LACKS xmx.hpp
+  base HAS topk-moe.cpp
+  base HAS lightning-indexer.cpp
+=== base: grouped_gemm_esimd knobs?
+117:int g_ggml_sycl_mmid_esimd = 1;
+453:        g_ggml_sycl_mmid_esimd = ggml_sycl_get_env("GGML_SYCL_MMID_ESIMD", 1);
+589:        GGML_LOG_INFO("  GGML_SYCL_MMID_ESIMD: %d\n", g_ggml_sycl_mmid_esimd);
+5811:        const ggml_sycl_grouped_gemm_rows src1_rows = { (char *) src1->data, nullptr, ne11, nb11, nb12 };
+5812:        const ggml_sycl_grouped_gemm_rows dst_rows = { (char *) dst->data, nullptr, ne1, nb1, nb2 };
+=== ancestry: 399702005 vs ef7927ca1 vs e07f2c6cb vs 6e782a1e6
+  399702005 IS ancestor of ef7927ca1
+  ef7927ca1 NOT ancestor of 399702005
+  e07f2c6cb IS ancestor of 6e782a1e6
+  6e782a1e6 IS ancestor of ef7927ca1
+=== stockpin build provenance (T0 candidate)
+-rwxrwxr-x 1 ubuntuai ubuntuai 792584 Dec  9 15:54 ~/llama.cpp_stockpin/build-sycl/bin/llama-bench
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icpx
+CMAKE_C_COMPILER:STRING=/opt/intel/oneapi/compiler/2026.1/bin/icx
+GGML_CPU:BOOL=ON
+GGML_NATIVE:BOOL=ON
+GGML_SYCL:BOOL=ON
+GGML_SYCL_DNN:BOOL=ON
+GGML_SYCL_F16:BOOL=ON
+GGML_SYCL_GRAPH:BOOL=ON
+GGML_SYCL_HOST_MEM_FALLBACK:BOOL=ON
+GGML_SYCL_SUPPORT_LEVEL_ZERO_API:BOOL=ON
+GGML_SYCL_SUPPORT_XMX:BOOL=ON
+GGML_SYCL_TARGET:STRING=INTEL
+bed3a58b2e0ad6065e7ebd91
+=== qwen4exp topk-moe usage (engine tree) - S4 relevance
+src/models/qwen4exp.cpp:0
+ggml/src/ggml-sycl/topk-moe.cpp:38
+=== engine base: does qwen4exp emit top_k rows/mask ops?
+894:    if (cparams.fused_top_k_mask) {
+898:        ggml_tensor * sel  = ggml_top_k_mask(ctx0, keep, top_k, score, inp_kpool->pool_idxs, inp_kpool->tail_idxs); // [n_kv, n_tokens]
+899:        res->add_fused_node({LLM_FUSED_OP_TOP_K_MASK, sel, il});

@@ -1,0 +1,48 @@
+=== PICK e07f2c6cb 2026-12-18T08:52:22Z ===
+Auto-merging ggml/src/ggml-sycl/common.hpp
+Auto-merging ggml/src/ggml-sycl/ggml-sycl.cpp
+[detached HEAD ab31dffd8] sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Sun Dec 6 21:05:05 2026 +0100
+ 10 files changed, 491 insertions(+), 101 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/xmx-compat.hpp
+rc=0
+=== PICK 6e782a1e6 2026-12-18T08:52:22Z ===
+Auto-merging docs/backend/SYCL.md
+Auto-merging ggml/src/ggml-sycl/common.hpp
+Auto-merging ggml/src/ggml-sycl/ggml-sycl.cpp
+Auto-merging ggml/src/ggml-sycl/mmvq.cpp
+Auto-merging ggml/src/ggml-sycl/vecdotq.hpp
+Auto-merging tests/test-backend-ops.cpp
+CONFLICT (content): Merge conflict in tests/test-backend-ops.cpp
+error: could not apply 6e782a1e6... sycl: XMX enablement 2/4 - Complete type support (#32730)
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+rc=1
+--- conflicted files:
+UU tests/test-backend-ops.cpp
+RESOLUTION 6e782a1e6: sole conflict tests/test-backend-ops.cpp, both hunks HEAD-side EMPTY (engine file at base state; upstream intermediate test restructuring between B and 6e782a1e6 absent). Resolution = keep theirs (strip markers, insert upstream additions verbatim). Measurement-neutral: GGML_BUILD_TESTS=OFF in this lane's builds; flagged: enabling tests later on this adapted tree may need the intermediate upstream test commits.
+[detached HEAD 9d09c9dc6] sycl: XMX enablement 2/4 - Complete type support (#32730)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Tue Dec 8 11:10:34 2026 +0100
+ 16 files changed, 2254 insertions(+), 460 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/layout.hpp
+=== PICK 399702005 2026-12-18T08:54:05Z ===
+[detached HEAD f1364b73a] sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Mon Dec 14 00:46:00 2026 +0100
+ 2 files changed, 24 insertions(+), 8 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/fused-gemm-esimd-xe2.cpp
+rc=0
+=== PICK ef7927ca1 2026-12-18T08:54:05Z ===
+[detached HEAD a8dad79f9] sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Wed Dec 16 04:16:18 2026 +0100
+ 2 files changed, 437 insertions(+), 309 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/grouped-gemm-core.hpp
+rc=0

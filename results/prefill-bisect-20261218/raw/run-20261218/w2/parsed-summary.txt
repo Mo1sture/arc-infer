@@ -1,0 +1,13 @@
+--- arm engine (rc=0, wall=28s, build=3fa2d131d (13016))
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       734.68 ± 10.24 |
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         44.31 ± 0.91 |
+  pp512: 734.68 +/- 10.24  (rel-sd 1.39%)
+  tg128: 44.31 +/- 0.91  (rel-sd 2.05%)
+--- arm t2-qsa-topk (rc=0, wall=39s, build=70b23e7f3 (13019))
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |        870.09 ± 4.08 |
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         45.61 ± 0.46 |
+  pp512: 870.09 +/- 4.08  (rel-sd 0.47%)
+  tg128: 45.61 +/- 0.46  (rel-sd 1.01%)
+--- verdicts vs baseline 'engine':
+  t2-qsa-topk pp512: 870.09 vs 734.68 = +18.43% (arm rel-sd 0.47%)
+  t2-qsa-topk tg128: 45.61 vs 44.31 = +2.93% (arm rel-sd 1.01%)

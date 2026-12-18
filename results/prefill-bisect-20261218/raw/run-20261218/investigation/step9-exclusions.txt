@@ -1,0 +1,46 @@
+=== X1: Inkling2 fusion predicate — does qwen4exp match? (inkling2 fusion detection input)
+#ifndef GGML_SYCL_INKLING2_HPP
+#define GGML_SYCL_INKLING2_HPP
+
+#include "common.hpp"
+
+// fused op chains of the Inkling 2 graph, a port of ggml-cuda/inkling2.cu and the matchers of ggml-cuda/fusion.cu:
+// the situ activation, the L2 clip, the causal short conv with its state store, the depth mix and the loop controller
+
+// largest conv width and stack depth the fused kernels handle
+#define GGML_SYCL_SHORT_CONV_MAX_K   8
+#define GGML_SYCL_DEPTH_MIX_MAX_ROWS 16
+
+// the most tokens the fused loop controller handles, larger batches use the matrix multiplications
+#define GGML_SYCL_LOOP_CTRL_MAX_TOKENS 8
+
+// try to fuse the chain that starts at node i, returns the number of following nodes consumed (0: no fusion)
+int ggml_sycl_try_fuse_inkling2(ggml_backend_sycl_context & ctx, ggml_cgraph * cgraph, int i);
+
+#endif  // GGML_SYCL_INKLING2_HPP
+--- inkling2.cpp fusion predicate (what graph pattern does it require?)
+6:#include "inkling2.hpp"
+9:// SYCL port of the fused Inkling 2 op chains of ggml-cuda (inkling2.cu, l2_clip in norm.cu, the matchers in fusion.cu).
+516:// the matchers
+539:    const bool          has_w = node->op == GGML_OP_MUL;
+540:    if (!has_w && node->op != GGML_OP_L2_NORM) {
+558:            ops[n++] = GGML_OP_MUL;
+560:        ops[n++] = GGML_OP_L2_NORM;
+561:        ops[n++] = GGML_OP_SCALE;
+563:            ops[n++] = GGML_OP_MUL;
+594:        GGML_SYCL_DEBUG("[SYCL] inkling2 fused l2_clip (w %d, f %d) %s\n", has_w, has_f, dst->name);
+605:        GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_MUL,
+606:        GGML_OP_VIEW,  GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_SCALE, GGML_OP_MUL,
+=== X2: qwen4exp FA bias usage (indexed-bias exclusion)
+=== X3: group_norm / conv2d_dw emission in qwen4exp (exclusion)
+0
+0
+=== X4: model expert topology (MMVQ ne12 estimate at p512)
+general.sampling.top_k
+qwen4exp.expert_count
+qwen4exp.nextn_predict_layers
+experts
+=== X5: NVFP4/PTQ tensor presence (exclusion — model is IQ2_XXS)
+0
+  0 NVFP4/PTQ strings in head
+=== X6: 309dc3403 weight-scale firing — what carries a weight-scale src?

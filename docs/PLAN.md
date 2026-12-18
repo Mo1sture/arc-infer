@@ -2843,3 +2843,79 @@ in-repo.
   REGISTRATION.md pre-data contract + raw/run-20261218/ full stamp tree);
   host artifacts ~/upstream-reverify/engine-ab/run-20261218/. PR opened for
   parent verify+merge (NOT self-merged).
+
+## 2026-12-18 10:4xZ — prefill-bisect lane OUTCOME: the +42.05% upstream prefill gain attributed — T1 XMX/GEMM series = LEVER (+45.70% pp512 in-window); sync plan = cherry-pick those 4 commits
+
+- MISSION: engine-ab follow-up — quantify the engine-vs-e2dd prefill gain
+  (727.10 vs 1032.88, same QUIET window) down to commits, test
+  cherry-pickability onto the engine tree, deliver the upstream-sync lever
+  report. MEASURE + RECOMMEND ONLY: serving NOT switched (bench sha 0a58d1fe
+  verified unchanged; final PID 304837 + /health ok + smoke).
+- RANGE RESOLVED: B = 0570c9701 (b12992-1-g0570c9701, "docs : add kernel
+  routing guidance to the Loom kernel style guide (#33569)") .. e2dd959de
+  (b13258-151-ge2dd959de) = 416 commits, 26 touching ggml-sycl/; suspects
+  ranked by diffsize x engine-overlap x firing-analysis (NVFP4/PTQ absent
+  from the IQ2_XXS model; qwen4exp emits 0 group_norm/conv2d_dw; Inkling2
+  matcher patterns absent — exclusions evidence-backed, raw/investigation/).
+- VERDICT (in-window, QUIET, same-night; engine baseline re-benched every
+  window): T1 = e07f2c6cb (XMX 1/4 #32728) + 6e782a1e6 (XMX 2/4 complete
+  type support #32730) + 399702005 (per-dpas-width device image) +
+  ef7927ca1 (grouped_gemm_core) => pp512 1065.02 +/- 4.66 vs engine
+  730.99 +/- 18.62 = **+45.70%**, tg128 46.90 +/- 0.58 vs 43.97 +/- 0.48 =
+  +6.66% (W1b2; -b2 re-run per pre-reg after the W1 base run hit the
+  first-use-JIT contamination class at rel-sd 81.49% — kept in the record,
+  not laundered). Recovers >=100% of the engine-ab +42.05% finding; e2dd
+  reference arm reproduces in-window (+44.64% pp / -18.65% tg = the decode
+  regression reproduces too — T1 does NOT carry it).
+- MECHANISM: base ESIMD grouped GEMM (fused-gemm-esimd.cpp) had format
+  specializations for q8_0/iq4_nl/iq4_xs/iq3_s/q4_K/q5_K/q6_K/q2_K but NOT
+  IQ2_XXS/IQ2_XS — the UD model's routed-expert formats (docs/MODEL.md);
+  6e782a1e6 adds block_iq2_xxs/block_iq2_xs/block_iq2_s/block_q2_0 +
+  GROUPED_GEMM_ESIMD_INSTANCE registrations => prefill expert matmuls move
+  from fallback onto the XMX ESIMD grouped GEMM (raw/investigation/step11).
+- T2 = fd214da4e + d521ac526 + 7dcd1aff8 (QSA/top-k cluster): +18.43% pp512
+  / +2.93% tg128 (W2, rel-sd 0.47% — no first-use JIT contamination; the
+  class is magnitude-dependent, only T1's ESIMD image compile is expensive
+  enough). LEVER-class alone but SUBSUMED by T1: full-tree e2dd (+44.64%) ≈
+  T1 alone (+45.70%), normalized ratios within 1% (cross-window engine
+  drift +4.3%) => T2's marginal value on top of T1 ≈ 0 within measurement
+  resolution; a T1+T2 combined stack is the decisive future-lane test (over
+  this lane's pre-registered 3-unit stack cap).
+- SYNC PLAN (the deliverable): cherry-pick e07f2c6cb -> 6e782a1e6 ->
+  399702005 -> ef7927ca1 onto the engine tree (order as tested; ONE conflict
+  total — tests/test-backend-ops.cpp, HEAD-side empty, measurement-neutral
+  under GGML_BUILD_TESTS=OFF; adaptation ~0 — engine never touched the
+  fused-gemm/layout/esimd files since base). Expected: pp512 ~1065 / tg128
+  ~46.9 on this model+geometry; re-baseline anchors post-switch (historical
+  bands are pre-series). Risk: first-use JIT compile of the new kernel image
+  at the first MoE prefill after a switch (one-time, driver-cached
+  process-to-process — proven by the -b2 clean re-run); a serving restart
+  absorbs it. T2 = optional follow-up only.
+- WINDOW/VERIFICATION: 3 windows (W1 engine+e2dd+t1; W1b2 -b2 re-run; W2
+  engine+t2), ALL QUIET (acquisition 3.58-4.04s; all arm probes 3.37-3.69s;
+  siblings idle qemu-ga/dockerd only at every boundary; trivial-kernel
+  preflight rc=0 per window). Serving restored after EVERY window (W1 PID
+  278500, W1b2 279836, W2 304837; /health 200 {"status":"ok"} + smoke
+  completion each time; final state verified post-lane). Downtime: window
+  totals 6m14s/3m07s/3m23s (down-intervals strict subsets) ~ 11 min vs the
+  45-min budget. Provenance chain: e2dd arm lib 1fdfa631... IDENTICAL to
+  the engine-ab record's stamp; engine lib 6cfcaf1b... identical; T1 bench
+  9b6bddbb/lib a290665e, T2 bench 68f04da9 stamped (raw/w1|w1b2|w2/stack.txt);
+  both scratch builds F16=ON + icpx Release banner + RUNPATH-isolated.
+- FLAGS: (1) serving-tree misfire — first T1 pick ran in the serving tree
+  (worktree-add failed on the checked-out branch; script continued); fixed
+  via cherry-pick --abort + reset --hard 3fa2d131d with HEAD/sha/health
+  verified; lesson: lane worktrees always --detach (pick-log-incident.txt);
+  (2) T1 W1 base run JIT contamination rel-sd 81.49% -> pre-registered -b2
+  handling (ONE re-run, replaces base); (3) T2's three picks all conflicted
+  (engine-local parallel TOP_K_MASK/ops.cpp/cparams) — resolutions recorded
+  per-pick, compiled with ZERO errors, structurally verified before build;
+  (4) parse-arms v1 regex bug (ASCII +/- vs UTF-8 U+00B1) caught by the
+  RAW-line-dump discipline, fixed, machine-verified re-parse; (5) cross-window
+  engine-baseline drift +4.3% (700.13 -> 730.99 -> 734.68) — verdicts are
+  in-window-referenced per pre-reg, never cross-window.
+- RECORD: results/prefill-bisect-20261218/ (README lever report + sync plan
+  + PRE-REGISTRATION.md pre-data at e7f65a4 + raw/run-20261218/ w1/w1b2/w2
+  trees + t1/t2 pick+build logs + investigation/); host artifacts
+  ~/upstream-reverify/prefill-bisect/. PR opened for parent verify+merge
+  (NOT self-merged).

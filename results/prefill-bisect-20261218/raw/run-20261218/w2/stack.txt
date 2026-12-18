@@ -1,0 +1,29 @@
+=== prefill-bisect stack stamp W2 2026-12-18T10:27:40Z ===
+--- kernel
+7.0.0-48-generic
+--- model
+-rw-rw-r-- 1 ubuntuai ubuntuai 11876524128 Dec  6 01:52 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+514843cfeff9b3d6
+--- arms (binary provenance)
+-- arm engine: ~/llama.cpp_mainline/build-sycl/bin
+-rwxrwxr-x 1 ubuntuai ubuntuai 725440 Dec 16 05:00 ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+0a58d1fe7e905727e8369ff8c4b45c5f08fa6d1d0633070b22a9e9b876841b09  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+6cfcaf1b416650a5e7b236e689545aebd3eec15248891ce98920ece68a5f2722  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so
+  (no embedded build stamp)
+-- arm t2-qsa-topk: ~/llama-eng-ab/t2-qsa-topk/build-sycl/bin
+-rwxrwxr-x 1 ubuntuai ubuntuai 725440 Dec 18 10:22 ~/llama-eng-ab/t2-qsa-topk/build-sycl/bin/llama-bench
+181c546701db9b204ee86f7a3f81691b7da2ee81ee95624b57a6b4b637ba3f69  ~/llama-eng-ab/t2-qsa-topk/build-sycl/bin/libggml-sycl.so
+68f04da98537b8fd2e6b24c61a5ce6bdf3de68f09e69f01ff55c96864e9a7325  ~/llama-eng-ab/t2-qsa-topk/build-sycl/bin/llama-bench
+  (no embedded build stamp)
+--- host state
+Fri Dec 18 10:27:49 AM UTC 2026
+0.36 1.10 2.07 1/303 300776
+Mem:           15408        2095        2643           9       11020       13312
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  442G   38G  93% /
+--- ldd lib resolution (setvars sourced)
+-- arm engine:
+	libggml-sycl.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so.1 (0x00007a9217400000)
+	libggml-base.so.1 => ~/llama.cpp_mainline/build-sycl/bin/libggml-base.so.1 (0x00007a921ccce000)
+-- arm t2-qsa-topk:
+	libggml-sycl.so.1 => ~/llama-eng-ab/t2-qsa-topk/build-sycl/bin/libggml-sycl.so.1 (0x00007406b2c00000)
+	libggml-base.so.1 => ~/llama-eng-ab/t2-qsa-topk/build-sycl/bin/libggml-base.so.1 (0x00007406b84ce000)

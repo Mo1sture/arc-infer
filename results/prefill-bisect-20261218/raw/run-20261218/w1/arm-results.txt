@@ -1,0 +1,15 @@
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       700.13 ± 18.36 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         43.37 ± 0.49 |
+build: 3fa2d131d (13016)
+-- engine:
+build: 3fa2d131d (13016)
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |      1012.68 ± 47.67 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         35.28 ± 0.95 |
+build: e2dd959de (13409)
+-- e2dd:
+build: e2dd959de (13409)
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |      675.27 ± 550.31 |
+| qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         46.56 ± 0.68 |
+build: a8dad79f9 (13020)
+-- t1-gemm-series:
+build: a8dad79f9 (13020)

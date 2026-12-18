@@ -1,0 +1,135 @@
+=== 26 sycl commits with diffstat (sycl paths only)
+26
+=== full commit list w/ subjects
+e2dd959de 2026-12-17 sycl: bring scalar transpose to SYCL (#34236)
+7dcd1aff8 2026-12-16 sycl: support ggml_internal_top_k_rows (#34569)
+692475695 2026-12-16 sycl: port CUDA's Inkling 2 fusions (#34401)
+3f4c934b9 2026-12-16 ggml : BF16 for SSM_CONV and the q, k, v of GATED_DELTA_NET (CPU, CUDA) (#34215)
+ef7927ca1 2026-12-16 sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+123d31f78 2026-12-15 sycl: report per-tile memory on multi-tile PVC and refuse buffers that exceed VRAM. \n\nAssisted-by: Claude Fable 5.2 (#34435)
+fdbe49388 2026-12-15 sycl : fix sigmoid, hardsigmoid, silu, hardswish in test-backend-ops (#34459)
+330962f16 2026-12-14 sycl: fix CONV_2D_DW crash for BF16 on SYCL (#34391)
+dc93509ad 2026-12-14 ggml: add PTQ1_0, ternary at group 128 (#29672)
+77e37107f 2026-12-14 ggml : let MUL_MAT and MUL_MAT_ID write a BF16 result (CPU, CUDA) (#33024)
+cc08aba60 2026-12-14 sycl: support multi-token (ne12 <= 8) in MoE MMVQ kernels (#33903)
+df459bc3f 2026-12-14 sycl: support non-contiguous f32 src0 in OUT_PROD (#33544)
+0f8f3d7b9 2026-12-14 sycl: fix GROUP_NORM for batched inputs (#33797)
+399702005 2026-12-14 sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+d6affb538 2026-12-13 sycl: lightning indexer VEC and XMX optimization (#31313)
+e578dffa8 2026-12-12 sycl: support indexed bias in FLASH_ATTN_EXT (#34061)
+dee6fc6a4 2026-12-10 sycl: fix convert_unary_nc range overflow with large ne01 (#33696)
+e571a692a 2026-12-10 sycl: reject unsupported GQA ratios for DKQ=576/DV=512 flash attention (#33323)
+f7c9e791e 2026-12-10 sycl: support non-contiguous src0 in SCALE (#32784)
+602843bab 2026-12-09 sycl: optimize NVFP4 decode-only by decoding UE4M3 scale from its bits and vec_dot optimisation (#32981)
+6e782a1e6 2026-12-08 sycl: XMX enablement 2/4 - Complete type support (#32730)
+309dc3403 2026-12-07 sycl : support weight scales in MUL_MAT and MUL_MAT_ID (#33385)
+fd214da4e 2026-12-06 sycl : Implement top_k mask (#33697)
+6dfe9daa3 2026-12-07 sycl : fix get_rows int overflow (#33657)
+e07f2c6cb 2026-12-06 sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+4f96610ea 2026-12-06 vulkan : support strided F32 inputs for OUT_PROD (#33538)
+=== engine-local commits touching ggml-sycl (conflict surface)
+ad7df428f fix(sycl): INT2 DPAS — compact codes side buffer for non-16B-aligned source rows
+
+ggml/src/ggml-sycl/common.cpp
+ggml/src/ggml-sycl/common.hpp
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/int2x.hpp
+ggml/src/ggml-sycl/mmvq.cpp
+ggml/src/ggml-sycl/mmvq.hpp
+2a926d27f feat(sycl): native INT2 DPAS expert path — GGML_SYCL_INT2 knob (s2 repack + XMX DPAS)
+
+ggml/src/ggml-sycl/common.cpp
+ggml/src/ggml-sycl/common.hpp
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/int2x.hpp
+ggml/src/ggml-sycl/mmvq.cpp
+ggml/src/ggml-sycl/mmvq.hpp
+a972153d2 ggml-sycl: GGML_OP_MOE_PERSISTENT persistent kernel
+
+ggml/src/ggml-sycl/common.hpp
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/moe-persistent.cpp
+ggml/src/ggml-sycl/moe-persistent.hpp
+99b823190 fusion stage 1: shexp router gate row + indexer q/k merge
+
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/router-fused.cpp
+f6661b76a sycl: W4 sparse-FA flip (default ON) + multi-stream knob (pre-fusion-stage1 WIP, user-ratified 2026-12-12 steering; #89 ADOPT-VERIFIED 7/7)
+
+ggml/src/ggml-sycl/fattn-sparse.cpp
+ggml/src/ggml-sycl/ggml-sycl.cpp
+b2f3b8b0d sycl: F-EP2-A int8 codebook dot for the MMVQ MoE expert GEMV + MTP-DV sync (see engine-patches-fep2/fep2_commit_msg.txt)
+
+ggml/src/ggml-sycl/common.hpp
+ggml/src/ggml-sycl/mmvq.cpp
+ggml/src/ggml-sycl/mtp-dv.cpp
+ggml/src/ggml-sycl/vecdotq.hpp
+848682f12 ggml-sycl: GGML_OP_TOP_K_MASK SYCL kernel (backlog item 4 / W2)
+
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/top-k-mask.cpp
+ggml/src/ggml-sycl/top-k-mask.hpp
+1ca329986 ggml-sycl: fattn-sparse deterministic index-order compaction + loud overflow guard (backlog item 4 / W3)
+
+ggml/src/ggml-sycl/fattn-sparse.cpp
+324f4e7c2 ggml-sycl: MTP fused draft-verify kernel (WI-2) — fused batched expert-read for the B>1 verify batch inside mul_mat_id (eligibility-gated, zero host syncs, GGML_SYCL_MTP_DV=0 falls through)
+
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/mtp-dv.cpp
+ggml/src/ggml-sycl/mtp-dv.hpp
+3f185857e ggml-sycl: MMVQ IQ2_XXS dot - uint64 grid-entry load + register extract (F-EP1)
+
+ggml/src/ggml-sycl/vecdotq.hpp
+70af6d8f0 ggml-sycl: GGML_OP_ROUTER_FUSED fused_1wg kernel
+
+ggml/src/ggml-sycl/ggml-sycl.cpp
+ggml/src/ggml-sycl/router-fused.cpp
+ggml/src/ggml-sycl/router-fused.hpp
+=== engine-local commits touching src/ (qwen4exp rewrites)
+3fa2d131d feat(qwen4exp): expert gate+up weight merge - one MUL_MAT_ID + one activation quantization per layer
+f847b39b1 llama: RT indexer integration — cparams + GGML_RT_INDEXER knobs + qwen4exp gate (tg128 A-B verdict NEUTRAL -0.5%)
+653ee8573 llama: GGML_MOE_PERSISTENT default OFF (tg128 A/B verdict NO-GO)
+af1f81155 llama: gated emission of GGML_OP_MOE_PERSISTENT
+99b823190 fusion stage 1: shexp router gate row + indexer q/k merge
+55bee63c5 llama: gated emission of GGML_OP_ROUTER_FUSED in the MoE router path
+=== range commits touching other prefill-relevant paths (ggml core, common, src)
+95c3a09e1 llama: no_realloc for all decision models (#34579)
+c4b6890f8 moe-cache : bind the cached experts of each device separately (#34911)
+6d44fea7e qwen4 : Qwen4-35B-A3B - fix Dflash2 support (#33695)
+859587afd server : typed answers and request options of d1-2B and d1-Omni-2B (#33987)
+571cefad8 server: implement disk cache (#32303)
+3f4c934b9 ggml : BF16 for SSM_CONV and the q, k, v of GATED_DELTA_NET (CPU, CUDA) (#34215)
+f8b2ea0be Use large scratch space used during prefill as MOE cache during decode (#33473)
+d316259b1 llama : share the compute buffers of a draft context with its target (#34202)
+f294bd888 spec : drop the draft sampler for Markov-context DSpark drafts and the draw chain for greedy ones (#34340)
+9a576d607 rpc : add a single-op SUPPORTS_OP command (#34414)
+dc93509ad ggml: add PTQ1_0, ternary at group 128 (#29672)
+77e37107f ggml : let MUL_MAT and MUL_MAT_ID write a BF16 result (CPU, CUDA) (#33024)
+d9494f9ae jinja : keep input marking through split, join and tojson (#33388)
+e985837fb common : fix stringop-overflow error in chat_mark_continuation (#34560)
+289c5f9fe llama: cap max decision span to a constant (#34514)
+767a4df74 jinja : keep leading blank lines in indent filter (#33769)
+8ea3a8cca server: add --no-chat-input-special (#32033)
+441c2309d model : add NVIDIA Nemotron 3.5 Decision 8B BF16 support (#33620)
+2ce91a907 ggml: grow the scheduler in place instead of recreating it (#34398)
+3797e3cf1 jinja : support empty and trailing-comma tuple literals (#34382)
+64812a72b model : keep lfm2 logits in embeddings mode (#34407)
+7bc939427 mtmd, model: support cohere-transcribe-2.0 (#34034)
+ab8c2a34c server: add service mode, control endpoint via .sock (#31489)
+d521ac526 qwen4exp : attend to the QSA selection through K/V row lists (#33007)
+ade310008 moe-cache : look up and fill the cache within the graph (#33963)
+efa8709c5 deepseek41: prompt processing optimization (#33578)
+279ba5e94 ggml : BF16 for the DSV4 hc_pre and hc_post ops (CPU, CUDA) and CUDA REPEAT (#34062)
+759d43c1e ggml : use a separate host weight copy for each split (#33256)
+6a7b0a01d jinja : parse int filter strings like jinja2 (#33880)
+f98f290aa ui: the browser's tools in every chat, llama-server's with --agent (#34107)
+7750660a9 common: return freed state blobs to the system on Apple platforms (#34106)
+666841044 argmax : fix returning -1 on all-neg-inf rows (metal, cuda, webgpu) (#33974)
+b8d5e8434 ggml : skip zero-size reads in ggml_backend_tensor_get_async (#33709)
+4f4b5b261 ggml-backend: in-place op must be scheduled on a backend that can write the tensor (#33716)
+ad10e73c0 jinja : write floats as Python's str() in {{ x }} (#33820)
+321f8bba0 model : fix grovemoe adjugate experts input and routing weights (#33071)
+b3dceabe7 jinja : fix value_compare ignoring op for other value pairs (#33884)
+dd3417bdc vocab: fix the int32 overflow of the detokenized length (#33802)
+d9fdc03b8 chat : fix empty string parameter in qwen3-coder parser (#33772)
+6606b17dd common : preserve properties when oneOf or anyOf share schema root (#33897) (#33927)
