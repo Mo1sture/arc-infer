@@ -1,0 +1,75 @@
+=== PICK fd214da4e 2026-12-18T08:56:38Z ===
+Auto-merging ggml/src/ggml-sycl/ggml-sycl.cpp
+CONFLICT (content): Merge conflict in ggml/src/ggml-sycl/ggml-sycl.cpp
+Auto-merging ggml/src/ggml-sycl/top-k-mask.cpp
+CONFLICT (add/add): Merge conflict in ggml/src/ggml-sycl/top-k-mask.cpp
+Auto-merging ggml/src/ggml-sycl/top-k-mask.hpp
+CONFLICT (add/add): Merge conflict in ggml/src/ggml-sycl/top-k-mask.hpp
+error: could not apply fd214da4e... sycl : Implement top_k mask (#33697)
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+rc=1
+--- conflicted files:
+UU ggml/src/ggml-sycl/ggml-sycl.cpp
+AA ggml/src/ggml-sycl/top-k-mask.cpp
+AA ggml/src/ggml-sycl/top-k-mask.hpp
+RESOLUTION fd214da4e: (1) top-k-mask.cpp/hpp add/add -> took THEIRS (upstream kernel = the commit substance under test; engine local kernel 848682f12 replaced; symbol signature identical ggml_sycl_op_top_k_mask(ctx,dst) so dispatch links). (2) ggml-sycl.cpp supports_op conflict -> kept ENGINE side (stricter: same F16/F32 acceptance + full shape validation + GGML_SYCL_TOP_K_MASK knob gating default-1); upstream minimal case semantically subsumed (op stays supported on SYCL = the commit intent). (3) dispatch case + include: engine already had them (verified counts) - no duplicates introduced.
+[detached HEAD f1426e045] sycl : Implement top_k mask (#33697)
+ Author: Nicolas Mowen <nickmowen213@gmail.com>
+ Date: Sun Dec 6 23:02:19 2026 -0800
+ 3 files changed, 176 insertions(+), 256 deletions(-)
+=== PICK d521ac526 2026-12-18T08:58:06Z ===
+Auto-merging ggml/src/ggml-backend-meta.cpp
+Auto-merging ggml/src/ggml-cpu/ops.cpp
+CONFLICT (content): Merge conflict in ggml/src/ggml-cpu/ops.cpp
+Auto-merging ggml/src/ggml-cuda/internal-ops.cu
+CONFLICT (content): Merge conflict in ggml/src/ggml-cuda/internal-ops.cu
+Auto-merging src/llama-context.cpp
+Auto-merging src/llama-cparams.h
+CONFLICT (content): Merge conflict in src/llama-cparams.h
+Auto-merging src/llama-graph.cpp
+Auto-merging src/models/models.h
+Auto-merging src/models/qwen4exp.cpp
+Auto-merging tests/test-backend-ops.cpp
+error: could not apply d521ac526... qwen4exp : attend to the QSA selection through K/V row lists (#33007)
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+rc=1
+--- conflicted files:
+UU ggml/src/ggml-cpu/ops.cpp
+UU ggml/src/ggml-cuda/internal-ops.cu
+UU src/llama-cparams.h
+RESOLUTION d521ac526 (3 files): ops.cpp = reconstructed on engine version (the pick's 2 hunks re-inserted at semantic anchors: top_k_rows function block after ggml_compute_forward_top_k_mask end; dispatch entry after the saxpy internal-op entry; engine local rt_indexer/router_fused/moe_persistent blocks preserved verbatim). internal-ops.cu = took THEIRS wholesale (CUDA file, GGML_CUDA=OFF = not compiled in this lane; side effect recorded: imports intermediate upstream MoE-cache CUDA content into the dead file). llama-cparams.h = kept ENGINE local block (fused_router/moe_persistent/fused_shexp_gate/fused_indexer_qk/rt_indexer* + fused_top_k_mask) and applied the pick's only semantic change there (fused_kv_rows comment -> upstream row-lists wording); upstream fused_conv_2d_dw/auto_fcdw fields NOT imported (they belong to intermediate unpicked commits; no usage exists in this tree). qwen4exp.cpp/llama-graph.cpp/llama-context.cpp/models.h/ggml-backend-meta.cpp merged clean (no conflict).
+[detached HEAD ef43a4c67] qwen4exp : attend to the QSA selection through K/V row lists (#33007)
+ Author: Aman Gupta <amangupta052@gmail.com>
+ Date: Thu Dec 10 17:02:47 2026 +0800
+ 11 files changed, 1300 insertions(+), 14 deletions(-)
+error: no cherry-pick or revert in progress
+fatal: cherry-pick failed
+Auto-merging ggml/src/ggml-sycl/ggml-sycl.cpp
+CONFLICT (content): Merge conflict in ggml/src/ggml-sycl/ggml-sycl.cpp
+error: could not apply 7dcd1aff8... sycl: support ggml_internal_top_k_rows (#34569)
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+rc=1
+UU ggml/src/ggml-sycl/ggml-sycl.cpp
+RESOLUTION 7dcd1aff8: ggml-sycl.cpp supports_op conflict -> kept ENGINE strict TOP_K_MASK case (knob-gated, from fd214da4e resolution) + appended the pick's NEW GGML_OP_CUSTOM case (top_k_rows internal-op support = the commit substance); upstream's simple TOP_K_MASK case in THEIRS not duplicated (subsumed). ops.cpp: removed the 1 saxpy table duplicate created by the d521ac526 reconstruction (folded into this commit, recorded).
+[detached HEAD 70b23e7f3] sycl: support ggml_internal_top_k_rows (#34569)
+ Author: Kegan Hollern <keganhollern@gmail.com>
+ Date: Wed Dec 16 22:14:30 2026 -0600
+ 4 files changed, 345 insertions(+), 1 deletion(-)

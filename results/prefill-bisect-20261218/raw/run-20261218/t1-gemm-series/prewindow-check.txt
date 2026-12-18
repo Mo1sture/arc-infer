@@ -1,0 +1,16 @@
+=== T1 build provenance:
+CMAKE_BUILD_TYPE:STRING=Release
+GGML_SYCL:BOOL=ON
+GGML_SYCL_F16:BOOL=ON
+GGML_SYCL_SUPPORT_XMX:BOOL=ON
+-- Using oneAPI Release SYCL compiler (icpx).
+[2026-12-18T08:56:25Z] F16=ON check: 1 (must be 1 - the silent-FP32 trap)
+[2026-12-18T09:33:09Z] bench sha256: 9b6bddbbef41a492af024654c22051b6e5f53b616c4f17d185e7e2c89f82066d
+=== RUNPATH isolation (ldd):
+	libggml-sycl.so.1 => ~/llama-eng-ab/t1-gemm-series/build-sycl/bin/libggml-sycl.so.1 (0x00007bdb38200000)
+	libggml-base.so.1 => ~/llama-eng-ab/t1-gemm-series/build-sycl/bin/libggml-base.so.1 (0x00007bdb3e2ce000)
+=== build stamp in binary:
+  (no embedded stamp - runtime stamp will be captured)
+=== server health + no stray build procs:
+{"status":"ok"}
+0.25 1.34 2.21 1/240 277201

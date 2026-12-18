@@ -1,0 +1,129 @@
+COMMIT e2dd959de 2026-12-17 sycl: bring scalar transpose to SYCL (#34236)
+
+47	0	ggml/src/ggml-sycl/cpy.cpp
+COMMIT 7dcd1aff8 2026-12-16 sycl: support ggml_internal_top_k_rows (#34569)
+
+16	0	ggml/src/ggml-sycl/ggml-sycl.cpp
+326	0	ggml/src/ggml-sycl/top-k-mask.cpp
+3	0	ggml/src/ggml-sycl/top-k-mask.hpp
+COMMIT 692475695 2026-12-16 sycl: port CUDA's Inkling 2 fusions (#34401)
+
+1153	0	ggml/src/ggml-sycl/inkling2.cpp
+19	0	ggml/src/ggml-sycl/inkling2.hpp
+14	4	ggml/src/ggml-sycl/topk-moe.cpp
+5	0	ggml/src/ggml-sycl/topk-moe.hpp
+COMMIT 3f4c934b9 2026-12-16 ggml : BF16 for SSM_CONV and the q, k, v of GATED_DELTA_NET (CPU, CUDA) (#34215)
+
+1	1	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT ef7927ca1 2026-12-16 sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+
+12	309	ggml/src/ggml-sycl/fused-gemm-esimd.cpp
+425	0	ggml/src/ggml-sycl/grouped-gemm-core.hpp
+COMMIT 123d31f78 2026-12-15 sycl: report per-tile memory on multi-tile PVC and refuse buffers that exceed VRAM. \n\nAssisted-by: Claude Fable 5.2 (#34435)
+
+11	6	ggml/src/ggml-sycl/common.cpp
+1	1	ggml/src/ggml-sycl/common.hpp
+5	3	ggml/src/ggml-sycl/ggml-sycl.cpp
+18	0	ggml/src/ggml-sycl/mem.cpp
+COMMIT fdbe49388 2026-12-15 sycl : fix sigmoid, hardsigmoid, silu, hardswish in test-backend-ops (#34459)
+
+10	14	ggml/src/ggml-sycl/element_wise.cpp
+8	1	ggml/src/ggml-sycl/element_wise.hpp
+COMMIT 330962f16 2026-12-14 sycl: fix CONV_2D_DW crash for BF16 on SYCL (#34391)
+
+28	20	ggml/src/ggml-sycl/conv2d-dw.cpp
+17	1	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT dc93509ad 2026-12-14 ggml: add PTQ1_0, ternary at group 128 (#29672)
+
+6	4	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT 77e37107f 2026-12-14 ggml : let MUL_MAT and MUL_MAT_ID write a BF16 result (CPU, CUDA) (#33024)
+
+3	0	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT cc08aba60 2026-12-14 sycl: support multi-token (ne12 <= 8) in MoE MMVQ kernels (#33903)
+
+34	22	ggml/src/ggml-sycl/ggml-sycl.cpp
+104	88	ggml/src/ggml-sycl/mmvq.cpp
+10	2	ggml/src/ggml-sycl/mmvq.hpp
+COMMIT df459bc3f 2026-12-14 sycl: support non-contiguous f32 src0 in OUT_PROD (#33544)
+
+18	1	ggml/src/ggml-sycl/outprod.cpp
+COMMIT 0f8f3d7b9 2026-12-14 sycl: fix GROUP_NORM for batched inputs (#33797)
+
+3	1	ggml/src/ggml-sycl/ggml-sycl.cpp
+41	35	ggml/src/ggml-sycl/norm.cpp
+COMMIT 399702005 2026-12-14 sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+
+4	0	ggml/src/ggml-sycl/fused-gemm-esimd-xe2.cpp
+20	8	ggml/src/ggml-sycl/fused-gemm-esimd.cpp
+COMMIT d6affb538 2026-12-13 sycl: lightning indexer VEC and XMX optimization (#31313)
+
+10	1	ggml/src/ggml-sycl/common.hpp
+20	316	ggml/src/ggml-sycl/fused-gemm.cpp
+4	25	ggml/src/ggml-sycl/fused-gemm.hpp
+9	0	ggml/src/ggml-sycl/ggml-sycl.cpp
+419	13	ggml/src/ggml-sycl/lightning-indexer.cpp
+338	0	ggml/src/ggml-sycl/xmx.hpp
+COMMIT e578dffa8 2026-12-12 sycl: support indexed bias in FLASH_ATTN_EXT (#34061)
+
+38	6	ggml/src/ggml-sycl/fattn-common.hpp
+1	1	ggml/src/ggml-sycl/fattn-dpas.cpp
+3	0	ggml/src/ggml-sycl/fattn-onednn.cpp
+1	1	ggml/src/ggml-sycl/fattn-sparse.cpp
+58	17	ggml/src/ggml-sycl/fattn-tile.hpp
+3	1	ggml/src/ggml-sycl/fattn-vec.hpp
+17	1	ggml/src/ggml-sycl/fattn.cpp
+2	2	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT dee6fc6a4 2026-12-10 sycl: fix convert_unary_nc range overflow with large ne01 (#33696)
+
+4	1	ggml/src/ggml-sycl/convert.cpp
+COMMIT e571a692a 2026-12-10 sycl: reject unsupported GQA ratios for DKQ=576/DV=512 flash attention (#33323)
+
+2	1	ggml/src/ggml-sycl/fattn.cpp
+COMMIT f7c9e791e 2026-12-10 sycl: support non-contiguous src0 in SCALE (#32784)
+
+39	2	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT 602843bab 2026-12-09 sycl: optimize NVFP4 decode-only by decoding UE4M3 scale from its bits and vec_dot optimisation (#32981)
+
+5	7	ggml/src/ggml-sycl/common.hpp
+4	26	ggml/src/ggml-sycl/vecdotq.hpp
+COMMIT 6e782a1e6 2026-12-08 sycl: XMX enablement 2/4 - Complete type support (#32730)
+
+10	0	ggml/src/ggml-sycl/common.hpp
+37	0	ggml/src/ggml-sycl/convert.cpp
+69	0	ggml/src/ggml-sycl/dequantize.hpp
+86	0	ggml/src/ggml-sycl/dmmv.cpp
+7	0	ggml/src/ggml-sycl/dmmv.hpp
+719	108	ggml/src/ggml-sycl/fused-gemm-esimd.cpp
+16	1	ggml/src/ggml-sycl/fused-gemm-esimd.hpp
+459	309	ggml/src/ggml-sycl/fused-gemm.cpp
+52	21	ggml/src/ggml-sycl/fused-gemm.hpp
+104	12	ggml/src/ggml-sycl/ggml-sycl.cpp
+428	0	ggml/src/ggml-sycl/layout.hpp
+82	5	ggml/src/ggml-sycl/mmvq.cpp
+38	0	ggml/src/ggml-sycl/quants.hpp
+92	0	ggml/src/ggml-sycl/vecdotq.hpp
+COMMIT 309dc3403 2026-12-07 sycl : support weight scales in MUL_MAT and MUL_MAT_ID (#33385)
+
+4	0	ggml/src/ggml-sycl/fusion.cpp
+87	2	ggml/src/ggml-sycl/ggml-sycl.cpp
+COMMIT fd214da4e 2026-12-06 sycl : Implement top_k mask (#33697)
+
+6	0	ggml/src/ggml-sycl/ggml-sycl.cpp
+190	0	ggml/src/ggml-sycl/top-k-mask.cpp
+5	0	ggml/src/ggml-sycl/top-k-mask.hpp
+COMMIT 6dfe9daa3 2026-12-07 sycl : fix get_rows int overflow (#33657)
+
+53	36	ggml/src/ggml-sycl/getrows.cpp
+COMMIT e07f2c6cb 2026-12-06 sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+
+5	0	ggml/src/ggml-sycl/CMakeLists.txt
+8	0	ggml/src/ggml-sycl/common.hpp
+60	47	ggml/src/ggml-sycl/esimd.hpp
+41	33	ggml/src/ggml-sycl/fused-gemm-esimd.cpp
+49	20	ggml/src/ggml-sycl/fused-gemm.cpp
+2	1	ggml/src/ggml-sycl/fused-gemm.hpp
+16	0	ggml/src/ggml-sycl/ggml-sycl.cpp
+307	0	ggml/src/ggml-sycl/xmx-compat.hpp
+COMMIT 4f96610ea 2026-12-06 vulkan : support strided F32 inputs for OUT_PROD (#33538)
+
+1	1	ggml/src/ggml-sycl/ggml-sycl.cpp

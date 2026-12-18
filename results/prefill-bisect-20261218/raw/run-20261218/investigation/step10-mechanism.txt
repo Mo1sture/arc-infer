@@ -1,0 +1,43 @@
+=== base (0570c9701) fused-gemm-esimd.cpp: which quant types does the grouped GEMM support list cover?
+=== base: the type-dispatch function(s) for MMID/grouped gemm:
+297:    static constexpr bool supported = false;
+302:    static constexpr bool supported = true;
+334:    static constexpr bool supported = true;
+370:    static constexpr bool supported = true;
+423:    static constexpr bool supported = true;
+498:    static constexpr bool supported = true;
+569:    static constexpr bool supported = true;
+601:    static constexpr bool supported = true;
+657:    static constexpr bool supported = true;
+712:    static constexpr bool supported = true;
+
+=== e2dd (post-series) same file: type coverage:
+=== e2dd: dispatch/type-selection changes:
+270:template <typename block_q_t> struct format {
+271:    using L                                           = ggml_sycl_layout<block_q_t>;
+272:    template <int F> static constexpr field fld       = field_of<block_q_t, F>();  // field F of the layout table
+276:    static constexpr int  bytes     = sizeof(block_q_t);
+284:template <typename block_q_t, int MR = GROUPED_GEMM_MR> struct grouped_gemm_esimd_a {
+769:template <typename block_q_t, int MR, bool MIN>
+770:struct grouped_gemm_esimd_nibbles : grouped_gemm_esimd::format<block_q_t> {
+771:    using L                    = ggml_sycl_layout<block_q_t>;
+=== what does the engine arm's env dump say about MMID_ESIMD (engine tree knob default):
+460:        g_ggml_sycl_mmid_esimd = ggml_sycl_get_env("GGML_SYCL_MMID_ESIMD", 1);
+598:        GGML_LOG_INFO("  GGML_SYCL_MMID_ESIMD: %d\n", g_ggml_sycl_mmid_esimd);
+=== 6e782a1e6 commit message (full):
+sycl: XMX enablement 2/4 - Complete type support (#32730)
+
+Co-authored-by: Titaniumtown <titaniumtown@proton.me>
+Co-authored-by: cwriter <cwriter@localhost>
+=== ef7927ca1 commit message (full):
+sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+
+Co-authored-by: cwriter <cwriter@localhost>
+=== e07f2c6cb commit message (full):
+sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+
+Co-authored-by: cwriter <cwriter@localhost>
+=== 399702005 commit message (full):
+sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+
+Co-authored-by: cwriter <cwriter@localhost>

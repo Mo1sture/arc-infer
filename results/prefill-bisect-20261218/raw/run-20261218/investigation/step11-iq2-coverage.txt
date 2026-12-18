@@ -1,0 +1,40 @@
+=== base fused-gemm-esimd.cpp: iq2/q2 format mentions:
+4
+=== e2dd same file:
+20
+=== base: which format specializations exist (block_q_t types):
+block_q_t
+=== e2dd: same:
+block_q_t
+=== 6e782a1e6 added format specializations (sample):
++template <int MR> struct grouped_gemm_esimd_a<block_q8_0, MR> : grouped_gemm_esimd::format<block_q8_0> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq4_nl, MR> : grouped_gemm_esimd::format<block_iq4_nl> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq4_xs, MR> : grouped_gemm_esimd::format<block_iq4_xs> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq3_s, MR> : grouped_gemm_esimd::format<block_iq3_s> {
++template <int MR> struct grouped_gemm_esimd_a<block_q4_K, MR> : grouped_gemm_esimd::format<block_q4_K> {
++template <int MR> struct grouped_gemm_esimd_a<block_q5_K, MR> : grouped_gemm_esimd::format<block_q5_K> {
++template <int MR> struct grouped_gemm_esimd_a<block_q6_K, MR> : grouped_gemm_esimd::format<block_q6_K> {
++template <int MR> struct grouped_gemm_esimd_a<block_q2_K, MR> : grouped_gemm_esimd::format<block_q2_K> {
++template <int MR> struct grouped_gemm_esimd_a<block_q3_K, MR> : grouped_gemm_esimd::format<block_q3_K> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq3_xxs, MR> : grouped_gemm_esimd::format<block_iq3_xxs> {
+=== 6e782a1e6 added specializations mentioning iq2/q2:
++template <int MR> struct grouped_gemm_esimd_a<block_q2_K, MR> : grouped_gemm_esimd::format<block_q2_K> {
++template <int MR> struct grouped_gemm_esimd_a<block_q2_0, MR> : grouped_gemm_esimd::format<block_q2_0> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq2_xxs, MR> : grouped_gemm_esimd::format<block_iq2_xxs> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq2_xs, MR> : grouped_gemm_esimd::format<block_iq2_xs> {
++template <int MR> struct grouped_gemm_esimd_a<block_iq2_s, MR> : grouped_gemm_esimd::format<block_iq2_s> {
++GROUPED_GEMM_ESIMD_INSTANCE(block_q2_0)
++GROUPED_GEMM_ESIMD_INSTANCE(block_iq2_xxs)
++GROUPED_GEMM_ESIMD_INSTANCE(block_iq2_xs)
+=== base: what DID it support (format trait instantiations)?:
+// A weight format is a grouped_gemm_esimd_a<block, MR> with: raw, the stored bits of the MR rows for one k
+template <int MR> struct grouped_gemm_esimd_a<block_q8_0, MR> {
+template <int MR> struct grouped_gemm_esimd_a<block_iq4_nl, MR> {
+template <int MR> struct grouped_gemm_esimd_a<block_iq4_xs, MR> {
+template <int MR> struct grouped_gemm_esimd_a<block_iq3_s, MR> {
+template <int MR> struct grouped_gemm_esimd_a<block_q4_K, MR> {
+template <int MR> struct grouped_gemm_esimd_a<block_q5_K, MR> {
+    using q4                           = grouped_gemm_esimd_a<block_q4_K, MR>;
+template <int MR> struct grouped_gemm_esimd_a<block_q6_K, MR> {
+template <int MR> struct grouped_gemm_esimd_a<block_q2_K, MR> {
+=== base: the supports predicate for grouped gemm (which types qualify):

@@ -1,0 +1,20 @@
+--- arm engine (rc=0, wall=29s, build=3fa2d131d (13016))
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |       700.13 ± 18.36 |
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         43.37 ± 0.49 |
+  pp512: 700.13 +/- 18.36  (rel-sd 2.62%)
+  tg128: 43.37 +/- 0.49  (rel-sd 1.13%)
+--- arm e2dd (rc=0, wall=31s, build=e2dd959de (13409))
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |      1012.68 ± 47.67 |
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         35.28 ± 0.95 |
+  pp512: 1012.68 +/- 47.67  (rel-sd 4.71%)
+  tg128: 35.28 +/- 0.95  (rel-sd 2.69%)
+--- arm t1-gemm-series (rc=0, wall=159s, build=a8dad79f9 (13020))
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           pp512 |      675.27 ± 550.31 |
+RAW: | qwen4exp 35B.A3B IQ2_XXS - 2.0625 bpw |  21.78 GiB |    56.38 B | SYCL       |  99 |   1 |           tg128 |         46.56 ± 0.68 |
+  pp512: 675.27 +/- 550.31  (rel-sd 81.49%)
+  tg128: 46.56 +/- 0.68  (rel-sd 1.46%)
+--- verdicts vs baseline 'engine':
+  e2dd pp512: 1012.68 vs 700.13 = +44.64% (arm rel-sd 4.71%)
+  e2dd tg128: 35.28 vs 43.37 = -18.65% (arm rel-sd 2.69%)
+  t1-gemm-series pp512: 675.27 vs 700.13 = -3.55% (arm rel-sd 81.49%)
+  t1-gemm-series tg128: 46.56 vs 43.37 = +7.36% (arm rel-sd 1.46%)

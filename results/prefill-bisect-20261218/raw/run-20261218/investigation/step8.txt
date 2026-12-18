@@ -1,0 +1,39 @@
+=== H1: base fused-gemm-esimd.cpp dpas-width handling (Xe2=16-wide vs Xe-HPG=8-wide)
+23:// The kernel is built for one grouped_gemm_arch: the dpas width NW (the columns of B one dpas takes, the
+40:using grouped_gemm_xe2   = grouped_gemm_arch<16, GROUPED_GEMM_MR, true>;
+41:using grouped_gemm_xehpg = grouped_gemm_arch<8, 16, false>;
+43:// An AOT build compiles each kernel only for the targets of its dpas width: GGML_SYCL_XMX_AOT_SG for
+50:    return A::NW == GGML_SYCL_XMX_AOT_SG;
+52:    return A::NW == FG_AOT_SG;
+1132:    static_assert(NW == 8 || NW == 16, "the dpas widths of Xe-HPG and of Xe2 / Xe-HPC");
+1133:    if constexpr (NW == 16) {
+1134:        return grouped_gemm_esimd_run<block_q_t, T, grouped_gemm_xe2>(src0_dd, expert_stride, tiles, packed, dst, M,
+1137:        return grouped_gemm_esimd_run<block_q_t, T, grouped_gemm_xehpg>(src0_dd, expert_stride, tiles, packed, dst, M,
+23:// The kernel is built for one grouped_gemm_arch: the dpas width NW (the columns of B one dpas takes, the
+34:template <int NW_, int MR_, bool L2D_> struct grouped_gemm_arch {
+40:using grouped_gemm_xe2   = grouped_gemm_arch<16, GROUPED_GEMM_MR, true>;
+41:using grouped_gemm_xehpg = grouped_gemm_arch<8, 16, false>;
+829:// is in the canonical block layout rather than the reorder (SoA) one. A: the grouped_gemm_arch built for.
+1134:        return grouped_gemm_esimd_run<block_q_t, T, grouped_gemm_xe2>(src0_dd, expert_stride, tiles, packed, dst, M,
+=== e2dd version width handling (post-series):
+4:// fused-gemm-esimd-xe2.cpp includes it with GGML_SYCL_GROUPED_GEMM_ESIMD_NW 16 for the Xe2 / Xe-HPC
+9:#ifndef GGML_SYCL_GROUPED_GEMM_ESIMD_NW
+10:#    define GGML_SYCL_GROUPED_GEMM_ESIMD_NW 8
+12:static_assert(GGML_SYCL_GROUPED_GEMM_ESIMD_NW == 8 || GGML_SYCL_GROUPED_GEMM_ESIMD_NW == 16,
+=== H2: 6e782a1e6 type-support additions (which quant types enter the ESIMD grouped GEMM)
+=== H3: engine-tree lightning indexer knob default
+=== H4: src_scale activity (what sets a weight-scale src in e2dd)
+=== H5: engine tree grouped_gemm ESIMD dispatch wired?
+122:int g_ggml_sycl_mmid_esimd = 1;
+460:        g_ggml_sycl_mmid_esimd = ggml_sycl_get_env("GGML_SYCL_MMID_ESIMD", 1);
+598:        GGML_LOG_INFO("  GGML_SYCL_MMID_ESIMD: %d\n", g_ggml_sycl_mmid_esimd);
+=== H6: CMakeLists changes in the series commits (new-file registration)
+-- e07f2c6cb:
+ ggml/CMakeLists.txt               | 1 +
+ ggml/src/ggml-sycl/CMakeLists.txt | 5 +++++
+ 2 files changed, 6 insertions(+)
+-- 6e782a1e6:
+-- 399702005:
+-- ef7927ca1:
+=== H7: what does 6e782a1e6 do to IQ2/2-bit support specifically?
+156

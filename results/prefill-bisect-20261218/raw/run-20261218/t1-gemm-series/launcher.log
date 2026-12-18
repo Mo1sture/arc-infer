@@ -1,0 +1,11 @@
+[2026-12-18T08:56:18Z] === build-unit t1-gemm-series start (wt=~/llama-eng-ab/t1-gemm-series)
+[2026-12-18T08:56:18Z] disk avail: 40G
+[2026-12-18T08:56:18Z] worktree HEAD: a8dad79f96e82f6fed1a728a9de8959ed262c746
+[2026-12-18T08:56:19Z] ONEAPI_ROOT=/opt/intel/oneapi
+[2026-12-18T08:56:25Z] configure rc=0
+[2026-12-18T08:56:25Z] F16=ON check: 1 (must be 1 - the silent-FP32 trap)
+-- Using oneAPI Release SYCL compiler (icpx).
+[2026-12-18T08:56:25Z] build start: nice -n 10 cmake --build build-sycl --target llama-bench -j3
+[2026-12-18T09:33:09Z] build rc=0
+[2026-12-18T09:33:09Z] bench sha256: 9b6bddbbef41a492af024654c22051b6e5f53b616c4f17d185e7e2c89f82066d
+[2026-12-18T09:33:09Z] === build-unit t1-gemm-series done rc=0

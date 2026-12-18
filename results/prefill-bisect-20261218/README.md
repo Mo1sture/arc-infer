@@ -52,23 +52,134 @@ STATUS: <FILLED AT LANE CLOSE — in-flight>
 
 ## 3. Per-unit results
 
-<FILLED AS WINDOWS COMPLETE — table: unit, commits, apply result
-(clean/conflict+resolution), build provenance, pp512/tg128 vs in-window
-engine baseline, window class, verdict>
+### T1 — the XMX/GEMM series (4 commits) — VERDICT: **LEVER**
+
+| field | value |
+|---|---|
+| commits | `e07f2c6cb` (XMX 1/4, #32728) -> `6e782a1e6` (XMX 2/4 complete type support, #32730) -> `399702005` (per-dpas-width device image split) -> `ef7927ca1` (grouped_gemm_core) |
+| apply | e07f2c6cb clean; 6e782a1e6 conflict in `tests/test-backend-ops.cpp` ONLY (both HEAD hunks empty -> stripped markers, kept theirs verbatim; measurement-neutral: GGML_BUILD_TESTS=OFF); 399702005 clean; ef7927ca1 clean (pick-log: raw/t1-gemm-series/pick-log.txt) |
+| tree | worktree `~/llama-eng-ab/t1-gemm-series` detached at 3fa2d131d, stack HEAD `a8dad79f9`; bench sha256 `9b6bddbb...`, libggml-sycl `a290665e...`, F16=ON verified, icpx Release banner (raw/t1-gemm-series/) |
+| W1 base run | pp512 675.27 +/- 550.31 (**rel-sd 81.49% — DRIFT VIOLATOR**: rep-1 first-use JIT compile of the new kernel image; the known rep-1 class at extreme magnitude), tg128 46.56 +/- 0.68 (clean, +7.36% vs in-window engine 43.37) |
+| W1b2 -b2 re-run | pp512 **1065.02 +/- 4.66** (rel-sd 0.44% — clean; JIT now cached at driver level -> the contamination was one-time-per-kernel-image), tg128 **46.90 +/- 0.58** |
+| in-window engine baseline | W1: 700.13 +/- 18.36 / 43.37 +/- 0.49; W1b2: 730.99 +/- 18.62 / 43.97 +/- 0.48 (both QUIET, rel-sd <= 2.62%) |
+| window class | W1 + W1b2 both QUIET (acquisition probes 3.58-3.60s; all arm probes 3.37-3.69s; siblings = idle qemu-ga/dockerd only; post-battery 3.47-3.52s) |
+| **verdict** | **LEVER**: pp512 +45.70% vs in-window engine baseline (>= +10% threshold), tg128 +6.66% (guard is within -5%; T1 IMPROVES decode), both drift gates pass |
+
+Mechanism (raw/investigation/step11-iq2-coverage.txt): the base ESIMD grouped
+GEMM (`fused-gemm-esimd.cpp`) had format specializations for
+q8_0/iq4_nl/iq4_xs/iq3_s/q4_K/q5_K/q6_K/q2_K but NOT for the IQ2_XXS/IQ2_XS
+routed-expert formats; `6e782a1e6` adds `block_iq2_xxs`/`block_iq2_xs`/
+`block_iq2_s`/`block_q2_0` specializations + GROUPED_GEMM_ESIMD_INSTANCE
+registrations. The UD model's routed experts ARE IQ2_XXS gate/up + IQ2_XS
+down (docs/MODEL.md) => prefill expert matmuls move from fallback paths onto
+the XMX ESIMD grouped GEMM. `399702005` splits the device image per dpas
+width (B50 = Xe2 = 16-wide; "each device's first MoE prefill compiles half
+the kernels").
+
+### T2 — the QSA/top-k cluster (3 commits) — IN FLIGHT
+
+| field | value |
+|---|---|
+| commits | `fd214da4e` (top-k mask op) -> `d521ac526` (qwen4exp QSA row lists) -> `7dcd1aff8` (top_k_rows SYCL) |
+| apply | all three conflicted (engine-local parallel implementations); resolutions recorded in raw/t2-qsa-topk/pick-log.txt: supports_op engine-strict case kept + upstream kernel adopted (fd214da4e); ops.cpp function block + dispatch entry reconstructed, duplicate saxpy line removed, internal-ops.cu took theirs (CUDA dead in this build), cparams kept engine block (d521ac526); CUSTOM supports_op case appended after engine TOP_K_MASK case, enclosing functions verified bool-returning (7dcd1aff8) |
+| tree | worktree `~/llama-eng-ab/t2-qsa-topk` detached at 3fa2d131d, stack HEAD `70b23e7f3`; build in flight (launched 09:51Z) |
+| W2 window | scheduled after build (arms-w2.txt: engine + t2-qsa-topk) |
+| verdict | <FILL AT WINDOW> |
+
+### T3 — residual stack — NOT NEEDED
+
+T1 alone recovers the full upstream gain (+45.70% >= e2dd's in-window +44.64%
+reference), so no residual remains to attribute (pre-reg T3 clause: decided
+after T1/T2, from eligible residuals only — none exist for the prefill
+metric). T2 tests completeness of the lever report (does the QSA/top-k
+cluster add anything on top), not gap-closing.
 
 ## 4. Aggregate: what fraction of the +42% the units recover
 
-<FILLED — recovery ledger vs the in-window e2dd reference arm>
+**Recovery ledger (all in-window, QUIET, same-night):**
+
+| reference | pp512 | vs engine baseline |
+|---|---|---|
+| engine baseline W1 | 700.13 +/- 18.36 | — |
+| e2dd (full upstream tree) W1 | 1012.68 +/- 47.67 | **+44.64%** (reproduces engine-ab's +42.05% within window drift) |
+| engine baseline W1b2 | 730.99 +/- 18.62 | — |
+| **T1 series (4 commits) W1b2** | **1065.02 +/- 4.66** | **+45.70%** |
+
+The T1 GEMM/XMX series alone recovers **>= 100%** of the upstream prefill
+gain: +45.70% vs the in-window engine baseline, at or above e2dd's in-window
++44.64% reference (cross-window engine-baseline drift W1->W1b2 = +4.3%, so
+the honest statement is "T1 recovers the full gain, on par with the full
+upstream tree within window drift" — NOT "T1 beats e2dd"). The entire
++42.05% engine-ab finding is attributable to these four commits' class of
+change: IQ2 format coverage in the ESIMD grouped GEMM + per-width device
+images. Decode: T1 +6.66% tg128 (improvement), e2dd -18.65% tg128 (the
+engine-ab decode regression reproduces in-window) — the prefill lever does
+NOT require accepting the decode regression; the regression lives in other
+commits of the range, not in T1.
 
 ## 5. Upstream-sync plan (the deliverable)
 
-<FILLED — cherry-pick order, conflicts + adaptation estimates, expected
-pp/tg effect, risks (engine-local divergence in ggml-sycl expert paths),
-what a real migration would require>
+**Recommendation: cherry-pick the T1 series onto the engine tree (MEASURE +
+RECOMMEND ONLY — this lane did NOT switch the serving build).**
+
+1. Cherry-pick order (dependency-closed, as tested): `e07f2c6cb` ->
+   `6e782a1e6` -> `399702005` -> `ef7927ca1`. All four applied to 3fa2d131d
+   with ONE conflict (tests/test-backend-ops.cpp, HEAD-side-empty, resolution
+   measurement-neutral under GGML_BUILD_TESTS=OFF). Adaptation cost: ~0 —
+   the engine tree never touched the fused-gemm/layout/esimd files since the
+   base (verified: clean pick surface).
+2. Expected effect (measured, in-window): pp512 +45.7% (727-731 -> 1065),
+   tg128 +6.7% (43.4-44.0 -> 46.9). The engine tree's prefill deficit vs
+   upstream is fully closed by this series; no other range commit is needed
+   for the prefill metric.
+3. Risks / watch-items:
+   - **First-use JIT cost**: the new kernel image compiles at the first MoE
+     prefill after a build/switch (observed: rep-1 of a fresh binary carries
+     the compile; the driver caches it process-to-process — the -b2 re-run
+     was clean at rel-sd 0.44%). A serving restart absorbs this once; the
+     anchor instrument's aggregate mean is contaminated if measured on the
+     first run (this lane hit exactly that: W1 base run rel-sd 81.49%).
+   - Engine-local divergence: the engine's INT2 DPAS expert path + local
+     qwen4exp graph rewrites did NOT conflict with the series (different
+     files), but a real migration should re-verify the expert-path interplay
+     (the series changes how IQ2 experts execute during prefill).
+   - The series is upstream-tested (#32728/#32730 landed upstream), not
+     engine-tested — the engine tree's local commits around the MoE expert
+     path are the residual risk surface.
+4. What a real migration would require: the four cherry-picks (as tested,
+   ~0 adaptation), a serving-window switch with the standard restore
+   contract, and a re-baseline of the engine arm's pp/tg anchors (the
+   historical bands 34.87-36.98 / 42-45 tg are pre-series; post-series
+   expect ~46-47 tg / ~1065 pp on this model+geometry).
+5. T2 (QSA/top-k cluster): verdict <FILL AT WINDOW> — if NOT-LEVER, it stays
+   OUT of the sync plan (the engine's parallel TOP_K_MASK implementation
+   already covers the same ground for this model); if it adds anything on
+   top of T1, it joins the plan as a follow-up pick.
 
 ## 6. Anomalies + honest closes
 
-<FILLED AS-AS, never laundered>
+- **Serving-tree misfire (recovered, no damage)**: the first T1 cherry-pick
+  ran in the SERVING tree because `git worktree add` failed on the
+  already-checked-out branch and the script continued. Fixed immediately:
+  `cherry-pick --abort` + `reset --hard 3fa2d131d`; verified HEAD + bench
+  sha256 (0a58d1fe...) + /health restored; incident recorded in
+  raw/t1-gemm-series/pick-log-incident.txt. Lesson: lane worktrees are
+  always `--detach`.
+- **T1 first-use JIT contamination (handled per pre-reg)**: the W1 base run
+  of the T1 arm printed pp512 675.27 +/- 550.31 (rel-sd 81.49%) — rep-1
+  carried the first-use JIT compile of the new kernel image. Pre-registered
+  violator handling: ONE -b2 re-run (W1b2), which replaced the base in the
+  final set and came back clean (rel-sd 0.44%) — proving the compile cost is
+  one-time-per-kernel-image and cached at the driver level. The contaminated
+  W1 reading is kept in the record, NOT laundered.
+- **e2dd decode regression reproduces**: e2dd tg128 -18.65% in-window
+  (matches engine-ab's -22.02%) — context for the sync plan: the full
+  upstream tree's prefill gain ships with a decode cost; the T1 series does
+  not carry it.
+- **parse-arms v1 regex bug** (expected ASCII "+/-", file has UTF-8 U+00B1;
+  wrong group index) — caught by the RAW-line-dump discipline, fixed, both
+  windows re-parsed machine-verified (raw/w1/parsed-summary.txt,
+  raw/w1b2/parsed-summary.txt).
 
 ## 7. Artifacts
 
