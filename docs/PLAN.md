@@ -2919,3 +2919,47 @@ in-repo.
   trees + t1/t2 pick+build logs + investigation/); host artifacts
   ~/upstream-reverify/prefill-bisect/. PR opened for parent verify+merge
   (NOT self-merged).
+
+
+## 2026-12-20 21:32Z — inferzero-bench lane OUTCOME: inferzero 2026.12.20.02 measured on 1x Arc Pro B50 — tg PARITY with the serving anchor, pp512 -30% vs anchor; the #124 GDN_SPEC_FUSE ask answered (not a demonstrated gain here); issue + cross-comment drafts ready for sign-off
+- RESULT (REPORTING lane; record results/inferzero-bench-20261220/, PR for parent
+  verify+merge): inferzero 2026.12.20.02 (822d6d6d) loaded the serving model
+  (Qwen4-35B-A3B-UD-IQ2_XXS 2-shard) first try; warm n=3: pp512 522.95 median
+  (508.00-523.20, rel-sd 1.68%) / tg128 43.01 agg / 45.45 steady; pp4096 590.70
+  median / tg256 42.64 agg / 44.05 steady; real-text D 40.81 t/s. Same-card
+  llama.cpp anchors: serving 741.44+/-8.73 pp512 / 45.16+/-0.08 tg128; e2dd tree
+  1032.88 pp512; T1 series 1065.02+/-4.66 pp512 / 46.90 tg128. Reading: generation
+  PARITY within ~2% (steady 44.05-45.87 vs 45.16); prefill is the gap (-30% vs the
+  serving anchor at pp512; -51% vs the T1 tree); the C-profile points at the f32
+  HC-mixer GEMM as the largest prompt-phase kernel (observation, no verdict).
+  Inferzero's iGPU-era "faster than llama.cpp" headline does NOT transfer to B50+XMX
+  on this file; quant/host deltas labeled on every cross row.
+- #124 ASK ANSWERED (GDN_SPEC_FUSE, 1x B50): off 47.64 / on 46.93+48.81 (W3 clean,
+  unique labels, QUIET); pooled with W2's surviving pair (on 47.37 / off 46.40):
+  +1.4% on-vs-off, ranges overlap = not demonstrated at this n; correctness-neutral
+  as claimed (MTP acceptance bitwise-identical 122/72/59.0%/2.29 tok-pass in all
+  six warm runs; fused-path engine line present iff on). kernel-kit B-series ban
+  honored (never run); #226-class cold JIT recorded cold, never blended.
+- PROVENANCE NOTE (pause/resume): the lane child was stopped mid-drafting by the
+  user's 2026-12-20 "pause work" directive (serving kept down by follow-up order);
+  the PARENT finalized at resume without re-dispatch: W3 raw synced from the host
+  (numbers asserted against the logs: 47.64/46.93/48.81), README/POST placeholders
+  filled, downtime completed (W1 23m52 + W2 10m20 + W3 3m44 = 37m56 lane total,
+  under the 45m budget), #124 comment draft written, PR opened. Host rebooted
+  user-side post-lane (~21:29Z); artifacts intact; serving intentionally DOWN
+  pending the user's word (restore = redeploy-longctx-max-r2.sh).
+- ANOMALIES: (1) W2 E-arm label collision - logs overwritten by same-label
+  redirect; reconstruction + INCIDENT-E-LABEL-COLLISION.md committed; W3 re-run is
+  the clean set; (2) A-cold/B-cold4k first-use JIT (33.9 s / 22.5 s first steps,
+  39.6 s first 4k pass) - engine-self-reported, one-time per kernel image, kept;
+  (3) VRAM sysfs node absent on this kernel/driver - evidence-based workaround
+  (process-absence + fuser) recorded; (4) x2-vs-x4 slot wiring stays UNRESOLVED
+  (HOST.md record vs user assertion) - the issue draft says exactly that.
+- RECORD: results/inferzero-bench-20261220/ (README + PRE-REGISTRATION.md at the
+  branch's first commit + raw/run-20261220/ env+tarball-sha+check+w1/w2/w3 trees +
+  parse_runz.py); drafts docs/INFERZERO-BENCH-20261220-POST.md +
+  docs/INFERZERO-124-COMMENT-DRAFT.md (DRAFT markers; posting gated on user
+  sign-off; issue first, then the comment with the issue URL filled). Host
+  artifacts ~/inferzero-bench-20261220/ (tarballs, engine, kit, raw/, window
+  scripts). PR opened for parent verify+merge (NOT self-merged); censor_public.sh
+  runs only after the merge.
