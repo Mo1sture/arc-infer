@@ -246,3 +246,34 @@ results/inferzero-bench-20261220/
 docs/INFERZERO-BENCH-20261220-POST.md    (issue draft, DRAFT markers)
 docs/INFERZERO-124-COMMENT-DRAFT.md      (cross-comment draft, DRAFT markers)
 docs/PLAN.md OUTCOME entry appended AT EOF (OUTCOME-last-at-EOF discipline, lane-close commit).
+
+## 13. AMENDMENTS (committed before W2 data; W1 unaffected)
+
+Amendment 1 (2026-12-20, pre-W2) — E arm form aligned to the upstream request AS POSTED.
+Provenance: issue #124 comment
+https://github.com/rizagp/inferzero/issues/124#issuecomment-7879856627 (rizagp,
+2026-12-20T03:38:03Z), which gives the exact Linux loop:
+`for v in 0 1 1 0; do ARC_GDN_SPEC_FUSE=$v ./bin/runz "$m" --mtp --text-file tests/draft_prompt_code.txt --n 128; done`.
+The E arm therefore uses, verbatim per run: `ARC_GDN_SPEC_FUSE=$v ./bin/runz $MODEL --mtp
+--text-file <kit>/tests/draft_prompt_code.txt --n 128`, order 0,1,1,0, 15 s apart, a fresh
+process each (the text file is the kit's 233-byte chat-formatted code prompt). This supersedes
+section 4-E's bench-pp/literal-prompt forms; the E-combo-probe cell is dropped as unnecessary
+(the requested form is known). Env semantics verified in the kit source before the arm:
+engine_qwen.h gdn_spec_fuse_on() parses the value (atoi != 0), so =0 is a true off; the
+B50's kind default is OFF (kind_defaults.h: gdn_spec_fuse defaults set only for XeHPG /
+XeLPGPlus kinds; the B50 runs as Xe2HPG per the upstream sweep naming), consistent with
+"off by default" in the ask. INTERPRETATION NOTE (pre-registered): the FIRST on-run may carry
+first-use compile of the fused kernel form — catduckgnaf's run-2 anomaly in comment
+https://github.com/rizagp/inferzero/issues/124#issuecomment-7880218564 (2026-12-20T04:07:09Z:
+first on-run 26.79 t/s, second on-run 71.43 t/s, off-runs ~71.6-71.8) is the recorded precedent.
+Reported as-is, class-stamped; never laundered, never dropped.
+
+Amendment 2 (2026-12-20, pre-W2) — D cell redefined generation-only. Provenance: the kit's
+draft_prompt_code.txt is 233 bytes (~53 tokens), while runz's --text-file with --bench-pp N
+takes "the text's first N tokens" (runz --help) — a 4096-token bench-pp over a 53-token text
+is undefined territory. D becomes the well-defined real-text routing cell:
+`./bin/runz $MODEL --text-file <kit>/tests/draft_prompt_code.txt --n 256` — the same shape
+website_bench.sh phase B uses (kit/bench/website_bench.sh line 495: `run -- "$m" --text-file
+"$Q" --n 256`). Prompt-processing-vs-synthetic comparison stays cell B (synthetic prompt,
+the community-standard shape); D measures generation tok/s with the MoE experts routed as
+in real use. Both cells' outputs recorded verbatim.
