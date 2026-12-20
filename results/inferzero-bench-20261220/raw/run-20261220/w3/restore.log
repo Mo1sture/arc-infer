@@ -1,0 +1,21 @@
+DATE_UTC=2026-12-20T19:00:17Z
+===STATE_SNAPSHOT
+No Sockets found in /run/screen/S-ubuntuai.
+
+LAUNCHED
+PROC_APPEARED after ~3s
+READY after ~25s
+NEW_PID=593719
+===BIND
+LISTEN 0      512          0.0.0.0:8080       0.0.0.0:*   
+===CTXLOG
+0.18.962.226 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 286720, kv_unified = 'false'
+0.18.969.618 I srv  server_on_li: listening on http://0.0.0.0:8080
+===SMOKE
+reply: pong
+===ATTACH_HINT
+ssh ubuntuai@gpu-host then: screen -x serve-longctx  (detach C-a d; do NOT C-a k)
+restore_rc=0
+health={"status":"ok"}
+pidfile_pid=593719
+restore_done_ts=2026-12-20T19:00:46Z
