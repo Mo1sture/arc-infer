@@ -1,0 +1,10 @@
+  ok    Linux (this launcher is for Linux; on Windows use zero-launcher.cmd)
+  ok    bin/serverz built (~/inferzero-bench-20261220/engine/bin/serverz; ./build.sh builds it)
+  ok    CPU with AVX2, FMA and F16C
+  ok    Level Zero loader (libze_loader.so.1; sudo apt install libze1)
+  ok    OpenCL ICD loader (libOpenCL.so.1; sudo apt install ocl-icd-libopencl1)
+  ok    GNU OpenMP runtime (libgomp.so.1; sudo apt install libgomp1)
+  ok    Intel's OpenCL driver (/etc/OpenCL/vendors/intel*.icd; sudo apt install intel-opencl-icd libze-intel-gpu1, or Intel's packages for Battlemage cards: docs/linux-port.md)
+  ok    a GPU render node (/dev/dri/renderD*, or /dev/dxg in WSL2)
+  ok    access to the render node (sudo usermod -aG render $USER, then log in again)
+  ok    RAM 15 GB (the 4B / 9B / E4B: 8 GB with a discrete card, 16 GB on an integrated GPU; 32 GB for the others)
