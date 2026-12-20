@@ -1,0 +1,19 @@
+[2026-12-20T18:44:38Z] STOP_BEGIN ts=2026-12-20T18:44:38Z
+[2026-12-20T18:44:45Z] STOP_DONE proc_left=[none] port8080_listeners=0 renderD128_holders=0
+[2026-12-20T18:44:45Z] ACQUIRE_BEGIN deadline_s=1200
+[2026-12-20T18:44:50Z] probe=5.04 class=QUIET consec_quiet=0
+[2026-12-20T18:44:55Z] probe=5.07 class=QUIET consec_quiet=1
+[2026-12-20T18:44:55Z] WINDOW_ACQUIRED (2 consecutive QUIET)
+[2026-12-20T18:45:00Z] CELL D-text BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 256
+[2026-12-20T18:45:48Z] CELL D-text DONE rc=0 wall=43s pre=4.93/QUIET post=5.56/QUIET
+[2026-12-20T18:45:54Z] CELL E-gdn-v0 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T18:50:58Z] CELL E-gdn-v0 DONE rc=0 wall=299s pre=5.53/QUIET post=4.89/QUIET
+[2026-12-20T18:51:18Z] CELL E-gdn-v1 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T18:52:04Z] CELL E-gdn-v1 DONE rc=0 wall=41s pre=5.06/QUIET post=5.21/QUIET
+[2026-12-20T18:52:25Z] CELL E-gdn-v1 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T18:53:07Z] CELL E-gdn-v1 DONE rc=0 wall=37s pre=5.22/QUIET post=5.11/QUIET
+[2026-12-20T18:53:27Z] CELL E-gdn-v0 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T18:54:09Z] CELL E-gdn-v0 DONE rc=0 wall=37s pre=5.01/QUIET post=4.75/QUIET
+[2026-12-20T18:54:24Z] W2_CELLS_COMPLETE
+[2026-12-20T18:54:24Z] RESTORE_BEGIN (trap path)
+[2026-12-20T18:54:58Z] RESTORE_DONE rc=0 health={"status":"ok"} pid=592185 ts=2026-12-20T18:54:58Z

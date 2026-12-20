@@ -11,3 +11,10 @@
 2026-12-20T18:35:44Z PRE B-cold4k probe=4.70 class=QUIET sibling=[1477:/usr/bin/dockerd ]
 2026-12-20T18:37:41Z POST B-cold4k probe=4.68 class=QUIET
 2026-12-20T18:37:46Z PRE B-warm1 probe=4.54 class=QUIET sibling=[1477:/usr/bin/dockerd ]
+2026-12-20T18:38:50Z POST B-warm1 probe=4.91 class=QUIET
+2026-12-20T18:38:55Z PRE B-warm2 probe=4.88 class=QUIET sibling=[1477:/usr/bin/dockerd ]
+2026-12-20T18:40:00Z POST B-warm2 probe=4.99 class=QUIET
+2026-12-20T18:40:06Z PRE B-warm3 probe=5.11 class=QUIET sibling=[1477:/usr/bin/dockerd ]
+2026-12-20T18:41:12Z POST B-warm3 probe=5.33 class=QUIET
+2026-12-20T18:41:17Z PRE C-prof probe=5.12 class=QUIET sibling=[1477:/usr/bin/dockerd ]
+2026-12-20T18:42:23Z POST C-prof probe=5.03 class=QUIET

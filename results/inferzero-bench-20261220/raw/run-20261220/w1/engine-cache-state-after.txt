@@ -1,0 +1,81 @@
+== ~/.inferzero state AFTER cells ==
+~/.inferzero:
+total 28
+drwxrwxr-x   4 ubuntuai ubuntuai  4096 Dec 20 18:42 .
+drwxr-x--- 135 ubuntuai ubuntuai 12288 Dec 20 18:19 ..
+-rw-rw-r--   1 ubuntuai ubuntuai    64 Dec 20 18:42 int8_peak.txt
+drwxrwxr-x   3 ubuntuai ubuntuai  4096 Dec 20 18:19 kernels
+drwxrwxr-x   3 ubuntuai ubuntuai  4096 Dec 20 18:19 zero
+
+~/.inferzero/kernels:
+total 20
+drwxrwxr-x 3 ubuntuai ubuntuai  4096 Dec 20 18:19 .
+drwxrwxr-x 4 ubuntuai ubuntuai  4096 Dec 20 18:42 ..
+drwxrwxr-x 2 ubuntuai ubuntuai 12288 Dec 20 18:42 drv-26.40.40196.15
+
+~/.inferzero/kernels/drv-26.40.40196.15:
+total 120212
+drwxrwxr-x 2 ubuntuai ubuntuai   12288 Dec 20 18:42 .
+drwxrwxr-x 3 ubuntuai ubuntuai    4096 Dec 20 18:19 ..
+-rw-rw-r-- 1 ubuntuai ubuntuai  197856 Dec 20 18:41 01e7abf53ef000ef.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  368160 Dec 20 18:41 0249e3bbed474be9.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  159712 Dec 20 18:29 03b6cf6d0cfeb54f.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  135904 Dec 20 18:28 065f21e6fada9dc8.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2095568 Dec 20 18:30 06c3ea8b34e0d807.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   64296 Dec 20 18:41 0ab69bf64fe5f117.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  137648 Dec 20 18:28 0e05463460645547.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  219008 Dec 20 18:41 0e3d1476cbd58f5f.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  225584 Dec 20 18:29 0ef74611820c2712.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  362120 Dec 20 18:41 1060c749dd4671fe.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2056992 Dec 20 18:41 125b5b72ba88f0e0.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  439216 Dec 20 18:29 1864d613a720b824.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   99336 Dec 20 18:41 18d78348b4537dc1.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   67472 Dec 20 18:41 19948da4998ae4dd.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2119848 Dec 20 18:30 19c9a66e17cc190d.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  154192 Dec 20 18:27 1afbc80c8dee4580.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   96160 Dec 20 18:41 1bd8cbc28ae75e34.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai    9464 Dec 20 18:19 1d69dfe7bc3e15eb.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   69640 Dec 20 18:41 1fb6c3c4c4d759a7.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   73232 Dec 20 18:41 201eb9086add67ea.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   69264 Dec 20 18:41 20599a8232ce4739.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2040720 Dec 20 18:41 2080432853f84c14.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  920488 Dec 20 18:41 20c05832995b3048.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  311192 Dec 20 18:41 217a8c0d23bafab5.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   64960 Dec 20 18:41 233fb2748946c149.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  355712 Dec 20 18:41 291649d3b78bec4f.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   70376 Dec 20 18:41 2b7111930acfaae5.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   83592 Dec 20 18:41 2c96f66b06eb0450.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  456264 Dec 20 18:29 2ca51761f2c048ac.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2118048 Dec 20 18:30 2dfb1204e5d3156e.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2066512 Dec 20 18:41 2e58e5c9d0967ee0.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2082608 Dec 20 18:28 2f44dd28fb55a37d.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  163360 Dec 20 18:31 335ec069dc160905.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  181384 Dec 20 18:41 3395d7b047fc6713.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   60776 Dec 20 18:41 36e2b3b2a77a598d.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  375376 Dec 20 18:41 371188650e0ca436.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2126208 Dec 20 18:31 38539d8d65216e41.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   66288 Dec 20 18:41 40cc52230e4ad0a3.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  149648 Dec 20 18:26 410c5a076f5449ff.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  462728 Dec 20 18:29 426d649e8a32e029.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2095520 Dec 20 18:41 44495ada863e03ef.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  160272 Dec 20 18:28 453d835ff6345607.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   76184 Dec 20 18:41 457858a7a299c88e.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  339192 Dec 20 18:41 463dfc0f2cce7ad8.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   69296 Dec 20 18:41 47fd8152cda1133d.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  269408 Dec 20 18:41 49ea9874a1cd1269.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   98472 Dec 20 18:41 4b54565174ecfdf3.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2088400 Dec 20 18:41 4bee8bc2e44e3f11.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   75632 Dec 20 18:41 4c991dd9d43f83c6.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  909888 Dec 20 18:41 4d4c389d2094d400.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  134040 Dec 20 18:27 4db59d1f8e3d4a95.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  350016 Dec 20 18:41 4e212d95c2ad765f.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2076496 Dec 20 18:41 5088b885c8717609.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  231552 Dec 20 18:30 51d46a5181a56659.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai   78760 Dec 20 18:41 53e814f68d4bb796.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2092232 Dec 20 18:27 579ef349e22a0002.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai 2066536 Dec 20 18:41 57dd330a822dde1f.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  917560 Dec 20 18:42 57fdcb5e0a75db60.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  213776 Dec 20 18:27 5962fcf27a1e3bb8.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  168464 Dec 20 18:31 5e694e289f848890.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  142432 Dec 20 18:41 62438592f2674be7.bin
+-rw-rw-r-- 1 ubuntuai ubuntuai  380232 Dec 20 18:41 62b03ad1d0d4800e.bin

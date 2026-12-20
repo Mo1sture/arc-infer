@@ -29,3 +29,11 @@ HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
 inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
 inferzero: moe_rg on XMX for IQ2_XXS experts: the same results as DP4a bit for bit
 inferzero: moe_rg on XMX for IQ3_XXS experts: the same results as DP4a bit for bit
+pp4096 run 0: 7115.6 ms  ->  575.6 tokens/s
+pp4096 run 1: 6882.2 ms  ->  595.2 tokens/s
+pp4096 run 2: 6922.0 ms  ->  591.7 tokens/s
+tg256: 5989.2 ms  ->  42.74 tokens/s
+tg steps: min 22.5, median 22.7, max 182.6 ms; first 8: 182.6 24.1 23.3 23.1 22.9 23.0 23.1 23.1
+weights read: 2541 MB per token, 108.6 GB/s (52 % of this GPU's measured 210 GB/s)
+experts: generation 82560 hits / 0 misses (100.0 % hit) | prompt 39978 cached, 0 read (0 prefetched) | SSD 10.07 GB in 0 ms
+host: routing reads 19866 ms (waiting for the GPU), ensure 11 ms, PLE rows 609 ms (one token at most 2 ms)
