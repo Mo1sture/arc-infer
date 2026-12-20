@@ -1,0 +1,13 @@
+inferzero: kernels compiled by OpenCL platform "Intel(R) OpenCL Graphics (discrete)" (Intel(R) Arc(TM) Pro B50 Graphics, driver 26.40.40196.15, PCI id 0xe212); platforms: Intel(R) OpenCL Graphics (discrete), Intel(R) OpenCL
+inferzero: GPU 0 (Intel(R) Arc(TM) Pro B50 Graphics): no 8-lane sub-groups, so the 16-lane kernels
+buffers: 1.00 GiB for the CPU, 1.00 GiB for the GPU; 3.0 s per test; 3 hardware threads
+                                     CPU GB/s   GPU GB/s   together
+GPU alone                                   -      219.0      219.0
+CPU alone, 1 thread                       8.4          -        8.4
+CPU alone, 2 threads                      9.3          -        9.3
+CPU alone, 3 threads                      9.8          -        9.8
+GPU + CPU 1 thread                        7.5      179.8      187.3
+GPU + CPU 2 threads                       8.9      189.9      198.8
+GPU + CPU 3 threads                       9.9      172.0      181.9
+
+best CPU alone: 9.8 GB/s (3 threads) against the GPU's 219.0 GB/s
