@@ -197,7 +197,7 @@ cells rc=0; pre/post probes 4.34-5.25 s QUIET; unique labels; raw/run-20261220/w
 
 Pooled reading (W3 clean set + the W2 surviving warm pair): off = {46.40 (W2 r4),
 47.64 (W3 r1)}, mean 47.02; on = {47.37 (W2 r3), 46.93 (W3 r2), 48.81 (W3 r3)},
-mean 47.70 -> +1.4 % on-vs-off with overlapping ranges = NOT a demonstrated gain
+mean 47.70 -> +1.5 % on-vs-off with overlapping ranges = NOT a demonstrated gain
 on this card/model at this n. MTP acceptance identical in all six warm runs
 (122 drafts, 72 accepted, 59.0 %, 2.29 tok/pass, 56 passes) = the bitwise-consistent
 drafting upstream claims, confirmed on a B50. The fused path is verified ACTIVE by

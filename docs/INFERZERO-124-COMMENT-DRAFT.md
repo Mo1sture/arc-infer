@@ -24,7 +24,7 @@ lane-side log-label collision, disclosed in our records):
 | r3 | 1 | 48.81 | 247.3 ms | 122/72 (59.0 %), 2.29 |
 
 Pooled with the first attempt's surviving warm pair (on 47.37 / off 46.40):
-off mean 47.02 (n=2) vs on mean 47.70 (n=3) = +1.4 %, ranges overlap - no
+off mean 47.02 (n=2) vs on mean 47.70 (n=3) = +1.5 %, ranges overlap - no
 demonstrated generation gain on this card/model at this n, and correctness-
 neutral as claimed (acceptance identical in all six warm runs; the fused-path
 line present on the on-runs, absent on the off-run). Full numbers, the record,

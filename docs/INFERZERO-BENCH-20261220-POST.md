@@ -260,7 +260,7 @@ as the remedy; unique labels, every window QUIET, all rc=0):
 | W3 r3 | 1 | 48.81 (2622.5 ms) | 247.3 ms | 122 / 72 (59.0 %), 2.29 | present |
 
 With the first attempt's surviving warm pair pooled in (on 47.37 / off 46.40):
-off mean 47.02 (n=2) vs on mean 47.70 (n=3) = +1.4 %, ranges overlap - on this
+off mean 47.02 (n=2) vs on mean 47.70 (n=3) = +1.5 %, ranges overlap - on this
 card and this model (UD-IQ2_XXS, MTP drafting, the 53-token code prompt) the fuse
 is NOT yet a demonstrated generation gain. It is correctness-neutral exactly as
 claimed: MTP acceptance is identical in all six warm runs (122 / 72 / 59.0 % /

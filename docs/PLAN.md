@@ -2936,7 +2936,7 @@ in-repo.
   on this file; quant/host deltas labeled on every cross row.
 - #124 ASK ANSWERED (GDN_SPEC_FUSE, 1x B50): off 47.64 / on 46.93+48.81 (W3 clean,
   unique labels, QUIET); pooled with W2's surviving pair (on 47.37 / off 46.40):
-  +1.4% on-vs-off, ranges overlap = not demonstrated at this n; correctness-neutral
+  +1.5% on-vs-off, ranges overlap = not demonstrated at this n; correctness-neutral
   as claimed (MTP acceptance bitwise-identical 122/72/59.0%/2.29 tok-pass in all
   six warm runs; fused-path engine line present iff on). kernel-kit B-series ban
   honored (never run); #226-class cold JIT recorded cold, never blended.
