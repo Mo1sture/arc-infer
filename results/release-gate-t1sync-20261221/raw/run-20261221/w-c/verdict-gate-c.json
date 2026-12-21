@@ -1,0 +1,21 @@
+{
+ "mode": "gate-c",
+ "verdicts": [
+  [
+   "PASS",
+   "C0-w0-floor",
+   "tg128=45.93 (floor >=40; w0<40 => REPORT-ONLY cap)"
+  ],
+  [
+   "PASS",
+   "C1-reanchor-n>=3",
+   "pp512 runs=[1068.01, 1063.79, 1065.64] med=1065.64; tg128 runs=[45.34, 47.56, 47.37] med=47.37"
+  ],
+  [
+   "PASS",
+   "C-control-gates",
+   "min_tg128=45.34 (>=15 GATE_TPS) max_within_run_rel_sd=5.25% (<=10%)"
+  ]
+ ],
+ "result": "ALL PASS"
+}

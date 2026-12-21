@@ -1,0 +1,4 @@
+2026-12-21T06:02:09Z pre-open:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+2026-12-21T06:02:09Z acq:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+2026-12-21T06:02:38Z acq:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+2026-12-21T06:02:42Z pre-preflight:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;

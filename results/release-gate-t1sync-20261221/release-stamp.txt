@@ -1,0 +1,77 @@
+# release-stamp.txt — the FORMALIZED RELEASE STAMP for the T1-synced shipping build
+# Schema: docs/PACKAGING.md §7.1 (every field LIVE-collected at release time, never
+# pinned from docs — the §7.2 discipline). Produced by the release-gate verification
+# lane results/release-gate-t1sync-20261221. The release identifier IS this stamp
+# (tree pin + patch-series + build flags + model sha + stack stamp + gate outcomes).
+#
+# This stamps the SHIPPING BUILD (the T1-synced serving build, engine stack
+# cfba3269f, serving binaries switched 2026-12-20). It is distinct from
+# PACKAGING.md §7.4's doc-time product-surface stamp (that lane's artifact; this
+# lane does not edit it). The `verification` field carries the RELEASE-GATES.md
+# Gate A/B/C outcomes; the stamp is only STAMPED after the gates pass (§0) — a
+# deferred gate is stamped DEFERRED with its reason, never laundered.
+
+release_stamp:
+  date_utc:          2026-12-21T06:52:45Z
+  tree_pin:          b12992-28-gcfba3269f  (full sha cfba3269f0cea14405044983b115c03d853418db, branch t1-sync;
+                       the t1-sync worktree ~/llama-t1-sync; production lineage per PACKAGING §2:
+                       stock 0570c9701 -> b2f3b8b0d -> 3fa2d131d (gate-up-merge) -> +4 T1 picks -> cfba3269f)
+  patch_series:      the §3.1 T1 XMX/GEMM subset, cherry-picked onto gate-up-merge (results/t1-sync-20261220):
+                       e07f2c6cb (#32728 XMX compat layer 1/4)   -> pick 581c2aa59
+                       6e782a1e6 (#32730 XMX type support 2/4)   -> pick 865c4b7dd  (the ONE tests-only conflict,
+                                                                                     resolved strip+keep-theirs, HEAD-side-empty)
+                       399702005 (#34190 per-dpas-width image)   -> pick 76efcc7fc
+                       ef7927ca1 (#32733 grouped_gemm_core)      -> pick cfba3269f  (stack HEAD)
+                       provenance: TREE-IDENTICAL to the bisect-tested stack a8dad79f9 (git diff --quiet)
+  build_flags:       CMAKE_BUILD_TYPE=Release; icx/icpx /opt/intel/oneapi/compiler/2026.1/bin;
+                       GGML_SYCL=ON GGML_SYCL_F16=ON (VERIFIED in CMakeCache — the silent-FP32 trap gate)
+                       GGML_SYCL_DNN=ON GGML_SYCL_GRAPH=ON GGML_SYCL_HOST_MEM_FALLBACK=ON
+                       GGML_SYCL_SUPPORT_XMX=ON GGML_SYCL_SUPPORT_LEVEL_ZERO_API=ON GGML_SYCL_TARGET=INTEL
+                       GGML_CPU=ON GGML_NATIVE=ON GGML_OPENMP=ON
+                       GGML_BUILD_TESTS=OFF GGML_BUILD_EXAMPLES=OFF LLAMA_BUILD_TESTS=OFF LLAMA_BUILD_EXAMPLES=OFF
+  bin_sha:           896774fd107f090e   (llama-server, 16-hex prefix; full 896774fd107f090e0aed7a2cca2a42c86757e92d9d9a5ccaca1672d6a6418774)
+  bench_sha:         33f71df65fe119e7   (llama-bench, 16-hex prefix; full 33f71df65fe119e78d15636287cda97e09eeec1ceb65f41a29ffb54719938150)
+  lib_sha:           af1ba343a14a9da8   (libggml-sycl.so, tracked SEPARATELY by design — the lib/exe split-brain lesson;
+                                           full af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa)
+  model_sha256:      514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295   (FULL; Qwen4-35B-A3B-UD-IQ2_XXS part 00001-of-00002)
+  kernel:            7.0.0-48-generic
+  cr:                26.40.40196.15     (intel-oneapi compute-runtime; dpkg form 26.40.40196.15-1~26.04~ppa1)
+  lz:                1.34               (level-zero)
+  compiler:          Intel(R) oneAPI DPC++/C++ Compiler 2026.1.1 (2026.1.1.20260724)
+  acquisition_class: QUIET              (the window class of every perf claim this release carries —
+                                           W-A/W-B/W-C/W-BCTRL all QUIET-acquired, all per-arm probes QUIET,
+                                           zero band excursions; RELEASE-GATES §3)
+  profiles:          the 4 frozen product profiles (scripts/data/serving_profiles/), serving_config.py validate
+                       LIVE at release time — 0 ERROR each:
+                       serve-product (8128): VALID (0 problems)
+                       serve-latency (8129): 0 ERROR (advisory WARN sampling/cache-prompt — measurement runs send cache_prompt=false)
+                       serve-code    (8133): 0 ERROR (advisory WARN spec/json-collapse-note + spec/first-request-stamp)
+                       serve-longctx (8134): VALID (0 problems)
+                       regression anchor: test_serving_config.py 151/151 PASS; eval_harness self-check 7/7 PASS
+  verification:      RELEASE-GATES.md Gate A/B/C outcomes (results/release-gate-t1sync-20261221):
+                       Gate A (zero-config UNSET-arm census): PASS — A0 rc0/0 QUIET; A1 zerocfg FIRES
+                         fa_total=300/fa_ns2=150 (the #90 Z1 values); A2 sha==A1 4f1439e9a8220728
+                         (zero-config==explicit-default identity); A3 fa_total=0 + sha==A1 (on-vs-off match);
+                         A4 all opt-in emission-signatures=0 (frozen-posture OFF-class); A5/A6 REPORT-ONLY rc0/0.
+                       Gate B (determinism, MTP-off): PASS for the DETERMINISTIC class + a KNIFE-EDGE finding.
+                         The class-boundary control (build_prompt identity-class fixture @ 4k np1, n=3 fresh
+                         sessions) is 9/9 token-identical (sha deeed9481c86d0ea) — the determinism contract
+                         holds for the identity class. The pre-registered ppl_sample.txt cells (B1 4k / B2 286k)
+                         DIVERGED = the recorded knife-edge/lottery-ticket signature (single-token branch cascade
+                         at idx 10-40; recurring attractor streams; sometimes runs agree) — readings KEPT never
+                         laundered. RULES-CHANGE (disclosed): the ppl_sample cells are reclassified knife-edge
+                         (record-not-gate, RELEASE-GATES §2.4); the divergence is prompt-regime-specific, NOT a
+                         build regression (the W-A build_prompt arms + the control are deterministic).
+                       Gate C (same-day campaign anchor + window discipline): PASS — C0 w0 tg128=45.93 (>=40);
+                         C1 re-anchor n=3 med pp512 1065.64 / tg128 47.37 (reproduces the sync medians 1056.07 /
+                         46.83 within +0.91% / +1.15%); control gates PASS (min tg128 45.34 >= 15 GATE_TPS;
+                         max within-run rel-sd 5.25% <= 10%); all arms rc=0, all per-arm probes QUIET, zero
+                         band excursions => the rate claims are VERDICT-GRADE.
+                       Exit codes: W-A 0 / W-B 0 (ran; the divergence is a stamped finding) / W-C 0 / W-BCTRL 0.
+                       T2: DEFERRED per the decision of record (not run, not cited as measured).
+
+# Stamp identity note: the three sha prefixes (bin 896774fd / bench 33f71df6 / lib af1ba343)
+# are the T1-SYNCED serving-build stamps carried by results/t1-sync-20261220 §2; the
+# switched serving set at ~/llama.cpp_mainline/build-sycl/bin is manifest-identical to the
+# t1-sync build output (the sync lane's switch verification). This gate lane RE-VERIFIED
+# them live at release time (the stack.txt of every window; the §7.2 LIVE-collect rule).

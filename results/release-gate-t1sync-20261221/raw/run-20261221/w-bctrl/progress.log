@@ -1,0 +1,11 @@
+[2026-12-21T06:45:52Z] control fixture built: ~/upstream-reverify/release-gate/w-bctrl/build_prompt_fixture.txt (11340 chars, ~1839 tok target)
+[2026-12-21T06:45:54Z] === control acquisition (2 consec QUIET, deadline 12min) ===
+[2026-12-21T06:46:26Z] QUIET acquired
+[2026-12-21T06:46:30Z] CONTROL SESSION s1 (np1 x 4k, build_prompt fixture)
+[2026-12-21T06:47:04Z] CONTROL SESSION s1 DONE rc=0 shas=[deeed9481c86d0ea,deeed9481c86d0ea,deeed9481c86d0ea]
+[2026-12-21T06:47:07Z] CONTROL SESSION s2 (np1 x 4k, build_prompt fixture)
+[2026-12-21T06:47:41Z] CONTROL SESSION s2 DONE rc=0 shas=[deeed9481c86d0ea,deeed9481c86d0ea,deeed9481c86d0ea]
+[2026-12-21T06:47:45Z] CONTROL SESSION s3 (np1 x 4k, build_prompt fixture)
+[2026-12-21T06:48:18Z] CONTROL SESSION s3 DONE rc=0 shas=[deeed9481c86d0ea,deeed9481c86d0ea,deeed9481c86d0ea]
+[2026-12-21T06:48:19Z] control COMPLETE
+[2026-12-21T06:48:19Z] CONTROL W-BCTRL EXIT rc=0

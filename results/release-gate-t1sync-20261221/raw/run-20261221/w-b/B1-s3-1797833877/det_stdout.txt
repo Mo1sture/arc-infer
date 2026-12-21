@@ -1,0 +1,1 @@
+wrote ~/upstream-reverify/release-gate/w-b/B1-s3-1797833877/det.json

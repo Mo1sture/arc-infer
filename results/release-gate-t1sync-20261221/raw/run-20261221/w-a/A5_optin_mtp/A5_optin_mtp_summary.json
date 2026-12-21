@@ -1,0 +1,22 @@
+{
+ "label": "A5_optin_mtp",
+ "n": 1,
+ "n_predict": 32,
+ "wall_s": 2.64,
+ "sum_walls_s": 2.64,
+ "concurrency_ratio": 1.0,
+ "agg_tps": 25.599,
+ "per_slot": [
+  {
+   "slot": 0,
+   "rc": 0,
+   "t0": 1797833503.768,
+   "t1": 1797833506.409,
+   "wall_s": 2.64,
+   "prompt_n": 437,
+   "predicted_n": 32,
+   "predicted_per_second": 25.598974719773803,
+   "tokens_sha": "73914d8e7a17b37c"
+  }
+ ]
+}

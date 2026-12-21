@@ -1,0 +1,4 @@
+session,cell,geometry,rc_load,probe_pre,probe_post,tokens_sha_per_run
+B1ctrl-s1,B1ctrl-s1,ctx4096-kvdefault,0,3.64:QUIET,deeed9481c86d0ea,deeed9481c86d0ea,deeed9481c86d0ea
+B1ctrl-s2,B1ctrl-s2,ctx4096-kvdefault,0,3.62:QUIET,deeed9481c86d0ea,deeed9481c86d0ea,deeed9481c86d0ea
+B1ctrl-s3,B1ctrl-s3,ctx4096-kvdefault,0,3.58:QUIET,deeed9481c86d0ea,deeed9481c86d0ea,deeed9481c86d0ea

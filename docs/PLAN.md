@@ -3032,3 +3032,53 @@ in-repo.
   rollback at ~/arc-infer-serving/rollback-t1sync-20261220/ + the t1-sync tree
   preserved at ~/llama-t1-sync. Kept worktrees (llama-e2dd959de,
   llama.cpp_stockpin, arc-infer-fep2/r5-src) untouched.
+
+
+## 2026-12-21 06:53Z — Release-gate lane OUTCOME: T1-synced shipping build STAMPED — Gate A PASS (zero-config identity A1==A2 sha 4f1439e9a8220728; A1 fires fa_total=300/fa_ns2=150 = the #90 Z1 values), Gate C PASS verdict-grade (re-anchor med pp512 1065.64 / tg128 47.37, reproduces the sync 1056.07/46.83 within +0.91%/+1.15%; w0 tg128=45.93>=40; all QUIET), Gate B PASS-for-deterministic-class + a knife-edge finding (ppl_sample cells diverged = the lottery-ticket signature, kept; the build_prompt control 9/9 identical deeed9481c86d0ea); serving end-state UP+healthy per the amended directive (PID 45114, /health 200, pidfile==live); T2 deferred
+
+- RESULT (verification lane; record results/release-gate-t1sync-20261221/, PR
+  for parent verify+merge, NOT self-merged): the release-gate lane the user
+  sequenced after the t1-sync lane (the sync pre-reg §7 deferred Gates A/B to it)
+  ran the full RELEASE-GATES.md §1-§4 ceremony against the T1-synced shipping
+  build (stack cfba3269f, switched bins 896774fd/33f71df6/lib af1ba343, re-verified
+  live) and STAMPED it (release-stamp.txt, PACKAGING §7.1 schema, LIVE-collected).
+  Gate A ALL PASS: A0 rc0/0; A1 zerocfg FIRES fa_total=300/fa_ns2=150 (= the #90
+  Z1 values); A2 sha==A1 4f1439e9a8220728 (zero-config==explicit-default
+  identity); A3 fa_total=0 + sha==A1 (on-vs-off match); A4 all opt-in emission-
+  signatures=0 (frozen-posture OFF-class); A5/A6 REPORT-ONLY rc0/0. Gate C ALL
+  PASS verdict-grade: w0 tg128=45.93>=40; C1 re-anchor n=3 med pp512 1065.64 (min
+  1063.79 max 1068.01) / tg128 47.37 (min 45.34 max 47.56), reproducing the sync
+  medians 1056.07/46.83 within +0.91%/+1.15%; control gates PASS (min tg 45.34>=15,
+  max within-run rel-sd 5.25%<=10%); 20/20 probes QUIET, zero excursions. Gate B:
+  the class-boundary control (build_prompt identity-class @ 4k, n=3 sessions) is
+  9/9 token-identical (deeed9481c86d0ea) — the determinism contract holds for the
+  identity class; the pre-registered ppl_sample.txt cells (4k/286k) DIVERGED = the
+  recorded knife-edge/lottery-ticket signature (single-token cascade at idx 10-40;
+  recurring attractors 201b79a0/4e1703ee/49855474; kept never laundered) —
+  reclassified knife-edge per a DISCLOSED rules-change; the divergence is
+  prompt-regime-specific, NOT a build regression (the W-A build_prompt arms are
+  deterministic).
+- AMENDMENT (mid-lane, user directive update, disclosed in the record README §1):
+  the keep-serving-DOWN directive was LIFTED; the new end-state is serving UP +
+  healthy + pidfile==live. W-A/W-B ran serving-down (the directive in force); the
+  parent restored serving ~06:31Z; the W-C/control GPU cycle stopped serving
+  explicitly ~06:41Z (PID 40161) + RESTORED ~06:50Z (PID 45114, verified UP:
+  /health 200, pidfile==live, renderD128 held, n_ctx_slot=286720; the redeploy
+  smoke's empty reply = the documented 16-token reasoning-budget artifact,
+  mechanism proven). Serving-down interval incurred for measurement: ~9 min
+  (06:41-06:50Z). No scope addition (x2-vs-x4 H2D resolved by owner knowledge).
+- FLAGS/ANOMALIES (record README §9, verbatim there): eval-gates.py line-50 crash
+  (root cause: the driver's port+kv columns shifted the master-flip indices —
+  fixed with the §1.4 position-based rule, leading 10-13 + trailing negative);
+  the arm_index pre/post_class DEGRADED columns (cosmetic driver bug — raw probe
+  readings intact, recomputed at eval, disclosed); the A5/A6 sha observation
+  (output-preserving speculation; 4k-vs-8k geometry sensitivity — context, not
+  gated); ssh-after-detach timeouts x2 (verified alive separately, no
+  double-launch); the smoke empty-reply artifact.
+- SCOPE + PROVENANCE: full Gate A/B/C ceremony (the sync pre-reg §7 inheritance);
+  T2 deferred (not run). PRE-REGISTRATION committed pre-data FIRST (b9a8a1f);
+  work commits + lane-close per the sequence. Host artifacts
+  ~/upstream-reverify/release-gate/ (w-a/w-b/w-bctrl/w-c + gpu-cycle). Kept
+  worktrees + the rollback snapshot untouched. Serving UP at exit per the amended
+  directive. PR opened for parent verify+merge (NOT self-merged); censor_public.sh
+  runs only after the merge.

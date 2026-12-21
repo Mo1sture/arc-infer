@@ -1,0 +1,7 @@
+session,cell,geometry,rc_load,probe_pre,probe_post,pre_class,post_class,tokens_sha,n_tokens
+B1-s1,B1-s1,ctx4096-kvdefault,0,3.67:QUIET,3.60:QUIET,DEGRADED,DEGRADED,,
+B1-s2,B1-s2,ctx4096-kvdefault,0,3.56:QUIET,3.61:QUIET,DEGRADED,DEGRADED,,
+B1-s3,B1-s3,ctx4096-kvdefault,0,3.59:QUIET,3.57:QUIET,DEGRADED,DEGRADED,,
+B2-s1,B2-s1,ctx286720-kvq8_0,0,3.49:QUIET,3.58:QUIET,DEGRADED,DEGRADED,,
+B2-s2,B2-s2,ctx286720-kvq8_0,0,3.54:QUIET,3.71:QUIET,DEGRADED,DEGRADED,,
+B2-s3,B2-s3,ctx286720-kvq8_0,0,3.63:QUIET,3.57:QUIET,DEGRADED,DEGRADED,,
