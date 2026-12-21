@@ -1,5 +1,8 @@
 # INFERZERO-XUNPACK-124-DRAFT - the #124 NT-ladder answer comment (DRAFT)
 
+STATUS: POSTED 2026-12-21T11:33Z as issue #124 comment 7924048165 - https://github.com/rizagp/inferzero/issues/124#issuecomment-7924048165 (posted); body between the DRAFT markers below is verbatim as posted.
+
+
 STATUS: DRAFT for parent/user sign-off - NOT posted by the lane. This is our
 SECOND comment on #124 (the first: comment 7901109403, the GDN-fuse arm); the
 thread norm permits a second one because rizagp asked for this output to be

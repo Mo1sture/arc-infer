@@ -1,5 +1,8 @@
 # INFERZERO-253-FOLLOWUP-DRAFT - the #253 reply comment (DRAFT)
 
+STATUS: POSTED 2026-12-21T11:33Z as issue #253 comment 7924049177 - https://github.com/rizagp/inferzero/issues/253#issuecomment-7924049177 (posted); body between the DRAFT markers below is verbatim as posted.
+
+
 STATUS: DRAFT for parent/user sign-off - NOT posted by the lane. This is our
 SECOND comment on #253 (the first: comment 7903771978, the owner-resolved PCIe
 x2 clarification); it answers rizagp's reply comment 7905426383
