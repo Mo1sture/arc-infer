@@ -3273,3 +3273,128 @@ in-repo.
 - FILE OWNERSHIP (parallel lanes): Lane A owns results/t2-confirm-* + the addendum block on results/t2-stack-20261221/README.md + host artifacts under ~/upstream-reverify/t2-confirm/ (~/llama-t2-stack PRESERVED — it is the instrument). Lane B owns docs/RELEASE-NOTES*, docs/OPERATOR.md, docs/PACKAGING.md + the tag proposal. BOTH append their PLAN.md OUTCOME entries at EOF — keep-both chronological rebase if the sibling lands first, never pick one side. Cap 3: 2 used, 1 free (no further queued lanes — the roadmap is empty after these; the remaining items are user-owned: JUDGMENT disk list parked, BIOS PL1, upstream threads).
 - Constraints at dispatch (live-verified 20:57Z): serving UP PID 78517 (:8080, pidfile==live); preserved-build shas verified intact; host disk 29G free / 94% (JUDGMENT parked — no deletions without a user word); master 8efaa3a == origin (both lane branches carry this entry); watchdog e0d367e29d15 healthy (action-log markers appended at dispatch); sibling chunker lanes DO-NOT-ADOPT.
 
+## 2026-12-21 21:16Z — productize/release-cut lane OUTCOME (Lane B, HOST-FREE): the first real release CUT as a docs+record PR — release notes generated from the verdict ledger + §8.2 ledger refresh + §7.4 reconciliation + desk-side recipe verification + OPERATOR.md final pass + the v0.1.0 tag PROPOSAL (parent cuts post-merge); branch + PR for parent verify+merge, NOT self-merged
+
+- RESULT (record results/productize-release-20261221/ — README.md +
+  VERIFICATION.md; PR for parent verify+merge, NOT self-merged): the
+  user-approved release-cut scope executed HOST-FREE (the sibling t2-confirm
+  lane owned the host; zero host build/measure/GPU commands — every claim
+  cites committed evidence):
+  (1) docs/RELEASE-NOTES-v0.1.0.md GENERATED FROM THE VERDICT LEDGER — the
+  stamped build identity (release-stamp.txt fields verbatim: tree pin
+  b12992-28-gcfba3269f + the 4 T1 picks, F16=ON verified, bin 896774fd /
+  bench 33f71df6 / lib af1ba343, model full sha 514843cf..., kernel
+  7.0.0-48-generic, cr 26.40.40196.15, lz 1.34, compiler oneAPI 2026.1.1
+  (2026.1.1.20260724), acquisition_class QUIET, verification carrying the
+  gate outcomes); the gate certification (Gate A PASS zero-config identity
+  A1==A2 sha 4f1439e9a8220728 + fa_total=300/fa_ns2=150 = the #90 Z1
+  values; Gate B PASS for the deterministic class — 9/9 token-identical
+  deeed9481c86d0ea — WITH the ppl_sample knife-edge caveat documented not
+  laundered; Gate C PASS verdict-grade — re-anchor med pp512 1065.64 /
+  tg128 47.37, w0 45.93, 20/20 probes QUIET); the ratified anchor of record
+  pp512 1065.64 / tg128 47.37 with the lineage stated BOTH ways (+42.43% pp
+  / +3.70% tg vs the retired 741.44±8.73 / 45.16±0.08 on the sync-median
+  basis 1056.07/46.83; +43.73%/+4.89% on the re-anchor basis; the old anchor
+  HISTORICAL — never laundered; the retired 2x/~85 criterion stays
+  retired-and-unmet); the W4 ladder (+11.63/+34.84/+53.88% @32k/64k/96k np2
+  + 140k x1 +149.84%, zero-config since #90); the capacity frontier (f16
+  <=262,144 / q8_0 286,720 @20.44 t/s / q4_0 393,216 @17.69 t/s + the 2.0x
+  refutation stated); tok/J 0.845 pkg-rail (healthy state — both committed
+  forms 0.845/~0.85 attributed); the MTP-off throughput product answer +
+  the determinism contract w/ the operator-facing caveat; the serving
+  profile set + port map summary incl. the deployed :8080 instance
+  relationship; the T2 status IN STATUS-TOLERANT WORDS (REGRESSION-FLAGGED
+  pp512 + NEUTRAL tg128 verdict-grade, underpowered-to-resolve; a
+  confirmatory re-run is in flight — adjudication per
+  results/t2-confirm-20261221/ when landed; adoption NO under either
+  resolution — serving stays on the T1-only stamped build); the
+  closed-negative ledger AS an honesty feature (INT2/F-EP2/persistent-core/
+  graph-capture/MTP-on-for-throughput/fp16-packed-2bit measured+recorded +
+  the XUNPACK close: ARC_MOE_XUNPACK net-negative at every NT on this card
+  per results/inferzero-xunpack-20261221/); the upstream engagement (issue
+  #34322 filed + PR #34671 verified on real hardware + reply posted; #34941
+  filed; inferzero #124 NT-ladder + #253 follow-up answers posted with user
+  sign-off).
+  (2) PACKAGING §8.2 LEDGER REFRESH — the stale pre-T1 "product anchor"
+  (741.44±8.73 / 45.16±0.08) replaced by the stamped reference; the old
+  numbers KEPT as stated lineage (old anchor -> the T1 XMX/GEMM lever ->
+  the new ratified anchor — the ledger tells the story, never launder); the
+  new honest claims added (gate certification, T1-sync +42.43%/+3.70%,
+  capacity frontier w/ rates, T2 status per the status-tolerant wording,
+  the XUNPACK close, the tok/J rail, the Gate B shipping caveat);
+  censor-compatible prose (no host identifiers; repo paths + shas only).
+  (3) §7.4 RECONCILIATION — DECISION OF RECORD (recorded, not silent; also
+  in the PR body): the release identifier of record =
+  results/release-gate-t1sync-20261221/release-stamp.txt (the LIVE-collected
+  stamp, the verification field carrying the gate outcomes; tree pin
+  b12992-28-gcfba3269f); §7.4's doc-time block SUPERSEDED-BY-POINTER and
+  KEPT VERBATIM as history (its PENDING fields NOT rewritten — the
+  stale-snapshot discipline). Definitional note: the doc-time §7.4 stamp
+  and the shipping-build stamp were always distinct artifacts (the stamp
+  file's own header records it); the product-surface release carries the
+  release notes + the tag pointer ALONGSIDE the stamp and cites it.
+  (4) DESK-SIDE RECIPE VERIFICATION (§1-§8 walk; VERIFICATION.md = the
+  claim->evidence->status table committed in the record dir) — 7 defects
+  found, 6 fixed docs-only in this PR (§2 lineage row for the shipping
+  stack; §3/§3.3 int2/fp16m README+header accuracy + the git-apply
+  exception; §4 shipped-build LIVE flag-set reconciliation — the stamp's
+  build_flags authoritative for the shipped instance; §6 trap rows 11-12 =
+  the redeploy exec-bit rc=126 class + the 16-token reasoning-budget smoke
+  artifact; §7.4 supersession; §8.2 refresh) + 1 recorded w/ a named
+  follow-up (the int2 format-patch header regeneration when the host is
+  next available — non-blocking: both knobs default-OFF adoption-hold
+  series, patch content committed). The OPERATOR §1 #90 gate-chain
+  citations re-verified ACCURATE (FIRING gate fattn-sparse.cpp:472 + the
+  both default sites ggml-sycl.cpp:163/:502 + the T-knob VARIANT selector
+  :165/:504 — match the #90 record; the FIRING-vs-VARIANT recording
+  re-confirmed at release time by the gate record §3); the §3 capacity-map
+  numbers verified digit-exact vs the kv/batch-first records.
+  Desk-side self-verification: 125 (token, source) digit-match pairs ALL
+  MATCH + 250 reference-resolution checks, ZERO unresolved in new content.
+  (5) OPERATOR.md FINAL PASS — §0.2 port-map reconciliation (the frozen
+  profile set 8128/8129/8133/8134 = the product launch surface vs the
+  DEPLOYED :8080 user-facing longctx instance via redeploy-longctx-max-r2.sh
+  + PID-file discipline, same stamped build, q8_0 286,720 geometry; the
+  8081 entry = the docs/SERVING.md-era allocation — a USER-DECISION/VERIFY
+  item recorded for the next host touch, policy never silently rewritten);
+  §0.1 serve-product basis-cell pointer (the anchor of record moved
+  post-T1); §2 the Gate B finding carried (identity class certified
+  deterministic + the prompt-regime-dependent knife-edge caveat); §4.1 the
+  stamped anchor of record 1065.64/47.37 + the old anchor KEPT as
+  historical lineage; §5 row 12 Gate B executed + row 13 T2 status-tolerant
+  (adjudication pending, adoption NO either way) + §5.2 category (f).
+  (6) VERSION-TAG PROPOSAL — **v0.1.0** (0 tags exist today, verified at
+  dispatch; semver-style 0.x = first real release, no stability promise
+  yet; the date-tag alternative rejected to avoid stamp-date confusion).
+  The tag is a CONVENIENCE POINTER alongside the stamp (PACKAGING §7: the
+  stamp IS the release identifier; the approved-scope wording). TARGET =
+  the merge commit of THIS PR, cut PARENT-SIDE POST-MERGE (the lane cannot
+  self-merge; the tag must point at the release state including these
+  docs). EXACT COMMANDS (parent): `git tag -a v0.1.0 <merge-sha> -m "arc-infer
+  v0.1.0 — the first real release. Release identifier of record:
+  results/release-gate-t1sync-20261221/release-stamp.txt (tree pin
+  b12992-28-gcfba3269f; gates A/B/C pass). The tag is a convenience pointer
+  alongside the stamp (PACKAGING.md §7)."` + `git push origin v0.1.0`. THE
+  LANE DOES NOT PUSH THE TAG.
+  (7) POST-MERGE PARENT-STEP LIST (recorded in the PR body + this entry +
+  the release notes §10): merge the PR -> cut+push the tag at the merge
+  commit -> re-run scripts/censor_public.sh (§8.1 item 3: "the release must
+  re-run it post-merge") -> verify the public mirror (the regenerated
+  public branch carries the release notes + the refreshed ledger; the censor
+  maps host identifiers; confirm no full auth token leaked) -> action-log
+  note (the watchdog action-log entry lands LAST-at-EOF).
+- FILE OWNERSHIP honored: docs/RELEASE-NOTES-v0.1.0.md (new) +
+  docs/OPERATOR.md + docs/PACKAGING.md + results/productize-release-20261221/
+  + this PLAN.md OUTCOME entry ONLY; results/t2-* UNTOUCHED (the sibling
+  lane's paths + the #126 addendum). FORBIDDEN honored: no self-merge, no
+  censor_public.sh, no github-remote push, no tag push, no host
+  build/measure/GPU commands, no ssh, no pkill pattern-kills, no host
+  reboot, no results/t2-* edits.
+- THE ONE-TRUE-STORY summary: the docs now tell ONE story — the release
+  identifier of record = release-stamp.txt (the stamp); the §8.2 ledger +
+  the OPERATOR §4.1 performance map + the release notes all cite the
+  stamped anchor of record 1065.64/47.37 with the old anchor as stated
+  historical lineage; the §7.4 doc-time stamp is superseded-by-pointer;
+  the T2 status is stated status-tolerantly (adjudication pending, adoption
+  NO either way); the verification table is committed evidence.
+

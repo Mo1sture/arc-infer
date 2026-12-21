@@ -96,6 +96,23 @@ Status vocabulary:
 | §8.1 action-list state | item 1 (gates) DONE — results/release-gate-t1sync-20261221/; item 2 (stamp filled) DONE — release-stamp.txt STAMPED; item 3 (post-merge censor) = PARENT post-merge step (recorded in the post-merge parent-step list); items 4-5 = the regenerated-view mechanics | VERIFIED-WITH-NOTE (a status annotation added to §8.1 in this PR) |
 | §8.2's "product anchor" row is STALE (the stale-snapshot drift class) | §8.2 cites 45.16±0.08 / 741.44±8.73 as "the product anchor" — superseded by the T1-sync landing + the 2026-12-21 anchor ratification (the stamped reference pp512 1065.64 / tg128 47.37) | **DEFECT-FIXED-DOCS** — fix: the §8.2 ledger refresh (deliverable 2): the stamped reference as the anchor of record, the old anchor KEPT as stated lineage (old anchor -> the T1 XMX/GEMM lever -> the new ratified anchor; never launder), + the new honest claims (gate certification, capacity frontier, T2 status per the status-tolerant wording, the XUNPACK close, the tok/J rail, the Gate B shipping caveat). |
 
+## OPERATOR.md citation checks (the final-pass verification items)
+
+| claim | evidence path | status |
+|---|---|---|
+| §1 knob semantics — the #90 gate-chain citations are still accurate: FIRING gate GGML_SYCL_SPARSE_FA (sparse_fa_enabled() returns it ONLY, fattn-sparse.cpp:17-19; caller gate fattn-sparse.cpp:472); VARIANT selector _T (default-ON since #84); BOTH default sites (static-init ggml-sycl.cpp:163 + env-fallback :502); exactly-4-knob census | results/sparse-fa-w4-master-flip/README.md:40,44 (the gate line + the site lines — match the OPERATOR §1 citations exactly); the release-time FIRING-vs-VARIANT recording in results/release-gate-t1sync-20261221/README.md §3 ("FIRING-vs-VARIANT recorded: GGML_SYCL_SPARSE_FA = the FIRING gate (master); GGML_SYCL_SPARSE_FA_T = the VARIANT selector") | VERIFIED — no doc change needed (§1 left as-is) |
+| §3 capacity map — the frontier numbers vs the records: f16 <=262,144 / q8_0 286,720 @ 20.44 t/s / q4_0 393,216 @ 17.69 t/s + the 2.0x refutation (524,288 INFEASIBLE np1/np2/np8) | results/kv-quant/README.md + results/kv-q4/README.md §(a) + results/batch-first/README.md (the OPERATOR §3.1/§3.2 cells match the records digit-for-digit — verified in the token check below) | VERIFIED — no doc change needed (§3 left as-is) |
+| Form nuance: the eval_harness self-check count — the release-stamp profiles field carries 7/7 (the release-time value) while OPERATOR.md §0's suite description carries 18/18 (the 2026-12-17 lane's child-reported count; the parent repro read 7/7 — the count discrepancy was noted then, both PASS, not a gate) | results/release-gate-t1sync-20261221/release-stamp.txt profiles field; docs/PLAN.md 2026-12-17 13:5xZ-era records (the PR #118 verification note) | VERIFIED-WITH-NOTE (both forms recorded; the release notes cite the stamp's 7/7 as the release-time value) |
+
+## Desk-side self-verification (run before the PR opened)
+
+| check | result |
+|---|---|
+| Digit-match: every number in the release notes checked against its cited record | 125 (token, source) pairs checked programmatically — ALL MATCH (the one initial miss, tok/J 0.845 vs the baseline record's ~0.85 form, was a FORM split between two committed sources — fixed by attributing both forms to both sources in the release notes §3.4 + the §8.2 ledger) |
+| Reference resolution: every repo-relative path reference in the five lane-touched docs | 250 references checked programmatically — ZERO unresolved in the lane's NEW content. The 12 checker flags triage to: brace/wildcard/range shorthands (serve-{...}.yaml, results/t2-*, engine-patches/*/0001-* notations), the pre-existing mid-path line-wrap convention (PACKAGING §4.1's results/2026-12-12-host-tuning-\nbaseline wrap — untouched), and one host-path ref (~/.hermes/scripts/arc-infer-watchdog-actionlog.md — verified present). The forward reference results/t2-confirm-20261221/ (sibling lane in flight) is recorded as expected-pending |
+| ASCII discipline | the release notes + the refreshed ledger prose are ASCII (the ±/em-dash forms survive only where they quote existing committed records) |
+| Host-free constraint | zero host build/measure/GPU/ssh commands from this lane — every claim above cites committed repo content |
+
 ## Defect summary (all found desk-side; fixes docs-only in this PR or recorded)
 
 1. §2 lineage table missing the shipping-stack row (cfba3269f) — FIXED (additive row).
