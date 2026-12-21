@@ -1,0 +1,3 @@
+acquisition start 2026-12-21T06:45:54Z window=W-BCTRL
+2026-12-21T06:45:57Z acq probe 3.58 QUIET consec=0
+2026-12-21T06:46:26Z acq probe 3.63 QUIET consec=1

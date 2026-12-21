@@ -1,0 +1,6 @@
+=== gate-b-control stack stamp W-BCTRL 2026-12-21T06:45:53Z ===
+fixture=build_prompt identity-class (BASE_TEXT), length-matched ~1839 tok
+fixture_sha=c3952fa91fa4ca57
+896774fd107f090e0aed7a2cca2a42c86757e92d9d9a5ccaca1672d6a6418774  ~/llama.cpp_mainline/build-sycl/bin/llama-server
+af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so
+kernel=7.0.0-48-generic

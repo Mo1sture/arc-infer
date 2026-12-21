@@ -84,7 +84,8 @@ if MODE == "gate-a":
 elif MODE in ("gate-b", "gate-bctrl"):
     # read det.json per session dir; extract per-run tokens_sha + divergence pattern
     for cell in ("B1", "B2"):
-        sdirs = sorted(glob.glob(os.path.join(WD, f"{cell}-s*")))
+        pat = "B1ctrl-s*" if MODE == "gate-bctrl" else f"{cell}-s*"
+        sdirs = sorted(glob.glob(os.path.join(WD, pat)))
         if MODE == "gate-bctrl" and cell != "B1":
             continue  # control runs the 4k cell only
         per_sess, all_shas = [], []

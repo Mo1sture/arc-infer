@@ -1,0 +1,27 @@
+=== release-gate stack stamp W-C 2026-12-21T06:41:53Z ===
+--- kernel
+7.0.0-48-generic
+--- model
+-rw-rw-r-- 1 ubuntuai ubuntuai 11876524128 Dec  6 01:52 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295  ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+--- bin provenance: ~/llama.cpp_mainline/build-sycl/bin
+33f71df65fe119e78d15636287cda97e09eeec1ceb65f41a29ffb54719938150  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+896774fd107f090e0aed7a2cca2a42c86757e92d9d9a5ccaca1672d6a6418774  ~/llama.cpp_mainline/build-sycl/bin/llama-server
+af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so
+--- build stamp
+  (no embedded build stamp)
+--- knob census (LIB-side; exe-only grep is the recorded false-negative)
+knob_lib_GGML_SYCL_SPARSE_FA=8
+knob_exe_GGML_SYCL_SPARSE_FA=0
+--- host state
+Mon Dec 21 06:42:01 AM UTC 2026
+0.30 0.18 0.31 1/219 41099
+Mem:           15408         914        2317           4       12502       14493
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  460G   20G  96% /
+--- ldd lib resolution (setvars sourced)
+-- bench:
+	libggml-sycl.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-sycl.so.1 (0x000075a76d600000)
+	libggml-base.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-base.so.1 (0x000075a7736ce000)
+-- server:
+	libggml-sycl.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-sycl.so.1 (0x00007807f0000000)
+	libggml-base.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-base.so.1 (0x00007807f64ce000)

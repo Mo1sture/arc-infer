@@ -1,0 +1,1 @@
+wrote ~/upstream-reverify/release-gate/w-bctrl/B1ctrl-s3-1797835661/det.json
