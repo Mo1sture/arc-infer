@@ -1,0 +1,4 @@
+# cell=a1-f1 env-stamp ts=2026-12-21T17:39:32Z
+ARC_FN_PRECISE=0
+# ARC_MOE_XUNPACK count: 0
+# ARC_FN_PRECISE count: 1
