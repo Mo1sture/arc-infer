@@ -1,0 +1,114 @@
+=== PICK e07f2c6cb 2026-12-21T04:04:37Z ===
+Auto-merging ggml/src/ggml-sycl/common.hpp
+Auto-merging ggml/src/ggml-sycl/ggml-sycl.cpp
+[t1-sync 581c2aa59] sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Sun Dec 6 21:05:05 2026 +0100
+ 10 files changed, 491 insertions(+), 101 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/xmx-compat.hpp
+rc=0
+=== PICK 6e782a1e6 2026-12-21T04:04:39Z ===
+Auto-merging docs/backend/SYCL.md
+Auto-merging ggml/src/ggml-sycl/common.hpp
+Auto-merging ggml/src/ggml-sycl/ggml-sycl.cpp
+Auto-merging ggml/src/ggml-sycl/mmvq.cpp
+Auto-merging ggml/src/ggml-sycl/vecdotq.hpp
+Auto-merging tests/test-backend-ops.cpp
+CONFLICT (content): Merge conflict in tests/test-backend-ops.cpp
+error: could not apply 6e782a1e6... sycl: XMX enablement 2/4 - Complete type support (#32730)
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git cherry-pick --continue".
+hint: You can instead skip this commit with "git cherry-pick --skip".
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+rc=1
+--- conflicted files:
+A  ggml/src/ggml-sycl/layout.hpp
+UU tests/test-backend-ops.cpp
+--- conflict marker count in tests/test-backend-ops.cpp:
+2
+--- conflict regions (HEAD-side emptiness check):
+<<<<<<< HEAD
+=======
+// MUL_MAT_ID with weights beyond the f16 range (|w| up to 1e5), which a BF16 weight can hold
+struct test_mul_mat_id_wide_range : public test_mul_mat_id {
+    using test_mul_mat_id::test_mul_mat_id;
+    std::string vars() override { return test_mul_mat_id::vars() + ",wide_range=1"; }
+    void initialize_tensors(ggml_context * ctx) override {
+        test_mul_mat_id::initialize_tensors(ctx);
+        init_tensor_uniform(ggml_get_tensor(ctx, "as"), -1e5f, 1e5f);
+    }
+};
+
+// MUL_MAT_ID with all slots skipped, the result is all zeros
+struct test_mul_mat_id_skip_all : public test_mul_mat_id {
+    using test_mul_mat_id::test_mul_mat_id;
+    std::string vars() override { return test_mul_mat_id::vars() + ",skip_all=1"; }
+    void initialize_tensors(ggml_context * ctx) override {
+        test_mul_mat_id::initialize_tensors(ctx);
+        for (ggml_tensor * t = ggml_get_first_tensor(ctx); t != NULL; t = ggml_get_next_tensor(ctx, t)) {
+            if (t->type == GGML_TYPE_I32 && !ggml_is_view_op(t->op)) {
+                std::vector<int32_t> data(ggml_nelements(t), -1);
+                ggml_backend_tensor_set(t, data.data(), 0, ggml_nbytes(t));
+            }
+        }
+    }
+};
+
+>>>>>>> 6e782a1e6 (sycl: XMX enablement 2/4 - Complete type support (#32730))
+<<<<<<< HEAD
+=======
+    // skipped slots at 2 to 32 tokens with K = 2 units of 256 values, e.g. for the CUDA few-row MMQ, and with all slots skipped
+    for (ggml_type type_a : {GGML_TYPE_F32, GGML_TYPE_F16, GGML_TYPE_BF16, GGML_TYPE_F8_E4M3, GGML_TYPE_Q4_0, GGML_TYPE_Q3_K, GGML_TYPE_Q4_K,
+                             GGML_TYPE_Q8_0, GGML_TYPE_IQ4_XS, GGML_TYPE_NVFP4}) {
+        for (bool b : {false, true}) {
+            for (int n : {2, 3, 5, 8, 9, 16, 32}) {
+                test_cases.emplace_back(new test_mul_mat_id(type_a, GGML_TYPE_F32, 8, 4, b, 96, n, 512, 0, false, true));
+            }
+        }
+        for (int n : {1, 2, 8, 9, 33}) {
+            test_cases.emplace_back(new test_mul_mat_id_skip_all(type_a, GGML_TYPE_F32, 8, 4, false, 96, n, 512, 0, false, true));
+--- resolution 6e782a1e6 2026-12-21T04:04:56Z ---
+class check: both conflict hunks HEAD-side EMPTY (verified: True)
+resolution = strip markers + keep theirs verbatim (the bisect record handling), NOT stage-3 wholesale; stage3-vs-strip diffstat:
+574
+--- installing stripped resolution:
+0
+markers=0 OK
+[t1-sync 865c4b7dd] sycl: XMX enablement 2/4 - Complete type support (#32730)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Tue Dec 8 11:10:34 2026 +0100
+ 16 files changed, 2254 insertions(+), 460 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/layout.hpp
+continue-rc=0
+865c4b7dd sycl: XMX enablement 2/4 - Complete type support (#32730)
+581c2aa59 sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+3fa2d131d feat(qwen4exp): expert gate+up weight merge - one MUL_MAT_ID + one activation quantization per layer
+=== PICK 399702005 2026-12-21T04:04:59Z ===
+[t1-sync 76efcc7fc] sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Mon Dec 14 00:46:00 2026 +0100
+ 2 files changed, 24 insertions(+), 8 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/fused-gemm-esimd-xe2.cpp
+rc=0
+=== PICK ef7927ca1 2026-12-21T04:04:59Z ===
+[t1-sync cfba3269f] sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+ Author: cwriter <13705245+cwriter@users.noreply.github.com>
+ Date: Wed Dec 16 04:16:18 2026 +0100
+ 2 files changed, 437 insertions(+), 309 deletions(-)
+ create mode 100644 ggml/src/ggml-sycl/grouped-gemm-core.hpp
+rc=0
+=== STACK SUMMARY ===
+cfba3269f sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+76efcc7fc sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+865c4b7dd sycl: XMX enablement 2/4 - Complete type support (#32730)
+581c2aa59 sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+3fa2d131d feat(qwen4exp): expert gate+up weight merge - one MUL_MAT_ID + one activation quantization per layer
+ad7df428f fix(sycl): INT2 DPAS — compact codes side buffer for non-16B-aligned source rows
+--- SHA mapping (upstream -> pick):
+cfba3269f0cea14405044983b115c03d853418db sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+76efcc7fcbfc6caba7643d613868faf22cd605da sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+865c4b7dda0e431757593318f4722a53b110e322 sycl: XMX enablement 2/4 - Complete type support (#32730)
+581c2aa59d3424960856e8e2fc040fd6b7c62f4f sycl: XMX enablement 1/4 - XMX Compat layer (#32728)

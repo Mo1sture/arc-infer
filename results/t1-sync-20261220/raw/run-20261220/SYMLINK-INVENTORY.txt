@@ -1,0 +1,16 @@
+# symlink inventory (cp -a preserved; all targets RELATIVE = resolve in-snapshot)
+~/arc-infer-serving/rollback-t1sync-20261220/libggml-base.so -> libggml-base.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libggml-base.so.1 -> libggml-base.so.1.2.0
+~/arc-infer-serving/rollback-t1sync-20261220/libggml-cpu.so -> libggml-cpu.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libggml-cpu.so.1 -> libggml-cpu.so.1.2.0
+~/arc-infer-serving/rollback-t1sync-20261220/libggml.so -> libggml.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libggml.so.1 -> libggml.so.1.2.0
+~/arc-infer-serving/rollback-t1sync-20261220/libggml-sycl.so -> libggml-sycl.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libggml-sycl.so.1 -> libggml-sycl.so.1.2.0
+~/arc-infer-serving/rollback-t1sync-20261220/libllama-common.so -> libllama-common.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libllama-common.so.1 -> libllama-common.so.1.1.1
+~/arc-infer-serving/rollback-t1sync-20261220/libllama.so -> libllama.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libllama.so.1 -> libllama.so.1.1.1
+~/arc-infer-serving/rollback-t1sync-20261220/libmtmd.so -> libmtmd.so.1
+~/arc-infer-serving/rollback-t1sync-20261220/libmtmd.so.1 -> libmtmd.so.1.1.1
+# regular files: see MANIFEST-SHA256.txt (122); total entries 136 (122 files + 14 links + manifest)
