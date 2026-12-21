@@ -1,0 +1,76 @@
+===WBENCH_REST===
+# else ~/.inferzero) and the folders the server reads (serverz --list-models).
+# Every run checks for other GPU programs first (a second program on the GPU spoils the numbers).
+# Programs: bin/runz, bin/ref_forward, bin/serverz, bin/mgpu_probe. A relative --out is taken from the inferzero folder,
+# as in the .ps1. Bash and the system's tools only (awk, sed, grep, coreutils): no Python, no jq.
+set -u
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+RUNZ="$ROOT/bin/runz"
+REF="$ROOT/bin/ref_forward"
+SERVERZ="$ROOT/bin/serverz"
+PROBE="$ROOT/bin/mgpu_probe"
+GPU_PROGRAMS="serverz runz zero zdec ref_forward"
+
+usage() {
+  cat <<'EOF'
+Benchmarks for the website: prompt sizes, generation modes and KL against an f32 reference (the Linux version of
+bench/website_bench.ps1). Writes <out>/results.jsonl and <out>/summary.md.
+
+  bash bench/website_bench.sh [options]
+
+  --models A.gguf B.gguf ...  the models (.gguf), up to the next option (default: the usual models found in the
+                              Hugging Face cache, the data folder and the folders the server reads)
+  --sizes 128 512 ...         prompt sizes in tokens (default 128 512 2048 8192 32768 131072; 128,512 works too)
+  --out DIR                   the results folder (default bench/results/website, from the inferzero folder)
+  --gen N                     tokens generated after each prompt size (default 64)
+  --cooldown N                seconds of rest before every run (default 20)
+  --skip-kl                   no KL against the f32 reference (phase C)
+  --skip-modes                no generation modes (phase B)
+  --help                      this text
+EOF
+}
+
+die() { printf '%s\n' "$*" >&2; exit 2; }
+
+# ---- the options
+MODELS=()
+SIZES=()
+SIZES_GIVEN=0
+OUT_ARG="bench/results/website"
+GEN=64
+COOLDOWN=20
+SKIP_KL=0
+SKIP_MODES=0
+add_sizes() {  # (--sizes 128 512 and --sizes 128,512 both work, as -Sizes 128,512 does in the .ps1)
+  local v x parts
+  IFS=',' read -r -a parts <<< "$1"
+  for x in "${parts[@]}"; do
+    v="${x//[[:space:]]/}"
+    [ -z "$v" ] && continue
+    [[ "$v" =~ ^[0-9]+$ ]] || die "--sizes: not a number: $x"
+    SIZES+=("$((10#$v))")
+  done
+}
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --models)
+      shift
+      n0=${#MODELS[@]}
+      while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do MODELS+=("$1"); shift; done
+      [ ${#MODELS[@]} -gt "$n0" ] || die "--models: name at least one model"
+      ;;
+    --sizes)
+      shift
+      [ "$SIZES_GIVEN" = 1 ] || SIZES=()
+      SIZES_GIVEN=1
+      n0=0
+===MEMBW===
+usage: membw_probe [--gib 1] [--seconds 3] [--threads 1,2,4,8,all] [--unroll 8] [--groups 2048]
+Memory read bandwidth of the CPU (each thread count), the GPU, and both at once.
+  --gib G        size of each buffer, CPU and GPU apart, in GiB (default 1)
+  --seconds S    how long each test reads (default 3)
+  --threads L    CPU thread counts to test, comma-separated; all: every logical core (default
+                 1,2,4,8,all; counts above the cores are left out)
+  --unroll N     GPU loads in flight per work-item (default 8)
+  --groups N     GPU work-groups of 256 (default 2048)

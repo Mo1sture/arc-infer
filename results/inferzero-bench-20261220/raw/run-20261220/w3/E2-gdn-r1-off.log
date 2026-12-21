@@ -1,0 +1,46 @@
+inferzero: kernels compiled by OpenCL platform "Intel(R) OpenCL Graphics (discrete)" (Intel(R) Arc(TM) Pro B50 Graphics, driver 26.40.40196.15, PCI id 0xe212); platforms: Intel(R) OpenCL Graphics (discrete), Intel(R) OpenCL
+inferzero: GPU 0 (Intel(R) Arc(TM) Pro B50 Graphics): no 8-lane sub-groups, so the 16-lane kernels
+inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+inferzero: Qwen4 with its trained sparse attention (QSA; ARC_QSA=0: full attention)
+inferzero: drafts from 65536 of the 248320 tokens (ARC_MTP_VOCAB; 23906 listed, 92 MB of the head), verification from all
+inferzero: drafts from 65536 of the 248320 tokens (ARC_MTP_VOCAB; 23906 listed, 92 MB of the head), verification from all
+inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+inferzero: experts read from the SSD are also kept in RAM, up to 6.8 GiB (the experts the GPU's cache does not hold; ARC_XTIER_COMP=0: the ones read first)
+inferzero: kernels from ~/inferzero-bench-20261220/engine/zero/kernels
+inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): for information, nothing to do
+inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8): for information, nothing to do
+inferzero: the lean MoE expert tiles on XMX: the same results as today's bit for bit (ARC_MOE_LEAN=0 off)
+inferzero: the lean tile's 2D down: the down projections' lean tile with 2D block reads (form c, the same results bit for bit) in one-pass expert layers
+inferzero: XMX on for the prompt GEMMs (results checked against DP4a), with 2D block loads
+inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+inferzero: prompt attention on XMX (bit-identical to attn_q8, checked)
+inferzero: prompt attention as flash attention on XMX (attn_fx, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 1.1e-02 of the output range)
+inferzero: drafts from 65536 of the 248320 tokens (ARC_MTP_VOCAB; 23906 listed, 92 MB of the head), verification from all
+inferzero: HC mixer matrices: 82 as Q8_0, 0 as Q8 with Q6_K's scales, 0 as BF16, 86 as f32 (the Q8 forms by default; ARC_HC_Q8EXACT=0 would load f32)
+inferzero: memory limit 14.63 GiB (GPU share 15.13 - 0.5 for the driver), model + buffers 5.23 GiB
+inferzero: 4 expert record sizes in 4 pools (records 0.92 MB x 24 layers 1.02 MB x 8 layers 1.15 MB x 8 layers 1.77 MB x 1 layers), padding 0.00 GiB of 9.80 GiB experts
+inferzero: the RAM tier lowered from 6.8 to 0.9 GiB: the experts the GPU's cache does not hold (0.4 GiB) and room to pack them
+inferzero: expert file 9.8 GiB, GPU cache + RAM tier 10.3 GiB, free RAM 13.3 GiB: reads unbuffered (ARC_XBUF=1: on)
+inferzero: cache filled from the SSD: 10.09 GB in 20.9 s
+  GPU memory: allocated by the engine 14.38 GiB; RAM free 13.67 GiB
+inferzero: expert cache 9.40 GiB (96 % of 9.80 GiB experts, 10059 slots), staging 216 MiB in host memory, file ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts
+inferzero: PLE table not warmed: 13.7 GiB of RAM free after the load less 0.9 planned (the RAM tier's part not filled yet 0.9, prompt checkpoints 0.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+loaded: 40 layers, n_embd 2048, vocab 248320 | GPU buffers 14.38 GiB | W8 resident | chunk 2048 | ctx 208 | load 30166 ms
+model words: moe qsa flashnext mtp
+HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
+inferzero: moe_rg on XMX for IQ2_XXS experts: the same results as DP4a bit for bit
+inferzero: moe_rg on XMX for IQ3_XXS experts: the same results as DP4a bit for bit
+inferzero: moe_rg on XMX for Q4_K experts: the same results as DP4a bit for bit
+prompt: 53 tokens | time to first token 256.5 ms (206.6 t/s)
+top-10 next token: 8160(0.3500) 71093(0.3259) 2(0.1894) 40(0.0237) 63(0.0172) 36948(0.0124) 550(0.0043) 1919(0.0041) 7734(0.0040) 9(0.0037)
+greedy: 8160 369 264 4434 11 1575 1676 35468 12654 4536 24141 449 436 34810 318 78994 39642 11851 8 18887 13 1049 5533 264 5010 2336 27718 8217 31789 364 496 7 16 8 1353 8339 321 264 2446 90651 10278 1103 310 10000 279 2528 1906 303 496 7 16 8 854 13 271 13962 1510 75 2585 11198 6971 63 271 71093 12305 198 12237 198 19504 52 18887 29806 271 1919 4536 5529 449 436 34810 318 78994 39642 11851 8 18887 795 5759 13 198 2064 79744 496 7 16 8 854 22373 364 2107 1510 447 63 321 1510 611 63 7289 198 1634 33041 264 5010 2336 318 8217 8 440 264 2446 90651 10278 1103 13 198 12237 271 1445 18904
+generation: 128 tokens in 2686.9 ms (47.64 t/s)
+experts: generation 42148 hits / 0 misses (100.0 % hit) | prompt 4961 cached, 0 read (0 prefetched) | SSD 10.09 GB in 0 ms
+host: routing reads 1576 ms (waiting for the GPU), ensure 15 ms, PLE rows 38 ms (one token at most 2 ms)
+host, one-token steps: 155 layer waits, routing reads 0 ms (0.001 ms a wait), ensure 1 ms (0.004 ms a wait)
+host, split layers: 155 routing reads 46 ms (0.295 ms a read); then to the first expert kernel: hits and misses 0, 0 ms (0.000); all hits 155, 1 ms (0.008); misses read first 0, 0 ms (0.000)
+weights read: 3544 MB per pass, 73.9 GB/s (drafter weights not counted)
+MTP: 122 drafts, 72 accepted (59.0 %), 2.29 tokens per main-model pass (56 passes)
+MTP time: drafting 230.4 ms, verification 2381.4 ms (42.5 ms a pass), verify_done 53.9 ms

@@ -1,0 +1,44 @@
+11425259648 ~/models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+13386391840 ~/models/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+11876524128 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+11520258240 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf
+26734300800 ~/models/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3.gguf
+40960917696 ~/models/Qwen4-35B-A3B-ngram-BF16.gguf
+404128576 ~/models/dspark-Inkling-2-Mini-Q8_0.gguf
+===VRAM_FILES===
+(empty = xe exposes no vram/mem debugfs stats)
+===CARD_MAP===
+/sys/class/drm/card0/device: vendor=0x1234 device=0x1111
+/sys/class/drm/card0-Virtual-1/device: vendor= device=
+/sys/class/drm/card1/device: vendor=0x8086 device=0xe212
+/sys/class/drm/card1-DP-1/device: vendor= device=
+/sys/class/drm/card1-DP-2/device: vendor= device=
+/sys/class/drm/card1-DP-3/device: vendor= device=
+/sys/class/drm/card1-DP-4/device: vendor= device=
+/sys/class/drm/card1-HDMI-A-1/device: vendor= device=
+/sys/class/drm/card1-HDMI-A-2/device: vendor= device=
+/sys/class/drm/card1-HDMI-A-3/device: vendor= device=
+/sys/class/drm/card1-HDMI-A-4/device: vendor= device=
+===GPU_PROC_HOLDERS===
+                     USER        PID ACCESS COMMAND
+/dev/dri/renderD128: ubuntuai  304837 F...m llama-server
+===DISK_MODEL===
+NAME  MODEL          SIZE ROTA
+loop0                 74M    1
+loop1                 74M    1
+loop2               32.5M    1
+loop3               44.7M    1
+dm-0
+loop0
+loop1
+loop2
+loop3
+loop4
+loop5
+loop6
+loop7
+sda
+===SETVARS===
+/opt/intel/oneapi/setvars.sh
+present
+===RECON_DONE===

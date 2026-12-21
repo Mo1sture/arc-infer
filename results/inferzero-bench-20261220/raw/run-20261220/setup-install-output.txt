@@ -1,0 +1,226 @@
+=== [2026-12-20T18:14:13Z] download ===
+-rw-rw-r-- 1 ubuntuai ubuntuai 8245732 Dec 20 18:14 dl/inferzero-2026.12.20.02-822d6d6d-linux-x64.tar.gz
+-rw-rw-r-- 1 ubuntuai ubuntuai 7467862 Dec 20 18:14 dl/inferzero-2026.12.20.02-822d6d6d-kit-linux-x64.tar.gz
+bd680b6097f22722fcfa5f612fa67a887b0ba9c17ce150d9d41c63dd8bf4565f  dl/inferzero-2026.12.20.02-822d6d6d-kit-linux-x64.tar.gz
+c65f24003ed474e9c5612d7f0fc89ce028e149c5a5ac2dc82f715506835e8395  dl/inferzero-2026.12.20.02-822d6d6d-linux-x64.tar.gz
+=== [2026-12-20T18:14:14Z] unpack ===
+--- engine tree (top 2 levels) ---
+engine
+engine/setup.cmd
+engine/docs
+engine/docs/flash-next-spec.md
+engine/docs/pull-requests.md
+engine/docs/before-after.md
+engine/docs/logging.md
+engine/docs/launcher-design.md
+engine/docs/npu-experiment.md
+engine/docs/design-task-tests.md
+engine/docs/tiered-placement.md
+engine/docs/gemm-inventory.md
+engine/docs/server.md
+engine/docs/speed-progress.md
+engine/docs/lessons-intel-arc-igpu.md
+engine/docs/flash-precise-repair-2026-11-13.md
+engine/docs/options.md
+engine/docs/inkling2.md
+engine/docs/plan-2026-11-30.md
+engine/docs/archive
+engine/docs/routes.md
+engine/docs/design-shared-gemm.md
+engine/docs/plan-b60-generation.md
+engine/docs/design-qwen4.md
+engine/docs/linux-port.md
+engine/docs/mcp.md
+engine/docs/architecture.md
+engine/docs/design-server-layer-prompts.md
+engine/docs/coding-standards.md
+engine/docs/qwen3-asr.md
+engine/docs/xe2-tuning.md
+engine/docs/review.md
+engine/docs/design-step-waits.md
+engine/docs/whisper-native.md
+engine/docs/features.md
+engine/docs/device-lost-recording.md
+engine/docs/deepseek41-spec.md
+engine/docs/design-kv-streaming.md
+engine/docs/kernel-limits.md
+engine/docs/spills.md
+--- kit tree (top 2 levels) ---
+kit
+kit/third_party
+kit/third_party/minja
+kit/third_party/nlohmann
+kit/tests
+kit/tests/fail_inject.ps1
+kit/tests/run_tests.ps1
+kit/tests/test_prompt_plan.cpp
+kit/tests/test_tool_constraint.cpp
+kit/tests/test_sysman_vram.cpp
+kit/tests/test_xcache_pools.cpp
+kit/tests/gemm_golden.ps1
+kit/tests/test_zero_launcher.sh
+kit/tests/test_launcher_args.sh
+kit/tests/test_moe_plan.cpp
+kit/tests/test_dspark.ps1
+kit/tests/launcher_switch_cases.tsv
+kit/tests/data
+kit/tests/launch_budget.txt
+kit/tests/test_find_dir.cpp
+kit/tests/test_office.cpp
+kit/tests/test_draft_guard.cpp
+kit/tests/test_encoder_room.cpp
+kit/tests/chat_golden
+kit/tests/tool_constraint_ref.h
+kit/tests/test_http.cpp
+kit/tests/test_sampler.cpp
+kit/tests/test_logits_scan.cpp
+kit/tests/test_expert_types.cpp
+kit/tests/test_hc_rows.cpp
+kit/tests/test_switch_list.ps1
+kit/tests/test_inkling_chat.cpp
+kit/tests/test_ctx_row.cpp
+kit/tests/test_route_table.ps1
+kit/tests/gemm_golden_prompt.txt
+kit/tests/test_spill_budget.ps1
+kit/tests/spill_budget.txt
+kit/tests/test_tp_rules.cpp
+kit/tests/test_gemm_params.cpp
+kit/tests/test_pdf_scan.cpp
+kit/tests/test_launch_budget.ps1
+kit/tests/test_chat_input.cpp
+kit/tests/test_platform_read.cpp
+kit/tests/test_json.cpp
+kit/tests/test_chat_store.cpp
+kit/tests/test_expert_layout.cpp
+kit/tests/test_launcher_options.sh
+kit/tests/test_style.ps1
+kit/tests/test_count_tokens.ps1
+kit/tests/test_hc.cpp
+kit/tests/test_xram_plan.cpp
+kit/tests/test_qsa_float.cpp
+kit/tests/test_web_download.cpp
+kit/tests/test_plan_for.ps1
+kit/tests/test_attn_plan.cpp
+kit/tests/test_gguf_pack.cpp
+kit/tests/check_catalog_sync.sh
+kit/tests/draft_prompt_code.txt
+kit/tests/test_audio.cpp
+kit/tests/test_hang_probe.cpp
+=== [2026-12-20T18:14:14Z] zero-launcher --check ===
+  ok    Linux (this launcher is for Linux; on Windows use zero-launcher.cmd)
+  ok    bin/serverz built (~/inferzero-bench-20261220/engine/bin/serverz; ./build.sh builds it)
+  ok    CPU with AVX2, FMA and F16C
+  ok    Level Zero loader (libze_loader.so.1; sudo apt install libze1)
+  ok    OpenCL ICD loader (libOpenCL.so.1; sudo apt install ocl-icd-libopencl1)
+  ok    GNU OpenMP runtime (libgomp.so.1; sudo apt install libgomp1)
+  ok    Intel's OpenCL driver (/etc/OpenCL/vendors/intel*.icd; sudo apt install intel-opencl-icd libze-intel-gpu1, or Intel's packages for Battlemage cards: docs/linux-port.md)
+  ok    a GPU render node (/dev/dri/renderD*, or /dev/dxg in WSL2)
+  ok    access to the render node (sudo usermod -aG render $USER, then log in again)
+  ok    RAM 15 GB (the 4B / 9B / E4B: 8 GB with a discrete card, 16 GB on an integrated GPU; 32 GB for the others)
+check_rc=0
+=== [2026-12-20T18:14:15Z] bin inventory ===
+engine/build.sh
+engine/zero-launcher.sh
+engine/scripts/make-package-linux.sh
+engine/bin/clinfo
+engine/bin/serverz
+engine/bin/gpu_bench
+engine/bin/runz
+kit/tests/test_zero_launcher.sh
+kit/tests/test_launcher_args.sh
+kit/tests/test_launcher_options.sh
+kit/tests/check_catalog_sync.sh
+kit/tests/test_launcher_run.sh
+kit/tests/test_launcher_gpus.sh
+kit/tests/run_cpu_tests.sh
+kit/tests/launcher_stubs/serverz
+kit/tests/launcher_stubs/curl
+kit/tests/test_group_check.sh
+kit/tests/test_ocr_input.sh
+kit/docker/entrypoint.sh
+kit/tools/kernel_isa.sh
+kit/bench/task_score.sh
+kit/bench/website_bench.sh
+kit/bench/gemv_probe.sh
+kit/bench/kl_options.sh
+kit/bench/dec_attn_kl.sh
+kit/bench/gpu_guard.sh
+kit/bench/vision_split.sh
+kit/bench/gpu_sweep.sh
+kit/bench/contrib_kit.sh
+kit/bin/vision_testz
+kit/bin/ref_forward
+kit/bin/xw_peak
+kit/bin/mgpu_probe
+kit/bin/order_probe
+kit/bin/membw_probe
+kit/bin/gemm_check
+kit/bin/pp_kit
+kit/bin/gemv_grid
+kit/bin/task_run
+kit/bin/task_gen
+total 13492
+drwxr-xr-x 2 ubuntuai ubuntuai    4096 Dec 20 15:19 .
+drwxr-xr-x 9 ubuntuai ubuntuai    4096 Dec 20 15:19 ..
+-rw-r--r-- 1 ubuntuai ubuntuai     239 Dec 20 15:19 PREBUILT.txt
+-rwxr-xr-x 1 ubuntuai ubuntuai   47112 Dec 20 15:15 clinfo
+-rwxr-xr-x 1 ubuntuai ubuntuai  404368 Dec 20 15:15 gpu_bench
+-rwxr-xr-x 1 ubuntuai ubuntuai 3864928 Dec 20 15:16 runz
+-rwxr-xr-x 1 ubuntuai ubuntuai 9478656 Dec 20 15:19 serverz
+=== [2026-12-20T18:14:15Z] MTP metadata scan on P1 ===
+_draft
+draft
+draft	
+Draft
+drafted
+drafting
+drafts
+eagle
+Eagle
+Eagles
+qwen4exp.nextn_predict_layers
+.smtp
+smtp
+SMTP
+--- arch + general keys ---
+general.architecture
+general.license
+general.name
+general.quantized_by
+general.repo_url
+general.sampling.temp
+general.sampling.top_k
+general.sampling.top_p
+general.size_label
+general.tags	
+general.type
+qwen4
+qwen4exp
+qwen4exp.attention.compress_ratios	
+qwen4exp.attention.head_count
+qwen4exp.attention.head_count_kv
+qwen4exp.attention.indexer.head_count
+qwen4exp.attention.indexer.key_length
+qwen4exp.attention.indexer.top_k
+qwen4exp.attention.key_length
+qwen4exp.attention.layer_norm_rms_epsilon
+qwen4exp.attention.recurrent_layers	
+qwen4exp.attention.value_length
+qwen4exp.block_count
+qwen4exp.context_length
+qwen4exp.embedding_length
+qwen4exp.embedding_length_per_layer_input
+qwen4exp.expert_count
+qwen4exp.expert_feed_forward_length
+qwen4exp.expert_shared_feed_forward_length
+qwen4exp.expert_used_count
+qwen4exp.full_attention_interval
+qwen4exp.hyper_connection.count
+qwen4exp.hyper_connection.low_rank
+qwen4exp.nextn_predict_layers
+qwen4exp.ple.conv_kernel
+qwen4exp.ple.eos_token_id
+qwen4exp.ple.head_offsets	
+qwen4exp.ple.heads_per_ngram
+qwen4exp.ple.head_vocab_sizes	
+=== SETUP DONE ===

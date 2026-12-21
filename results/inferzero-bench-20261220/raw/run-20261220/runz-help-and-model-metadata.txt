@@ -1,0 +1,138 @@
+# file=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf gguf_ver=3 tensor_count=911 kv_count=70
+general.architecture = 'qwen4exp'
+general.quantized_by = 'Unsloth'
+qwen4exp.block_count = 41
+qwen4exp.embedding_length = 2048
+qwen4exp.nextn_predict_layers = 1
+qwen4exp.embedding_length_per_layer_input = 128
+general.quantization_version = 2
+general.file_type = 19
+quantize.imatrix.file = 'Qwen4-35B-A3B-GGUF/imatrix_unsloth.gguf'
+quantize.imatrix.dataset = 'unsloth_calibration_Qwen4-35B-A3B.txt'
+quantize.imatrix.entries_count = 632
+quantize.imatrix.chunks_count = 93
+===RUNZ_HELP===
+usage: runz model.gguf PROMPT [options]  feeds a prompt, prints the top next tokens and a greedy continuation
+       runz model.gguf --bench-pp N [--n N] prompt processing of N tokens, then generation speed
+                             (with --text-file / --tokens-file: the text's first N tokens, not
+                             made-up ones, which use few of a MoE model's experts)
+       runz --clear-hang     delete the GPU hang marker (after a GPU hang, GPU programs refuse to start until the
+                             computer restarts; docs/gpu-failsafe.md)
+       runz --host-usm-check  check that the driver tells host USM from other memory (ARC_XCPU_KCOPY's
+                             check: host_alloc true, malloc / device memory / a range past the end false)
+prompt:
+  --tokens 1,2,3        token ids               --tokens-file F   token ids from a file (comma separated)
+  --text-file F         text, tokenized with the model's vocabulary (special tokens such as <|im_start|> parsed)
+  --dump-ids F          write the prompt's token ids to F and exit
+  --must-fit            exit (code 6) when the model and the context exceed the GPU share (a warning without)
+generation:
+  --n N                 tokens to generate (default 16)     --show   print the generated text
+  --dump-logits F       write the prompt logits and every generation step's (f32) to F, to compare runs bitwise
+  --ring-snap-test      Gemma 4: a snapshot's ring copy restored after the rings moved on (a 7,600+ token
+                        prompt), the next tokens' logits against a fresh run, bit for bit
+  --snap-test           a snapshot (device, then host) restored after other tokens, the next tokens' logits
+                        against a fresh run, bit for bit (DeepSeek-V4.1's rings and pending rows; the
+                        shared attention's rings, Muse Glimmer: the window copied, put back; a rewind).
+                        With --gpus N (the tensor split): on every shard, as serverz --gpus drives them
+  --mtp                 speculative decoding (MTP block / Gemma drafter)
+  --mtp-drafts N        drafts per step, 2..7 (default: 27B 7 on iGPUs, 4 on the A770 / B60 / B65 / B580, 3 on
+                        the B70; 35B-A3B 5; Qwen 4B and
+                        smaller, Flash Next 3; 9B 2; with --dflash 7); Gemma 4's drafter always drafts 3
+  --mtp-model F         the MTP head or drafter in a file of its own (Gemma 4 drafter; Qwen3.8 Flash Next's
+                        mtp-*.gguf head; for a dense Qwen3.5 / 3.8 fine-tune without an MTP block, the
+                        base model's .gguf, whose block must match it; Qwen4: in place of the file's own
+                        block); default: an mtp-*.gguf next to the model
+  --dflash DIR          speculative decoding with a DFlash2 block drafter (Qwen3.8 27B, Qwen3.6 35B-A3B, Flash Next)
+  --draft auto|mtp|dflash  with --dflash: both drafters picked per step (auto), the MTP block only, or
+                        DFlash2 only (the MTP block is not loaded)
+  --mtp-min-p P         draft a second token only above this MTP probability (default 0.5)
+  --copy-draft          where the last tokens appeared earlier in the context, draft what followed them
+                        there (copy drafting; the same output, verified as any drafts); with --mtp the MTP
+                        block drafts where nothing repeats
+engine:
+  --ctx N               context (default: what the prompt needs)     --chunk N   prompt tokens per step
+  --feed-step N         feed the prompt in calls of N tokens (tests resuming mid-prompt)
+  --budget GB           keep decoded weights resident when the model and them fit in GB. Default: as the
+                        server, resident when they fit the GPU with the context (system RAM on an iGPU: the
+                        start line says how much), else within 9 GB; Alchemist cards (A770, A750, A580)
+                        without --budget: decoded just in time, for the Arc 140T preset. Above it they are
+                        decoded just in time, and on discrete cards (and iGPUs with 16-lane XMX and a GPU
+                        share of 64 GiB or more) the layers loaded first keep a resident copy in the room the
+                        context leaves (ARC_W8_PARTIAL_GB=0: off, a number: that many GB; on other iGPUs only
+                        a number works). --budget 0: just in time
+  --gpus N              the model split over N GPUs (Qwen3.5 / 3.6 / 3.8, the 35B-A3B, Flash Next,
+                        DeepSeek-V4.1, Inkling 2, Muse Glimmer over 2): the prompt or --bench-pp, then
+                        greedy generation (ARC_TP_SIM=1: N shards on GPU 0, to test the split)
+  --split tensor|layer  with --gpus: tensor (the default) splits each layer's matrices over the GPUs, with
+                        sums every layer; layer gives each GPU whole layers, one hand-off a token
+                        (--mtp drafts on the last stage, all stages verify): no sums, so slow links
+                        cost little, but one request runs at about one card's speed. --tensor-split
+                        a,b,...: each GPU's share of the layers
+  --attn-f32           f32 attention (f16 K/V)      --act256    one activation scale per 256 values (not 32)
+  --npu on|off|force    the NPU computes part of each prompt chunk next to the GPU (27B, Gemma 12B; force: any
+                        Qwen3.5 / 3.6 / 3.8 or Gemma 4 model; default off, or ARC_NPU)
+profiling:
+  --prof                time to first token and per-kernel profile of the prompt
+  --kernel-kit          each kernel's forms this GPU builds (register files, reads ahead, ...) timed
+                        alone at its real launch, one prompt chunk and one token, outputs compared bit
+                        for bit; with --text-file FILE (real text routes a MoE's experts as in use)
+  --driver-reserve-gb N GPU memory left to the driver, GiB (default 0.5; ARC_DRIVER_RESERVE_GB too)
+  --prof-gen            per-kernel profile of generation (ARC_PROF_LAYERS=8: per group of 8 layers); with
+                        --bench-pp: the tokens profiled, then again plain for tg and the GPU's idle per
+                        token (the plain pass N tokens deeper into the context: compare tg with tg); with
+                        --bench-batch: each kernel's GPU time of a step alone and batched
+accuracy:
+===PREBUILT===
+inferzero 2026.12.20.02-822d6d6d (built 2026-12-20 22:19, commit 822d6d6d, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+The programs in this folder are built: ./zero-launcher.sh runs them (./build.sh builds them from the sources instead).
+===WBENCH===
+#!/usr/bin/env bash
+# bench/website_bench.ps1 is the same script for Windows; the two must stay the same: change both together.
+# Benchmarks for the website: per model, prompt processing and generation from short prompts to 131K tokens, the
+# generation modes (plain, MTP, DFlash2), and the KL against an f32 CPU reference. Writes one JSON object per
+# measurement to <out>/results.jsonl and the tables to <out>/summary.md.
+#   bash bench/website_bench.sh [--models a.gguf b.gguf] [--sizes 128 512 2048 8192 32768 131072] [--out bench/results/website]
+#   [--skip-kl] [--skip-modes] [--gen 64] [--cooldown 20]   (--sizes 128,512 works too)
+# A. Prompt sizes: runz --bench-pp N --n GEN. Prompt tok/s (best of 2 runs up to 8K, one run above), time to the first
+#    token (N / prompt tok/s), and generation tok/s at that depth (GEN tokens after the N-token prompt), plain decoding.
+# B. Generation modes, short context: a 256-token coding answer, plain / --mtp / --dflash (when the model has an MTP
+#    block or a DFlash2 drafter is in the Hugging Face cache), best of 2.
+# C. KL: 480 tokens of USAGE.md through bin/ref_forward (f32 activations, dequantized weights; kept in
+#    <out>/ref so later runs reuse it) and runz --kl-ref: mean / max KL and how often the top token agrees.
+# Without --models: the usual models found in the Hugging Face cache, the data folder's zero/models ($ARC_DATA_DIR,
+# else ~/.inferzero) and the folders the server reads (serverz --list-models).
+# Every run checks for other GPU programs first (a second program on the GPU spoils the numbers).
+# Programs: bin/runz, bin/ref_forward, bin/serverz, bin/mgpu_probe. A relative --out is taken from the inferzero folder,
+# as in the .ps1. Bash and the system's tools only (awk, sed, grep, coreutils): no Python, no jq.
+set -u
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+RUNZ="$ROOT/bin/runz"
+REF="$ROOT/bin/ref_forward"
+SERVERZ="$ROOT/bin/serverz"
+PROBE="$ROOT/bin/mgpu_probe"
+GPU_PROGRAMS="serverz runz zero zdec ref_forward"
+
+usage() {
+  cat <<'EOF'
+Benchmarks for the website: prompt sizes, generation modes and KL against an f32 reference (the Linux version of
+bench/website_bench.ps1). Writes <out>/results.jsonl and <out>/summary.md.
+
+  bash bench/website_bench.sh [options]
+
+  --models A.gguf B.gguf ...  the models (.gguf), up to the next option (default: the usual models found in the
+                              Hugging Face cache, the data folder and the folders the server reads)
+  --sizes 128 512 ...         prompt sizes in tokens (default 128 512 2048 8192 32768 131072; 128,512 works too)
+  --out DIR                   the results folder (default bench/results/website, from the inferzero folder)
+  --gen N                     tokens generated after each prompt size (default 64)
+  --cooldown N                seconds of rest before every run (default 20)
+  --skip-kl                   no KL against the f32 reference (phase C)
+  --skip-modes                no generation modes (phase B)
+  --help                      this text
+EOF
+}
+
+die() { printf '%s\n' "$*" >&2; exit 2; }
+
+# ---- the options
+MODELS=()

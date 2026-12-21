@@ -1,0 +1,29 @@
+[2026-12-20T18:19:06Z] STOP_BEGIN ts=2026-12-20T18:19:06Z
+[2026-12-20T18:19:12Z] STOP_DONE proc_left=[none] port8080_listeners=0 renderD128_holders=0
+[2026-12-20T18:19:12Z] ACQUIRE_BEGIN deadline_s=1200
+[2026-12-20T18:19:16Z] probe=4.57 class=QUIET consec_quiet=0
+[2026-12-20T18:19:22Z] probe=5.10 class=QUIET consec_quiet=1
+[2026-12-20T18:19:22Z] WINDOW_ACQUIRED (2 consecutive QUIET)
+[2026-12-20T18:19:22Z] CELL G membw_probe BEGIN
+[2026-12-20T18:19:47Z] CELL G DONE rc=0 wall=25s
+[2026-12-20T18:19:51Z] CELL A-cold BEGIN (timeout 1800s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 512 --n 128
+[2026-12-20T18:33:22Z] CELL A-cold DONE rc=0 wall=806s pre=4.67/QUIET post=4.55/QUIET
+[2026-12-20T18:33:26Z] CELL A-warm1 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 512 --n 128
+[2026-12-20T18:34:09Z] CELL A-warm1 DONE rc=0 wall=38s pre=4.52/QUIET post=5.38/QUIET
+[2026-12-20T18:34:14Z] CELL A-warm2 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 512 --n 128
+[2026-12-20T18:34:56Z] CELL A-warm2 DONE rc=0 wall=39s pre=5.09/QUIET post=3.56/QUIET
+[2026-12-20T18:35:00Z] CELL A-warm3 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 512 --n 128
+[2026-12-20T18:35:39Z] CELL A-warm3 DONE rc=0 wall=34s pre=3.53/QUIET post=4.90/QUIET
+[2026-12-20T18:35:44Z] CELL B-cold4k BEGIN (timeout 1800s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-20T18:37:41Z] CELL B-cold4k DONE rc=0 wall=112s pre=4.70/QUIET post=4.68/QUIET
+[2026-12-20T18:37:46Z] CELL B-warm1 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-20T18:38:50Z] CELL B-warm1 DONE rc=0 wall=59s pre=4.54/QUIET post=4.91/QUIET
+[2026-12-20T18:38:55Z] CELL B-warm2 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-20T18:40:01Z] CELL B-warm2 DONE rc=0 wall=60s pre=4.88/QUIET post=4.99/QUIET
+[2026-12-20T18:40:06Z] CELL B-warm3 BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-20T18:41:12Z] CELL B-warm3 DONE rc=0 wall=61s pre=5.11/QUIET post=5.33/QUIET
+[2026-12-20T18:41:17Z] CELL C-prof BEGIN (timeout 1500s) args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 128 --prof
+[2026-12-20T18:42:24Z] CELL C-prof DONE rc=0 wall=61s pre=5.12/QUIET post=5.03/QUIET
+[2026-12-20T18:42:24Z] W1_CELLS_COMPLETE
+[2026-12-20T18:42:24Z] RESTORE_BEGIN (trap path)
+[2026-12-20T18:42:58Z] RESTORE_DONE rc=0 health={"status":"ok"} pid=590490 ts=2026-12-20T18:42:58Z

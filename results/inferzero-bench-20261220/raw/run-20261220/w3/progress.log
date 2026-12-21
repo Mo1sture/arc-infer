@@ -1,0 +1,14 @@
+[2026-12-20T18:57:03Z] STOP_BEGIN ts=2026-12-20T18:57:02Z
+[2026-12-20T18:57:09Z] STOP_DONE proc_left=[none] port8080_listeners=0 renderD128_holders=0
+[2026-12-20T18:57:09Z] ACQUIRE_BEGIN deadline_s=1200
+[2026-12-20T18:57:14Z] probe=5.02 class=QUIET consec_quiet=0
+[2026-12-20T18:57:19Z] probe=5.08 class=QUIET consec_quiet=1
+[2026-12-20T18:57:19Z] WINDOW_ACQUIRED (2 consecutive QUIET)
+[2026-12-20T18:57:24Z] CELL E2-gdn-r1-off BEGIN (timeout 1500s) ARC_GDN_SPEC_FUSE=0 args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T18:58:07Z] CELL E2-gdn-r1-off DONE rc=0 wall=38s pre=4.90/QUIET post=4.99/QUIET
+[2026-12-20T18:58:27Z] CELL E2-gdn-r2-on BEGIN (timeout 1500s) ARC_GDN_SPEC_FUSE=1 args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T18:59:12Z] CELL E2-gdn-r2-on DONE rc=0 wall=39s pre=5.11/QUIET post=5.25/QUIET
+[2026-12-20T18:59:32Z] CELL E2-gdn-r3-on BEGIN (timeout 1500s) ARC_GDN_SPEC_FUSE=1 args: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file ~/inferzero-bench-20261220/kit/tests/draft_prompt_code.txt --n 128
+[2026-12-20T19:00:09Z] CELL E2-gdn-r3-on DONE rc=0 wall=33s pre=4.85/QUIET post=4.34/QUIET
+[2026-12-20T19:00:17Z] RESTORE_BEGIN (trap path)
+[2026-12-20T19:00:46Z] RESTORE_DONE rc=0 health={"status":"ok"} pid=593719 ts=2026-12-20T19:00:46Z

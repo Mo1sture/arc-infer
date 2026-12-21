@@ -1,0 +1,2 @@
+== ARC env vars in window shell (expect none = shipping defaults) ==
+(none)

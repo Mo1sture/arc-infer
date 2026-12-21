@@ -1,0 +1,97 @@
+# file=~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf gguf_ver=3 tensor_count=911 kv_count=70
+split.no = 0
+split.tensors.count = 912
+split.count = 2
+===HELP_REST===
+accuracy:
+  --kl-ref F            KL of the next-token distributions against an f32 reference (tools\ref_forward)
+  --kl-decode           with --kl-ref: through the token-by-token generation path
+  (ARC_KL_FLIPS=1 with --kl-ref: each position whose top token is not the reference's, with the reference's
+   top two and their margin)
+  (the same-top-token share is also given without near-ties: positions whose reference top two are within
+   ARC_KL_TIE nats, default 0.08, left out of it; the KL counts every position)
+  --spill-scan          every kernel form the load and short passes (1, 2, 4, 8, 9, 16, 512 rows and the
+                        chunk, then a token; drafting with --mtp / --dflash / --dspark; 2 slots batched;
+                        the chunk and a token from --spill-depth N, default 20000, 0 none) create on this
+                        GPU, each with the driver's spill bytes and its build options, worst first, and
+                        what it could not reach; no text made, exit 0 (docs/spills.md). The memory plan
+                        leaves out the depth pass and the second slot where they do not fit (said);
+                        --spill-no-batch leaves the second slot out; --spill-dry: the passes' kernels made
+                        (their forms recorded) but not run, seconds instead of a minute on a big model;
+                        not with a MoE model, whose routing the host reads (said, the passes run).
+                        With --gpus N (the tensor split): every shard's forms and the sums' (tp.cl)
+  --ckpt-check         the prompt's checkpoints taken chunk by chunk and from inside its segments: equal
+                       byte for byte, and equal logits from each of them on
+  --slots-check        two conversations (the prompt's halves) alone, then held at once in slots 0 and 1
+                        with their steps interleaved and batched: every logit must be bit for bit the same
+  --sample-check       the logits compacted on the GPU (docs/design-step-waits.md step 5) against the full
+                        rows: the GPU's candidates equal the CPU's, and the server's sampler takes the same
+                        tokens from them over a grid of settings (with --mtp also the verify rows)
+  --bench-batch N       time of a batched decoding step over 1..N slots against one slot alone; with --gpus,
+                        first a check that the batched steps' logits equal each slot's alone, bit for bit
+  --perplexity F        perplexity of a text file (llama-perplexity method: second half of each chunk scored)
+  --ppl-ctx N           chunk length (default 512)   --ppl-chunks N   chunks to score (default all)
+  --ppl-dump F          write the chunks' token ids to F (for ref_forward)
+  --ppl-kl-save F       save each scored token's top-64 log-probs   --ppl-kl F   KL against such a file
+  --ppl-score-last N    score only the last N positions of each chunk   --ppl-score-step S  feed those S at a
+                        time (S <= 8: through the generation / verification kernels)
+PROMPT is text (special tokens such as <|im_start|> parsed); a long one: --text-file (Windows limits a
+command line to ~32K characters).
+environment (tests): ARC_NO_XMX=1 DP4a instead of XMX (Xe2 / Xe3), ARC_XMX_TRY=1 the XMX check on any GPU (=2 / =3: a
+  right / wrong DP4a variant in the XMX slot, the check must pass / fail),
+  ARC_NO_SG8=1 the 16-lane kernels, ARC_G4_Q2MM=1 Gemma E4B on two passes, ARC_FN_Q2=1 Flash Next's dense
+  matmuls on two passes, ARC_ZE_KPROPS=1 register spills per kernel (ARC_NO_KCACHE=1: build them again),
+  ARC_KLIST=1 each kernel's cache file and build options (for ocloc disasm),
+  ARC_VIT_Q2=0 / 1 the Qwen vision encoder's int8 matmuls off / on, A/B switches of the 2026-10-27 kernel
+  changes: ARC_MOE_TM_SMALL=0 (MoE tiles of 16 for 2-8 rows), ARC_MOE_GR_DN_S=1, ARC_RG_IMUL=1; of the stacked
+  float matrices (BF16 models, 2026-10-31): ARC_NO_QZ_FLT=1, ARC_NO_GU_FLT=1, ARC_NO_QKV_FLT=1, ARC_NO_QZAB16=1;
+  the discrete cards' defaults of 2026-11-15 to 17 turned off (iGPUs do not use them, but for the first):
+  ARC_ATTN_FX=0 prompt attention as flash attention on XMX (also on iGPUs with 16-lane XMX), ARC_GEMM_XW_WGX=1
+  the H8 GEMM's work-groups of 4 column sub-groups (2 / 8: that many), ARC_GEMM_XW_2D=0 its 2D block loads,
+  ARC_GEMV_DB=0 the GEMV's read-ahead (dense models), ARC_GEMV_WAVE=0 GEMV rows from the GPU's threads,
+  ARC_H8_GRF=256 / ARC_MOE_GRF=256 the H8 and MoE GEMM kernels' 256 registers (not 128), ARC_MOE_GEMM_PAD=0
+  padded experts' gate / up per tile (Flash Next), ARC_140T=0 the Alchemist cards' Arc 140T preset
+  ARC_GEMM_XW_GU=0 / 1: the FFN's gate and up GEMMs in one launch, the same results (on by default on discrete
+  cards with 16-lane XMX and on Alchemist (8 lanes, since 2026-11-23), opt-in on the 140V / B390 / 140T)
+  8-lane XMX: ARC_GEMM_XW_SHAPE=0 one tile for every prompt GEMM (default on Alchemist, one GPU: a tile per shape;
+  ARC_GEMM_XW_NC_E=2 turns it off),
+  ARC_GEMM_XW_DB=0 / 1 the 32-token tiles' reads one step ahead (default on Alchemist), the same results;
+                   =2 every tile, the next weights in place and the loop unrolled by 4 (opt-in)
+  ARC_GEMM_XW_BIG=0 / 1 the 32 x 32 tile through local memory where it fits (default on Alchemist),
+  ARC_GEMM_XW_EPI2=0 / 1 the epilogue a row at a time (default on Alchemist), ARC_GEMM_XW_SLM=1 / 2 / 8
+  local memory with that many token sub-groups (=1: 4) on every tile it fits; all the same results
+  ARC_GEMM_XW_WGL=0 / 1 the big tile's operands in its work-group order (default on Alchemist, the same results)
+  ARC_GEMM_XW_SLM_WG_GU=X,Y the gate / up GEMMs' big-tile sub-groups, the others ARC_GEMM_XW_SLM_WG's (Alchemist: 4,8)
+  ARC_GEMM_XW_BG=1 (with WGL) the big tile's B read from global memory, only A in local memory (opt-in, the same)
+  ARC_GEMM_XW_SPLIT=0 / 1 the big tile's stage barrier split in arrive and wait (default on Alchemist, with
+  ARC_GEMM_XW_SLM_WG 4,8 for every GEMM; =0: the barrier and the shapes of before; the same results)
+  ARC_H8_OUT=0 / 1 the DeltaNet / attention outputs rotated for H8 by the kernels that make them (default on
+  Alchemist, the same results)
+  MoE partly off the GPU: ARC_XCPU=0 / 1 the experts missing from the GPU cache computed by the CPU from the RAM
+  tier (KL-checked; on by default on discrete 16-lane cards: the B-series, a Data Center Max; off on Alchemist and
+  iGPUs; the same results run to run from the same cache state, its .lru file); in Flash Next's precise
+  mode one int8 pass on the CPU by default (faster), ARC_XCPU_Q2=1 both passes as on the GPU (exact)
+  ARC_XRAM_GB=N the RAM tier' size per GPU (0: none), ARC_XRAM_FILL=1 / 0 the expert cache's fill at start
+  into the RAM tier too or not (default: not, where the tier and the cache cannot hold every expert)
+===GDN_DOCS===
+docs/before-after.md:129:- **2026-12-20, `ARC_GDN_SPEC_FUSE` the default on the Arc 140T too** (`zero/gemm/kind_defaults.h` gdn_spec_fuse:
+docs/before-after.md:191:- **2026-12-20, `ARC_GDN_SPEC_FUSE` the default on Alchemist** (`zero/gemm/kind_defaults.h` gdn_spec_fuse,
+docs/before-after.md:1102:- **2026-12-18, a drafted pass's DeltaNet layers with fewer launches and no copies, opt-in: `ARC_GDN_SPEC_FUSE=1`**
+docs/xe2-tuning.md:1792:| `ARC_GDN_SPEC_FUSE=1` / `=0` | a verification pass's GDN gates fused, its conv history saved in the update (no copies back, fewer launches); on by default on Alchemist and the 140T since 2026-12-20 (A770s: generation with MTP +15-31 %, #223; a 140T +6.3 %, #127); bit-identical |
+../kit/zero/mgpu/engine_tp_shard.h:702:  // verification pass saves its rows straight into L.abin (ARC_GDN_SPEC_FUSE=1, zero/engine_qwen.h). Padded rows go
+../kit/zero/engine_sessions.h:536:  // (ARC_GDN_SPEC_FUSE=1, 2026-12-17, opt-in, off by default: conv_state_update -DCONV_SAVE / -DCONV_SRC,
+../kit/zero/gemm/kind_defaults.h:493:  // a verification pass's GDN gates fused, its conv history saved in the update (ARC_GDN_SPEC_FUSE; set in
+../kit/zero/engine_load.h:80:    // (ARC_MT_STACK / ARC_GDN_SPEC_FUSE, both bit for bit, on by default on Alchemist (the kind's entry) and opt-in
+../kit/zero/engine_load.h:88:              getenv("ARC_GDN_SPEC_FUSE") ? "ARC_GDN_SPEC_FUSE=1"
+../kit/zero/engine_load.h:89:                                          : "ARC_GDN_SPEC_FUSE on by default on this GPU kind (=0: off)");
+===B50_DOCS===
+docs/before-after.md
+docs/tiered-placement.md
+docs/server.md
+docs/speed-progress.md
+docs/lessons-intel-arc-igpu.md
+docs/options.md
+docs/inkling2.md
+docs/plan-2026-11-30.md
+docs/design-shared-gemm.md
+docs/plan-b60-generation.md
