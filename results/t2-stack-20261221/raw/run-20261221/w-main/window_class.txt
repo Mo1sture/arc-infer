@@ -1,0 +1,8 @@
+acquisition start 2026-12-21T20:35:29Z window=W-main deadline_min=30
+2026-12-21T20:35:33Z acquisition probe 3.47 QUIET consec=0 load=0.66 1.89 2.24
+2026-12-21T20:36:01Z acquisition probe 3.46 QUIET consec=1 load=0.59 1.77 2.19
+QUIET acquired 2026-12-21T20:36:01Z consec=2 (acquisition stamp; per-arm stamps are truth)
+post-window battery: 3.52:QUIET 3.48:QUIET 3.50:QUIET (window=W-main)
+STOPPED_AT=2026-12-21T20:35:23Z
+RESTORED_AT=2026-12-21T20:42:41Z
+SERVICING-DOWN-INTERVAL_s=409

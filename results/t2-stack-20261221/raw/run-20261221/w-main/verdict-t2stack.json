@@ -1,0 +1,187 @@
+{
+  "window_dir": "w-main",
+  "arms": {
+    "w0": {
+      "rc": "0",
+      "pp512": 953.99,
+      "pp512_sd": 102.41,
+      "tg128": 46.95,
+      "tg128_sd": 0.79,
+      "class": "QUIET"
+    },
+    "m1": {
+      "rc": "0",
+      "pp512": 1068.52,
+      "pp512_sd": 2.6,
+      "tg128": 47.85,
+      "tg128_sd": 0.98,
+      "class": "QUIET"
+    },
+    "m2": {
+      "rc": "0",
+      "pp512": 884.48,
+      "pp512_sd": 13.01,
+      "tg128": 45.97,
+      "tg128_sd": 2.21,
+      "class": "QUIET"
+    },
+    "m3": {
+      "rc": "0",
+      "pp512": 873.75,
+      "pp512_sd": 21.88,
+      "tg128": 46.86,
+      "tg128_sd": 0.22,
+      "class": "QUIET"
+    },
+    "g1": {
+      "rc": "0",
+      "pp512": null,
+      "pp512_sd": null,
+      "tg128": 46.47,
+      "tg128_sd": 1.04,
+      "class": "QUIET"
+    },
+    "g2": {
+      "rc": "0",
+      "pp512": null,
+      "pp512_sd": null,
+      "tg128": 48.02,
+      "tg128_sd": 0.44,
+      "class": "QUIET"
+    },
+    "g3": {
+      "rc": "0",
+      "pp512": null,
+      "pp512_sd": null,
+      "tg128": 47.59,
+      "tg128_sd": 0.18,
+      "class": "QUIET"
+    }
+  },
+  "cells": {
+    "pp512": {
+      "n": 3,
+      "means": [
+        1068.52,
+        884.48,
+        873.75
+      ],
+      "sds": [
+        2.6,
+        13.01,
+        21.88
+      ],
+      "arms": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "median": 884.48,
+      "min": 873.75,
+      "max": 1068.52,
+      "within_run_rel_sd_pct": [
+        0.2433272189570621,
+        1.4709207670043416,
+        2.50414878397711
+      ],
+      "cross_run_rel_sd_pct": 20.67073494295569
+    },
+    "tg128": {
+      "n": 3,
+      "means": [
+        47.85,
+        45.97,
+        46.86
+      ],
+      "sds": [
+        0.98,
+        2.21,
+        0.22
+      ],
+      "arms": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "median": 46.86,
+      "min": 45.97,
+      "max": 47.85,
+      "within_run_rel_sd_pct": [
+        2.0480668756530824,
+        4.80748314117903,
+        0.4694835680751174
+      ],
+      "cross_run_rel_sd_pct": 4.009098663633784
+    },
+    "tg_pure_report_only": {
+      "n": 3,
+      "means": [
+        46.47,
+        48.02,
+        47.59
+      ],
+      "sds": [
+        1.04,
+        0.44,
+        0.18
+      ],
+      "arms": [
+        "g1",
+        "g2",
+        "g3"
+      ],
+      "median": 47.59,
+      "min": 46.47,
+      "max": 48.02,
+      "within_run_rel_sd_pct": [
+        2.2380030126963635,
+        0.9162848812994585,
+        0.37823072073965114
+      ],
+      "cross_run_rel_sd_pct": 3.2728040540540624
+    }
+  },
+  "w0": {
+    "value": 46.95,
+    "floor": 40,
+    "pass": true
+  },
+  "quiet_all_measured": true,
+  "any_na": false,
+  "rc_all_zero": true,
+  "contamination_violators": [],
+  "raw_rederive_mismatch": [],
+  "references": {
+    "primary": {
+      "pp512": 1065.64,
+      "tg128": 47.37,
+      "source": "gate-C medians (release-gate-t1sync-20261221, ratified 2026-12-21)"
+    },
+    "secondary": {
+      "pp512": 1056.07,
+      "tg128": 46.83,
+      "source": "t1-sync medians (t1-sync-20261220)"
+    }
+  },
+  "bands": {
+    "pp512_neutral": [
+      1012.36,
+      1118.92
+    ],
+    "tg128_guard": 45.0
+  },
+  "verdict": "REGRESSION",
+  "reasons": [
+    "pp512 median 884.48 < band floor 1012.36 (>resolution downward)"
+  ],
+  "deltas_pct": {
+    "vs_primary": {
+      "pp512_pct": -17.0,
+      "tg128_pct": -1.08
+    },
+    "vs_secondary": {
+      "pp512_pct": -16.25,
+      "tg128_pct": 0.06
+    }
+  }
+}

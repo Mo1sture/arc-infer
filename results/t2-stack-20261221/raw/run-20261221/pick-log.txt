@@ -1,0 +1,46 @@
+=== T2 STACK LANE PICK-LOG (2026-12-21) — base cfba3269f, worktree ~/llama-t2-stack ===
+Reproduction target: results/prefill-bisect-20261218/raw/run-20261218/t2-qsa-topk/pick-log.txt (resolutions VERBATIM there).
+Method note: T1 (cfba3269f vs bisect base 3fa2d131d) touched ONLY ggml-sycl/* + common.hpp + tests/test-backend-ops.cpp + docs (git diff --name-only verified) — NOT ops.cpp/cparams.h/internal-ops.cu/top-k-mask. For pick-2 the three conflicted files were therefore byte-identical-input to the bisect run; their resolutions were installed from the bisect-verified ef43a4c67 blobs AFTER proving input-identity, then verified marker-free + sentinel-present + delta-vs-base byte-identical to the bisect contribution. Picks 1/3 were marker-level resolutions, then PROVEN byte-equivalent to the bisect outputs (top-k-mask.cpp/hpp sha256-identical to 70b23e7f3; ggml-sycl.cpp top-k/CUSTOM region zero-divergence vs 70b23e7f3; ops.cpp table TABLE-IDENTICAL).
+
+=== PICK 1: fd214da4e (sycl : Implement top_k mask #33697) ===
+conflicts: UU ggml-sycl.cpp + AA top-k-mask.cpp + AA top-k-mask.hpp (shape == bisect record exactly)
+resolution: (1) top-k-mask.cpp/hpp add/add -> THEIRS (upstream kernel = commit substance; engine-local kernel 848682f12 replaced; symbol ggml_sycl_op_top_k_mask(ctx,dst) identical signature both sides — dispatch links; verified bisect f1426e045 versions byte-identical to upstream fd214da4e versions: 769dc152.../7d6ad5d4...). (2) ggml-sycl.cpp supports_op -> kept ENGINE strict case (F16/F32 + full shape validation + GGML_SYCL_TOP_K_MASK knob gating; upstream minimal case semantically subsumed). (3) dispatch-case/include counts: base had 2x case GGML_OP_TOP_K_MASK (compute-forward dispatch + supports_op) + 1x include; post-resolution 2x case + 2x include — the +1 include is the upstream hunk auto-landing alongside the engine include (duplicate #include, harmless: top-k-mask.hpp has #pragma once); the bisect-resolved tree has the SAME 2-include shape (f1426e045 lines 85+101) — deviation from the pick-log wording NO DUPLICATES INTRODUCED: none introduced for dispatch/supports_op cases; the include duplication is present in the bisect reference too, recorded here verbatim.
+
+ ggml/src/ggml-sycl/ggml-sycl.cpp  |   1 +
+ ggml/src/ggml-sycl/top-k-mask.cpp | 416 ++++++++++++++++----------------------
+ ggml/src/ggml-sycl/top-k-mask.hpp |  15 +-
+ 3 files changed, 176 insertions(+), 256 deletions(-)
+
+=== PICK 2: d521ac526 (qwen4exp QSA K/V row lists #33007) ===
+conflicts: UU ggml-cpu/ops.cpp + UU ggml-cuda/internal-ops.cu + UU src/llama-cparams.h (shape == bisect record exactly; 8 files auto-merged clean)
+resolution: ops.cpp = reconstructed-on-engine-version equivalent: base->resolved delta byte-identical to bisect contribution (OPS-DELTA-IDENTICAL-TO-BISECT check): top_k_rows function block after ggml_compute_forward_top_k_mask end + dispatch entry after the saxpy internal-op entry (the reconstruction leaves the 1 saxpy table duplicate, folded into pick-3 per the bisect handling); engine-local rt_indexer/router_fused/moe_persistent blocks preserved verbatim (they are outside the pick hunks — the +179-line delta proves nothing else changed). internal-ops.cu = THEIRS wholesale (sha afd73a4e... == d521ac526 blob == ef43a4c67 blob; CUDA dead in this build; side effect recorded: imports intermediate upstream MoE-cache CUDA content into the dead file). cparams.h = engine local block kept + the pick only semantic change (fused_kv_rows comment -> upstream row-lists wording); upstream fused_conv_2d_dw/auto_fcdw NOT imported (intermediate unpicked commits). qwen4exp.cpp/llama-graph.cpp/llama-context.cpp/models.h/ggml-backend-meta.cpp auto-merged clean — 7/8 byte-identical to bisect versions; tests/test-backend-ops.cpp DIFFERS by exactly the T1 pick-2 content (my-vs-ef43 delta = 53 lines == T1 +52/-1; my-vs-cfba delta = 88 lines == the pick contribution) — tests OFF in this build, measurement-neutral.
+
+ ggml/src/ggml-backend-meta.cpp     |   2 +
+ ggml/src/ggml-cpu/ops.cpp          | 179 +++++++++++
+ ggml/src/ggml-cuda/internal-ops.cu | 627 ++++++++++++++++++++++++++++++++++++-
+ ggml/src/ggml-cuda/top-k-mask.cu   | 271 ++++++++++++++++
+ ggml/src/ggml-cuda/top-k-mask.cuh  |   2 +
+ src/llama-context.cpp              |   4 +-
+ src/llama-cparams.h                |   2 +-
+ src/llama-graph.cpp                |   4 +-
+ src/models/models.h                |   6 +-
+ src/models/qwen4exp.cpp            | 129 +++++++-
+ tests/test-backend-ops.cpp         |  88 ++++++
+ 11 files changed, 1300 insertions(+), 14 deletions(-)
+
+=== PICK 3: 7dcd1aff8 (sycl: support ggml_internal_top_k_rows #34569) ===
+conflicts: UU ggml-sycl.cpp ONLY (1 hunk; top-k-mask.cpp/hpp auto-merged M)
+resolution: kept ENGINE strict TOP_K_MASK case (from pick-1 resolution) + appended the pick NEW GGML_OP_CUSTOM supports_op case (top_k_rows internal-op support = commit substance); upstream simple TOP_K_MASK case in THEIRS not duplicated (subsumed); compute-forward GGML_OP_CUSTOM dispatch hunk auto-merged (line 6682, inside bool-returning ggml_sycl_compute_forward); supports_op CUSTOM case at line 8208 inside bool-returning do_ggml_backend_sycl_device_supports_op — enclosing functions verified bool-returning. ops.cpp: removed the 1 saxpy table duplicate created by the pick-2 reconstruction (folded into this commit, recorded) — final table TABLE-IDENTICAL to bisect 70b23e7f3. top-k-mask.cpp/hpp post-merge byte-identical to bisect 70b23e7f3 (sha 590a3771.../3d9988bf...).
+    (cherry picked from commit 7dcd1aff83d2f34f4187b7c38f5e3c84554e5ee4)
+
+ ggml/src/ggml-cpu/ops.cpp         |   1 -
+ ggml/src/ggml-sycl/ggml-sycl.cpp  |  16 ++
+ ggml/src/ggml-sycl/top-k-mask.cpp | 326 ++++++++++++++++++++++++++++++++++++++
+ ggml/src/ggml-sycl/top-k-mask.hpp |   3 +
+ 4 files changed, 345 insertions(+), 1 deletion(-)
+
+=== FINAL SWEEP ===
+tree HEAD: ba6a8fac886347fd7821b7656e9158a18c66396d
+pick SHAs: ba6a8fac8 b8f1255f0 e5e518b5f 
+zero conflict markers: 0 files
+sentinels: ggml_sycl_op_top_k_mask=1 ggml_sycl_op_top_k_rows=1 top_k_rows_cpu=5 internal_top_k_rows_supported=1
