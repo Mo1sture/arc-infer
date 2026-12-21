@@ -75,6 +75,7 @@ patch series + build flags + the release stamp (§7), not a packaged binary
 | `3fa2d131d` | gate-up-merge (GGML_FUSE_GATE_UP default ON — the dispatch-ceiling lane's committed expert gate+up merge) | the kv-quant / kv-q4 / ngram-spec records (results/kv-quant/README.md "Tree / build @ 3fa2d131d"; results/ngram-spec/README.md stack pin; the batch-first campaign stack.txt tree=b12992-24-g3fa2d131d) |
 | `99b823190` | fusion/stage1 | results/w4-remaining-cells/README.md ("Tree @ 99b823190 branch fusion/stage1") — the 140k x1 +149.84% cell's tree |
 | `ec56d6506` | fp16/packed-2bit = b12992-27 (b12992 + 27 engine-patch commits) | the bf16-gemv pinned control (results/bf16-gemv-pr34671/README.md — the pinned-control tree: 240/240 bf16 + 298/298 f16 UT class) |
+| `cfba3269f` | t1-sync — the T1 XMX/GEMM sync stack (gate-up-merge 3fa2d131d + the 4 T1 picks 581c2aa59 -> 865c4b7dd -> 76efcc7fc -> cfba3269f; TREE-IDENTICAL to the bisect-tested stack a8dad79f9 per `git diff --quiet`) | **THE SHIPPING BUILD** — the release stamp's tree pin b12992-28-gcfba3269f (results/release-gate-t1sync-20261221/release-stamp.txt); the re-baseline + serving-switch record (results/t1-sync-20261220/README.md); the gate certification (results/release-gate-t1sync-20261221/README.md). Row added 2026-12-21 by the productize/release-cut lane — the table above predates the T1-sync landing, so the shipping build's own lineage row was missing (results/productize-release-20261221/VERIFICATION.md §2 defect 1; additive, no existing row altered) |
 
 - **The anchor cell's build stamp**: `653ee8573` (tag f16-avx2-baseline —
   results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13:
@@ -94,8 +95,19 @@ patch series + build flags + the release stamp (§7), not a packaged binary
 
 ## 3. The patch-series subset for the release
 
-All series are repo-committed (format-patch form, each with a README
-provenance — memo §5 lines 439-446). The release recipe (memo §5 line
+All series are repo-committed (format-patch form; 7 of the 9 series carry a
+README provenance — memo §5 lines 439-446. **Accuracy note added 2026-12-21**
+(productize/release-cut lane; results/productize-release-20261221/
+VERIFICATION.md §3 defect 2): the two held-off series engine-patches-int2/ +
+engine-patches-fp16m/ do NOT carry a series README — their provenance lives
+in the results records cited in §3.2 (results/int2-e2e/README.md;
+results/fp16-packed-2bit/README.md); and the int2 patch file lacks the
+format-patch mail header (it starts at the diffstat — apply with `git apply`,
+not `git am`, until the header is regenerated from the engine tree when the
+host is next available; named follow-up, non-blocking: both knobs are
+default-OFF adoption-hold series, the patch CONTENT is committed, and
+neither ships in the frozen knob state). The fp16m patch DOES carry a proper
+format-patch header.) The release recipe (memo §5 line
 444-446): **base pin + the series subset matching the frozen knob matrix —
 "sparsefa + moecore-for-fused-router + the fusion stages"; the held-off
 knobs' series ship as patches but stay default-off.** Directory mapping of
@@ -131,7 +143,10 @@ never defaulted on.
 ### 3.3 Apply mechanics (the series READMEs' conventions)
 
 - Apply with `git am` (format-patch form); the READMEs carry the commit
-  provenance (shas + messages) for regeneration.
+  provenance (shas + messages) for regeneration. (Exception recorded
+  2026-12-21: the engine-patches-int2/ patch lacks the format-patch mail
+  header — apply that one with `git apply` until the header is regenerated
+  from the engine tree; §3 accuracy note.)
 - **cmake re-configure is REQUIRED after adding sources**: ggml-sycl's
   CMakeLists uses `file(GLOB *.cpp)` at configure time — new sources land
   only at configure time (verified: build.make carries the moe-persistent
@@ -170,6 +185,27 @@ compiled in); the RUNTIME knob `GGML_SYCL_ENABLE_GRAPH` stays OFF — the
 graph-capture claim was refuted verdict-grade (docs/SERVING.md §7 UPDATE
 2026-12-09; docs/OPERATOR.md §1.1). Build flags are not runtime knobs
 (docs/OPERATOR.md §1.2).
+
+**The shipping build's LIVE flag set is the authoritative record for THIS
+release** (added 2026-12-21, productize/release-cut lane —
+results/productize-release-20261221/VERIFICATION.md §4 defect 3: the recipe
+above mirrors the bf16-gemv CONTROL record's CMakeCache, and the shipping
+build was configured from the bisect build-unit.sh proven set, which
+differs). The stamped shipping build's flags, LIVE-collected
+(results/release-gate-t1sync-20261221/release-stamp.txt build_flags field;
+results/t1-sync-20261220/README.md §2): the same core set (GGML_SYCL=ON
+F16=ON DNN=ON GRAPH=ON HOST_MEM_FALLBACK=ON SUPPORT_XMX=ON TARGET=INTEL
+CPU=ON NATIVE=ON) PLUS GGML_SYCL_SUPPORT_LEVEL_ZERO_API=ON + GGML_OPENMP=ON,
+and with GGML_BUILD_TESTS=OFF / GGML_BUILD_EXAMPLES=OFF / LLAMA_BUILD_TESTS=OFF
+/ LLAMA_BUILD_EXAMPLES=OFF (the recipe above lists LLAMA_BUILD_TESTS=ON —
+the serving set ships without the test/example targets; the ONE tests-only
+conflict file resolved during the T1 picks is not compiled in that
+configuration — results/t1-sync-20261220/README.md §1). F16=ON is VERIFIED
+in both records (the silent-FP32 trap gate: the t1-sync build log's
+"GGML_SYCL_F16:BOOL=ON" + "F16=ON check: 1" lines; the gate record's per-arm
+"GGML_SYCL_F16: yes" runtime-macro dumps). Reproduce the SHIPPING build with
+the stamp's flag set; the recipe above remains the documented production
+recipe for future builds (the two reconcile at the F16/SYCL core).
 
 ### 4.1 THE SILENT-FP32 TRAP (the install doc's mandatory warning)
 
@@ -354,6 +390,31 @@ the traps that burned a campaign or produced a wrong verdict when unnamed.
     are void (docs/BASELINE.md host-state section; docs/ROADMAP-20261216.md
     §F — the 43G-free/92%-used state + the SHARD-KEEP HF source, §5 ledger
     row 6).
+11. **The redeploy-script exec-bit rc=126 class** (added 2026-12-21,
+    productize/release-cut lane — recorded since the trap list was curated):
+    a user-facing serving restore can die with "Permission denied" rc=126
+    when the redeploy script's exec bit is stripped between windows by
+    something outside the lane (observed 2026-12-21: 775 -> 664, mtime
+    unchanged, cause outside the lane; the lane restored serving manually
+    ~3 min later — downtime as-run ~63 min incl the incident). The
+    discipline that closes it: CHECK the exec bit before invocation AND
+    invoke as `bash <script>` so the exec bit cannot matter (the handling
+    the t2-stack lane then ran clean: "exec bit verified -rwxrwxr-x at
+    window start AND invoked as `bash <script>` so the exec bit cannot
+    matter (the #125 rc=126 class — did not fire)"). Records:
+    results/inferzero-xunpack-20261221/README.md (the incident) +
+    results/t2-stack-20261221/README.md §4 (the handling) + docs/PLAN.md
+    2026-12-21 18:2xZ entry.
+12. **The 16-token reasoning-budget smoke artifact — an empty "reply:" is
+    NOT a failure** (added 2026-12-21, same lane): the redeploy/smoke
+    completion can return `finish_reason=length` with `completion_tokens=16`,
+    `content=""` and a non-empty `reasoning_content` — the Qwen4 thinking
+    model consumed the whole max_tokens budget on reasoning tokens before
+    answering. The mechanism is PROVEN (not a deploy failure): the smoke
+    criterion is met by the mechanism evidence (bounded completion + health
+    + geometry). An operator who sees the empty reply and assumes a broken
+    deploy will chase a non-defect. Records: results/t1-sync-20261220/
+    README.md §6.1 + results/release-gate-t1sync-20261221/README.md §9.6.
 
 ## 7. The FORMALIZED RELEASE STAMP (the release identifier)
 
