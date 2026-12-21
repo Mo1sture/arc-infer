@@ -1,6 +1,6 @@
-# INFERZERO-BENCH-20261220-POST — GitHub issue draft (hardware-results template)
+# INFERZERO-BENCH-20261220-POST -- GitHub issue draft (hardware-results template)
 
-STATUS: DRAFT for parent/user sign-off — NOT posted by the lane.
+STATUS: DRAFT for parent/user sign-off -- NOT posted by the lane.
 Extraction: the postable body is between the DRAFT-BEGIN / DRAFT-END markers below,
 verbatim (the parent extracts it programmatically; never hand-type).
 Suggested issue title: [Results] Arc Pro B50 on Linux (KVM guest, PCIe 3.0 x2 negotiated)
@@ -92,7 +92,7 @@ pp convention: runz runs the prompt 3 times in-process and prints each pass; the
 table takes the mean of runs 1-2 (the warm passes), the convention catduckgnaf's
 posts use. run 0 is printed per-cell in the raw output below.
 
-Cold (first use in a fresh environment — issue #226 class, recorded, never blended):
+Cold (first use in a fresh environment -- issue #226 class, recorded, never blended):
 
 | Cell | class | load | first-use cost (engine's own words) |
 |---|---|---|---|
