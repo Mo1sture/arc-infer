@@ -3200,3 +3200,68 @@ in-repo.
   DO-NOT-RE-ASK); the 20261222 brief one-shot verified armed by the watchdog's
   11:48 tick (preflight PASS).
 
+## 2026-12-21 20:45Z — T2 stack-test lane LANDED — REGRESSION-FLAGGED (pp512) + NEUTRAL (tg128) with an UNDERPOWERED-TO-RESOLVE caveat; serving UP end-state; PR open, NOT self-merged
+
+- DECISION OF RECORD (brief 2026-12-21 §h / interview #2 answer 4): the
+  decisive T1+T2 combined-stack test the prefill-bisect record deferred. The
+  T2 QSA/top-k series (fd214da4e+d521ac526+7dcd1aff8) cherry-picked onto the
+  T1-synced stack cfba3269f (picks e5e518b5f/b8f1255f0/ba6a8fac8 — bisect-
+  exact diffstats +176/-256, +1300/-14, +345/-1; zero conflict markers;
+  top-k-region equivalences PROVEN against the bisect's 70b23e7f3 tree),
+  bench-only build (rc=0 30m34s, F16=ON verified, bench sha 17646aeb... +
+  libggml-sycl ffb4da3d... tracked separately), measured in QUIET window
+  W-main (20:35:23-20:42:41Z; 2-consec QUIET acquisition 3.47/3.46s; 9/9
+  arms rc=0; 45/45 per-arm probes QUIET 3.31-3.57s zero excursions; sibling
+  stamps = idle qemu-ga/dockerd only; serving stop->measure->restore,
+  END UP + healthy + pidfile==live 78517, :8080, geometry verified;
+  downtime as-run 409s vs the 45-min budget).
+- HEADLINE NUMBERS (n=3 medians of printed means; primary reference = the
+  stamped gate-C medians 1065.64/47.37, secondary = sync 1056.07/46.83):
+  pp512 median 884.48 (min 873.75 max 1068.52; within-run rel-sd 0.24-2.50%;
+  CROSS-RUN rel-sd 20.67% — BIMODAL: m1 1068.52 = the reference class,
+  m2/m3 884.48/873.75 = a stable slower class matching the recurring ~880
+  precedent values: bisect T2-alone 870.09, t1-sync run1 882.37) / tg128
+  median 46.86 (45.97-47.85; -1.08% vs primary, +0.06% vs secondary =
+  NEUTRAL) / tg-pure median 47.59 (REPORT-ONLY) / w0 anchor tg128 46.95
+  (floor >= 40 PASS; its pp512 953.99±102.41 = the rep-1-slow first-use
+  warmup class, recorded as an observation — the anchor-class quantity is
+  clean). Deltas vs primary: pp512 -17.00%, tg128 -1.08%.
+- VERDICT (machine-applied pre-reg §3.1 bands): P 884.48 < 1012.36 =>
+  REGRESSION band fires on pp512 (flag + no-adoption); T 46.86 >= 45.00 =>
+  decode guard PASS + tg128 NEUTRAL. THE HONEST OVERLAY: the campaign's
+  cross-run pp512 spread (20.67%) is 4x the ±5% resolution the bands were
+  calibrated for — this window CANNOT resolve a ±5% pp512 difference in
+  either direction; the flag is kept-never-laundered but UNDERPOWERED-
+  TO-RESOLVE. No pre-reg violator fired (within-run sds clean; no arm >25%
+  below the other-runs median) => the -b2 remedy did NOT fire in-window.
+  Verdict-grade claims this window CAN carry: tg128 NEUTRAL on top of T1
+  (consistent with the bisect §4 overlap inference); m1 reproduces the
+  reference class (+0.27%); the ~880 slow class recurs across campaigns.
+- ANOMALIES (verbatim in the record §6): the pp512 bimodality (evidence:
+  same build stamp all arms, zero warnings, zero dmesg GPU events, all
+  probes QUIET, tg healthy throughout incl g2's window-highest 48.02 AFTER
+  m2/m3, within-run sds clean, oscillating read sequence warmup 905.40 ->
+  w0 rep-1-slow -> m1 FAST -> m2/m3 SLOW; hypotheses recorded as hypotheses:
+  GPU-side thermal/power saturation under sustained XMX load w/ hysteresis
+  [fits pp-specific + oscillation; not guest-measurable — no xpu-smi under
+  xe], per-process lazy device-image state [weakened], PLE page-cache [weakened]);
+  the warmup absorber ran but did not prevent the split (design note for the
+  re-run: longer inter-arm idle / host-side thermal observation).
+- FOLLOW-UP (named, post-record user decision): a confirmatory QUIET window,
+  same binary (~/llama-t2-stack build PRESERVED at the recorded shas), same
+  recipe, n=3 — bimodality reproduces => real stack property, flag stands
+  verdict-grade; collapses to a tight class => regime artifact, re-adjudicate.
+  The bisect §5 recommendation is undisturbed (T2 stays out of the critical
+  path); adoption remains a user decision; NO serving-build switch, NO
+  re-stamp (serving runs the stamped T1-sync set, PID 78517).
+- RECORD: results/t2-stack-20261221/ (PRE-REGISTRATION.md first-commit
+  pre-data 2174150; README.md; raw/run-20261221/ with the COMPLETE
+  verdict-parser input structure — the committed raw tree IS the re-runnable
+  instrument, parent re-runs parse-t2stack.py OFFLINE on w-main/ for
+  digit-exact reproduction). Branch results/t2-stack-20261221, PR for parent
+  verify+merge — NOT self-merged. Host: ~/llama-t2-stack (worktree+build),
+  ~/upstream-reverify/t2-stack/ (pick-log, build artifacts, window script,
+  w-main/). Disk flat 29G (no deletions; JUDGMENT list parked). FORBIDDEN
+  honored: no self-merge, no censor_public.sh, no github-remote push, no
+  host deletions, no pkill -f, no serving switch, no re-stamp.
+
