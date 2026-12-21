@@ -1,0 +1,2 @@
+f4a3a39d0d69b79ed967ac480b3d94e5e182ded74217a2c6c2474514ebdf1605  inferzero-2026.12.21.04-fc1d1a84-kit-linux-x64.tar.gz
+de1d5bafeedcecf45104e6e6afce1614e698736106f4b8c17229e497400e6f48  inferzero-2026.12.21.04-fc1d1a84-linux-x64.tar.gz
