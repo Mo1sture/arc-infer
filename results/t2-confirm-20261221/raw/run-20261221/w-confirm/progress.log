@@ -1,0 +1,63 @@
+[2026-12-21T21:12:10Z] === window w-confirm start (OUT=~/upstream-reverify/t2-confirm/w-confirm) ===
+[2026-12-21T21:12:19Z] stack.txt written
+[2026-12-21T21:12:20Z] dmesg-pre captured (1855 lines)
+[2026-12-21T21:12:20Z] energy sampler started PID=81603 (1 Hz, card1 hwmon0)
+[2026-12-21T21:12:20Z] === PHASE 1: stop server (authorized window w-confirm; serving UP per directive) ===
+[2026-12-21T21:12:20Z] SIBLING[pre-stop]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 78517 ubuntuai llama-server ~/llama.cpp_mainline/build-sycl/bin/llama-server -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 --ctx-size 286720 -fa on --cache-type-k q8_0 --cache-type-v q8_0 -np 1 -b 2048 -ub 512 -ot per_layer_token_embd=CPU --temp 0 --seed 1234 --slot-save-path ~/arc-infer-serving/slots-longctx --metrics --jinja --host 0.0.0.0 --port 8080; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:12:20Z] stopping server PID=78517 (SIGTERM)
+[2026-12-21T21:12:21Z] server PID=78517 stopped after ~2s
+[2026-12-21T21:12:26Z] renderD128 free after ~6s
+[2026-12-21T21:12:26Z] === PHASE 2: acquisition (deadline start+30min, 2 consec QUIET; fallback <=12s or rc=2) ===
+[2026-12-21T21:12:26Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:12:30Z] acq probe 3.50 QUIET consec=0
+[2026-12-21T21:12:55Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:12:59Z] acq probe 3.48 QUIET consec=1
+[2026-12-21T21:12:59Z] window QUIET acquired (2 consec)
+[2026-12-21T21:12:59Z] === PHASE 3: trivial-kernel preflight (-p 0 -n 8 -r 1, cap 300s) ===
+[2026-12-21T21:12:59Z] SIBLING[pre-preflight]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:13:21Z] preflight rc=0
+[2026-12-21T21:13:21Z] === PHASE 4: warmup absorber (-p 512 -n 8 -r 1 — first-use-JIT absorber, NOT verdict) ===
+[2026-12-21T21:13:21Z] SIBLING[warmup-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:13:40Z] warmup-absorber rc=0 (rc!=0 recorded, not fatal — the measured arms gate below)
+[2026-12-21T21:13:40Z] BENCH w0: -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:13:40Z] SIBLING[w0-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:14:25Z] SIBLING[w0-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:14:25Z] BENCH w0 DONE rc=0 pp512=928.77 tg128=46.85 probes=3.50:QUIET/3.40:QUIET
+[2026-12-21T21:14:25Z] w0 stamped: tg128=46.85
+[2026-12-21T21:14:25Z] BENCH m1: -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:14:25Z] SIBLING[m1-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:15:11Z] SIBLING[m1-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:15:11Z] BENCH m1 DONE rc=0 pp512=853.30 tg128=46.34 probes=3.49:QUIET/3.41:QUIET
+[2026-12-21T21:15:11Z] BENCH m2: -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:15:11Z] SIBLING[m2-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:15:55Z] SIBLING[m2-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:15:55Z] BENCH m2 DONE rc=0 pp512=1039.89 tg128=47.01 probes=3.45:QUIET/3.40:QUIET
+[2026-12-21T21:15:55Z] BENCH m3: -ngl 99 -fa 1 -p 512 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:15:55Z] SIBLING[m3-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:16:40Z] SIBLING[m3-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:16:40Z] BENCH m3 DONE rc=0 pp512=985.84 tg128=47.16 probes=3.41:QUIET/3.44:QUIET
+[2026-12-21T21:16:40Z] BENCH g1: -ngl 99 -fa 1 -p 0 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:16:40Z] SIBLING[g1-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:17:21Z] SIBLING[g1-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:17:21Z] BENCH g1 DONE rc=0 pp512=NA tg128=46.48 probes=3.40:QUIET/3.39:QUIET
+[2026-12-21T21:17:21Z] BENCH g2: -ngl 99 -fa 1 -p 0 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:17:21Z] SIBLING[g2-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:18:03Z] SIBLING[g2-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:18:03Z] BENCH g2 DONE rc=0 pp512=NA tg128=47.38 probes=3.45:QUIET/3.55:QUIET
+[2026-12-21T21:18:03Z] BENCH g3: -ngl 99 -fa 1 -p 0 -n 128 -r 3 (timeout 1200s)
+[2026-12-21T21:18:03Z] SIBLING[g3-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:18:45Z] SIBLING[g3-post]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:18:45Z] BENCH g3 DONE rc=0 pp512=NA tg128=46.74 probes=3.55:QUIET/3.53:QUIET
+[2026-12-21T21:18:45Z] === PHASE 5b: conditional cooldown-idle variant (pre-reg D3) ===
+[2026-12-21T21:18:45Z] cooldown trigger check: m-arm pp512 = 853.30 1039.89 985.84 (need all < 1012.36; elapsed 385s <= 480s)
+[2026-12-21T21:18:45Z] cooldown-idle SKIPPED (reason logged: class-check or elapsed 385s)
+[2026-12-21T21:18:45Z] === PHASE 6: post-window battery + restore ===
+[2026-12-21T21:18:45Z] SIBLING[post-battery-pre]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock; 81091 ubuntuai bash bash -c cd ~/upstream-reverify/t2-confirm && setsid nohup bash t2confirm-window.sh ~/upstream-reverify/t2-confirm/w-confirm w-confirm >> w-confirm-launch.log 2>&1 </dev/null & disown; echo LAUNCHED-RC=$?;
+[2026-12-21T21:18:57Z] energy sampler stopped PID=81603 (387 samples)
+[2026-12-21T21:18:57Z] dmesg-post captured (1827 lines)
+[2026-12-21T21:18:57Z] RESTORE: invoking ~/arc-infer-serving/redeploy-longctx-max-r2.sh via bash (exec-bit cannot matter)
+[2026-12-21T21:19:25Z] RESTORE: redeploy rc=0 in 28s
+[2026-12-21T21:19:25Z] RESTORE: health=200 pidfile=85632 live=85632 match=YES
+[2026-12-21T21:19:25Z] RESTORE: VERIFIED UP + healthy + pidfile==live
+[2026-12-21T21:19:25Z] === window w-confirm COMPLETE (serving-down interval 395s) ===
+[2026-12-21T21:19:25Z] WINDOW w-confirm EXIT rc=0

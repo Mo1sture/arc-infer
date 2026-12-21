@@ -1,0 +1,26 @@
+=== t2-confirm window stamp w-confirm 2026-12-21T21:12:10Z ===
+--- kernel
+7.0.0-48-generic
+--- model
+-rw-rw-r-- 1 ubuntuai ubuntuai 11876524128 Dec  6 01:52 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+514843cfeff9b3d6
+--- bench provenance: ~/llama-t2-stack/build-sycl/bin
+-rwxrwxr-x 1 ubuntuai ubuntuai 725440 Dec 21 20:33 ~/llama-t2-stack/build-sycl/bin/llama-bench
+17646aebb0f149a4a0d47877ad2a2b4512e0fc9a76aa744d9d698b3abf8f5f46  ~/llama-t2-stack/build-sycl/bin/llama-bench
+ffb4da3dd614ec04be6f94585d11b51e637f951595b74969c2f2d59b877b8f25  ~/llama-t2-stack/build-sycl/bin/libggml-sycl.so
+--- build stamp
+  (no embedded build stamp)
+--- host state
+Mon Dec 21 09:12:19 PM UTC 2026
+0.36 0.46 0.58 1/244 81112
+Mem:           15408        4661        1436         212        9863       10746
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+--- ldd lib resolution (RUNPATH isolation; setvars sourced)
+-- bench:
+	libggml-sycl.so.1 => ~/llama-t2-stack/build-sycl/bin/libggml-sycl.so.1 (0x000071f009a00000)
+	libggml-base.so.1 => ~/llama-t2-stack/build-sycl/bin/libggml-base.so.1 (0x000071f00face000)
+--- energy sampler (D1): started 2026-12-21T21:12:20Z PID=81603 1Hz
+energy1_label=card
+energy2_label=pkg
+energy1_input_now=247417496154
+energy2_input_now=82061451293

@@ -343,3 +343,60 @@ anchor of record ratified 2026-12-21; secondary = the sync medians
   tree (02ca7a4), record + PLAN.md OUTCOME + lane-close (final). Pushed to
   origin (Gitea) at every step; PR opened for parent verify+merge — NOT
   self-merged.
+
+---
+
+## 9. Addendum 2026-12-21 (post-record): confirmatory re-run adjudication — PERSISTS (the flag stays as landed)
+
+[BOUNDED DATED ADDENDUM — the AMEND precedent: annotate IN PLACE citing the
+follow-up record + verdict; the record above (§3 verdict REGRESSION-FLAGGED +
+underpowered-to-resolve, §7 named follow-up) is UNCHANGED, never rewritten.]
+
+The §7-named confirmatory re-run ran 2026-12-21 21:12-21:19Z (window
+w-confirm; record results/t2-confirm-20261221/, branch
+results/t2-confirm-20261221, PR for parent verify+merge) on the preserved
+build — shas re-verified intact at dispatch AND in-window (bench 17646aeb...
++ lib ffb4da3d... == this record's §2 stamps; no rebuild) — under the
+IDENTICAL protocol, with the adjudication contract machine-fixed and committed
+pre-data (that record's PRE-REGISTRATION.md §3, commit 76c29ef, before any
+window opened).
+
+Result: the pp512 cell came back MIXED AGAIN — m1 853.30±50.81 / m2
+1039.89±20.55 / m3 985.84±79.11 (median 985.84; 1 fast + 2 slow class split;
+cross-run rel-sd 19.44% ≈ this window's 20.67%; both pre-registered MIXED
+triggers fired — class split AND spread > 10%). The ~880 slow class did NOT
+reproduce as a stable class (the below-floor runs read 853/986 — outside this
+window's 873-885 class), and the fast class did NOT collapse tight (1039.89,
+-2.4% vs the reference median). NEITHER landing of the user's binary fired.
+All gates green (40/40 probes QUIET 3.32-3.56; tg128 NEUTRAL again — median
+47.01, -0.76% vs the primary reference, guard PASS; zero violators; raw
+re-derivation 0 mismatches).
+
+ADJUDICATION (machine-applied per the pre-registered contract): **PERSISTS** —
+the underpowered-to-resolve status of this record PERSISTS; the REGRESSION
+flag stays AS LANDED (never laundered). The recurrence pattern across the two
+windows IS data (follow-up record §3.4): two consecutive identical-protocol
+windows on this stack read pp512 bimodal-ish with ~19-21% cross-run spread,
+oscillating (non-monotonic) sequences, position-unlocked fast runs (m1 in
+this window, m2 in the follow-up), clean devices, and healthy tg128
+throughout — strengthening the "stateful pp512 split" reading over a one-off
+regime artifact; both §6.1 hypothesis families remain live. New mechanism
+observations (pre-registered, observation-only, never gate inputs): per-arm
+rail power FLAT across slow/fast cells within ~1 W / ~3% (no decisive
+power-state separation at the 1 Hz energy-counter resolution; direction
+weakly consistent with a lower-power slow state — not resolvable; rules out
+only a LARGE power-cap state difference); dmesg clean (zero wedge/timeout
+events; 1 benign fb-helper workqueue warning). The cooldown-idle variant was
+pre-registered conditional on the slow class reproducing — it did NOT (m2
+fast) — so it honestly skipped (its budget check passed at 385s <= 480s; the
+class check was the blocker); the mechanism stays open and a future
+cooldown-conditioned probe remains a named option.
+
+What a decisive adjudication would need (options, not commitments): n>=5-6
+invocations per window (the n=3 recipe has now shown 2/2 windows underpowered
+on pp512 — the instrument itself is the resolution limit), and/or inter-arm
+idle/hysteresis control, and/or host-side thermal observation (the user's
+Proxmox-console lever — the only direct test of §6.1 hypothesis (a)). The
+adoption posture is unchanged under all three adjudication outcomes: T2 stays
+out of the shipping critical path (the §5 recommendation stands); serving
+stays on the stamped T1-only build.
