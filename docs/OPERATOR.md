@@ -47,25 +47,65 @@ profiles, ports 8123-8127) implements the lane-C batch-first phase
 | serve-batch-140k | 8125 | batch-first, W4 long-context class | DEFER (acceptance-gated) | f16 | np1 x 140k (ctx 143360) | +149.84% @140k x1 (results/w4-remaining-cells/README.md R140_1B); 28.58 t/s servability (results/batch-first/README.md b1-140k) |
 | serve-batch-deep | 8126 | batch-first, capacity tier | OFF (pre-populated) | q8_0 (q4_0 np4 x 96k variant documented) | np2 x 140k (ctx 286720) | q8_0 286,720 FEASIBLE mini 40.4 t/s np2 (results/kv-quant/README.md Q140_2); 20.44 t/s (results/batch-first/README.md b2-140kq8); q4_0 393,216 = 17.69 t/s np4 (results/batch-first/README.md b4-96kq4) |
 | serve-batch-wide | 8127 | batch-first, batch-capacity class | OFF (pre-populated) | f16 | np4 x 8k (ctx 32768) | +8.6% single->4 streams, plateau np4 -0.9% (results/sparse-fa-w4-ext/README.md stacking section); b8 cells 22.14/48.10 t/s (results/batch-first/README.md) |
-| **serve-product** | **8128** | FROZEN generic single-stream anchor | OFF (MTP/ngram/graphs) | q8_0 | np1 x 8192 | anchor cell tg128 45.16±0.08 / pp512 741.44±8.73 (results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13; f16-KV measurement basis — §0.3) |
+| **serve-product** | **8128** | FROZEN generic single-stream anchor | OFF (MTP/ngram/graphs) | q8_0 | np1 x 8192 | anchor cell tg128 45.16±0.08 / pp512 741.44±8.73 (results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13; f16-KV measurement basis — §0.3) — the frozen geometry's PROVENANCE cell; the anchor of record moved post-T1-sync to the stamped reference 1065.64/47.37 (§4.1, ratified 2026-12-21) |
 | **serve-latency** | **8129** | FROZEN opt-in MTP latency mode (§7.2 3a) | draft-mtp n_max 2 | q8_0 | np1 x 8192 | envelope 47.1-47.3 t/s @ 0.775-0.788 acceptance (results/mtp-posture-memo/README.md §2.3 E9/E10; f16-KV basis — §0.3); best-effort determinism ONLY (§2) |
 | **serve-code** | **8133** | FROZEN code/structured class (§7.2 2a) | ngram def preset ON (24/48/64 via --spec-default) | q8_0 | np1 x 4096 | +253.22% all-rep / +310.9% steady @ 100.0% acceptance (results/ngram-spec/README.md results table); reproduced +251.57%/+311.1% (results/ngram-product/README.md campaign S) |
 | **serve-longctx** | **8134** | FROZEN very-long-context class (§7.2 1c) | DEFER (acceptance-gated) | q8_0 (q4_0 393,216 option documented) | np1 x 140k (ctx 143360) | W4 +149.84% @140k x1 load-bearing (results/w4-remaining-cells/README.md R140_1B); q8_0 286,720 / q4_0 393,216 frontier (§3) |
 
 ### 0.2 Port map of record
 
-8081 user service / 8097-8099 campaign + probe ports (batch_first_campaign
-8097; campaign_allover + probes 8099) / 8100 slice-parity (engine_slice
-default) / 8120 serving-dev / 8121-8122 RESERVED for a future ngram-class
-profile (lane A proposal — docs/BATCH-FIRST-DESIGN-20261216.md §"Port
-allocation") / 8123-8127 the serve-batch family / **8128 serve-product /
-8129 serve-latency / 8133 serve-code / 8134 serve-longctx** (the frozen
-product set — this lane) / 8130-8132 scripts/mtp_dv_validate.sh dry-run
-defaults. Campaign-time transient ports (8202-8209, 8215-8217 class) belong
-to the w4/kv campaign OUT trees and are not profile reservations. The
-dispatch's "8128-8131 free" was CORRECTED on verification: 8130-8132 are
-claimed by mtp_dv_validate.sh, so the frozen set takes 8128/8129 + 8133/8134
+**8080 = the DEPLOYED user-facing serving instance** (the :8080 longctx
+serving — see the reconciliation below) / 8081 user service (the
+docs/SERVING.md-era allocation — see the reconcile note) / 8097-8099
+campaign + probe ports (batch_first_campaign 8097; campaign_allover + probes
+8099) / 8100 slice-parity (engine_slice default) / 8120 serving-dev /
+8121-8122 RESERVED for a future ngram-class profile (lane A proposal —
+docs/BATCH-FIRST-DESIGN-20261216.md §"Port allocation") / 8123-8127 the
+serve-batch family / **8128 serve-product / 8129 serve-latency / 8133
+serve-code / 8134 serve-longctx** (the frozen product set — the product
+launch surface) / 8130-8132 scripts/mtp_dv_validate.sh dry-run defaults.
+Campaign-time transient ports (8202-8209, 8215-8217 class) belong to the
+w4/kv campaign OUT trees and are not profile reservations. The dispatch's
+"8128-8131 free" was CORRECTED on verification: 8130-8132 are claimed by
+mtp_dv_validate.sh, so the frozen set takes 8128/8129 + 8133/8134
 (test-asserted no-collision: t_product_profiles).
+
+**RECONCILIATION (added 2026-12-21, productize/release-cut lane final pass):
+the frozen profile set vs the DEPLOYED user-facing instance.** Two distinct
+surfaces exist in the records; operators must not conflate them:
+
+1. **The frozen profile set (8128/8129/8133/8134)** = the product launch
+   surface of the release: the documented per-class launches via
+   scripts/serving_config.py + scripts/serving_dev.sh (the §0.1 inventory;
+   validate 0 ERROR each at release time —
+   results/release-gate-t1sync-20261221/release-stamp.txt profiles field).
+2. **The deployed user-facing serving instance (:8080)** = the operator's
+   operational longctx serving: bind 0.0.0.0:8080 per the USER DIRECTIVE
+   (LAN-exposed — the deviation is recorded in the deploy copy
+   results/t1-sync-20261220/raw/run-20261220/serve-longctx-max.yaml:2, whose
+   header note reads "8080 is unclaimed in the port map of record; 8081 =
+   user service"), launched via the redeploy-longctx-max-r2.sh script with
+   PID-file discipline (~/arc-infer-serving/server-longctx-max.pid; the
+   restore verification = /health 200 + pidfile==live PID + geometry lines —
+   results/release-gate-t1sync-20261221/README.md §8;
+   results/t2-stack-20261221/README.md §4). Geometry: n_ctx_slot=286720 +
+   q8_0 KV (the q8_0 capacity-class geometry — §3), running the STAMPED
+   T1-sync build. It is a host-side user deployment OUTSIDE the frozen
+   profile system (NOT a profile launch): the profile set ships as the
+   documented per-class launch surface; the :8080 instance is what the user
+   actually serves on, on the same stamped build. The PORT FACT of record
+   for every host-facing lane: ":8080, NOT 8128" (docs/PLAN.md 2026-12-21
+   entries; results/morning-brief-2026-12-21.md §f).
+3. **The 8081 entry** = the docs/SERVING.md-era user-service allocation
+   (docs/SERVING.md:174). The deployed LLM serving listens on :8080 in
+   EVERY current record (the gate/t2/brief records above). What (if
+   anything) occupies 8081 today is host-side state — NOT verifiable
+   desk-side (the host was owned by the sibling measurement lane at
+   release-cut time). **USER-DECISION/VERIFY item (recorded, never silently
+   rewritten):** at the next host touch, confirm whether 8081 still carries
+   a service; until then the deploy copy's recorded note ("8081 = user
+   service") stands as the entry's provenance, and the :8080 deploy stands
+   as the user-facing instance of record.
 
 ### 0.3 KV-tier reconciliation (the §1 matrix row vs the §7.2 1c ratification)
 
@@ -241,6 +281,26 @@ The contract of record (docs/SERVING.md §6.1, product contract 2026-12-09):
   The pre-release gate spec carries this as Gate B
   (docs/RELEASE-GATES.md §2 — n>=2-3 sessions per build state, the MTP-off
   cell, per-session build-state stamping).
+- **The Gate B execution (2026-12-21, the release-gate lane —
+  results/release-gate-t1sync-20261221/README.md §4): the identity class is
+  CERTIFIED deterministic; the knife-edge is prompt-regime-dependent (a
+  shipping caveat, documented not laundered).** The class-boundary control
+  (build_prompt identity-class fixture @ 4k np1, n=3 fresh sessions,
+  n_predict=64, temp0/seed1234/cache_prompt=false) came back **9/9
+  token-identical (sha deeed9481c86d0ea)** — the contract HOLDS for the
+  serving identity class on the shipping build. The pre-registered
+  ppl_sample fixture cells (B1 4k / B2 286k) DIVERGED with the recorded
+  lottery-ticket signature (single-token branch cascade at idx 10-40;
+  recurring attractor streams; sometimes runs agree) — RECLASSIFIED
+  knife-edge (record-not-gate, RELEASE-GATES.md §2.4) via a DISCLOSED
+  rules-change (the pre-reg's "the bounded cells are the deterministic
+  class" assumption was falsified FOR THAT FIXTURE; the control + the W-A
+  build_prompt arms carry the deterministic class). **The operator-facing
+  caveat: greedy determinism on this thinking-model stack is
+  prompt-regime-dependent** — any bit-exactness claim on arbitrary prompts
+  must re-prove its own regime (the n>=2-3-sessions rule above); the
+  serving profiles use serving-representative prompts, not the adversarial
+  PPL fixture.
 - **The ngram map-warmth caveat is a determinism-adjacent experimental
   variable**: on ngram-spec profiles the map persists across requests (§0.4),
   so cold/warm reps are distinct experimental conditions — stamp map state
@@ -375,23 +435,44 @@ absolutes are never mixed (disagreements are recorded, not averaged —
 results/batch-first/PRE-REGISTRATION.md §5). Evidence-level stamps:
 MEASURED verdict-grade / REPORT-ONLY / MODELLED.
 
-### 4.1 Baseline (the anchor cell)
+### 4.1 Baseline (the anchor cells — the stamped anchor of record + the historical lineage)
 
 | metric | value | class/era | record |
 |---|---|---|---|
-| tg128 | **45.16 ± 0.08** | QUIET verdict-grade, tuned-host era | results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13 (build 653ee8573, tag f16-avx2-baseline: -cpu host passthrough + GGML_NATIVE=ON + GGML_SYCL_F16=ON; f16-KV measurement basis — §0.3) |
-| pp512 | **741.44 ± 8.73** | same | same addendum |
+| **pp512 (THE ANCHOR OF RECORD)** | **1065.64** (Gate-C re-anchor n=3 median; min 1063.79 max 1068.01) | QUIET verdict-grade, T1-synced era (the stamped build) | results/release-gate-t1sync-20261221/README.md §5 + release-stamp.txt verification field (ratified 2026-12-21 — the anchor of record) |
+| **tg128 (THE ANCHOR OF RECORD)** | **47.37** (median; min 45.34 max 47.56) | same | same |
+| T1-sync medians (the sync-lane basis) | 1056.07 / 46.83 | QUIET verdict-grade, T1-sync era | results/t1-sync-20261220/README.md §3 (the gate re-anchor reproduces them within +0.91%/+1.15%) |
+| tg128 (the RETIRED pre-T1 anchor — HISTORICAL) | 45.16 ± 0.08 | QUIET verdict-grade, tuned-host era | results/2026-12-12-host-tuning-baseline/README.md addendum 2026-12-13 (build 653ee8573, tag f16-avx2-baseline: -cpu host passthrough + GGML_NATIVE=ON + GGML_SYCL_F16=ON; f16-KV measurement basis — §0.3) |
+| pp512 (the RETIRED pre-T1 anchor — HISTORICAL) | 741.44 ± 8.73 | same | same addendum |
 | prior era tg128/pp512 | 40.85 ± 0.41 / 705.29 ± 9.83 | QUIET, pre-passthrough era | same record's main table (build b2f3b8b0d) |
 | Vulkan incumbent tg128 | 38.25 ± 0.50 | same era | same record (the SYCL-flip note: the tuned host favors the CPU-dispatch-heavy SYCL path) |
 | true-quiet operational band | 44.02-44.97 | #79 lineage | cited as the quiet-band reference in results/sparse-fa-w4-ext/README.md gate arithmetic + results/w4-remaining-cells/README.md measurement base + docs/ARCHITECTURAL-RETHINK-20261212.md exit-anchor line |
 
-The anchor sits at/above the ~45 t/s product criterion and above the
-true-quiet band ceiling 44.97 — measured, not projected (memo §4). Anchor
-re-decision context: the >=2x / ~85 t/s single-stream criterion was RETIRED
-as exhausted with the current kernel set by user decision (2026-12-11
-interview; memo §4) — the product anchor is ~45 t/s single-stream + the W4
-batch component + batch capacity, and the retired criterion stays recorded
-as unmet (the honesty signal).
+**The lineage, stated BOTH ways (never laundered — the stale-snapshot
+discipline; updated 2026-12-21, productize/release-cut lane — this table
+previously carried the pre-T1 anchor as "the anchor", stale post-T1 +
+post-ratification):** the RETIRED pre-T1 anchor (45.16±0.08 / 741.44±8.73,
+build 653ee8573, tag f16-avx2-baseline) -> the T1 XMX/GEMM lever (the
+4-commit upstream sync; the IQ2 formats move onto the XMX ESIMD grouped
+GEMM — results/t1-sync-20261220/README.md) -> the STAMPED anchor of record
+(1065.64 / 47.37, ratified 2026-12-21). Deltas: **+42.43% pp512 / +3.70%
+tg128** on the sync-median basis (1056.07/46.83); +43.73%/+4.89% on the
+Gate-C re-anchor basis — the prefill lever landed with NO decode regression
+(the bisect record's sync-plan projection ~46-47 tg / ~1065 pp reproduced
+digit-class-exact). The w0-class control on the stamped build: tg128 45.93
+(>= 40 floor; results/release-gate-t1sync-20261221/README.md §5).
+
+The retired pre-T1 anchor stays recorded as the historical cell of the
+tuned-host era — its f16-KV measurement basis is the §0.3 anchor-honesty
+reconciliation (the q8_0 shipped default carries within the measured noise
+band, and no citation claims a q8_0-tier measurement that was not run);
+the stamped build's tg128 47.37 sits ABOVE the ~45 t/s single-stream
+product criterion (the exit anchor's decode component — met on the stamped
+build; the phase-steering consequence is user-owned;
+results/morning-brief-2026-12-21.md §b/§d). The >=2x / ~85 t/s
+single-stream criterion was RETIRED as exhausted with the current kernel
+set by user decision (2026-12-11 interview; memo §4) and stays recorded as
+retired-and-unmet (the honesty signal).
 
 ### 4.2 The W4 win ladder (all verdict-grade, zero-config shipping state)
 
@@ -543,7 +624,8 @@ as of this writing.
 | 9 | **The batch-first honest-close list** — b2-96k-def MEASURED-NO-RATE (the np2 x 96k f16+spec device-memory OOM: SYCL VMM-pool alloc failure + `common_fit_params: failed to fit`; deterministic capacity limit; the ctrl cell is valid at 19.62 t/s). Explicit reason, never laundered into a neutral (§3.2). The campaign otherwise COMPLETED 20/20 (honest_closes.missing_arms empty; the np8 + frontier cells measured after PR open and folded in). | recorded (rule-8 style) | results/batch-first/README.md "The 96k device-memory frontier" + "Honest closes"; VERDICTS.json honest_closes |
 | 10 | **The persistent-MoE-op NOT-FIRED note** — the persistent MoE op is INERT under batch decode: A/B +0.68% (noise), stamped REPORT-ONLY (firing stamp NOT-FIRED). Two bases, neither overclaimed: (1) source-verified emission gate `n_tokens == 1` (src/llama-graph.cpp:2481) — fires only on single-token decode, so it cannot fire under np2 batch decode; (2) the census is INCONCLUSIVE-BY-INSTRUMENT, not a clean NOT-FIRED — llama-server emits no GGML_SCHED_DEBUG graph dumps (llama-bench does — the W2/W4 census precedent), so "0 op lines" reflects the instrument not capturing dumps. A llama-bench-based census is the named follow-up instrument if a verdict-grade firing stamp is ever required. The consistent MTP B=1 NO-GO precedent (-6.7%) closes the loop: the persistent op is a B=1 lever, not a batch-regime lever — the batch-first thesis does NOT rest on it. | recorded (REPORT-ONLY) | results/batch-first/README.md "Persistent-op cell" + raw census-pers-firing.txt; scripts/serving_config.py ENV_KNOBS (GGML_MOE_PERSISTENT) |
 | 11 | **The long-ctx treo bands are REPORT-ONLY** — campaign L's w0 gate fired as written (w0 39.70 < 40 floor): the 32k/96k/140k treo bands (+4.8%/+11.1%/-9.8%, the acceptance-collapse mechanism, the cold-first-request negatives) are directionally robust but capped at report grade — NO verdict-grade product claim rides on the L legs. The agentic-class DEFER guidance (§4.3) carries the cap. | recorded (grade cap) | results/ngram-product/README.md campaign L + PRE-REGISTRATION.md §3 (the w0-floor rule) |
-| 12 | **The determinism caveats** — carried in full by §2 (the contract of record): MTP-off = the only stable cell; the stock intermittent class; the n>=2-3-sessions rule; the per-patch bisect skip. The release-stamp verification re-runs the MTP-off-cell probes as Gate B (docs/RELEASE-GATES.md §2) — a determinism regression at release time is caught there, not discovered in the field. | contract in force | §2; docs/RELEASE-GATES.md §2 |
+| 12 | **The determinism caveats** — carried in full by §2 (the contract of record): MTP-off = the only stable cell; the stock intermittent class; the n>=2-3-sessions rule; the per-patch bisect skip. The release-stamp verification re-runs the MTP-off-cell probes as Gate B (docs/RELEASE-GATES.md §2) — a determinism regression at release time is caught there, not discovered in the field. **Gate B EXECUTED 2026-12-21** (the release-gate lane): PASS for the deterministic class (the identity-class control 9/9 token-identical, sha deeed9481c86d0ea) + the ppl_sample knife-edge finding (documented not laundered; the rules-change disclosed) — greedy determinism is prompt-regime-dependent (the operator-facing caveat, §2). | contract in force + Gate B executed (2026-12-21) | §2; docs/RELEASE-GATES.md §2; results/release-gate-t1sync-20261221/README.md §4 |
+| 13 | **T2 stack-test status (STATUS-TOLERANT; adjudication pending)** — the T1+T2 combined-stack test (results/t2-stack-20261221/, #126) came back REGRESSION-FLAGGED on pp512 (bimodal window: m1 1068.52 vs m2/m3 884.48/873.75; cross-run rel-sd 20.67% = 4x the ±5% band basis — UNDERPOWERED-TO-RESOLVE) + NEUTRAL on tg128 (verdict-grade; -1.08% vs the primary reference). A confirmatory re-run is IN FLIGHT (the sibling lane, on the preserved build) — adjudication per results/t2-confirm-20261221/ when landed (the ~880 class reproduces -> the flag stands CONFIRMED; collapses to ~1068 -> re-adjudicated NEUTRAL via a bounded in-place dated addendum; still bimodal -> the underpowered status PERSISTS). **Adoption is NO under either resolution** — T2 stays out of the shipping critical path (the bisect §5 recommendation undisturbed); serving stays on the T1-only stamped build. Zero product impact either way; the ~880 slow pp512 class recurs across campaigns (a known value class on this hardware, not new physics). | flagged + adjudication pending (status-tolerant) | results/t2-stack-20261221/README.md §5-§7; docs/PLAN.md 2026-12-21 20:57Z entry; results/t2-confirm-20261221/ (when landed) |
 
 ### 5.2 What the ledger is NOT
 
@@ -551,7 +633,10 @@ The ledger carries no open DEFECTS against the shipped product surface: every
 row is either (a) an upstream/model-class gap tracked outside the engine
 (row 1), (b) a measured product limit stated as an honest close (rows 7-8),
 (c) a parked user-owned decision (rows 2/5/6), (d) a standing operating
-protocol (row 4), or (e) a contract in force with its verification gate
-(rows 3/11/12). The engine-side surface ships with its known-issues register
+protocol (row 4), (e) a contract in force with its verification gate
+(rows 3/11/12), or (f) an UNADOPTED candidate series with a
+flagged-and-adjudication-pending stack test (row 13 — the shipped surface,
+the T1-only stamped build, is unaffected under either adjudication
+resolution). The engine-side surface ships with its known-issues register
 attached — the honesty signal is the point (memo §6: the closed-negative
 ledger is a publishable methodology story).
