@@ -1,0 +1,53 @@
+# post-switch-verification.txt — T1-sync lane, post-switch revalidation (2026-12-21)
+# Dispatch step 6: "Verify: binary shas, config revalidation output, rollback snapshot intact."
+
+## binary shas (switched set == build output, byte-level)
+switched build-sycl/bin manifest diff vs worktree build output: IDENTICAL (diff rc=0)
+llama-server 896774fd107f090e0aed7a2cca2a42c86757e92d9d9a5ccaca1672d6a6418774
+llama-bench   33f71df65fe119e78d15636287cda97e09eeec1ceb65f41a29ffb54719938150
+libggml-sycl.so.1.2.0 af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa
+bin inventory: 51 entries (37 files + 14 relative symlinks); old set was 135 (delta = the pre-registered tests/examples-OFF class: 58 test-* + 26 example/dev-tool; 0 new-only entries)
+
+## config revalidation re-run POST-swap
+VALID: serve-longctx (0 problems)          [host working-copy profile serve-longctx-max.yaml]
+validate-rc=0
+VALID: serve-longctx (0 problems)          [repo frozen profile serve-longctx.yaml]
+SELF-CHECK: PASS (18/18)
+151 passed, 0 failed                        [scripts/test_serving_config.py]
+
+## geometry checks re-run POST-swap (launch script UNCHANGED since the pre-switch
+## check: sha256 19a72d1cac4c9fa71c4a5eaae79dc63f8936ef5a8a2f57320bcd694c70c4b2d0
+## == the raw/run-20261220/launch-longctx-max.sh copy — byte-identical, host-verified)
+GEOMETRY-OK: ctx-size 286720
+GEOMETRY-OK: -np 1
+GEOMETRY-OK: cache-type-k q8_0
+GEOMETRY-OK: cache-type-v q8_0
+GEOMETRY-OK: ot per_layer_token_embd=CPU
+GEOMETRY-OK: slot-save-path
+GEOMETRY-OK: port 8080
+GEOMETRY-OK: ngl 99
+GEOMETRY-OK: fa on
+GEOMETRY-OK: temp 0
+GEOMETRY-OK: seed 1234
+11/11 OK.
+redeploy-script-syntax-OK                    [redeploy-longctx-max-r2.sh + launch-longctx-max.sh, bash -n]
+switched-llama-server-executable-OK          [at the launch script's BIN path — NO invocation delta]
+
+## ANOMALY (verbatim class, disclosed): the FIRST post-switch geometry pass written
+## into this file was a command-construction artifact — a nested-ssh variable ($L)
+## expanded locally, so the remote greps hit a nonexistent path (~/...)
+## and printed GEOMETRY-MISSING lines. The corrected re-run (explicit host path,
+## above) passes 11/11. The artifact lines were REPLACED, not laundered — the
+## corrected section carries the verification; the first-run sha of the launch
+## script proves the checked file is the same bytes the pre-switch check passed.
+
+## rollback snapshot intact
+sha256sum -c over the 121-file manifest (manifest self-entry excluded — it hashed
+itself empty at creation; disclosed) => ALL PASS rc=0; 14 symlinks relative,
+resolve in-snapshot; snapshot = ~/arc-infer-serving/rollback-t1sync-20261220/ (216M)
+
+## post-switch verification smoke (W-switch-verify, serving-DOWN variant)
+health {"status":"ok"} + n_ctx_slot=286720 + listening; 16 completion tokens,
+finish=length, fingerprint b13020-cfba3269f (the NEW build — the switched target
+read back through its real consumer); preflight build stamp cfba3269f; stop +
+renderD128 free verified; rc=0
