@@ -497,7 +497,30 @@ run_baseline.sh stamp block); the release stamp is the same pattern with
 the release-specific fields (patch_series / build_flags / profiles /
 verification) added.
 
-### 7.4 The first release's stamp — doc-time state (this PR)
+### 7.4 The first release's stamp — doc-time state (SUPERSEDED 2026-12-21; kept verbatim as history)
+
+> **RECONCILIATION (2026-12-21, productize/release-cut lane — the §7.4
+> PENDING-field reconciliation; recorded, not silent — the decision is also
+> in the PR body + the PLAN.md OUTCOME entry):** the release identifier of
+> record is **results/release-gate-t1sync-20261221/release-stamp.txt** —
+> the LIVE-collected stamp (§7.1 schema, every field filled; the
+> `verification` field carries the Gate A/B/C outcomes; record
+> results/release-gate-t1sync-20261221/README.md). The doc-time block
+> below (2026-12-17) is SUPERSEDED by that stamp: its PENDING fields were
+> filled by the release-gate lane against the SHIPPING build — tree pin
+> b12992-28-gcfba3269f (full sha cfba3269f0cea14405044983b115c03d853418db,
+> branch t1-sync), the FULL model sha256 514843cfeff9b3d6..., and the gate
+> outcomes — NOT against the product/operator-docs merge sha this section
+> had anticipated. The definitional decision (the stamp file's own header
+> records it): the doc-time §7.4 stamp and the shipping-build stamp were
+> always distinct artifacts — the release identifier IS the shipping-build
+> stamp + the gate outcomes (the §7 rule: "the release identifier IS the
+> stamp"); the product-surface release (the productize lane's landing)
+> carries the release notes + the version-tag convenience pointer
+> ALONGSIDE it and cites the stamp (docs/RELEASE-NOTES-v0.1.0.md §9). The
+> doc-time block below is KEPT VERBATIM as the historical record — the
+> stale-snapshot discipline: the supersession is stated, the PENDING values
+> are NOT rewritten into the old block (never launder).
 
 The product-surface release = this branch landing: the 4 frozen profiles +
 the operator-doc set + the packaging recipe + the gate spec. The stamp at
