@@ -1,0 +1,42 @@
+=== env-stamp ts=2026-12-21T17:18:49Z ===
+--- uname/kernel:
+Linux ubuntuai 7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 13:12:37 UTC 2026 x86_64 GNU/Linux
+--- df /home:
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  460G   20G  96% /
+--- free:
+               total        used        free      shared  buff/cache   available
+Mem:              15           2           0           0          12          13
+--- uptime:
+ 17:18:49 up 19:48,  3 users,  load average: 0.10, 0.07, 0.08
+--- GPU pci line:
+01:00.0 VGA compatible controller [0300]: Intel Corporation Battlemage G21 [Arc Pro B50] [8086:e212]
+--- xe driver:
+xe
+../../../../bus/pci/drivers/xe
+--- model files:
+-rw-rw-r-- 1 ubuntuai ubuntuai 11876524128 Dec  6 01:52 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+-rw-rw-r-- 1 ubuntuai ubuntuai 11520258240 Dec  6 01:56 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf
+--- engine .04 PREBUILT:
+--- engine .03 PREBUILT:
+--- tarball sha256 (.04):
+f4a3a39d0d69b79ed967ac480b3d94e5e182ded74217a2c6c2474514ebdf1605  inferzero-2026.12.21.04-fc1d1a84-kit-linux-x64.tar.gz
+de1d5bafeedcecf45104e6e6afce1614e698736106f4b8c17229e497400e6f48  inferzero-2026.12.21.04-fc1d1a84-linux-x64.tar.gz
+--- tarball sha256 (.03):
+2b6e2944351eba04d91f6896b0f96c29aa4e108f04cd71ea9dcfe97c0ee2b9d5  inferzero-2026.12.21.03-731bbce2-linux-x64.tar.gz
+--- expert trees pre-ladder:
+10519318528 ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts
+--- kernel cache pre-ladder:
+155	~/.inferzero/kernels/drv-26.40.40196.15
+--- llama-bench stamp:
+33f71df65fe119e7
+--- serving pre-window:
+45114
+{"status":"ok"}
+--- rlimit/nproc:
+3
+--- engine .04 PREBUILT (bin/):
+inferzero 2026.12.21.04-fc1d1a84 (built 2026-12-21 23:21, commit fc1d1a84, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+--- engine .03 PREBUILT (bin/):
+inferzero 2026.12.21.03-731bbce2 (built 2026-12-21 11:20, commit 731bbce2, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+--- .03 runz --help flag check:
+3
