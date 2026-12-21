@@ -3082,3 +3082,84 @@ in-repo.
   worktrees + the rollback snapshot untouched. Serving UP at exit per the amended
   directive. PR opened for parent verify+merge (NOT self-merged); censor_public.sh
   runs only after the merge.
+
+
+## 2026-12-21 18:2xZ — inferzero-xunpack lane OUTCOME: the #124 six-run ARC_MOE_XUNPACK NT-ladder ran on .04 + the #253 fold-in (A/B/C/D) — XUNPACK is NET-NEGATIVE on this card at every NT (run6-baseline deltas -8.55/-8.74/-13.28/-24.00 %; decode_w8 collapses 392->9 ms but moe_gateup+moe_down grow 652->1478-2342 ms at 1/3 TOPS); fast-vs-precise measured in-turn: +78.8 % pp4096 (on the cited 78 % ratio; fast 1062.92 vs the "about 1,050" prediction), +18.6 % tg steady, MTP-gen +23-28 %; the 32K block ran on .03 AS SPECCED (fast +81-83 % pp / +29.6 % tg at depth; his predicted cache-yield mechanism quantified: 95 %/8.92 GiB at ctx 32912 + 0.5 GiB tier + 70 misses/7118 tier reuses); llama.cpp same-depth 726.71+/-7.84 pp32768 / 46.30+/-0.27 tg128 (f16 KV fit, no OOM); --faster-precise IS in .04 (+1.8-2.3 % pp at 4K); 20/20 runs rc=0, all probes QUIET 3.34-3.93 s; the trap-restore hit rc=126 (exec bit stripped mid-window, cause outside the lane) and was recovered manually in ~3 min; serving end-state UP+healthy (PID 62926, pidfile==live); TWO posting drafts ready for sign-off (#124 ladder answer + #253 follow-up)
+
+- RESULT (REPORTING lane; record results/inferzero-xunpack-20261221/, PR for
+  parent verify+merge, NOT self-merged): the maintainer-ask ladder (rizagp #124
+  comment 7918894520, 2026-12-21T16:22:44Z, posted under release 2026.12.21.04
+  fc1d1a84) ran EXACTLY as specced — six fresh runz processes, fast mode
+  (ARC_FN_PRECISE=0), `runz M --bench-pp 4096 --prof`, XUNPACK unset / NT=1,2,4,8
+  / unset-again, env verified per run (runs 1/6 ARC_MOE_XUNPACK count 0) — PLUS
+  the fold-in user directive's #253 asks (comment 7905426383) in the same window:
+  Scope A (4K precise-vs-fast turns, both his shapes, P,F,P,F x2), Scope B (the
+  32K block on 2026.12.21.03 731bbce2 AS LITERALLY SPECCED, 4 runs), Scope C
+  (llama-bench T1-synced cfba3269f, -p 32768 -n 128 -r 2, serving-equivalent
+  placement), Scope D (--faster-precise best-effort — flag PRESENT in .04's
+  runz --help, contradicting the "not in a release yet" note written 8.5 h
+  before the release). All 20 runs rc=0; pre-reg committed pre-data FIRST
+  (3d2e0db) + AMENDMENT-1 as a disclosed follow-up commit (118e494).
+- HEADLINE FINDINGS: (1) ARC_MOE_XUNPACK=1 is SLOWER than unset at every NT on
+  this B50+IQ2_XXS+fast (warm-mean-vs-run6: NT1 967.35 -8.55 %, NT2 965.40
+  -8.74 %, NT4 917.30 -13.28 %, NT8 803.90 -24.00 %; monotonic) — the
+  changelog's own "the B-series owners measure it" invitation, answered
+  negative; (2) the mechanism is visible in the requested profile lines: the
+  tile DOES eliminate decode_w8 (392.22 ms/10.9 % -> 9.2-9.3 ms/0.2 %) but
+  moe_gateup+moe_down grow 652.47 -> 1478.29-2342.32 ms at 3.7-6.5 TOPS (vs
+  13.2-14.5 unset) — net profiled-forward GPU time +10.10..+33.72 %; the
+  "~8 % capped gain" behaves as an upper bound the register-decode overhead
+  eats here; (3) the bit-for-bit claim is NOT EXERCISED on this lane (no
+  XUNPACK-specific identity line prints anywhere in the six logs; the engine's
+  other bit-for-bit claims do print theirs) — recorded as-is; (4) XHOST=2
+  default-on PRINTS on every .04 run but the RAM tier holds 0.0 GiB (expert
+  cache 100 % GPU-resident at 4K) = inert on this card; .03@32K prints no XHOST
+  line and shows the cache yielding to 95 % (8.92 GiB, 9740 slots) with a
+  0.5 GiB tier + 70 gen misses (99.8 % hit) + 7118 tier-record reuses; (5)
+  fast-vs-precise on .04: pp4096 +78.84 % pooled (precise 594.35 vs fast
+  1062.92 — on the 78 % ratio; precise a1-p2 602.50 = +2.0 % vs .02's 590.70),
+  tg steady +18.6 % (22.5-22.7 vs 19.0-19.1 ms/step), MTP-gen +23-28 % with
+  acceptance differing BY MODE (precise 122/72 59.0 %/2.29 == .02's; fast
+  126/68 54.0 %/2.13 — recorded as observation); (6) 32K on .03: fast
+  947.6-964.2 vs precise 526.0-530.5 pp32768 (+81-83 %), tg128 50.25 vs 38.78
+  (+29.6 %); (7) llama.cpp same-depth: 726.71+/-7.84 pp32768 / 46.30+/-0.27
+  tg128 — inferzero fast +31-33 % pp / +8.5 % tg over it, precise -27.6 %/-16.2 %
+  (both-synthetic caveat stated); (8) --faster-precise at 4K: +1.8-2.3 % pp, tg
+  neutral — consistent with "mostly at long contexts" (32K variant not run,
+  recorded).
+- COLD/WARM DISCIPLINE: run 1 cold (.04 first use: 88.3 s load incl 16.3 s
+  refill + full JIT; tg first step 13576.5 ms, engine note "without it:
+  36.89 tokens/s"); each NT cell's run 0 carries its per-NT first-use JIT
+  (377.9/314.6/241.6/149.4 tok/s); a1-p1 first-precise, a2-p1 first-MTP, b1/b2
+  first-.03-use, d1 run 0 — all labeled, kept, never laundered; warm reads =
+  runs 1-2 (.02 convention); run 6 = the fair warm baseline (its run 0 clean at
+  1018.7 — no residual-JIT asymmetry vs the NT cells).
+- INCIDENTS (all resolved, verbatim in the record §9): the EXIT-trap restore
+  hit "Permission denied" rc=126 — the redeploy script's exec bit was stripped
+  mid-window by something outside the lane (775->664, mtime unchanged); the
+  trap fired + recorded as designed; the lane chmod-775'd + invoked clean +
+  verified (NEW_PID 62926, READY ~25 s, health ok, pidfile==live). Disk free
+  ROSE 20G->29G mid-window with no lane-side removal (host-side cause,
+  recorded). The .02-tree disk-guard never needed to fire (free 27G >= 18.5G
+  projection at the .03 checkpoint). progress.log double-DONE lines = cosmetic.
+- WINDOW/PROV: one extended window 17:19:14Z -> 18:19:14Z cells-complete
+  (3600 s, under the 9000 s split cap; no split); acquisition 2 consecutive
+  QUIET probes (3.45/3.53); all 40 PRE/POST stamps QUIET 3.34-3.93 s, sibling
+  = dockerd only; downtime as-run ~63 min (17:19:14Z -> ~18:22:1xZ incl the
+  ~3-min restore incident); end state UP+healthy per the standing directive.
+  Provenance: .04 tarballs sha256 de1d5ba.../f4a3a39... + .03 2b6e294...
+  recorded; both zero-launcher --check rc=0; expert file = the single in-place
+  6b320f2f file reused across .02/.03/.04 (no versioned rewrites; kernel cache
+  155->621 MB); host artifacts stay at ~/inferzero-xunpack-20261221/ (both
+  engine trees + window/ + raw-setup/). FORBIDDEN AND NOT RUN: runz
+  --kernel-kit (B-series ban).
+- DELIVERABLES: results/inferzero-xunpack-20261221/{PRE-REGISTRATION.md (+
+  AMENDMENT-1), README.md, parse_xunpack.py, raw/run-20261221/ (window script
+  + setup evidence + window-snapshot-1/2 + window-final: every log, env stamp,
+  window_class, disk ledger, expert ledgers, restore.log/marker)};
+  docs/INFERZERO-XUNPACK-124-DRAFT.md + docs/INFERZERO-253-FOLLOWUP-DRAFT.md
+  (both DRAFT-marked, ASCII-checked, footer last-line checked, verbatim
+  requested line-sets in <details> programmatically extracted from the raw
+  logs). Parent posts after user sign-off; NO GitHub posting, NO self-merge,
+  NO censor_public.sh, NO github-remote push in this lane.
+
