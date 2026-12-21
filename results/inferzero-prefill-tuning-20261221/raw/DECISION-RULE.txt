@@ -1,0 +1,8 @@
+PREFILL TUNING - DECISION RULE (pre-committed before S0 data)
+Pain: user-reported slow prefill; observed 97K-token request 22:14Z: 290.4 t/s new tokens, TTFT 11.09 s.
+Facts: serving chunk=2048 (engine docs: chunks <4096 measured-worse; best-setups moe_big_chunk +21-47% on 35B-class, logits same), weights W8 just-in-time (per-chunk decode), ctx auto->237568, QSA on, fast mode on.
+Primary: cold 96K-token prefill t/s (engine log line), then 32K.
+Guards: 4K cold within 3% of S0 baseline; final ctx >= 131072 (covers observed 97K prompts); gen t/s (96K probe) not >3% below baseline.
+Tie-break: within ~3% prefer the simpler config (fewer forced knobs, more ctx). Anomalies kept+disclosed, never laundered.
+Matrix: S0 baseline (ctx auto/237K, chunk 2048, JIT) | S1 --ctx 131072 | S2 --ctx 131072 --chunk 8192 | S3 --ctx auto + ARC_MOE_BIG_CHUNK=1. S4 (--fit speed) manual follow-up only if data points there.
+Method: serving-path probes, unique random prefix per probe (session-cache bust), real text (CHANGELOG slice; made-up tokens under-route MoE experts), shape order 4K x2, 32K x1, 96K x1 (+64 tok gen). Startup lines captured per restart.

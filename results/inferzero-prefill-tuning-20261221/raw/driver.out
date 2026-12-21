@@ -1,0 +1,82 @@
+=== DRIVER START 2026-12-21T22:56:35Z ===
+=== S1 BEGIN 2026-12-21T22:56:35Z ===
+[22:56:35Z] stopping pid=87689
+[22:56:40Z] stop check:
+(down)
+[22:56:40Z] starting S1: env=[] extra=[--ctx 131072]
+READY S1 after ~25s pid=182516
+starting: ARC_FN_PRECISE=0 ~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64/bin/serverz -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --port 8080 --ctx 131072 --think-budget 8192 --session-cache-gb 8 --host 0.0.0.0 --no-webui
+2026-12-21 22:56:41.003 I ARC_* switches set: ARC_FN_PRECISE=0
+2026-12-21 22:56:41.834 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2026-12-21 22:56:41.834 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2026-12-21 22:56:41.862 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+2026-12-21 22:56:46.766 I inferzero: the RAM tier lowered from 6.0 to 0.5 GiB: the experts the GPU's cache does not hold (0.0 GiB) and room to pack them
+2026-12-21 22:56:46.766 I inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+2026-12-21 22:56:46.766 I inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 13.7 GiB: reads unbuffered (ARC_XBUF=1: on)
+2026-12-21 22:57:02.645 I inferzero: prompt checkpoints: up to 1.00 GiB of host RAM (ARC_PROMPT_CKPT_GB 1.00; the RAM free now, 13.7 GiB, less 2 for the system and 0.5 for the RAM tier's part not filled yet)
+2026-12-21 22:57:02.645 I inferzero: PLE table not warmed: 13.7 GiB of RAM free after the load less 1.5 planned (the RAM tier's part not filled yet 0.5, prompt checkpoints 1.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+2026-12-21 22:57:02.840 I loaded in 21.1 s | 40 layers | ctx 131072 | chunk 2048 | GPU 14.17 GiB | weights W8 just-in-time
+2026-12-21 22:57:02.902 I HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+2026-12-21 22:57:03.125 I inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
+2026-12-21 22:57:02.840 I loaded in 21.1 s | 40 layers | ctx 131072 | chunk 2048 | GPU 14.17 GiB | weights W8 just-in-time
+BATTERY S1 rc=0 2026-12-21T23:00:23Z
+  LOG| 2026-12-21 22:58:00.164 I [chatcmpl-arc3] prompt 36431 tok (cached 0) 41.3 s (881.3 t/s) | gen 8 tok 0.2 s (46.28 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 41.36 s | context 36439 of 131072 | slot 0
+  LOG| 2026-12-21 23:00:22.895 I [chatcmpl-arc4] prompt 106537 tok (cached 0) 140.3 s (759.6 t/s) | gen 64 tok 1.4 s (45.89 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 140.32 s | context 106601 of 131072 | slot 0
+MARK-END S1 1797894023.9005778
+=== S2 BEGIN 2026-12-21T23:00:23Z ===
+[23:00:23Z] stopping pid=182516
+[23:00:28Z] stop check:
+(down)
+[23:00:28Z] starting S2: env=[] extra=[--ctx 131072 --chunk 8192]
+READY S2 after ~35s pid=183066
+starting: ARC_FN_PRECISE=0 ~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64/bin/serverz -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --port 8080 --ctx 131072 --think-budget 8192 --session-cache-gb 8 --chunk 8192 --host 0.0.0.0 --no-webui
+2026-12-21 23:00:29.194 I ARC_* switches set: ARC_FN_PRECISE=0
+2026-12-21 23:00:29.195 I options: Precise mode: off; Prompt chunk (--chunk 8192)
+2026-12-21 23:00:29.663 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2026-12-21 23:00:29.663 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2026-12-21 23:00:29.690 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+2026-12-21 23:00:33.959 I inferzero: the RAM tier lowered from 5.7 to 2.1 GiB: the experts the GPU's cache does not hold (1.6 GiB) and room to pack them
+2026-12-21 23:00:33.961 I inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+2026-12-21 23:00:33.961 I inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 13.3 GiB: reads unbuffered (ARC_XBUF=1: on)
+2026-12-21 23:00:47.697 I inferzero: prompt checkpoints: up to 1.00 GiB of host RAM (ARC_PROMPT_CKPT_GB 1.00; the RAM free now, 13.4 GiB, less 2 for the system and 2.1 for the RAM tier's part not filled yet)
+2026-12-21 23:00:47.697 I inferzero: PLE table not warmed: 13.4 GiB of RAM free after the load less 3.1 planned (the RAM tier's part not filled yet 2.1, prompt checkpoints 1.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+2026-12-21 23:00:47.888 I loaded in 18.3 s | 40 layers | ctx 131072 | chunk 8192 | GPU 14.38 GiB | weights W8 just-in-time
+2026-12-21 23:00:47.945 I HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+2026-12-21 23:00:48.475 I inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
+2026-12-21 23:00:47.888 I loaded in 18.3 s | 40 layers | ctx 131072 | chunk 8192 | GPU 14.38 GiB | weights W8 just-in-time
+BATTERY S2 rc=0 2026-12-21T23:04:04Z
+  LOG| 2026-12-21 23:01:54.889 I [chatcmpl-arc3] prompt 36434 tok (cached 0) 37.0 s (984.0 t/s) | gen 8 tok 0.4 s (20.00 t/s) | length | 4 prompt checkpoints (291 MiB) | first token 37.23 s | context 36442 of 131072 | slot 0
+  LOG| 2026-12-21 23:04:03.589 I [chatcmpl-arc4] prompt 106534 tok (cached 0) 125.7 s (847.7 t/s) | gen 64 tok 1.8 s (35.26 t/s) | length | 13 prompt checkpoints (945 MiB) | first token 125.85 s | context 106598 of 131072 | slot 0
+MARK-END S2 1797894244.5944064
+=== S3 BEGIN 2026-12-21T23:04:04Z ===
+[23:04:04Z] stopping pid=183066
+[23:04:09Z] stop check:
+(down)
+[23:04:09Z] starting S3: env=[ARC_MOE_BIG_CHUNK=1] extra=[--ctx auto]
+READY S3 after ~30s pid=184426
+starting: ARC_FN_PRECISE=0 ~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64/bin/serverz -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --port 8080 --ctx auto --think-budget 8192 --session-cache-gb 8 --host 0.0.0.0 --no-webui
+2026-12-21 23:04:09.928 I ARC_* switches set: ARC_MOE_BIG_CHUNK=1 ARC_FN_PRECISE=0
+2026-12-21 23:04:09.928 I options: Precise mode: off; Larger MoE prompt chunks
+2026-12-21 23:04:10.723 I --ctx auto: 57344 tokens with just-in-time weights (trained 1048576; 12.51 GiB of GPU memory without the context, 14.46 GiB with it, device 15.13 GiB)
+2026-12-21 23:04:11.149 I --ctx auto: 57344 tokens with just-in-time weights (trained 1048576; 12.51 GiB of GPU memory without the context, 14.46 GiB with it, device 15.13 GiB)
+2026-12-21 23:04:11.578 I --ctx auto: 57344 tokens with just-in-time weights (trained 1048576; 12.51 GiB of GPU memory without the context, 14.46 GiB with it, device 15.13 GiB)
+2026-12-21 23:04:11.935 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2026-12-21 23:04:11.935 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2026-12-21 23:04:11.963 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+2026-12-21 23:04:16.181 I inferzero: the RAM tier lowered from 5.7 to 1.5 GiB: the experts the GPU's cache does not hold (1.0 GiB) and room to pack them
+2026-12-21 23:04:16.181 I inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+2026-12-21 23:04:16.181 I inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 13.2 GiB: reads unbuffered (ARC_XBUF=1: on)
+2026-12-21 23:04:31.182 I inferzero: prompt checkpoints: up to 1.00 GiB of host RAM (ARC_PROMPT_CKPT_GB 1.00; the RAM free now, 13.4 GiB, less 2 for the system and 1.5 for the RAM tier's part not filled yet)
+2026-12-21 23:04:31.182 I inferzero: PLE table not warmed: 13.4 GiB of RAM free after the load less 2.5 planned (the RAM tier's part not filled yet 1.5, prompt checkpoints 1.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+2026-12-21 23:04:31.402 I loaded in 19.5 s | 40 layers | ctx 237568 | chunk 2048 | GPU 14.38 GiB | weights W8 just-in-time
+2026-12-21 23:04:31.402 I memory (--ctx auto): device 15.13 GiB = kept free 0.50 + snapshots 0.14 + encoders / speech 0.00 + weights 10.59 + MTP / drafter 0.00 + buffers 0.69 + context 3.10 (12.0 MiB per 1K tokens) + expert margin 0.10 + left 0.00
+2026-12-21 23:04:31.450 I HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+2026-12-21 23:04:31.685 I inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
+2026-12-21 23:04:31.402 I loaded in 19.5 s | 40 layers | ctx 237568 | chunk 2048 | GPU 14.38 GiB | weights W8 just-in-time
+BATTERY S3 rc=0 2026-12-21T23:08:21Z
+  LOG| 2026-12-21 23:05:42.658 I [chatcmpl-arc3] prompt 36431 tok (cached 0) 47.5 s (766.9 t/s) | gen 8 tok 0.2 s (38.73 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 47.52 s | context 36439 of 237568 | slot 0
+  LOG| 2026-12-21 23:08:20.687 I [chatcmpl-arc4] prompt 106533 tok (cached 0) 155.4 s (685.6 t/s) | gen 64 tok 1.6 s (40.68 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 155.44 s | context 106597 of 237568 | slot 0
+MARK-END S3 1797894501.692273
+=== DRIVER DONE 2026-12-21T23:08:21Z - server left on last-started config ===
+{"status":"ok","w8_resident_bytes":0,"w8_in":"gpu-memory","model":"Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002","n_ctx":237568,"fit":"auto","gpus":1,"webui":false}
+184426

@@ -1,0 +1,128 @@
+note: --host 0.0.0.0 makes the server reachable from your network; it has no password of its own
+options: Precise mode: off
+starting: ARC_FN_PRECISE=0 ~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64/bin/serverz -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --port 8080 --ctx 131072 --think-budget 8192 --session-cache-gb 8 --chunk 8192 --host 0.0.0.0 --no-webui
+2026-12-21 23:00:29.194 I inferzero: log file ~/.inferzero/logs/server.log (earlier runs' next to it)
+2026-12-21 23:00:29.194 I inferzero 2026.12.21.04-fc1d1a84 (built 2026-12-21 23:21, commit fc1d1a84, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+2026-12-21 23:00:29.194 I system: Ubuntu 26.04.1 LTS, kernel 7.0.0-48-generic, Intel(R) N100, 3 logical processors (3 cores), RAM 15.0 GiB (13.6 free)
+2026-12-21 23:00:29.194 I ARC_* switches set: ARC_FN_PRECISE=0
+2026-12-21 23:00:29.195 I options: Precise mode: off; Prompt chunk (--chunk 8192)
+2026-12-21 23:00:29.330 I inferzero: kernels compiled by OpenCL platform "Intel(R) OpenCL Graphics (discrete)" (Intel(R) Arc(TM) Pro B50 Graphics, driver 26.40.40196.15, PCI id 0xe212); platforms: Intel(R) OpenCL Graphics (discrete), Intel(R) OpenCL
+2026-12-21 23:00:29.330 I inferzero: GPU 0 (Intel(R) Arc(TM) Pro B50 Graphics): no 8-lane sub-groups, so the 16-lane kernels
+2026-12-21 23:00:29.337 I GPU: Intel(R) Arc(TM) Pro B50 Graphics, driver 26.40.40196.15, 128 EUs, 2600 MHz, 15.1 GiB of its own, XMX yes, 16-lane sub-groups
+2026-12-21 23:00:29.337 I inferzero-server: loading ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+2026-12-21 23:00:29.417 I inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+2026-12-21 23:00:29.417 I inferzero: Qwen4 with its trained sparse attention (QSA; ARC_QSA=0: full attention)
+2026-12-21 23:00:29.453 I inferzero: experts read from the SSD are also kept in RAM, up to 5.7 GiB (the experts the GPU's cache does not hold; ARC_XTIER_COMP=0: the ones read first)
+2026-12-21 23:00:29.453 I inferzero: kernels from ~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64/zero/kernels
+2026-12-21 23:00:29.620 I inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+2026-12-21 23:00:29.628 I inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): for information, nothing to do
+2026-12-21 23:00:29.630 I inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8): for information, nothing to do
+2026-12-21 23:00:29.639 I inferzero: the lean MoE expert tiles on XMX: the same results as today's bit for bit (ARC_MOE_LEAN=0 off)
+2026-12-21 23:00:29.639 I inferzero: the lean tile's 2D down: the down projections' lean tile with 2D block reads (form c, the same results bit for bit) in one-pass expert layers
+2026-12-21 23:00:29.639 I inferzero: XMX on for the prompt GEMMs (results checked against DP4a), with 2D block loads
+2026-12-21 23:00:29.641 I inferzero: the B60's die (BMG-G21, device 0xE212): its own prompt tile
+2026-12-21 23:00:29.641 I inferzero: compute runtime 26.40 (26.40.40196.15): the B60's die's 64 x 32 prompt tile with the lean loop (from 26.40, issues #19 / #57)
+2026-12-21 23:00:29.663 I inferzero: the H8 GEMMs on XMX with 64 x 32 tiles (gemm_xw, results checked bit for bit)
+2026-12-21 23:00:29.663 I inferzero: gemm_xw loads and stores in 2D blocks (ARC_GEMM_XW_2D, =0 off)
+2026-12-21 23:00:29.663 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2026-12-21 23:00:29.663 I inferzero: gemm_xw work-groups of up to 8 column sub-groups
+2026-12-21 23:00:29.663 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2026-12-21 23:00:29.690 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+2026-12-21 23:00:29.699 I inferzero: prompt attention on XMX (bit-identical to attn_q8, checked)
+2026-12-21 23:00:29.703 I inferzero: prompt attention as flash attention on XMX (attn_fx, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 1.1e-02 of the output range)
+progress: 0 % loading the model weights
+progress: 19 % loading the model weights
+progress: 24 % loading the model weights
+progress: 29 % loading the model weights
+progress: 34 % loading the model weights
+progress: 39 % loading the model weights
+progress: 44 % loading the model weights
+progress: 49 % loading the model weights
+progress: 54 % loading the model weights
+progress: 59 % loading the model weights
+progress: 64 % loading the model weights
+progress: 69 % loading the model weights
+progress: 74 % loading the model weights
+progress: 79 % loading the model weights
+progress: 84 % loading the model weights
+2026-12-21 23:00:33.755 I inferzero: HC mixer matrices: 82 as Q8_0, 0 as Q8 with Q6_K's scales, 0 as BF16, 80 as f32 (the Q8 forms by default; ARC_HC_Q8EXACT=0 would load f32)
+progress: 100 % loading the model weights
+2026-12-21 23:00:33.956 I inferzero: memory limit 14.63 GiB (GPU share 15.13 - 0.5 for the driver), model + buffers 6.88 GiB
+2026-12-21 23:00:33.956 I inferzero: 3 expert record sizes in 3 pools (records 0.92 MB x 24 layers 1.02 MB x 8 layers 1.15 MB x 8 layers), padding 0.00 GiB of 9.38 GiB experts
+2026-12-21 23:00:33.959 I inferzero: the RAM tier lowered from 5.7 to 2.1 GiB: the experts the GPU's cache does not hold (1.6 GiB) and room to pack them
+2026-12-21 23:00:33.961 I inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+2026-12-21 23:00:33.961 I inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 13.3 GiB: reads unbuffered (ARC_XBUF=1: on)
+progress: 0 % filling the expert cache from the SSD
+progress: 5 % filling the expert cache from the SSD
+progress: 10 % filling the expert cache from the SSD
+progress: 15 % filling the expert cache from the SSD
+progress: 20 % filling the expert cache from the SSD
+progress: 25 % filling the expert cache from the SSD
+progress: 30 % filling the expert cache from the SSD
+progress: 35 % filling the expert cache from the SSD
+progress: 40 % filling the expert cache from the SSD
+progress: 45 % filling the expert cache from the SSD
+progress: 50 % filling the expert cache from the SSD
+progress: 55 % filling the expert cache from the SSD
+progress: 60 % filling the expert cache from the SSD
+progress: 65 % filling the expert cache from the SSD
+progress: 70 % filling the expert cache from the SSD
+progress: 75 % filling the expert cache from the SSD
+progress: 80 % filling the expert cache from the SSD
+progress: 85 % filling the expert cache from the SSD
+progress: 90 % filling the expert cache from the SSD
+progress: 95 % filling the expert cache from the SSD
+progress: 100 % filling the expert cache from the SSD
+2026-12-21 23:00:47.664 I inferzero: cache filled from the SSD: 8.32 GB in 13.7 s
+2026-12-21 23:00:47.664 I   GPU memory: allocated by the engine 14.38 GiB; RAM free 13.41 GiB
+2026-12-21 23:00:47.664 I inferzero: expert cache 7.75 GiB (83 % of 9.38 GiB experts, 8465 slots), staging 140 MiB in host memory, file ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts
+2026-12-21 23:00:47.697 I inferzero: prompt checkpoints: up to 1.00 GiB of host RAM (ARC_PROMPT_CKPT_GB 1.00; the RAM free now, 13.4 GiB, less 2 for the system and 2.1 for the RAM tier's part not filled yet)
+2026-12-21 23:00:47.697 I inferzero: PLE table not warmed: 13.4 GiB of RAM free after the load less 3.1 planned (the RAM tier's part not filled yet 2.1, prompt checkpoints 1.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+2026-12-21 23:00:47.888 I loaded in 18.3 s | 40 layers | ctx 131072 | chunk 8192 | GPU 14.38 GiB | weights W8 just-in-time
+2026-12-21 23:00:47.888 I model: qwen4exp, 40 layers, embedding 2048, heads 16 / kv 2, head 256, ffn 0, vocab 248320, trained ctx 1048576, experts 256 (8 used), file 21.79 GiB, IQ2_XXS
+progress: -1 % warming up the kernels
+2026-12-21 23:00:47.945 I HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+2026-12-21 23:00:48.475 I inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
+2026-12-21 23:00:48.475 I inferzero: moe_rg on XMX for IQ2_XXS experts: the same results as DP4a bit for bit
+2026-12-21 23:00:53.274 I inferzero: moe_rg on XMX for IQ3_XXS experts: the same results as DP4a bit for bit
+2026-12-21 23:00:55.099 I inferzero: expert copies on a copy engine (queue group 1, queue 0)
+2026-12-21 23:00:56.634 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+2026-12-21 23:01:00.318 I kernels warmed up for this model in 12.4 s (once after an update)
+2026-12-21 23:01:00.324 W Qwen4-35B-A3B is experimental: it runs on today's Flash Next path (speed untuned; a faster version comes with the shared GEMM layer). Please report problems on GitHub
+2026-12-21 23:01:00.325 I session cache: ~/.inferzero/zero/sessions/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-11876524128-std, 3 saved conversations (3.0 GiB; all models 3.0 of 8.0 GiB)
+2026-12-21 23:01:00.325 I serving ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf as "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002"
+2026-12-21 23:01:00.327 I listening on http://0.0.0.0:8080  (OpenAI API at /v1)
+2026-12-21 23:01:00.327 I API only: /v1/*, /health, /props (--no-webui)
+2026-12-21 23:01:00.327 W warning: listening on 0.0.0.0: anyone who can reach this address can use the model (no API key)
+
+ready: API only, no chat page  (Ctrl+C stops the server)
+API for other apps: http://127.0.0.1:8080/v1 (OpenAI), http://127.0.0.1:8080/v1/messages (Anthropic), http://127.0.0.1:8080/ (Ollama); any API key
+context: 131072 tokens
+2026-12-21 23:01:10.103 I [chatcmpl-arc1] prompt 4729 tok (cached 0) 5.2 s (904.7 t/s) | gen 8 tok 0.3 s (23.30 t/s) | length | first token 5.46 s | context 4737 of 131072 | slot 0
+2026-12-21 23:01:10.103 I [chatcmpl-arc1] since start, experts: generation 11361 hits / 557 misses (95.3 % hit) | prompt 15067 cached, 601 read (6584 prefetched) | SSD 11.32 GB in 8127 ms (1.39 GB/s) | RAM tier 1.92 GB, 4342 records from it (complement: 5709 demoted, 3942 reused, 0 evicted, 0 not kept: tier full, 0 on prompts)
+2026-12-21 23:01:10.103 I [chatcmpl-arc1] since start, RAM tier room: free 0.19 GB in 49 ranges (the largest 57.34 MB), holding 198 x 0.92 MB 153 x 1.02 MB 131 x 1.15 MB; waiting at most 0.19 GB (records freed, not given back yet: at most 0.00 GB); 0 experts in both the cache and the tier
+2026-12-21 23:01:10.103 I [chatcmpl-arc1] since start, host: routing reads 7036 ms (waiting for the GPU), ensure 2969 ms, PLE rows 282 ms (one token at most 1 ms)
+2026-12-21 23:01:10.103 I [chatcmpl-arc1] since start, host, one-token steps: 480 layer waits, routing reads 0 ms (0.000 ms a wait), ensure 2 ms (0.005 ms a wait)
+2026-12-21 23:01:10.103 I [chatcmpl-arc1] since start, host, split layers: 480 routing reads 327 ms (0.681 ms a read); then to the first expert kernel: hits and misses 79, 1 ms (0.014); all hits 398, 1 ms (0.003); misses read first 3, 0 ms (0.045)
+2026-12-21 23:01:10.103 I POST /v1/completions 200 415 B 5807 ms 127.0.0.1
+2026-12-21 23:01:16.238 I [chatcmpl-arc2] prompt 4739 tok (cached 0) 4.9 s (968.8 t/s) | gen 8 tok 0.2 s (36.61 t/s) | length | first token 4.91 s | context 4747 of 131072 | slot 0
+2026-12-21 23:01:16.238 I [chatcmpl-arc2] since start, experts: generation 13840 hits / 638 misses (95.6 % hit) | prompt 24297 cached, 615 read (8999 prefetched) | SSD 11.32 GB in 10871 ms (1.04 GB/s) | RAM tier 1.92 GB, 6851 records from it (complement: 8143 demoted, 6375 reused, 0 evicted, 0 not kept: tier full, 0 on prompts)
+2026-12-21 23:01:16.238 I [chatcmpl-arc2] since start, RAM tier room: free 0.19 GB in 72 ranges (the largest 47.71 MB), holding 190 x 0.92 MB 148 x 1.02 MB 119 x 1.15 MB; waiting at most 0.19 GB (records freed, not given back yet: at most 0.00 GB); 0 experts in both the cache and the tier
+2026-12-21 23:01:16.238 I [chatcmpl-arc2] since start, host: routing reads 11083 ms (waiting for the GPU), ensure 3471 ms, PLE rows 386 ms (one token at most 1 ms)
+2026-12-21 23:01:16.238 I [chatcmpl-arc2] since start, host, one-token steps: 800 layer waits, routing reads 0 ms (0.000 ms a wait), ensure 3 ms (0.004 ms a wait)
+2026-12-21 23:01:16.238 I [chatcmpl-arc2] since start, host, split layers: 800 routing reads 495 ms (0.619 ms a read); then to the first expert kernel: hits and misses 123, 2 ms (0.013); all hits 674, 2 ms (0.002); misses read first 3, 0 ms (0.045)
+2026-12-21 23:01:16.238 I POST /v1/completions 200 415 B 5128 ms 127.0.0.1
+2026-12-21 23:01:54.889 I [chatcmpl-arc3] prompt 36434 tok (cached 0) 37.0 s (984.0 t/s) | gen 8 tok 0.4 s (20.00 t/s) | length | 4 prompt checkpoints (291 MiB) | first token 37.23 s | context 36442 of 131072 | slot 0
+2026-12-21 23:01:54.889 I [chatcmpl-arc3] since start, experts: generation 16161 hits / 877 misses (94.9 % hit) | prompt 70174 cached, 678 read (21078 prefetched) | SSD 11.32 GB in 24537 ms (0.46 GB/s) | RAM tier 1.92 GB, 19230 records from it (complement: 20363 demoted, 18593 reused, 0 evicted, 0 not kept: tier full, 0 on prompts)
+2026-12-21 23:01:54.889 I [chatcmpl-arc3] since start, RAM tier room: free 0.18 GB in 79 ranges (the largest 52.76 MB), holding 186 x 0.92 MB 132 x 1.02 MB 115 x 1.15 MB; waiting at most 0.19 GB (records freed, not given back yet: at most 0.00 GB); 0 experts in both the cache and the tier
+2026-12-21 23:01:54.889 I [chatcmpl-arc3] since start, host: routing reads 44594 ms (waiting for the GPU), ensure 4096 ms, PLE rows 1223 ms (one token at most 1 ms)
+2026-12-21 23:01:54.889 I [chatcmpl-arc3] since start, host, one-token steps: 1120 layer waits, routing reads 0 ms (0.000 ms a wait), ensure 6 ms (0.005 ms a wait)
+2026-12-21 23:01:54.889 I [chatcmpl-arc3] since start, host, split layers: 1120 routing reads 805 ms (0.719 ms a read); then to the first expert kernel: hits and misses 204, 3 ms (0.016); all hits 912, 3 ms (0.003); misses read first 4, 0 ms (0.054)
+2026-12-21 23:01:54.889 I POST /v1/completions 200 442 B 37631 ms 127.0.0.1
+2026-12-21 23:04:03.589 I [chatcmpl-arc4] prompt 106534 tok (cached 0) 125.7 s (847.7 t/s) | gen 64 tok 1.8 s (35.26 t/s) | length | 13 prompt checkpoints (945 MiB) | first token 125.85 s | context 106598 of 131072 | slot 0
+2026-12-21 23:04:03.590 I [chatcmpl-arc4] since start, experts: generation 36205 hits / 1313 misses (96.5 % hit) | prompt 194615 cached, 1084 read (51840 prefetched) | SSD 11.32 GB in 59351 ms (0.19 GB/s) | RAM tier 1.93 GB, 50832 records from it (complement: 51692 demoted, 49920 reused, 0 evicted, 0 not kept: tier full, 0 on prompts)
+2026-12-21 23:04:03.590 I [chatcmpl-arc4] since start, RAM tier room: free 0.18 GB in 98 ranges (the largest 16.25 MB), holding 170 x 0.92 MB 133 x 1.02 MB 121 x 1.15 MB; waiting at most 0.19 GB (records freed, not given back yet: at most 0.00 GB); 0 experts in both the cache and the tier
+2026-12-21 23:04:03.590 I [chatcmpl-arc4] since start, host: routing reads 162593 ms (waiting for the GPU), ensure 4215 ms, PLE rows 3200 ms (one token at most 3 ms)
+2026-12-21 23:04:03.590 I [chatcmpl-arc4] since start, host, one-token steps: 3680 layer waits, routing reads 1 ms (0.000 ms a wait), ensure 18 ms (0.005 ms a wait)
+2026-12-21 23:04:03.590 I [chatcmpl-arc4] since start, host, split layers: 3680 routing reads 2104 ms (0.572 ms a read); then to the first expert kernel: hits and misses 513, 8 ms (0.016); all hits 3163, 9 ms (0.003); misses read first 4, 0 ms (0.054)
+2026-12-21 23:04:03.590 I POST /v1/completions 200 591 B 127680 ms 127.0.0.1
