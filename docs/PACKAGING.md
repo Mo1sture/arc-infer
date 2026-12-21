@@ -636,8 +636,9 @@ lineage. Never launder.
   Gate B shipping caveat carried (the identity class is deterministic 9/9;
   arbitrary-prompt greedy determinism is prompt-regime-dependent — the
   knife-edge finding documented, not laundered).
-- The energy rail: ~0.845 tok/J on the pkg rail (healthy state; the old
-  1.378 tok/J was the throttled state — the same record's caveat; every
+- The energy rail: ~0.845 tok/J on the pkg rail (healthy state — the ledger
+  form; the baseline record's own form is ~0.85, the same measurement; the
+  old 1.378 tok/J was the throttled state — the same record's caveat; every
   tok/J number carries its rail).
 - **T2 stack-test status (STATUS-TOLERANT)**: the T1+T2 combined-stack test
   is REGRESSION-FLAGGED on pp512 (bimodal window; cross-run spread 20.67% —
