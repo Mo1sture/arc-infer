@@ -570,33 +570,95 @@ censor after merges).
 5. The memo itself lives in internal docs/ (master); the public copy is the
    regenerated censored history, not a curated subset.
 
+(STATUS annotation, 2026-12-21 productize/release-cut lane: item 1 DONE —
+the gate ceremony executed by the release-gate lane
+(results/release-gate-t1sync-20261221/); item 2 DONE — the stamp is STAMPED
+(results/release-gate-t1sync-20261221/release-stamp.txt, the verification
+field carrying the gate outcomes; §7.4 superseded-by-pointer per its banner);
+item 3 PARENT-side POST-MERGE (recorded in the post-merge parent-step list:
+merge -> cut+push the version tag -> re-run scripts/censor_public.sh ->
+verify the public mirror -> action-log note); items 4-5 are regenerated-view
+mechanics — no lane action.)
+
 ### 8.2 The measured ledger — what the public branch can honestly claim
 (censored form; every number committed + public-safe once the censor maps
 the host identifiers — memo §6 lines 489-507)
 
-- The product anchor: ~45 t/s single-stream decode (tg128 45.16 +/- 0.08 /
-  pp512 741.44 +/- 8.73, QUIET verdict-grade) on a 16 GB Arc-class GPU in a
-  KVM guest — the redefined exit-anchor achievement (memo §4), with the
-  retired 2x/~85 t/s criterion stated as retired-and-unmet (the honesty
-  signal).
+**REFRESHED 2026-12-21 (productize/release-cut lane).** The pre-refresh
+form of this section cited the PRE-T1 anchor (tg128 45.16±0.08 / pp512
+741.44±8.73) as "the product anchor" — STALE after the T1-sync landing
+(PR #123) + the release-gate certification (PR #124) + the 2026-12-21
+anchor ratification (the stale-snapshot drift class;
+results/productize-release-20261221/VERIFICATION.md §8). The refreshed
+ledger tells the lineage BOTH ways — old anchor -> the T1 XMX/GEMM lever ->
+the new stamped anchor of record — and keeps the old numbers as stated
+lineage. Never launder.
+
+- **The stamped reference (the release identifier of record)**: the
+  LIVE-collected release stamp — tree pin b12992-28-gcfba3269f (the 4 T1
+  XMX/GEMM picks onto gate-up-merge), F16=ON verified (the silent-FP32 trap
+  gate), the serving-binary shas (bin/bench/lib tracked separately by
+  design), the FULL model sha256, the stack stamp (kernel/cr/lz/compiler),
+  acquisition_class QUIET, and the verification field carrying the gate
+  outcomes (results/release-gate-t1sync-20261221/release-stamp.txt).
+- **Gate certification (RELEASE-GATES.md §1-§4, executed 2026-12-21)**:
+  Gate A PASS — zero-config identity A1==A2 (sha 4f1439e9a8220728) + the
+  W4 path FIRES with no env (fa_total=300/fa_ns2=150 = the #90 Z1 values);
+  Gate B PASS for the deterministic class — 9/9 token-identical
+  (deeed9481c86d0ea) — WITH the ppl_sample knife-edge caveat documented,
+  not laundered (greedy determinism is prompt-regime-dependent on this
+  thinking-model stack); Gate C PASS verdict-grade — re-anchor med pp512
+  1065.64 / tg128 47.37, w0 45.93, 20/20 probes QUIET, zero excursions.
+- **The anchor of record (ratified 2026-12-21)**: pp512 1065.64 / tg128
+  47.37 (the Gate-C re-anchor medians; they reproduce the T1-sync medians
+  1056.07/46.83 within +0.91%/+1.15%) on a 16 GB Arc-class GPU in a KVM
+  guest — **+42.43% pp512 / +3.70% tg128 vs the RETIRED pre-T1 anchor**
+  (the T1-sync-median basis, 1056.07/46.83; 741.44±8.73 / 45.16±0.08,
+  build 653ee8573, tag f16-avx2-baseline — stated as historical lineage;
+  the T1 XMX/GEMM sync is the step between; the Gate-C re-anchor basis
+  would read +43.73%/+4.89%). The retired 2x/~85 t/s
+  criterion stays stated as retired-and-unmet (the honesty signal), and the
+  stamped build's tg128 47.37 sits ABOVE the ~45 t/s single-stream product
+  criterion (results/morning-brief-2026-12-21.md §b/§d).
 - The W4 batch ladder: +11.63/+34.84/+53.88% @32k/64k/96k np2 + 140k x1
-  +149.84%, zero-config, verdict-grade, determinism-identity-verified.
-- The capacity findings: servable KV frontier (f16 <=262,144; q8_0 286,720;
-  q4_0 393,216 = 1.5x with the 2.0x refutation stated) + the
+  +149.84%, zero-config (default-ON since #90, certified by Gate A),
+  verdict-grade, determinism-identity-verified.
+- The capacity findings: servable KV frontier (f16 <=262,144; q8_0 286,720
+  = 20.44 t/s; q4_0 393,216 = 17.69 t/s — 1.5x with the 2.0x refutation
+  stated: 524,288 INFEASIBLE in three slot configs) + the
   decode-neutral-at-depth result (the A100 penalty does not reproduce on
   Xe2).
 - The workload-class spec-decoding result: +253%/+311% on verbatim-echo
   code @ 100% acceptance, with the prose/JSON neutrality stated
   (workload-class honesty).
 - The composite +8.7% over the pinned stock baseline + the MTP-off product
-  answer (net-negative serving legs) + the determinism contract.
+  answer (net-negative serving legs) + the determinism contract — with the
+  Gate B shipping caveat carried (the identity class is deterministic 9/9;
+  arbitrary-prompt greedy determinism is prompt-regime-dependent — the
+  knife-edge finding documented, not laundered).
+- The energy rail: ~0.845 tok/J on the pkg rail (healthy state; the old
+  1.378 tok/J was the throttled state — the same record's caveat; every
+  tok/J number carries its rail).
+- **T2 stack-test status (STATUS-TOLERANT)**: the T1+T2 combined-stack test
+  is REGRESSION-FLAGGED on pp512 (bimodal window; cross-run spread 20.67% —
+  underpowered-to-resolve) + NEUTRAL on tg128 (verdict-grade); a
+  confirmatory re-run is in flight — adjudication per
+  results/t2-confirm-20261221/ when landed; adoption is NO under either
+  resolution (serving stays on the T1-only stamped build).
 - The closed-negative ledger AS an honesty feature: INT2/F-EP2/persistent-
-  core/graph-capture/MTP-on-for-throughput/fp16-packed-2bit all measured and
-  recorded — the conversion-wall synthesis is a publishable methodology story.
+  core/graph-capture/MTP-on-for-throughput/fp16-packed-2bit all measured
+  and recorded — the conversion-wall synthesis is a publishable methodology
+  story — PLUS the 2026-12-21 XUNPACK close: ARC_MOE_XUNPACK is
+  net-negative at every NT on this card (-8.55/-8.74/-13.28/-24.00% vs the
+  unset baseline at NT1/2/4/8, monotonic; the in-register decode costs its
+  tiles more than the decode_w8 saving is worth)
+  (results/inferzero-xunpack-20261221/).
 - The upstream engagement: issue #34322 filed, PR #34671 verified on real
   hardware (FIX-PARTIAL + f16 PARITY), reply posted (comment 7754113746);
-  #34941 filed (conv2d-dw bf16 gap) — public by nature; the findings carried
-  in them are public-safe.
+  #34941 filed (conv2d-dw bf16 gap) — public by nature; the findings
+  carried in them are public-safe — PLUS the inferzero engagement: the #124
+  ARC_MOE_XUNPACK NT-ladder answer + the #253 follow-up posted with user
+  sign-off (results/inferzero-xunpack-20261221/ + the draft docs).
 
 ### 8.3 What stays internal (memo §6 lines 509-521)
 
