@@ -1,0 +1,5 @@
+2026-12-21T04:44:49Z window-open renderD128 free (serving DOWN; no stop phase)
+acquisition start 2026-12-21T04:44:49Z window=W-smoke mode=smoke deadline_min=12
+2026-12-21T04:44:52Z acquisition probe 3.56 QUIET consec=0 load=0.70 1.93 2.40
+2026-12-21T04:45:21Z acquisition probe 3.57 QUIET consec=1 load=0.72 1.81 2.34
+QUIET acquired 2026-12-21T04:45:21Z consec=2 (acquisition stamp; per-run stamps are truth)
