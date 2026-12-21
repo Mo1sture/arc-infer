@@ -1,0 +1,16 @@
+{
+ "mode": "gate-b",
+ "verdicts": [
+  [
+   "FAIL",
+   "B1-determinism(n>=3)",
+   "sessions=3 distinct_shas=8 (PASS=*** sessions token-identical; DIVERGED \u2014 knife-edge/intermittent class)"
+  ],
+  [
+   "FAIL",
+   "B2-determinism(n>=3)",
+   "sessions=3 distinct_shas=5 (PASS=*** sessions token-identical; DIVERGED \u2014 knife-edge/intermittent class)"
+  ]
+ ],
+ "result": "FAIL: B1-determinism(n>=3),B2-determinism(n>=3)"
+}

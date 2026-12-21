@@ -1,0 +1,1 @@
+{"label": "A6_optin_ngram", "n": 1, "n_predict": 32, "wall_s": 2.63, "sum_walls_s": 2.63, "concurrency_ratio": 1.0, "agg_tps": 24.018, "per_slot": [{"slot": 0, "rc": 0, "t0": 1797833535.719, "t1": 1797833538.349, "wall_s": 2.63, "prompt_n": 437, "predicted_n": 32, "predicted_per_second": 24.017677010279563, "tokens_sha": "73914d8e7a17b37c"}]}

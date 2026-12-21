@@ -1,0 +1,5 @@
+2026-12-21T06:02:09Z window-open renderD128 free (serving DOWN; no stop phase)
+acquisition start 2026-12-21T06:02:09Z window=W-A mode=gate-a deadline_min=12
+2026-12-21T06:02:13Z acquisition probe 3.71 QUIET consec=0 load=0.32 0.20 0.18
+2026-12-21T06:02:42Z acquisition probe 3.64 QUIET consec=1 load=0.41 0.23 0.19
+QUIET acquired 2026-12-21T06:02:42Z consec=2 (acquisition stamp; per-arm stamps are truth)

@@ -1,0 +1,31 @@
+[2026-12-21T06:01:59Z] === window W-A (gate-a) start (OUT=~/upstream-reverify/release-gate/w-a) ===
+[2026-12-21T06:02:08Z] stack.txt written
+[2026-12-21T06:02:09Z] === PHASE 1: renderD128-free verification (serving DOWN per directive) ===
+[2026-12-21T06:02:09Z] SIBLING[pre-open]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:02:09Z] renderD128 free at open
+[2026-12-21T06:02:09Z] === PHASE 2: acquisition (deadline start+12min, 2 consec QUIET) ===
+[2026-12-21T06:02:09Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:02:13Z] acq probe 3.71 QUIET consec=0
+[2026-12-21T06:02:38Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:02:42Z] acq probe 3.64 QUIET consec=1
+[2026-12-21T06:02:42Z] window QUIET acquired (2 consec)
+[2026-12-21T06:02:42Z] === PHASE 3: trivial-kernel preflight (-p 0 -n 8 -r 1, cap 300s) ===
+[2026-12-21T06:02:42Z] SIBLING[pre-preflight]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:02:59Z] preflight rc=0
+[2026-12-21T06:02:59Z] === PHASE 4 (gate-a): A0-A6 zero-config UNSET-arm census ===
+[2026-12-21T06:02:59Z] ARM A0_preflight START (preflight/device-health: -np 1 -c 8192 port=8206 prompt=512 n_predict=8 SP=unset T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:05:09Z] ARM A0_preflight DONE rc_load=0 rc_client=0 sha=68d335bb90f8120d fa_total=0 ns1=0 ns2=0 probes=3.57:QUIET/3.59:QUIET
+[2026-12-21T06:05:09Z] ARM A1_zerocfg_master START (zero-config census FIRES (gate fa_total>0 AND fa_ns2>=100): -np 2 -c 65536 port=8206 prompt=32736 n_predict=16 SP=unset T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:07:02Z] ARM A1_zerocfg_master DONE rc_load=0 rc_client=0 sha=4f1439e9a8220728 fa_total=300 ns1=0 ns2=150 probes=3.56:QUIET/3.55:QUIET
+[2026-12-21T06:07:02Z] ARM A2_explicit_on START (explicit-on: sha==A1 identity: -np 2 -c 65536 port=8206 prompt=32736 n_predict=16 SP=1 T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:08:54Z] ARM A2_explicit_on DONE rc_load=0 rc_client=0 sha=4f1439e9a8220728 fa_total=300 ns1=0 ns2=150 probes=3.56:QUIET/3.55:QUIET
+[2026-12-21T06:08:54Z] ARM A3_explicit_off START (explicit-off SILENT (gate fa_total==0): -np 2 -c 65536 port=8206 prompt=32736 n_predict=16 SP=0 T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:10:47Z] ARM A3_explicit_off DONE rc_load=0 rc_client=0 sha=4f1439e9a8220728 fa_total=0 ns1=0 ns2=0 probes=3.59:QUIET/3.58:QUIET
+[2026-12-21T06:10:47Z] ARM A4_zerocfg_off START (all opt-in UNSET: OFF-class census: -np 1 -c 8192 port=8206 prompt=512 n_predict=8 SP=unset T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:11:19Z] ARM A4_zerocfg_off DONE rc_load=0 rc_client=0 sha=68d335bb90f8120d fa_total=0 ns1=0 ns2=0 probes=3.57:QUIET/3.66:QUIET
+[2026-12-21T06:11:19Z] ARM A5_optin_mtp START (MTP draft mechanism active (REPORT-ONLY): -np 1 -c 4096 port=8206 prompt=512 n_predict=32 SP=unset T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:11:51Z] ARM A5_optin_mtp DONE rc_load=0 rc_client=0 sha=73914d8e7a17b37c fa_total=0 ns1=0 ns2=0 probes=3.68:QUIET/3.58:QUIET
+[2026-12-21T06:11:51Z] ARM A6_optin_ngram START (ngram acceptance class active (REPORT-ONLY): -np 1 -c 4096 port=8206 prompt=512 n_predict=32 SP=unset T=default DBG=1 KV=) sibling=[1148]
+[2026-12-21T06:12:23Z] ARM A6_optin_ngram DONE rc_load=0 rc_client=0 sha=73914d8e7a17b37c fa_total=0 ns1=0 ns2=0 probes=3.54:QUIET/3.62:QUIET
+[2026-12-21T06:12:23Z] gate-a arms COMPLETE
+[2026-12-21T06:12:23Z] WINDOW W-A (gate-a) EXIT rc=0 — serving end-state: DOWN (user directive)

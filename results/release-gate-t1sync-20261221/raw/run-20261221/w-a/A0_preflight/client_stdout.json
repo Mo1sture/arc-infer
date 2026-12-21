@@ -1,0 +1,1 @@
+{"label": "A0_preflight", "n": 1, "n_predict": 8, "wall_s": 3.57, "sum_walls_s": 3.57, "concurrency_ratio": 1.0, "agg_tps": 3.175, "per_slot": [{"slot": 0, "rc": 0, "t0": 1797833101.574, "t1": 1797833105.142, "wall_s": 3.57, "prompt_n": 437, "predicted_n": 8, "predicted_per_second": 3.175199334478219, "tokens_sha": "68d335bb90f8120d"}]}

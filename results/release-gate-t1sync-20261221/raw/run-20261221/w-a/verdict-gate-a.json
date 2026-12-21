@@ -1,0 +1,41 @@
+{
+ "mode": "gate-a",
+ "verdicts": [
+  [
+   "PASS",
+   "A0-preflight",
+   "rc_load=0 rc_client=0 probes=3.57:QUIET/3.59:QUIET"
+  ],
+  [
+   "PASS",
+   "A1-zerocfg-fires",
+   "fa_total=300 fa_ns2=150 (gate fa_total>0 AND fa_ns2>=100; sha=4f1439e9a8220728)"
+  ],
+  [
+   "PASS",
+   "A2-explicit-on-identity",
+   "sha_A2=4f1439e9a8220728 sha_A1=4f1439e9a8220728 (zero-config==explicit-default identity)"
+  ],
+  [
+   "PASS",
+   "A3-explicit-off-silent",
+   "fa_total=0 (gate fa_total==0; sha=4f1439e9a8220728)"
+  ],
+  [
+   "PASS",
+   "A4-off-class",
+   "rc 0/0; opt-in emission-signature counts={'spec/draft': 0, 'ngram': 0, 'persistent': 0, 'int2': 0, 'fp16m': 0, 'fep2': 0} (0 => OFF-class)"
+  ],
+  [
+   "PASS",
+   "A5-mtp-mechanism(REPORT-ONLY)",
+   "rc 0/0; draft/spec log-signatures=2 (REPORT-ONLY, not rate-gated)"
+  ],
+  [
+   "PASS",
+   "A6-ngram-mechanism(REPORT-ONLY)",
+   "rc 0/0; ngram log-signatures=0 (REPORT-ONLY, not rate-gated)"
+  ]
+ ],
+ "result": "ALL PASS"
+}

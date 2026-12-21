@@ -1,0 +1,29 @@
+[2026-12-21T06:15:42Z] === window W-B (gate-b) start (OUT=~/upstream-reverify/release-gate/w-b) ===
+[2026-12-21T06:15:51Z] stack.txt written
+[2026-12-21T06:15:52Z] === PHASE 1: renderD128-free verification (serving DOWN per directive) ===
+[2026-12-21T06:15:52Z] SIBLING[pre-open]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:15:52Z] renderD128 free at open
+[2026-12-21T06:15:52Z] === PHASE 2: acquisition (deadline start+12min, 2 consec QUIET) ===
+[2026-12-21T06:15:52Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:15:56Z] acq probe 3.63 QUIET consec=0
+[2026-12-21T06:16:21Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:16:24Z] acq probe 3.62 QUIET consec=1
+[2026-12-21T06:16:24Z] window QUIET acquired (2 consec)
+[2026-12-21T06:16:24Z] === PHASE 3: trivial-kernel preflight (-p 0 -n 8 -r 1, cap 300s) ===
+[2026-12-21T06:16:24Z] SIBLING[pre-preflight]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T06:16:41Z] preflight rc=0
+[2026-12-21T06:16:41Z] === PHASE 4 (gate-b): determinism sessions ===
+[2026-12-21T06:16:44Z] SESSION B1-s1 (ctx=4096 kv= port=8207) sibling=[]
+[2026-12-21T06:17:19Z] SESSION B1-s1 DONE rc=0 sha= n_tokens=
+[2026-12-21T06:17:23Z] SESSION B1-s2 (ctx=4096 kv= port=8207) sibling=[]
+[2026-12-21T06:17:57Z] SESSION B1-s2 DONE rc=0 sha= n_tokens=
+[2026-12-21T06:18:00Z] SESSION B1-s3 (ctx=4096 kv= port=8207) sibling=[]
+[2026-12-21T06:18:34Z] SESSION B1-s3 DONE rc=0 sha= n_tokens=
+[2026-12-21T06:18:38Z] SESSION B2-s1 (ctx=286720 kv=q8_0 port=8208) sibling=[]
+[2026-12-21T06:19:12Z] SESSION B2-s1 DONE rc=0 sha= n_tokens=
+[2026-12-21T06:19:15Z] SESSION B2-s2 (ctx=286720 kv=q8_0 port=8208) sibling=[]
+[2026-12-21T06:19:49Z] SESSION B2-s2 DONE rc=0 sha= n_tokens=
+[2026-12-21T06:19:53Z] SESSION B2-s3 (ctx=286720 kv=q8_0 port=8208) sibling=[]
+[2026-12-21T06:20:27Z] SESSION B2-s3 DONE rc=0 sha= n_tokens=
+[2026-12-21T06:20:27Z] gate-b sessions COMPLETE
+[2026-12-21T06:20:27Z] WINDOW W-B (gate-b) EXIT rc=0 — serving end-state: DOWN (user directive)
