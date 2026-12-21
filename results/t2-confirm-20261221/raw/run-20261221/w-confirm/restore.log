@@ -1,0 +1,24 @@
+-rwxrwxr-x 1 ubuntuai ubuntuai 3041 Dec 18 00:09 ~/arc-infer-serving/redeploy-longctx-max-r2.sh
+DATE_UTC=2026-12-21T21:18:57Z
+===STATE_SNAPSHOT
+No Sockets found in /run/screen/S-ubuntuai.
+
+LAUNCHED
+PROC_APPEARED after ~2s
+READY after ~25s
+NEW_PID=85632
+===BIND
+LISTEN 0      512          0.0.0.0:8080       0.0.0.0:*   
+===CTXLOG
+0.16.039.180 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 286720, kv_unified = 'false'
+0.16.044.464 I srv  server_on_li: listening on http://0.0.0.0:8080
+===SMOKE
+reply: 
+===ATTACH_HINT
+ssh ubuntuai@gpu-host then: screen -x serve-longctx  (detach C-a d; do NOT C-a k)
+redeploy rc=0 at 2026-12-21T21:19:25Z
+=== end-state verification 2026-12-21T21:19:25Z ===
+health_code=200 (expect 200)
+pidfile_pid=85632 live_pid=85632 match=YES
+port_binding: LISTEN 0      512          0.0.0.0:8080       0.0.0.0:*    (expect 0.0.0.0:8080)
+geometry: 0.16.039.180 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 286720, kv_unified = 'false';0.16.044.464 I srv  server_on_li: listening on http://0.0.0.0:8080;

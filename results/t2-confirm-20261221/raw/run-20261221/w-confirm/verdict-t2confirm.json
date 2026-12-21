@@ -1,0 +1,217 @@
+{
+  "window_dir": "results/t2-confirm-20261221/raw/run-20261221/w-confirm/",
+  "lane": "t2-confirm-20261221 (confirmatory re-run of the #126 pp512 REGRESSION flag)",
+  "verdict_set": {
+    "arms": [
+      "m1",
+      "m2",
+      "m3"
+    ],
+    "b2_replacements": {}
+  },
+  "arms": {
+    "w0": {
+      "rc": "0",
+      "pp512": 928.77,
+      "pp512_sd": 94.39,
+      "tg128": 46.85,
+      "tg128_sd": 0.59,
+      "class": "QUIET"
+    },
+    "m1": {
+      "rc": "0",
+      "pp512": 853.3,
+      "pp512_sd": 50.81,
+      "tg128": 46.34,
+      "tg128_sd": 0.33,
+      "class": "QUIET"
+    },
+    "m2": {
+      "rc": "0",
+      "pp512": 1039.89,
+      "pp512_sd": 20.55,
+      "tg128": 47.01,
+      "tg128_sd": 1.31,
+      "class": "QUIET"
+    },
+    "m3": {
+      "rc": "0",
+      "pp512": 985.84,
+      "pp512_sd": 79.11,
+      "tg128": 47.16,
+      "tg128_sd": 0.52,
+      "class": "QUIET"
+    },
+    "g1": {
+      "rc": "0",
+      "pp512": null,
+      "pp512_sd": null,
+      "tg128": 46.48,
+      "tg128_sd": 0.25,
+      "class": "QUIET"
+    },
+    "g2": {
+      "rc": "0",
+      "pp512": null,
+      "pp512_sd": null,
+      "tg128": 47.38,
+      "tg128_sd": 0.1,
+      "class": "QUIET"
+    },
+    "g3": {
+      "rc": "0",
+      "pp512": null,
+      "pp512_sd": null,
+      "tg128": 46.74,
+      "tg128_sd": 1.3,
+      "class": "QUIET"
+    }
+  },
+  "cells": {
+    "pp512": {
+      "n": 3,
+      "means": [
+        853.3,
+        1039.89,
+        985.84
+      ],
+      "sds": [
+        50.81,
+        20.55,
+        79.11
+      ],
+      "arms": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "median": 985.84,
+      "min": 853.3,
+      "max": 1039.89,
+      "within_run_rel_sd_pct": [
+        5.954529473807571,
+        1.9761705565011682,
+        8.024628743000893
+      ],
+      "cross_run_rel_sd_pct": 19.443006846055802
+    },
+    "tg128": {
+      "n": 3,
+      "means": [
+        46.34,
+        47.01,
+        47.16
+      ],
+      "sds": [
+        0.33,
+        1.31,
+        0.52
+      ],
+      "arms": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "median": 47.01,
+      "min": 46.34,
+      "max": 47.16,
+      "within_run_rel_sd_pct": [
+        0.7121277514026758,
+        2.78664114018294,
+        1.1026293469041561
+      ],
+      "cross_run_rel_sd_pct": 1.7507650701017576
+    },
+    "tg_pure_report_only": {
+      "n": 3,
+      "means": [
+        46.48,
+        47.38,
+        46.74
+      ],
+      "sds": [
+        0.25,
+        0.1,
+        1.3
+      ],
+      "arms": [
+        "g1",
+        "g2",
+        "g3"
+      ],
+      "median": 46.74,
+      "min": 46.48,
+      "max": 47.38,
+      "within_run_rel_sd_pct": [
+        0.5378657487091223,
+        0.21105951878429716,
+        2.7813436029097134
+      ],
+      "cross_run_rel_sd_pct": 1.9203413940256167
+    },
+    "cd1_report_only": null
+  },
+  "w0": {
+    "value": 46.85,
+    "floor": 40,
+    "pass": true
+  },
+  "quiet_all_measured": true,
+  "any_na": false,
+  "rc_all_zero": true,
+  "contamination_violators": [],
+  "raw_rederive_mismatch": [],
+  "adjudication": {
+    "verdict": "PERSISTS",
+    "reasons": [
+      "class split: 1 fast (>= 1012.36) + 2 slow (< 1012.36)",
+      "cross-run rel-sd 19.44% > 10.0% (high-spread)"
+    ],
+    "slow_class_consistent": null,
+    "constants": {
+      "FAST_FLOOR": 1012.36,
+      "SLOW_BAND": [
+        850.0,
+        950.0
+      ],
+      "SPREAD_MAX": 10.0,
+      "precedence": "MIXED test takes precedence (pre-reg \u00a73, disclosed)"
+    }
+  },
+  "tg128_guard": {
+    "median": 47.01,
+    "guard": 45.0,
+    "pass": true,
+    "delta_vs_primary_pct": -0.76,
+    "delta_vs_secondary_pct": 0.38
+  },
+  "references": {
+    "primary": {
+      "pp512": 1065.64,
+      "tg128": 47.37,
+      "source": "gate-C medians (release-gate-t1sync-20261221, ratified 2026-12-21)"
+    },
+    "secondary": {
+      "pp512": 1056.07,
+      "tg128": 46.83,
+      "source": "t1-sync medians (t1-sync-20261220)"
+    }
+  },
+  "bands": {
+    "pp512_neutral": [
+      1012.36,
+      1118.92
+    ],
+    "tg128_guard": 45.0
+  },
+  "deltas_pct": {
+    "vs_primary": {
+      "pp512_pct": -7.49,
+      "tg128_pct": -0.76
+    },
+    "vs_secondary": {
+      "pp512_pct": -6.65,
+      "tg128_pct": 0.38
+    }
+  }
+}

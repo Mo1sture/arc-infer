@@ -1,0 +1,9 @@
+acquisition start 2026-12-21T21:12:26Z window=w-confirm deadline_min=30
+2026-12-21T21:12:30Z acquisition probe 3.50 QUIET consec=0 load=0.46 0.48 0.59
+2026-12-21T21:12:59Z acquisition probe 3.48 QUIET consec=1 load=0.51 0.48 0.58
+QUIET acquired 2026-12-21T21:12:59Z consec=2 (acquisition stamp; per-arm stamps are truth)
+cooldown-idle SKIPPED at 2026-12-21T21:18:45Z (condition not met: class-check or elapsed 385s > 480s budget)
+post-window battery: 3.56:QUIET 3.43:QUIET 3.46:QUIET (window=w-confirm)
+STOPPED_AT=2026-12-21T21:12:20Z
+RESTORED_AT=2026-12-21T21:19:25Z
+SERVICING-DOWN-INTERVAL_s=395

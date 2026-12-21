@@ -1,0 +1,4 @@
+w0_value.txt — the w0 control anchor (tg128 = anchor-class quantity)
+w0_tg128=46.85
+floor: >= 40 (RELEASE-GATES 3.1)
+stamp: 2026-12-21T21:14:25Z window=w-confirm

@@ -1,0 +1,20 @@
+energy samples: 387 span 2026-12-21 21:12:20 .. 2026-12-21 21:18:55
+
+=== per-arm rail power (card=W1, pkg=W2; pre3->post1 bracket; 1 Hz samples) ===
+arm          card_W    pkg_W    n  verdict-cell-pp512
+w0            37.47    24.63   31  928.77 SLOW
+m1            37.35    24.68   32  853.3 SLOW
+m2            38.34    25.55   31  1039.89 FAST
+m3            38.17    25.58   30  985.84 SLOW
+g1            35.69    23.96   28  None tg-only
+g2            35.31    23.73   28  None tg-only
+g3            35.37    23.95   28  None tg-only
+
+=== context rails ===
+sampler-start..w0-pre3 (stop+acquisition): card=22.43142971111111 W pkg=11.582297777777777 W n=89
+final 30s (post-battery/restore): card=31.418927 W pkg=19.880039466666666 W
+
+=== dmesg delta (pre vs post; GPU-relevant filter) ===
+pre=1854 lines, post=1826 lines, new-in-post=17
+GPU-relevant new lines: 1
+  [85570.637076] workqueue: drm_fb_helper_damage_work hogged CPU for >40000us 4 times, consider switching to WQ_UNBOUND
