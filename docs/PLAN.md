@@ -3163,3 +3163,40 @@ in-repo.
   logs). Parent posts after user sign-off; NO GitHub posting, NO self-merge,
   NO censor_public.sh, NO github-remote push in this lane.
 
+
+## 2026-12-21 19:54Z — T2 stack-test lane DISPATCHED (fresh-session first action; user decision interview #2 answer 4 + brief 2026-12-21 §h): cherry-pick the T2 QSA/top-k series (fd214da4e top-k-mask #33697 -> d521ac526 QSA K/V row-lists #33007 -> 7dcd1aff8 ggml_internal_top_k_rows #34569; conflict resolutions verbatim in results/prefill-bisect-20261218/raw/run-20261218/t2-qsa-topk/pick-log.txt) onto the T1-synced stack cfba3269f and run the decisive T1+T2 stack test the bisect record deferred — T2 alone was LEVER-class (+18.43% pp512 / +2.93% tg128, W2 QUIET) but SUBSUMED by T1 (+45.70%); the full-tree evidence (e2dd = T1+T2+19 others = +44.64% ≈ T1 alone) puts T2's marginal on top of T1 at ≈ 0 within ~±5% measurement resolution
+
+- BRIEF (parent-committed docs-only; the lane branch carries this entry and its
+  PR skips the PLAN.md dispatch scope; the lane appends its OUTCOME entry at
+  landing): PRE-REGISTER FIRST — verdict bars vs the stamped reference (gate-C
+  medians pp512 1065.64 / tg128 47.37 = the anchor of record, ratified
+  2026-12-21; sync medians 1056.07 / 46.83); expected marginal small — the
+  pre-reg fixes the NEUTRAL/SUBSUMED band, the positive-residual band, and the
+  regression band (the bisect's ~±5% resolution + the cross-day drift class);
+  readings kept never laundered; rc=3 DEFER valid. QUIET-window discipline:
+  probe battery + per-arm 3-pre+2-post stamps + w0 anchor (-p 512 -n 128 -r 3,
+  same metric class, floor >= 40) + sibling ps-checks covering the chunker
+  signatures + violator re-run budget + honest deadline fallback. Serving UP
+  per the amended directive: coordinate stop -> measure -> restore inside the
+  window, END UP + healthy + pidfile==live; PORT FACT :8080 not 8128; the
+  redeploy script's exec bit checked before invocation (the #125 rc=126 class).
+  Bench-only build (llama-bench target; the serving build is NOT switched —
+  adoption of the T2 picks is a post-record user decision). Record
+  results/t2-stack-20261221/ (PRE-REGISTRATION.md first + README +
+  raw/run-20261221/ with the COMPLETE verdict-parser input structure), branch
+  results/t2-stack-20261221, Gitea PR for parent verify+merge — NO self-merge,
+  NO censor_public.sh, NO github-remote push in the lane.
+- CONSTRAINTS AT DISPATCH (live-verified 11:50 PST): host disk 29G free / 94%
+  (the disk-cleanup lane COMPLETE: SAFE ~1.2G reclaimed; the 235-item JUDGMENT
+  list PARKED — DO-NOT-DELETE any JUDGMENT item without a user word; a pinch =>
+  record + report, not deletion); warm ccache + ~/llama-t1-sync preserved + the
+  bisect T2 pick objects (f1426e045/ef43a4c67/70b23e7f3 — applied on
+  3fa2d131d; our base cfba3269f is tree-identical to a8dad79f9 per the t1-sync
+  lane, so the recorded resolutions re-apply in the same semantic shape but
+  every pick is re-verified + deviations recorded); cap 3, this lane = 1;
+  sibling chunker lanes DO-NOT-ADOPT (cross-reference only); watchdog
+  e0d367e29d15 healthy — the action-log DO-NOT-REDISPATCH marker appended at
+  dispatch; post-T2 steering already ratified = productize/package (§d DONE —
+  DO-NOT-RE-ASK); the 20261222 brief one-shot verified armed by the watchdog's
+  11:48 tick (preflight PASS).
+
