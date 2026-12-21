@@ -1,0 +1,4 @@
+# cell=ladder-6 env-stamp ts=2026-12-21T17:31:11Z
+ARC_FN_PRECISE=0
+# ARC_MOE_XUNPACK count: 0
+# ARC_FN_PRECISE count: 1

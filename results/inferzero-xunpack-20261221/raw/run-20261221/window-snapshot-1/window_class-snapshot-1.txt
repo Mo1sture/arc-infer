@@ -1,0 +1,16 @@
+# window_class stamps: probe command = /usr/bin/time -f %e bash -c 'head -c 1G /dev/urandom | sha256sum >/dev/null'; QUIET <= 6.2 s
+2026-12-21T17:19:17Z probe=3.45 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:19:25Z probe=3.53 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:19:32Z PRE ladder-1 probe=3.35 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:27:19Z POST ladder-1 probe=3.53 class=QUIET
+2026-12-21T17:27:22Z PRE ladder-nt1 probe=3.45 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:28:10Z POST ladder-nt1 probe=4.00 class=QUIET
+2026-12-21T17:28:13Z PRE ladder-nt2 probe=3.49 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:29:02Z POST ladder-nt2 probe=3.73 class=QUIET
+2026-12-21T17:29:05Z PRE ladder-nt4 probe=3.39 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:29:59Z POST ladder-nt4 probe=3.82 class=QUIET
+2026-12-21T17:30:03Z PRE ladder-nt8 probe=3.93 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:31:07Z POST ladder-nt8 probe=3.50 class=QUIET
+2026-12-21T17:31:11Z PRE ladder-6 probe=3.38 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]
+2026-12-21T17:31:49Z POST ladder-6 probe=3.47 class=QUIET
+2026-12-21T17:31:53Z PRE a1-p1 probe=3.48 class=QUIET sibling=[   1458 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;]

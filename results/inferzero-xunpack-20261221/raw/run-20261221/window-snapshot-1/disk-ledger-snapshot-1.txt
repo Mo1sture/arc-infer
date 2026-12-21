@@ -1,0 +1,15 @@
+# disk ledger (df -h /home tail-1, stamped per cell):
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  460G   20G  96% /
+2026-12-21T17:19:32Z cell ladder-1 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  460G   20G  96% /
+2026-12-21T17:27:19Z cell ladder-1 df-after: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:27:22Z cell ladder-nt1 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:28:10Z cell ladder-nt1 df-after: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:28:13Z cell ladder-nt2 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:29:02Z cell ladder-nt2 df-after: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:29:06Z cell ladder-nt4 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:29:59Z cell ladder-nt4 df-after: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:30:03Z cell ladder-nt8 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:31:07Z cell ladder-nt8 df-after: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:31:11Z cell ladder-6 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:31:49Z cell ladder-6 df-after: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+2026-12-21T17:31:53Z cell a1-p1 df-before: /dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
