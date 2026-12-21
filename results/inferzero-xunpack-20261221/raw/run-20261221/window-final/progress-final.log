@@ -1,0 +1,94 @@
+[2026-12-21T17:19:10Z] WINDOW_BEGIN ts=2026-12-21T17:19:10Z pid=50166 budget=9000s
+[2026-12-21T17:19:10Z] EXPERT_LEDGER pre-ladder: 10519318528 ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts 155	~/.inferzero/kernels/drv-26.40.40196.15 
+[2026-12-21T17:19:10Z] STOP_BEGIN ts=2026-12-21T17:19:10Z
+STOP_VERIFY ts=2026-12-21T17:19:14Z
+proc_left=[none]
+port8080_listeners=[0]
+renderD128_holders=[0]
+[2026-12-21T17:19:14Z] STOP_DONE proc_left=[none] port=[0] holders=[0]
+[2026-12-21T17:19:14Z] ACQUIRE_BEGIN deadline_s=1200
+[2026-12-21T17:19:17Z] probe=3.45 class=QUIET consec_quiet=0
+[2026-12-21T17:19:25Z] probe=3.53 class=QUIET consec_quiet=1
+[2026-12-21T17:19:29Z] WINDOW_ACQUIRED (2 consecutive QUIET)
+[2026-12-21T17:19:29Z] BUDGET_OK LADDER: elapsed=19s est=1500s
+[2026-12-21T17:19:29Z] CELL ladder-1 BEGIN (timeout 1500s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --prof
+[2026-12-21T17:27:19Z] CELL ladder-1 DONE rc=0 wall=466s pre=3.35/QUIET post=3.53/QUIET
+[2026-12-21T17:27:19Z] CELL ladder-1 DONE rc=0 wall=466s
+[2026-12-21T17:27:19Z] EXPERT_LEDGER after-ladder1: 10519318528 ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts 253	~/.inferzero/kernels/drv-26.40.40196.15 
+[2026-12-21T17:27:19Z] CELL ladder-nt1 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env ARC_FN_PRECISE=0 ARC_MOE_XUNPACK=1 ARC_MOE_XUNPACK_NT=1] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --prof
+[2026-12-21T17:28:10Z] CELL ladder-nt1 DONE rc=0 wall=47s pre=3.45/QUIET post=4.00/QUIET
+[2026-12-21T17:28:10Z] CELL ladder-nt1 DONE rc=0 wall=47s
+[2026-12-21T17:28:10Z] CELL ladder-nt2 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env ARC_FN_PRECISE=0 ARC_MOE_XUNPACK=1 ARC_MOE_XUNPACK_NT=2] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --prof
+[2026-12-21T17:29:02Z] CELL ladder-nt2 DONE rc=0 wall=48s pre=3.49/QUIET post=3.73/QUIET
+[2026-12-21T17:29:02Z] CELL ladder-nt2 DONE rc=0 wall=48s
+[2026-12-21T17:29:02Z] CELL ladder-nt4 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env ARC_FN_PRECISE=0 ARC_MOE_XUNPACK=1 ARC_MOE_XUNPACK_NT=4] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --prof
+[2026-12-21T17:29:59Z] CELL ladder-nt4 DONE rc=0 wall=53s pre=3.39/QUIET post=3.82/QUIET
+[2026-12-21T17:29:59Z] CELL ladder-nt4 DONE rc=0 wall=53s
+[2026-12-21T17:29:59Z] CELL ladder-nt8 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env ARC_FN_PRECISE=0 ARC_MOE_XUNPACK=1 ARC_MOE_XUNPACK_NT=8] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --prof
+[2026-12-21T17:31:07Z] CELL ladder-nt8 DONE rc=0 wall=65s pre=3.93/QUIET post=3.50/QUIET
+[2026-12-21T17:31:07Z] CELL ladder-nt8 DONE rc=0 wall=65s
+[2026-12-21T17:31:08Z] CELL ladder-6 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --prof
+[2026-12-21T17:31:49Z] CELL ladder-6 DONE rc=0 wall=38s pre=3.38/QUIET post=3.47/QUIET
+[2026-12-21T17:31:49Z] CELL ladder-6 DONE rc=0 wall=38s
+[2026-12-21T17:31:49Z] EXPERT_LEDGER after-ladder: 10519318528 ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts 262	~/.inferzero/kernels/drv-26.40.40196.15 
+[2026-12-21T17:31:49Z] PHASE_LADDER_COMPLETE
+[2026-12-21T17:31:49Z] BUDGET_OK SCOPE_A: elapsed=759s est=1200s
+[2026-12-21T17:31:49Z] CELL a1-p1 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-21T17:39:28Z] CELL a1-p1 DONE rc=0 wall=456s pre=3.48/QUIET post=3.47/QUIET
+[2026-12-21T17:39:28Z] CELL a1-p1 DONE rc=0 wall=456s
+[2026-12-21T17:39:28Z] CELL a1-f1 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-21T17:40:14Z] CELL a1-f1 DONE rc=0 wall=42s pre=3.41/QUIET post=3.48/QUIET
+[2026-12-21T17:40:14Z] CELL a1-f1 DONE rc=0 wall=42s
+[2026-12-21T17:40:14Z] CELL a1-p2 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-21T17:41:10Z] CELL a1-p2 DONE rc=0 wall=53s pre=3.44/QUIET post=3.49/QUIET
+[2026-12-21T17:41:10Z] CELL a1-p2 DONE rc=0 wall=53s
+[2026-12-21T17:41:10Z] CELL a1-f2 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256
+[2026-12-21T17:41:56Z] CELL a1-f2 DONE rc=0 wall=43s pre=3.43/QUIET post=3.49/QUIET
+[2026-12-21T17:41:56Z] CELL a1-f2 DONE rc=0 wall=43s
+[2026-12-21T17:41:56Z] CELL a2-p1 BEGIN (timeout 1200s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file tests/draft_prompt_code.txt --n 128
+[2026-12-21T17:44:58Z] CELL a2-p1 DONE rc=0 wall=178s pre=3.53/QUIET post=3.53/QUIET
+[2026-12-21T17:44:58Z] CELL a2-p1 DONE rc=0 wall=178s
+[2026-12-21T17:44:58Z] CELL a2-f1 BEGIN (timeout 1200s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file tests/draft_prompt_code.txt --n 128
+[2026-12-21T17:47:59Z] CELL a2-f1 DONE rc=0 wall=178s pre=3.43/QUIET post=3.52/QUIET
+[2026-12-21T17:47:59Z] CELL a2-f1 DONE rc=0 wall=178s
+[2026-12-21T17:47:59Z] CELL a2-p2 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file tests/draft_prompt_code.txt --n 128
+[2026-12-21T17:48:34Z] CELL a2-p2 DONE rc=0 wall=31s pre=3.57/QUIET post=3.50/QUIET
+[2026-12-21T17:48:34Z] CELL a2-p2 DONE rc=0 wall=31s
+[2026-12-21T17:48:34Z] CELL a2-f2 BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --mtp --text-file tests/draft_prompt_code.txt --n 128
+[2026-12-21T17:49:08Z] CELL a2-f2 DONE rc=0 wall=30s pre=3.44/QUIET post=3.43/QUIET
+[2026-12-21T17:49:08Z] CELL a2-f2 DONE rc=0 wall=30s
+[2026-12-21T17:49:08Z] PHASE_A_COMPLETE
+[2026-12-21T17:49:08Z] BUDGET_OK SCOPE_B: elapsed=1798s est=2100s
+[2026-12-21T17:49:08Z] EXPERT_LEDGER before-03: 10519318528 ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts 422	~/.inferzero/kernels/drv-26.40.40196.15 
+[2026-12-21T17:49:08Z] DISK_GUARD_03 free_kib=29116428 (projection: .03 expert write ~10.5 GiB; floor 8 GiB; threshold 19398656 KiB = 18.5 GiB)
+[2026-12-21T17:49:08Z] DISK_GUARD_03: free=27G >= 18.5G - no removal needed
+[2026-12-21T17:49:08Z] CELL b1-precise BEGIN (timeout 1800s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.03-731bbce2-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 32768 --n 128
+[2026-12-21T18:00:30Z] CELL b1-precise DONE rc=0 wall=678s pre=3.40/QUIET post=3.55/QUIET
+[2026-12-21T18:00:30Z] CELL b1-precise DONE rc=0 wall=678s
+[2026-12-21T18:00:30Z] CELL b2-fast BEGIN (timeout 900s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.03-731bbce2-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 32768 --n 128
+[2026-12-21T18:09:07Z] CELL b2-fast DONE rc=0 wall=514s pre=3.49/QUIET post=3.34/QUIET
+[2026-12-21T18:09:07Z] CELL b2-fast DONE rc=0 wall=514s
+[2026-12-21T18:09:07Z] CELL b3-precise BEGIN (timeout 900s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.03-731bbce2-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 32768 --n 128
+[2026-12-21T18:12:46Z] CELL b3-precise DONE rc=0 wall=216s pre=3.36/QUIET post=3.45/QUIET
+[2026-12-21T18:12:46Z] CELL b3-precise DONE rc=0 wall=216s
+[2026-12-21T18:12:46Z] CELL b4-fast BEGIN (timeout 900s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.03-731bbce2-linux-x64 envpre=[env -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT ARC_FN_PRECISE=0] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 32768 --n 128
+[2026-12-21T18:15:02Z] CELL b4-fast DONE rc=0 wall=132s pre=3.45/QUIET post=3.49/QUIET
+[2026-12-21T18:15:02Z] CELL b4-fast DONE rc=0 wall=132s
+[2026-12-21T18:15:02Z] EXPERT_LEDGER after-03: 10519318528 ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts 616	~/.inferzero/kernels/drv-26.40.40196.15 
+[2026-12-21T18:15:02Z] PHASE_B_COMPLETE
+[2026-12-21T18:15:02Z] BUDGET_OK SCOPE_C: elapsed=3352s est=700s
+[2026-12-21T18:15:02Z] CELL c1-llamacpp BEGIN (timeout 900s) cwd=~/inferzero-xunpack-20261221 envpre=[] cmd: ~/inferzero-xunpack-20261221/lamabench-run.sh ~/llama.cpp_mainline/build-sycl/bin/llama-bench -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf -ngl 99 -ot per_layer_token_embd=CPU -fa on -p 32768 -n 128 -r 2
+[2026-12-21T18:17:55Z] CELL c1-llamacpp DONE rc=0 wall=169s pre=3.53/QUIET post=3.57/QUIET
+[2026-12-21T18:17:55Z] CELL c1-llamacpp DONE rc=0 wall=169s
+[2026-12-21T18:17:55Z] PHASE_C_COMPLETE
+[2026-12-21T18:17:55Z] BUDGET_OK SCOPE_D: elapsed=3525s est=300s
+[2026-12-21T18:17:55Z] CELL d1-faster-precise BEGIN (timeout 600s) cwd=~/inferzero-xunpack-20261221/inferzero-2026.12.21.04-fc1d1a84-linux-x64 envpre=[env -u ARC_FN_PRECISE -u ARC_MOE_XUNPACK -u ARC_MOE_XUNPACK_NT] cmd: ./bin/runz ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --bench-pp 4096 --n 256 --faster-precise
+[2026-12-21T18:19:14Z] CELL d1-faster-precise DONE rc=0 wall=76s pre=3.34/QUIET post=3.49/QUIET
+[2026-12-21T18:19:14Z] CELL d1-faster-precise DONE rc=0 wall=76s
+[2026-12-21T18:19:14Z] PHASE_D_COMPLETE
+[2026-12-21T18:19:14Z] WINDOW_CELLS_COMPLETE ts=2026-12-21T18:19:14Z
+[2026-12-21T18:19:14Z] WINDOW_MAIN_EXIT rc=0
+[2026-12-21T18:19:14Z] RESTORE_BEGIN (trap path)
+[2026-12-21T18:19:14Z] redeploy rc=126
+RESTORE_VERIFY ts=2026-12-21T18:21:45Z health= pidfile= live= pidfile_eq_live=no
+[2026-12-21T18:21:45Z] RESTORE_DONE rc=126 health= pidfile= live= ts=2026-12-21T18:21:45Z
