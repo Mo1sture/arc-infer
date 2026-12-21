@@ -2963,3 +2963,72 @@ in-repo.
   artifacts ~/inferzero-bench-20261220/ (tarballs, engine, kit, raw/, window
   scripts). PR opened for parent verify+merge (NOT self-merged); censor_public.sh
   runs only after the merge.
+
+
+## 2026-12-21 05:06Z — T1-sync lane OUTCOME: T1 XMX/GEMM series synced onto the engine tree + serving build SWITCHED — pp512 median 1056.07 (+42.43% vs the 741.44+/-8.73 anchor; -0.84% vs the bisect T1 arm) / tg128 46.83 (+3.70% vs 45.16+/-0.08; -0.15% vs the bisect T1 arm), verdict LEVER-CONFIRMED, all 6 arms QUIET-grade; rollback snapshot kept; serving STAYS DOWN per the user directive
+
+- RESULT (execution lane; record results/t1-sync-20261220/, PR for parent
+  verify+merge, NOT self-merged): the user-ratified §d-1 T1-sync (decision of
+  record 2026-12-20 ~22:0xZ) executed the prefill-bisect sync plan: the 4-commit
+  T1 series (e07f2c6cb+6e782a1e6+399702005+ef7927ca1) cherry-picked onto
+  gate-up-merge (branch t1-sync, stack HEAD cfba3269f, TREE-IDENTICAL to the
+  bisect tested stack a8dad79f9 — git diff --quiet; the record's ONE tests-only
+  conflict resolved strip-markers+keep-theirs verbatim, HEAD-side-empty class
+  machine-verified, stage3-vs-strip non-equivalence tested + disclosed), full
+  serving-set build rc=0 (icx/icpx 2026.1, F16=ON verified, 37m15s), re-
+  baselined in a QUIET window (6 arms: 3x pp512-shape + 3x tg-pure; 30/30
+  per-arm probes QUIET 3.48-4.25s; all rc=0): pp512 median 1056.07 (min 882.37
+  max 1065.47) / tg128 median 46.83 (min 44.90 max 46.99) — the bisect record's
+  sync-plan projection (~1065 pp / ~46.9 tg) reproduced digit-class-exact.
+  Verdict LEVER-CONFIRMED vs the pre-reg bars: pp >= +10%-vs-anchor bar PASS
+  (+42.43% vs 741.44+/-8.73; bar 815.584), tg128 regression guard PASS (+3.70%
+  vs 45.16+/-0.08; bar 42.902), w0-class floor PASS, within-run drift gate PASS
+  (max 3.53% <= 10%), QUIET grade all legs. Cross-checks: -0.84% pp / -0.15% tg
+  vs the bisect T1 arm (1065.02/46.90) — reproduces within 1%.
+- SWITCH + ROLLBACK: build-sycl/bin contents replaced post-verdict (switched
+  manifest == build output, diff rc=0, byte-level); rollback snapshot of the
+  ENTIRE old set (121 files + 14 relative symlinks, 216M) taken pre-switch +
+  manifest-verified 121/121 + kept; exact rollback path documented (copy-
+  restore, README §4); post-switch verification smoke rc=0 on the switched set
+  (health ok, n_ctx_slot=286720, 16 tokens, fingerprint b13020-cfba3269f = the
+  new build); config revalidation re-run post-swap (validate 0 problems x2,
+  self-check 18/18, suite 151/151, geometry 11/11); redeploy/launch scripts NO
+  invocation delta (BIN path unchanged, bash -n OK, switched llama-server
+  executable OK). Bin-set delta documented: 84 old-only entries = 58 test-* +
+  26 example/dev-tool class (the pre-registered tests/examples-OFF flags), 0
+  new-only, serving-critical set complete.
+- SERVING END-STATE (user directive honored): serving DOWN at exit — pgrep -x
+  clean, renderD128 free (fuser empty + driver checks at every window close),
+  pidfile stale-593719 retained with a documented-stale note (self-healing via
+  the redeploy script). Windows as-run: W-smoke 2m06s + W-bench 5m15s +
+  W-switch-verify 1m14s = ~8m35s GPU time, all QUIET-acquired <= 33s of open,
+  zero band excursions; serving UP-intervals ~69s + ~23s (smokes only); no
+  serving downtime incurred (serving was down before + after the lane by
+  directive — the bisect downtime budget does not apply).
+- FLAGS/ANOMALIES (record §6, verbatim there): smoke completion "empty reply"
+  = the 16-token reasoning-budget artifact (finish_reason=length, reasoning_
+  content mid-thought; mechanism proven: 43 tokens, timings clean, no errors);
+  run1 pp512 882.37 depression = residual first-use warm-up (pre-reg criteria
+  evaluated: NOT a violator — within-run rel-sd 3.53% <= 10%, not >25% below
+  the runs-2-3 median; the -b2 remedy did not fire; reading kept, never
+  laundered; median verdict robust); post-switch geometry first-pass command
+  artifact ($L nested-ssh expansion; corrected 11/11 + launch-script sha-
+  identity proof; replaced-not-laundered, disclosed in-file); boot-time xe
+  PCODE Mailbox dmesg line (post-reboot; no recurrence; kernel execution
+  confirmed 3x preflight + full bench + smokes); manifest self-entry exclusion
+  disclosed; pgrep self-match + ssh-detach-timeout classes handled per host-
+  ops (no double-launch).
+- SCOPE + INHERITANCE: RELEASE-GATES Gate A/B out of scope at switch time
+  (product-surface scope decision, recorded pre-data in the lane pre-reg §7 —
+  not a laundered skip); Gate C window discipline instantiated + executed
+  (probe battery, per-arm stamps, w0 floor, control gates, §4.3 stamp
+  inventory, §4.4 sibling/honest-close). T2 deferred per the decision of
+  record. The release-gate lane (user-sequenced after this one) inherits the
+  switched build state (stack cfba3269f, stamps in the record §2) as input.
+- Provenance: PRE-REGISTRATION committed pre-data FIRST (6d4d21f) on branch
+  results/t1-sync-20261220; work commits 1-4 + lane-close per the sequence
+  discipline. Host artifacts: ~/upstream-reverify/t1-sync/ (pick-log verbatim,
+  build logs + stamps, window trees w-smoke/w-bench/w-switch-verify) +
+  rollback at ~/arc-infer-serving/rollback-t1sync-20261220/ + the t1-sync tree
+  preserved at ~/llama-t1-sync. Kept worktrees (llama-e2dd959de,
+  llama.cpp_stockpin, arc-infer-fep2/r5-src) untouched.
