@@ -1,0 +1,15 @@
+=== t2-stack build stamp 2026-12-21T20:33:28Z ===
+worktree HEAD: ba6a8fac886347fd7821b7656e9158a18c66396d
+ba6a8fac886347fd7821b7656e9158a18c66396d sycl: support ggml_internal_top_k_rows (#34569)
+b8f1255f02459153c579d5be43fffe3ade9a3c3a qwen4exp : attend to the QSA selection through K/V row lists (#33007)
+e5e518b5fd1b3ddf83e00b86983b929938848097 sycl : Implement top_k mask (#33697)
+cfba3269f0cea14405044983b115c03d853418db sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+--- key binary sha256 (lib tracked SEPARATELY — split-brain lesson):
+17646aebb0f149a4a0d47877ad2a2b4512e0fc9a76aa744d9d698b3abf8f5f46  build-sycl/bin/llama-bench
+ffb4da3dd614ec04be6f94585d11b51e637f951595b74969c2f2d59b877b8f25  build-sycl/bin/libggml-sycl.so
+ffb4da3dd614ec04be6f94585d11b51e637f951595b74969c2f2d59b877b8f25  build-sycl/bin/libggml-sycl.so.1
+ffb4da3dd614ec04be6f94585d11b51e637f951595b74969c2f2d59b877b8f25  build-sycl/bin/libggml-sycl.so.1.2.0
+--- embedded build stamp:
+(none)
+--- bin inventory count:
+20

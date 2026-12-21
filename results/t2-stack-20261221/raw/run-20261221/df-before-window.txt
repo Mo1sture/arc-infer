@@ -1,0 +1,2 @@
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  451G   29G  95% /
+29 availG
