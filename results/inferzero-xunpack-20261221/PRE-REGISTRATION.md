@@ -191,3 +191,100 @@ The ladder is itself A-B-A: runs 1+6 bracket the NT arms (2-5). Control read:
 - PLAN.md OUTCOME appended AT EOF (lane-close commit, last).
 - Commit sequence: pre-reg FIRST, work commits, lane-close LAST. Branch pushed
   to origin (Gitea); PR via Gitea API (base master). No self-merge.
+
+## 12. AMENDMENTS (disclosed, appended as new commits — never silent edits)
+
+### AMENDMENT-1 (2026-12-21, user directive "fold 1 into this window"; delivered
+after pre-reg commit 3d2e0db at 17:11Z; directive self-stamps ~19:0xZ parent clock)
+
+Scope extension: rizagp's issue #253 reply asks (comment
+https://github.com/rizagp/inferzero/issues/253#issuecomment-7905426383,
+2026-12-21T07:51:32Z — fetched verbatim, recorded in raw/run-20261221/). The
+original 6-run ladder keeps its EXACT spec and PRIORITY (section 3). Additions
+in priority order A > B > C > D; all run inside THIS lane's single window
+(extended), serving down across it, downtime recorded honestly as-run.
+
+- SCOPE A — 4K precise-vs-fast turns (his words: "A precise run before each
+  fast run, in turn, would let the two be compared directly on your box").
+  Two shapes, each as PRECISE->FAST turns, minimum 2 full turns (4 runs/shape,
+  8 total; more only if window budget allows):
+  - A1: precise `./runz M --bench-pp 4096 --n 256` (default mode: ARC_FN_PRECISE
+    verified UNSET) then fast `ARC_FN_PRECISE=0 ./runz M --bench-pp 4096 --n 256`;
+    order P,F,P,F.
+  - A2: precise `./runz M --mtp --text-file tests/draft_prompt_code.txt --n 128`
+    then fast with ARC_FN_PRECISE=0; order P,F,P,F. (cwd = engine dir; the kit
+    file tests/draft_prompt_code.txt, 233 B, verified present in .04.)
+  - Capture the same line set as the ladder (pp runs, tg, tg steps, weights
+    read, experts:, cache lines) + wall + JIT class.
+  - Known JIT class risk: first --mtp use on .04 may JIT MTP kernels (on .02 the
+    first --mtp use was 299 s wall). Label, keep, never launder (section 4 rule).
+- SCOPE B — the 32K block ON 2026.12.21.03 AS LITERALLY SPECCED (his commands
+  were written at 07:51Z when .03 was latest; .04's XHOST-default-on would
+  confound the precise-vs-fast comparison he wants). Engine:
+  inferzero-2026.12.21.03-731bbce2-linux-x64.tar.gz (8,283,730 B, sha256
+  2b6e2944351eba04d91f6896b0f96c29aa4e108f04cd71ea9dcfe97c0ee2b9d5, recorded in
+  raw; unpacked + zero-launcher --check rc=0 before the window). His exact
+  4-run order, fresh process each: `./runz M --bench-pp 32768 --n 128` /
+  `ARC_FN_PRECISE=0 ./runz M --bench-pp 32768 --n 128` / precise again / fast
+  again. HIS REQUIRED LINES (verbatim from his comment): "the three pp32768 run
+  lines, tg128, tg steps, weights read, the experts: line and the expert cache
+  line from the load (the cache may give up a little room to the longer
+  context)".
+  - DISK HIERARCHY (his block may need its own ~10GB expert-file write): .03 as
+    specced -> if disk-impossible, .04 with a DISCLOSED deviation note (XHOST
+    confound stated) -> if still impossible, defer the 32K block with verbatim
+    evidence. Never fabricate.
+  - Disk-guard EXTENSION: the section-8 .02-expert-tree removal (regenerable,
+  documented with before/after df) is also authorized for the .03 write under
+  the same condition (projected free after the write < 8G). The window script
+  computes this live: before the first .03 run, if free < ~18.5G (10.5G write
+  estimate + 8G floor) AND the old .02 tree (Qwen4-35B-A3B-UD-IQ2_XXS with the
+  6b320f2f .experts file) still exists, remove it, log before/after df.
+  - Observation duty: record whether .04 (ladder run 1) overwrote the .02
+  expert file (same content-hash name) or wrote a new versioned file, and the
+  same for .03 — the expert-tree ledger (find *.experts with sizes) is stamped
+  before the ladder, after the ladder, and before the .03 runs.
+- SCOPE C — optional llama.cpp same-depth (his words: "If llama.cpp can run the
+  same depth on your box (llama-bench -p 32768 -n 128, or -d 32768 for
+  generation after the prompt), that comparison would help too"). Tool: the
+  STAMPED T1-synced bench ~/llama.cpp_mainline/build-sycl/bin/
+  llama-bench (sha 33f71df6, runtime stamp cfba3269f — results/release-gate-
+  t1sync-20261221/ record). Steps: (1) capture its --help verbatim; (2) record
+  which flags map to his ask (-p 32768 -n 128 primary; if no -d flag exists,
+  run the closest mapping and record the mapping verbatim); (3) serving-
+  equivalent placement (-ngl 99 -ot per_layer_token_embd=CPU -fa on, mirroring
+  the serving anchor) with -r bounded (2) for time; (4) if the f16-KV attempt
+  OOMs at 32K depth on the 16G card, retry with -ctk q8_0 -ctv q8_0 (the
+  serving config) and record verbatim what was needed — an OOM/adjustment story
+  is itself reportable data. 1-3 runs, as-run (his optional ask, not a verdict
+  cell).
+- SCOPE D — `--faster-precise` (from #233; his comment says "merged into main
+  today from #233, not in a release yet" — written 07:51Z, BEFORE the .04
+  release at 16:22Z). PRE-REG-TIME OBSERVATION: the flag IS present in .04's
+  `runz --help` (line: "--faster-precise Qwen4 precise mode keeps the int8 KV
+  cache (opt-in; ignored in the fast mode, ARC_FN_PRECISE=0, with --attn-f32 or
+  on other models)") — recorded in raw-setup/runz-help-full.txt. So: best-
+  effort exercise is PERMITTED (no source build needed). Shape: the A1 precise
+  shape + --faster-precise (compare vs plain precise + fast from Scope A).
+  Best-effort, never mandatory: if window budget is short after A-C, skip and
+  record "not exercised — window budget" in the draft (the flag-presence fact
+  is recorded either way).
+- SPLIT POLICY: one extended window preferred (serving down across it). If the
+  running total would exceed ~2.5h (9000 s), split with a disclosed boundary
+  (serve up between windows) — lane-call, recorded. Hard guards in the window
+  script: a phase-boundary deadline check drops the tail phases (C, then D; B
+  has its own check) and restores serving via the EXIT trap; per-run timeouts
+  (cold/first-MTP/.03-first-use cells 1200-1500 s; warm cells 600 s) follow
+  section 9's anomaly rules (a timeout = anomaly, verbatim capture, continue
+  decision per section 9).
+- DELIVERABLES update: TWO posting drafts — docs/INFERZERO-XUNPACK-124-DRAFT.md
+  (the #124 ladder comment, answers comment 7918894520) AND
+  docs/INFERZERO-253-FOLLOWUP-DRAFT.md (the #253 follow-up, answers comment
+  7905426383). Each: own DRAFT-BEGIN/DRAFT-END block, ASCII-only, last line
+  exactly '_Written with Hermes_', release/commit links pinned, requested
+  line-sets in <details>, honest cold/warm labels, cross-referencing the other
+  thread's results, header noting it is that thread's second comment. Child
+  does NOT post / NOT merge / NOT censor.
+- Everything in sections 1-11 stands unchanged (kernel-kit ban, clean-call
+  redeploy + separate-ssh verify, serving UP end-state, record + PR,
+  digit-exact discipline).
