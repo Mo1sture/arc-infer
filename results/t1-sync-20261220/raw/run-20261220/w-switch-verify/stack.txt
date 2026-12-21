@@ -1,0 +1,25 @@
+=== t1-sync stack stamp W-switch-verify 2026-12-21T04:56:02Z ===
+--- kernel
+7.0.0-48-generic
+--- model
+-rw-rw-r-- 1 ubuntuai ubuntuai 11876524128 Dec  6 01:52 ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+514843cfeff9b3d6
+--- arm binary provenance: ~/llama.cpp_mainline/build-sycl/bin
+-rwxrwxr-x 1 ubuntuai ubuntuai  725440 Dec 21 04:42 ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+-rwxrwxr-x 1 ubuntuai ubuntuai 1103304 Dec 21 04:42 ~/llama.cpp_mainline/build-sycl/bin/llama-server
+33f71df65fe119e78d15636287cda97e09eeec1ceb65f41a29ffb54719938150  ~/llama.cpp_mainline/build-sycl/bin/llama-bench
+896774fd107f090e0aed7a2cca2a42c86757e92d9d9a5ccaca1672d6a6418774  ~/llama.cpp_mainline/build-sycl/bin/llama-server
+af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa  ~/llama.cpp_mainline/build-sycl/bin/libggml-sycl.so
+  (no embedded build stamp)
+--- host state
+Mon Dec 21 04:56:09 AM UTC 2026
+0.92 1.27 1.72 1/232 18508
+Mem:           15408         934        1433           5       13367       14473
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  459G   21G  96% /
+--- ldd lib resolution (setvars sourced)
+-- bench:
+	libggml-sycl.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-sycl.so.1 (0x00007087b2000000)
+	libggml-base.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-base.so.1 (0x00007087b8777000)
+-- server:
+	libggml-sycl.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-sycl.so.1 (0x000074ff56a00000)
+	libggml-base.so.1 => ~/llama-t1-sync/build-sycl/bin/libggml-base.so.1 (0x000074ff5cece000)

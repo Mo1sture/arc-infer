@@ -1,0 +1,6 @@
+--- /health body:
+{"status":"ok"}
+--- geometry lines:
+1.03.363.627 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 286720, kv_unified = 'false'
+1.03.369.066 I srv  server_on_li: listening on http://0.0.0.0:8080
+reply: 

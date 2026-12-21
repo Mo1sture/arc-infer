@@ -1,0 +1,24 @@
+[2026-12-21T04:44:38Z] === window W-smoke (smoke) start (OUT=~/upstream-reverify/t1-sync/w-smoke bindir=~/llama-t1-sync/build-sycl/bin) ===
+[2026-12-21T04:44:48Z] stack.txt written
+[2026-12-21T04:44:49Z] === PHASE 1: renderD128-free verification (serving DOWN per directive) ===
+[2026-12-21T04:44:49Z] SIBLING[pre-open]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T04:44:49Z] renderD128 free at open
+[2026-12-21T04:44:49Z] === PHASE 2: acquisition (deadline start+12min, 2 consec QUIET) ===
+[2026-12-21T04:44:49Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T04:44:52Z] acq probe 3.56 QUIET consec=0
+[2026-12-21T04:45:18Z] SIBLING[acq]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T04:45:21Z] acq probe 3.57 QUIET consec=1
+[2026-12-21T04:45:21Z] window QUIET acquired (2 consec)
+[2026-12-21T04:45:21Z] === PHASE 3: trivial-kernel preflight (-p 0 -n 8 -r 1, cap 300s) ===
+[2026-12-21T04:45:21Z] SIBLING[pre-preflight]:  1148 root qemu-ga /usr/sbin/qemu-ga; 1458 root dockerd /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock;
+[2026-12-21T04:45:46Z] preflight rc=0
+[2026-12-21T04:45:46Z] === PHASE 4 (smoke): start new-build server, 32-argv geometry ===
+[2026-12-21T04:45:46Z] server launched PID=13813 (log=~/upstream-reverify/t1-sync/w-smoke/server-smoke.log)
+[2026-12-21T04:46:51Z] HEALTH 200 after ~70s
+[2026-12-21T04:46:51Z] === SMOKE completion (temp 0, cache_prompt=false, max_tokens 16) ===
+[2026-12-21T04:46:54Z] smoke completion rc=0 (see smoke-health.txt)
+[2026-12-21T04:46:54Z] === STOP server (explicit PID) ===
+[2026-12-21T04:46:55Z] server stopped
+[2026-12-21T04:46:55Z] renderD128 free after stop
+[2026-12-21T04:46:55Z] SMOKE WINDOW COMPLETE (end-state: serving DOWN, GPU clear)
+[2026-12-21T04:46:55Z] WINDOW W-smoke (smoke) EXIT rc=0 — serving end-state: DOWN (user directive)

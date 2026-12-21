@@ -1,0 +1,29 @@
+=== t1-sync build stamp 2026-12-21T04:42:42Z ===
+worktree HEAD: cfba3269f0cea14405044983b115c03d853418db
+cfba3269f0cea14405044983b115c03d853418db sycl : share the ESIMD dequant GEMM k loop as grouped_gemm_core (#32733)
+76efcc7fcbfc6caba7643d613868faf22cd605da sycl: build the ESIMD grouped GEMM per dpas width in its own device image (#34190)
+865c4b7dda0e431757593318f4722a53b110e322 sycl: XMX enablement 2/4 - Complete type support (#32730)
+581c2aa59d3424960856e8e2fc040fd6b7c62f4f sycl: XMX enablement 1/4 - XMX Compat layer (#32728)
+3fa2d131d171704e8fd6f807923d9cd3c678ec89 feat(qwen4exp): expert gate+up weight merge - one MUL_MAT_ID + one activation quantization per layer
+--- key binary sha256:
+896774fd107f090e0aed7a2cca2a42c86757e92d9d9a5ccaca1672d6a6418774  build-sycl/bin/llama-server
+33f71df65fe119e78d15636287cda97e09eeec1ceb65f41a29ffb54719938150  build-sycl/bin/llama-bench
+af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa  build-sycl/bin/libggml-sycl.so
+af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa  build-sycl/bin/libggml-sycl.so.1
+af1ba343a14a9da8cbfc479cd544e5de8f37eb4b8d20e8fd11aaff06dae999aa  build-sycl/bin/libggml-sycl.so.1.2.0
+3f1910e6b1cdceafc7a4ba4ef7bc8dcb467df6d1930ef6f54e67096b62384ca1  build-sycl/bin/libggml-base.so
+3f1910e6b1cdceafc7a4ba4ef7bc8dcb467df6d1930ef6f54e67096b62384ca1  build-sycl/bin/libggml-base.so.1
+3f1910e6b1cdceafc7a4ba4ef7bc8dcb467df6d1930ef6f54e67096b62384ca1  build-sycl/bin/libggml-base.so.1.2.0
+f660965a3925f2bb391e20ac00abb773832513c4d4bdc2db3131385e019c26e6  build-sycl/bin/libggml-cpu.so
+f660965a3925f2bb391e20ac00abb773832513c4d4bdc2db3131385e019c26e6  build-sycl/bin/libggml-cpu.so.1
+f660965a3925f2bb391e20ac00abb773832513c4d4bdc2db3131385e019c26e6  build-sycl/bin/libggml-cpu.so.1.2.0
+589af91b18b84b920de239485391633180ef1d94796ad163a4c5d2222e990425  build-sycl/bin/libllama.so
+589af91b18b84b920de239485391633180ef1d94796ad163a4c5d2222e990425  build-sycl/bin/libllama.so.1
+589af91b18b84b920de239485391633180ef1d94796ad163a4c5d2222e990425  build-sycl/bin/libllama.so.1.1.1
+e57cf0cef3f4a668bcd641bcefbc020158aeb30046b77a9caf9349db83d470e0  build-sycl/bin/libllama-common.so
+e57cf0cef3f4a668bcd641bcefbc020158aeb30046b77a9caf9349db83d470e0  build-sycl/bin/libllama-common.so.1
+e57cf0cef3f4a668bcd641bcefbc020158aeb30046b77a9caf9349db83d470e0  build-sycl/bin/libllama-common.so.1.1.1
+--- embedded build stamp:
+(none)
+--- bin inventory count:
+51

@@ -1,0 +1,69 @@
+# revalidation.txt — serving-config + geometry revalidation, T1-sync lane
+# Run: 2026-12-21 (pre-switch, on the lane branch results/t1-sync-20261220 @ ~/arc-infer)
+# Pre-reg §5 scope: config revalidation + geometry checks on the serving config
+# of record. The NEW-build model-load smoke runs in the W-smoke window (§5/W-smoke);
+# this file covers the config-manager + geometry legs.
+
+## 1. scripts/serving_config.py validate — frozen product profile
+
+$ python3 scripts/serving_config.py validate scripts/data/serving_profiles/serve-longctx.yaml
+VALID: serve-longctx (0 problems)
+rc=0
+
+## 2. scripts/serving_config.py validate — host working-copy profile
+# (~/arc-infer-serving/serve-longctx-max.yaml — the longctx-max deploy's working
+# copy, copied into raw/run-20261220/ first; operator deviations documented in
+# its header per the host-ops working-copy convention)
+
+$ python3 scripts/serving_config.py validate results/t1-sync-20261220/raw/run-20261220/serve-longctx-max.yaml
+VALID: serve-longctx (0 problems)
+rc=0
+
+## 3. scripts/serving_config.py self-check
+
+$ python3 scripts/serving_config.py self-check
+SELF-CHECK: PASS (18/18)
+rc=0
+
+## 4. Test suite (scripts/test_serving_config.py — standalone runner, not pytest)
+# NOTE: `python3 -m pytest scripts/test_serving_config.py` collects NOTHING —
+# the suite is a standalone script (its own main(); subprocess-CLI assertions).
+# Run shape of record: `python3 scripts/test_serving_config.py`.
+
+$ python3 scripts/test_serving_config.py
+151 passed, 0 failed
+rc=0
+
+## 5. Geometry checks — launch-longctx-max.sh argv (the 32-argv serving command)
+# (launch script copied into raw/run-20261220/; checks = the dispatch's geometry
+# list: ctx 286720, np1, q8_0 KV, PLE -ot CPU, slot path + the rest of the argv)
+
+OK: ctx-size 286720
+OK: -np 1
+OK: cache-type-k q8_0
+OK: cache-type-v q8_0
+OK: ot per_layer_token_embd=CPU
+OK: slot-save-path
+OK: port 8080
+OK: ngl 99
+OK: fa on
+OK: temp 0
+OK: seed 1234
+model path: ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf  (present)
+BIN path:   ~/llama.cpp_mainline/build-sycl/bin  (the serving set path —
+            the switch swaps bin CONTENTS, so the launch/redeploy scripts carry NO
+            invocation delta; verified again post-switch per pre-reg §3)
+
+11/11 geometry checks OK.
+
+## 6. Rollback snapshot (pre-switch, pre-reg §3)
+
+- Path: host ~/arc-infer-serving/rollback-t1sync-20261220/ (copy of the ENTIRE
+  build-sycl/bin tree: 122 regular files + 14 relative symlinks; 216M).
+- Manifests: rollback-MANIFEST-SHA256.txt (122 sha256 rows) +
+  SYMLINK-INVENTORY.txt (14 link rows, targets all RELATIVE = resolve in-snapshot).
+- Serving-set reference: bench sha256 0a58d1fe7e905727e8369ff8c4b45c5f08fa6d1d0633070b22a9e9b876841b09
+  (the recorded Dec-16 snapshot identity; libggml-sycl.so 6cfcaf1b416650a5...
+  per the bisect stack stamp W1b2).
+- Rollback path (documented, execute-on-demand): rm -rf build-sycl/bin &&
+  cp -a rollback-t1sync-20261220 build-sycl/bin && sha256sum re-verify vs the manifest.

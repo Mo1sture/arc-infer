@@ -1,0 +1,50 @@
+{
+ "cells": {
+  "pp512": {
+   "n": 3,
+   "median": 1056.07,
+   "min": 882.37,
+   "max": 1065.47,
+   "rel-sd%": 9.76,
+   "within-run-sd%": [
+    3.53,
+    0.35,
+    1.04
+   ]
+  },
+  "tg128": {
+   "n": 3,
+   "median": 46.83,
+   "min": 44.9,
+   "max": 46.99,
+   "rel-sd%": 2.48,
+   "within-run-sd%": [
+    3.07,
+    1.17,
+    1.04
+   ]
+  },
+  "tg128-pure(REPORT-ONLY)": {
+   "n": 3,
+   "median": 46.02,
+   "min": 45.33,
+   "max": 47.1,
+   "rel-sd%": 1.94,
+   "within-run-sd%": [
+    1.06,
+    2.32,
+    0.21
+   ]
+  }
+ },
+ "class": "LEVER-CONFIRMED",
+ "gates": {
+  "pp_lever(>=815.584)": true,
+  "pp_sublever_band": false,
+  "pp_notconfirmed(<778.512)": false,
+  "tg_guard(>=42.902)": true,
+  "w0_floor(>=40)": true,
+  "drift_gate(<=10%)": true,
+  "quiet_grade_all_runs": true
+ }
+}
