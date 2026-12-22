@@ -1,0 +1,22 @@
+MARK-BEGIN S5 1797897433.1264338
+S5	14K	it0	wall=7.9	usage={"prompt_tokens": 4727, "completion_tokens": 8, "total_tokens": 4735, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-21 23:48:25.415 I [chatcmpl-arc1] prompt 27 tok (cached 0) 0.6 s (42.8 t/s) | gen 8 tok 0.2 s (39.92 t/s) | length | first token 0.63 s | context 35 of 262144 | slot 0
+  LOG| 2026-12-21 23:57:16.670 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+  LOG| 2026-12-21 23:57:21.070 I [chatcmpl-arc2] prompt 4727 tok (cached 0) 7.6 s (624.4 t/s) | gen 8 tok 0.4 s (22.72 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 7.57 s | context 4735 of 262144 | slot 0
+S5	14K	it1	wall=7.0	usage={"prompt_tokens": 4740, "completion_tokens": 8, "total_tokens": 4748, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-21 23:57:16.670 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+  LOG| 2026-12-21 23:57:21.070 I [chatcmpl-arc2] prompt 4727 tok (cached 0) 7.6 s (624.4 t/s) | gen 8 tok 0.4 s (22.72 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 7.57 s | context 4735 of 262144 | slot 0
+  LOG| 2026-12-21 23:57:29.094 I [chatcmpl-arc3] prompt 4740 tok (cached 0) 6.8 s (695.6 t/s) | gen 8 tok 0.2 s (39.64 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 6.82 s | context 4748 of 262144 | slot 0
+S5	112K	it0	wall=50.0	usage={"prompt_tokens": 36437, "completion_tokens": 8, "total_tokens": 36445, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-21 23:57:21.070 I [chatcmpl-arc2] prompt 4727 tok (cached 0) 7.6 s (624.4 t/s) | gen 8 tok 0.4 s (22.72 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 7.57 s | context 4735 of 262144 | slot 0
+  LOG| 2026-12-21 23:57:29.094 I [chatcmpl-arc3] prompt 4740 tok (cached 0) 6.8 s (695.6 t/s) | gen 8 tok 0.2 s (39.64 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 6.82 s | context 4748 of 262144 | slot 0
+  LOG| 2026-12-21 23:58:20.085 I [chatcmpl-arc4] prompt 36437 tok (cached 0) 49.7 s (732.7 t/s) | gen 8 tok 0.2 s (34.39 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 49.75 s | context 36445 of 262144 | slot 0
+S5	336K	it0	wall=164.2	usage={"prompt_tokens": 106534, "completion_tokens": 64, "total_tokens": 106598, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-21 23:57:29.094 I [chatcmpl-arc3] prompt 4740 tok (cached 0) 6.8 s (695.6 t/s) | gen 8 tok 0.2 s (39.64 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 6.82 s | context 4748 of 262144 | slot 0
+  LOG| 2026-12-21 23:58:20.085 I [chatcmpl-arc4] prompt 36437 tok (cached 0) 49.7 s (732.7 t/s) | gen 8 tok 0.2 s (34.39 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 49.75 s | context 36445 of 262144 | slot 0
+  LOG| 2026-12-22 00:01:05.272 I [chatcmpl-arc5] prompt 106534 tok (cached 0) 162.4 s (656.0 t/s) | gen 64 tok 1.7 s (37.05 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 162.44 s | context 106598 of 262144 | slot 0
+S5	480K	it0	wall=254.6	usage={"prompt_tokens": 155405, "completion_tokens": 64, "total_tokens": 155469, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-21 23:58:20.085 I [chatcmpl-arc4] prompt 36437 tok (cached 0) 49.7 s (732.7 t/s) | gen 8 tok 0.2 s (34.39 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 49.75 s | context 36445 of 262144 | slot 0
+  LOG| 2026-12-22 00:01:05.272 I [chatcmpl-arc5] prompt 106534 tok (cached 0) 162.4 s (656.0 t/s) | gen 64 tok 1.7 s (37.05 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 162.44 s | context 106598 of 262144 | slot 0
+  LOG| 2026-12-22 00:05:20.918 I [chatcmpl-arc6] prompt 155405 tok (cached 0) 252.9 s (614.5 t/s) | gen 64 tok 1.6 s (38.98 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 252.98 s | context 155469 of 262144 | slot 0
+MARK-END S5 1797897921.923197
