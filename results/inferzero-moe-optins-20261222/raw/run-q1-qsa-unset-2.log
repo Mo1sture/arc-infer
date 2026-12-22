@@ -1,0 +1,90 @@
+inferzero: kernels compiled by OpenCL platform "Intel(R) OpenCL Graphics (discrete)" (Intel(R) Arc(TM) Pro B50 Graphics, driver 26.40.40196.15, PCI id 0xe212); platforms: Intel(R) OpenCL Graphics (discrete), Intel(R) OpenCL
+inferzero: GPU 0 (Intel(R) Arc(TM) Pro B50 Graphics): no 8-lane sub-groups, so the 16-lane kernels
+inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+inferzero: Qwen4 with its trained sparse attention (QSA; ARC_QSA=0: full attention)
+inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+inferzero: experts read from the SSD are also kept in RAM, up to 6.7 GiB (the experts the GPU's cache does not hold; ARC_XTIER_COMP=0: the ones read first)
+inferzero: kernels from ~/inferzero-moe-test-20261222/eng/zero/kernels
+inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): for information, nothing to do
+inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8): for information, nothing to do
+inferzero: the lean MoE expert tiles on XMX: the same results as today's bit for bit (ARC_MOE_LEAN=0 off)
+inferzero: the lean tile's 2D down: the down projections' lean tile with 2D block reads (form c, the same results bit for bit) in one-pass expert layers
+inferzero: XMX on for the prompt GEMMs (results checked against DP4a), with 2D block loads
+inferzero: the B60's die (BMG-G21, device 0xE212): its own prompt tile
+inferzero: compute runtime 26.40 (26.40.40196.15): the B60's die's 64 x 32 prompt tile with the lean loop (from 26.40, issues #19 / #57)
+inferzero: the H8 GEMMs on XMX with 64 x 32 tiles (gemm_xw, results checked bit for bit)
+inferzero: gemm_xw loads and stores in 2D blocks (ARC_GEMM_XW_2D, =0 off)
+inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+inferzero: gemm_xw work-groups of up to 8 column sub-groups
+inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+inferzero: prompt attention on XMX (bit-identical to attn_q8, checked)
+inferzero: prompt attention as flash attention on XMX (attn_fx, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 1.1e-02 of the output range)
+inferzero: HC mixer matrices: 82 as Q8_0, 0 as Q8 with Q6_K's scales, 0 as BF16, 80 as f32 (the Q8 forms by default; ARC_HC_Q8EXACT=0 would load f32)
+inferzero: memory limit 14.63 GiB (GPU share 15.13 - 0.5 for the driver), model + buffers 3.98 GiB
+inferzero: 3 expert record sizes in 3 pools (records 0.92 MB x 24 layers 1.02 MB x 8 layers 1.15 MB x 8 layers), padding 0.00 GiB of 9.38 GiB experts
+inferzero: the RAM tier lowered from 6.7 to 0.5 GiB: the experts the GPU's cache does not hold (0.0 GiB) and room to pack them
+inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 13.3 GiB: reads unbuffered (ARC_XBUF=1: on)
+inferzero: cache filled from the SSD: 10.07 GB in 16.0 s
+  GPU memory: allocated by the engine 13.11 GiB; RAM free 13.48 GiB
+inferzero: expert cache 9.38 GiB (100 % of 9.38 GiB experts, 10240 slots), staging 140 MiB in host memory, file ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts
+inferzero: PLE table not warmed: 13.5 GiB of RAM free after the load less 0.5 planned (the RAM tier's part not filled yet 0.5, prompt checkpoints 0.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+loaded: 40 layers, n_embd 2048, vocab 248320 | GPU buffers 13.11 GiB | W8 just-in-time | chunk 2048 | ctx 36544 | load 20406 ms
+model words: moe qsa flashnext mtp
+HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+prompt: 36386 tokens | time to first token 39200.2 ms (928.2 t/s)
+top-10 next token: 8978(0.2392) 20(0.1516) 64913(0.0457) 17(0.0409) 29717(0.0356) 13487(0.0316) 16(0.0258) 18(0.0209) 14517(0.0174) 22(0.0145)
+greedy: 8978 579 1118 3817 220 16 13 20 274 1411 220 15 13 16 274 11 279 4220 1622 220 16 13 20 274 1411 220 15 13 18 274 13 561 10926 513 198 220 279 1788 2612 364 2612 13 1510 44921 68925 2737 892 42 2737 95224 28 15 63 10263 424 974 13 271 12 2972 48 16451 19 579 4778 3728 25 279 11312 6 17587 593 685 9705 874 4860 80088 383 279 417 54439 159029 561 799 33686 1304 314 421 198 220 9705 70543 220 16 11 17 23 15 5639 264 4368 383 264 1253 417 21 15 321 264 417 20 23 15 13 1049 1381 4829 220 17 20 21 23959 1017 11 430 279 975 12461
+generation: 128 tokens in 3162.8 ms (40.47 t/s)
+experts: generation 41280 hits / 0 misses (100.0 % hit) | prompt 151629 cached, 0 read (0 prefetched) | SSD 10.07 GB in 0 ms
+host: routing reads 35516 ms (waiting for the GPU), ensure 30 ms, PLE rows 912 ms (one token at most 1 ms)
+weights read: 2568 MB per pass, 103.9 GB/s (48 % of this GPU's measured 217 GB/s) (drafter weights not counted)
+GPU time by kernel (last profiled forward): total 2325.1 ms
+  (each kernel's bytes read + written a call, its GB/s and its share of this GPU's measured 217 GB/s; a GEMM's
+   int8 TOPS (the products as launched, tokens padded to the tile) and their share of this GPU's measured peaks: int8 28.6 TOPS on DP4a, 160.6 on XMX (f16 on XMX: half);
+   "-": its bytes are not known to the code that launches it)
+  hc_up1                 494.39 ms   21.3%  (10368 launches)     8.467 MB a call    177.6 GB/s    82 %
+  gemm_qkvz              280.94 ms   12.1%  (3840 launches)    14.207 MB a call    194.2 GB/s    89 %
+  lm_head                205.21 ms    8.8%  (128 launches)   350.630 MB a call    218.7 GB/s   101 %
+  hc_down1               188.27 ms    8.1%  (10368 launches)     2.448 MB a call    134.8 GB/s    62 %
+  moe_down               188.07 ms    8.1%  (5120 launches)     2.705 MB a call     73.6 GB/s    34 %    0.46 TOPS     2 %
+  moe_gateup             186.70 ms    8.0%  (5120 launches)     4.659 MB a call    127.8 GB/s    59 %    0.92 TOPS     3 %
+  gemm_ssm_out           147.50 ms    6.3%  (3840 launches)     6.894 MB a call    179.5 GB/s    83 %
+  gemm_q                  96.12 ms    4.1%  (1280 launches)    13.798 MB a call    183.7 GB/s    85 %
+  gemm_router_sh          90.97 ms    3.9%  (5120 launches)     3.072 MB a call    172.9 GB/s    80 %
+  gdn_recur               54.03 ms    2.3%  (3840 launches)     4.244 MB a call    301.6 GB/s   139 %
+  qsa_score               49.35 ms    2.1%  (1280 launches)  -
+  gemm_o                  48.58 ms    2.1%  (1280 launches)     6.894 MB a call    181.7 GB/s    84 %
+  qsa_select              46.20 ms    2.0%  (1280 launches)  -
+  attention               43.77 ms    1.9%  (1280 launches)    38.969 MB a call   1139.7 GB/s   525 %    0.98 TOPS     3 %
+  gemm_down_sh            40.10 ms    1.7%  (5120 launches)     1.123 MB a call    143.4 GB/s    66 %
+  moe_route               19.07 ms    0.8%  (5120 launches)  -
+  swiglu_quant            16.79 ms    0.7%  (5120 launches)  -
+  gemm_ab                 15.95 ms    0.7%  (3840 launches)     0.142 MB a call     34.2 GB/s    16 %
+  ple_key                 11.36 ms    0.5%  (128 launches)    17.861 MB a call    201.2 GB/s    93 %
+  gdn_conv                11.28 ms    0.5%  (3840 launches)  -
+  moe_quant               11.11 ms    0.5%  (5120 launches)  -
+  qsa_ix                  10.93 ms    0.5%  (1280 launches)     1.398 MB a call    163.7 GB/s    75 %
+  qsa                     10.60 ms    0.5%  (1600 launches)  -
+  gated_norm_quant         9.27 ms    0.4%  (3840 launches)  -
+  gemm_k                   8.35 ms    0.4%  (1280 launches)     0.865 MB a call    132.5 GB/s    61 %
+  moe_combine              8.06 ms    0.3%  (5120 launches)  -
+  gemm_v                   7.88 ms    0.3%  (1280 launches)     0.865 MB a call    140.5 GB/s    65 %
+  ple                      5.43 ms    0.2%  (384 launches)  -
+  attn_prep                5.43 ms    0.2%  (1280 launches)  -
+  attn_combine             5.22 ms    0.2%  (1280 launches)     1.073 MB a call    262.9 GB/s   121 %
+  attn_gate_quant          3.59 ms    0.2%  (1280 launches)  -
+  ple_value                2.98 ms    0.1%  (128 launches)     4.467 MB a call    192.0 GB/s    88 %
+  hc_combine_rms           1.05 ms    0.0%  (256 launches)     0.074 MB a call     17.9 GB/s     8 %
+  rope_table               0.30 ms    0.0%  (128 launches)  -
+  quant                    0.28 ms    0.0%  (128 launches)  -
+The experts by weight type and matrix:
+  moe_gateup | IQ2_XXS gate + up     107.57 ms  (3072 launches)    124.1 GB/s    0.96 TOPS
+  moe_down | IQ2_XS down             106.66 ms  (3072 launches)     71.9 GB/s    0.48 TOPS
+  moe_down | IQ3_XXS down             41.72 ms  (1024 launches)     80.5 GB/s    0.41 TOPS
+  moe_gateup | IQ2_S gate + up        40.73 ms  (1024 launches)    135.6 GB/s    0.84 TOPS
+  moe_down | IQ2_S down               39.69 ms  (1024 launches)     71.1 GB/s    0.43 TOPS
+  moe_gateup | IQ2_XS gate + up       38.40 ms  (1024 launches)    129.8 GB/s    0.89 TOPS

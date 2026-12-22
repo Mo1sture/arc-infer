@@ -1,0 +1,45 @@
+inferzero: kernels compiled by OpenCL platform "Intel(R) OpenCL Graphics (discrete)" (Intel(R) Arc(TM) Pro B50 Graphics, driver 26.40.40196.15, PCI id 0xe212); platforms: Intel(R) OpenCL Graphics (discrete), Intel(R) OpenCL
+inferzero: GPU 0 (Intel(R) Arc(TM) Pro B50 Graphics): no 8-lane sub-groups, so the 16-lane kernels
+inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+inferzero: Qwen4 with its trained sparse attention (QSA; ARC_QSA=0: full attention)
+inferzero: GPU 0 (0000:01:00.0) has 15.65 GiB free of 15.92 GiB VRAM (Sysman): memory plans count 15.13 GiB
+inferzero: experts read from the SSD are also kept in RAM, up to 6.7 GiB (the experts the GPU's cache does not hold; ARC_XTIER_COMP=0: the ones read first)
+inferzero: kernels from ~/inferzero-moe-test-20261222/eng/zero/kernels
+inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): for information, nothing to do
+inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8): for information, nothing to do
+inferzero: the lean MoE expert tiles on XMX: the same results as today's bit for bit (ARC_MOE_LEAN=0 off)
+inferzero: the lean tile's 2D down: the down projections' lean tile with 2D block reads (form c, the same results bit for bit) in one-pass expert layers
+inferzero: XMX on for the prompt GEMMs (results checked against DP4a), with 2D block loads
+inferzero: the B60's die (BMG-G21, device 0xE212): its own prompt tile
+inferzero: compute runtime 26.40 (26.40.40196.15): the B60's die's 64 x 32 prompt tile with the lean loop (from 26.40, issues #19 / #57)
+inferzero: the H8 GEMMs on XMX with 64 x 32 tiles (gemm_xw, results checked bit for bit)
+inferzero: gemm_xw loads and stores in 2D blocks (ARC_GEMM_XW_2D, =0 off)
+inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+inferzero: gemm_xw work-groups of up to 8 column sub-groups
+inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+inferzero: prompt attention on XMX (bit-identical to attn_q8, checked)
+inferzero: prompt attention as flash attention on XMX (attn_fx, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 1.1e-02 of the output range)
+inferzero: HC mixer matrices: 82 as Q8_0, 0 as Q8 with Q6_K's scales, 0 as BF16, 80 as f32 (the Q8 forms by default; ARC_HC_Q8EXACT=0 would load f32)
+inferzero: memory limit 14.63 GiB (GPU share 15.13 - 0.5 for the driver), model + buffers 3.38 GiB
+inferzero: 3 expert record sizes in 3 pools (records 0.92 MB x 24 layers 1.02 MB x 8 layers 1.15 MB x 8 layers), padding 0.00 GiB of 9.38 GiB experts
+inferzero: the RAM tier lowered from 6.7 to 0.5 GiB: the experts the GPU's cache does not hold (0.0 GiB) and room to pack them
+inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 13.3 GiB: reads unbuffered (ARC_XBUF=1: on)
+inferzero: cache filled from the SSD: 10.07 GB in 16.2 s
+  GPU memory: allocated by the engine 12.51 GiB; RAM free 13.43 GiB
+inferzero: expert cache 9.38 GiB (100 % of 9.38 GiB experts, 10240 slots), staging 140 MiB in host memory, file ~/.inferzero/zero/models/Qwen4-35B-A3B-UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002-6b320f2f.experts
+inferzero: PLE table not warmed: 13.4 GiB of RAM free after the load less 0.5 planned (the RAM tier's part not filled yet 0.5, prompt checkpoints 0.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+loaded: 40 layers, n_embd 2048, vocab 248320 | GPU buffers 12.51 GiB | W8 just-in-time | chunk 2048 | ctx 3728 | load 20491 ms
+model words: moe qsa flashnext mtp
+HC mixers of prompt chunks: f32 down + up (ARC_HC_F32=1)
+inferzero: ARC_MOE_PLAN=qin=1
+inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+prompt: 3584 tokens | time to first token 3708.6 ms (966.4 t/s)
+top-10 next token: 220(0.3318) 799(0.1588) 279(0.0920) 2424(0.0326) 11857(0.0181) 710(0.0142) 5904(0.0139) 264(0.0125) 514(0.0123) 1754(0.0122)
+greedy: 220 23 6761 830 220 16 17 23 6679 303 23959 11 220 16 17 23 14145 8 735 220 16 17 23 42 9640 220 16 18 16 13 22 1411 220 16 21 17 13 21 9341 2600 318 16 17 23 42 6297 220 23 18 984 1174 220 19 42 220 16 21 21 13 16 1411 220 16 21 21 13 16 318 3084 3600 8 735 198 91 2972 48 7532 2424 11857 364 220 16 21 3134 6761 791 944 4210 332 27718 80 8808 10095 38837 16 21 43143 220 16 21 6761 830 220 16 17 23 6679 303 23959 11 220 17 20 21 14145 11 220 16 17 23 23959 11 874 80088 8 735 220 16
+generation: 128 tokens in 2580.0 ms (49.61 t/s)
+experts: generation 41280 hits / 0 misses (100.0 % hit) | prompt 17227 cached, 0 read (0 prefetched) | SSD 10.07 GB in 0 ms
+host: routing reads 2117 ms (waiting for the GPU), ensure 3 ms, PLE rows 120 ms (one token at most 1 ms)
+weights read: 2568 MB per pass, 127.4 GB/s (58 % of this GPU's measured 218 GB/s) (drafter weights not counted)
