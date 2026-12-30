@@ -1,0 +1,56 @@
+CHUNK-8192 @ ctx-262144 A/B — DECISION RULE
+Pre-committed 2026-12-29T20:46:21Z (host clock at rule-writing, BEFORE any measurement data).
+Lane: host ~/chunk8192-ab-20261229/ · driver ab8192-driver.sh · battery probe_s5.py (unchanged, S5-identical shapes/text).
+
+CONTEXT
+  Config of record: inferzero .04 tree (fc1d1a84), FAST mode (ARC_FN_PRECISE=0), --ctx 262144,
+  chunk 2048 (auto), QSA on, W8 just-in-time, session-cache 8G, think-budget 8192, :8080.
+  Question (user directive 2026-12-29, verbatim "a/b it"): does --chunk 8192 at ctx 262144 beat
+  chunk 2048 enough to adopt as the new config of record?
+  Prior evidence: S2 (131072 + chunk 8192, 12-21): 106K prefill +23.7%, 36K +26.2%, gen -9.0%
+  (guard FAIL, ~2x the noise floor). At 262144: UNMEASURED. S3 precedent: the engine can reject
+  a big-chunk plan and fall back to the effective 2048 plan IN-PROCESS (0.03% agreement with baseline).
+
+ARMS (same day, fresh process per arm, identical in everything except the chunk flag)
+  A = --ctx 262144              (chunk 2048 auto — config of record; ALSO a 7-day reproducibility
+                                 check vs S5 historical: 4K 624.4-695.6, 36K 732.7, 106K 656.0
+                                 TTFT 162.4s, gen 37.05, 155K 614.5 TTFT 252.9s)
+  B = --ctx 262144 --chunk 8192
+
+BATTERY per arm (probe_s5.py, identical 800KB real CHANGELOG text, unique zq prefix per probe =
+session-cache bust): 4K x2, 36K x1, 106K x1 + 64-tok gen, 155K x1 (capacity region).
+
+PRIMARY METRIC: cold prefill t/s at the 106K shape, B vs A (percent) — campaign-comparable.
+
+GUARDS (adoption requires ALL):
+  G1 gen @106K (64-tok sample): B NOT more than 5% below A.
+     (5% = measured gen noise floor, S0/S3 spread 38.76/40.68; the original 3% bar is sub-noise
+     on single samples. A B-gen result in the -3%..-5% band PASSES G1 literally but is disclosed
+     as marginal/indeterminate in the verdict.)
+  G2 4K shapes: B mean NOT more than 3% below A mean (asymmetric regression guard; 4K single-sample
+     noise is high — S0's own two samples differed ~15% — so equivalence is not testable here).
+  G3 155K capacity shape: B NOT more than 3% below A (user context = long ctx; a depth regression
+     blocks adoption even if 106K wins).
+  G4 expert-cache sanity (disclosure, not auto-fail): capture GPU expert misses + RAM tier per arm
+     from launch lines; B misses exceeding A by >0.5 GiB = disclosed as mechanism evidence
+     (S2 hypothesis: bigger-chunk activation buffers squeeze expert-cache headroom).
+
+ADOPT B iff: 106K prefill win >3% over A (prefill shapes are highly reproducible — S0/S3 agreed
+0.03% — so 3% is a conservative bar) AND G1 AND G2 AND G3.
+REJECT otherwise -> stay on config of record (simpler-config tie-break; 2048 is the engine's own
+auto choice).
+
+ENGINE PLAN-REJECTION OUTCOME: if B's launch lines show effective chunk 2048 (S3 class), the verdict
+is "no faster plan available at 262K" -> REJECT; B's battery numbers then constitute a fresh-process
+reproducibility measurement of A (expect ~0.03-1% agreement; report it as such). If B FAILS TO START
+(hard infeasibility), the driver restarts A-config and ends UP; verdict REJECT + hard-fail disclosed.
+
+ANOMALIES: disclosed, never laundered. The A-vs-S5-historical spread is reported regardless of
+verdict (fresh-state/reproducibility evidence across the 7-day gap).
+QUIET-WINDOW DISCIPLINE: small timed probes bracket each battery; >6.2s = NOISY class, disclosed
+(moe-window class ceiling); both arms get identical treatment. No abort-on-noise.
+END-UP REQUIREMENT: serving ends on the adopted config. The driver leaves the server on B
+(last-started); post-verdict restore to A via the restart256.sh path happens if REJECT — unless B
+engine-fell-back to effective 2048 (then no restore needed; verify chunk from B's launch lines).
+DISCORD CHECK: if B reproduces S2's gen collapse (>5% below) at 262K, REJECT regardless of any
+prefill win — that is G1 doing its job, pre-committed before data.

@@ -1,0 +1,36 @@
+DRIVER-TIMELINE EXCERPT (verbatim lines from tracked session proc_70a9f7124e56; full capture
+retrievable via process_manage log for 7 days post-run). Campaign 2026-12-29T20:47:35Z-21:03:29Z.
+
+=== AB-8192 START 2026-12-29T20:47:35Z ===
+Mem: total 15 / used 4 / available 10 (GiB) · df: 501G total, 208G used, 272G avail, 44% /
+=== regenerating probe text === 800000 bytes (identical for both arms)
+=== A BEGIN 2026-12-29T20:47:35Z ===
+[20:47:35Z] stopping pid=926236 · [20:47:40Z] stop check: (down)
+[20:47:40Z] starting A: extra=[--ctx 262144]
+READY A after ~25s pid=940106
+2026-12-29 20:47:59.211 I loaded in 18.1 s | 40 layers | ctx 262144 | chunk 2048 | GPU 14.38 GiB | weights W8 just-in-time
+2026-12-29 20:47:45.052 I inferzero: the RAM tier lowered from 5.9 to 1.8 GiB: the experts the GPU's cache does not hold (1.3 GiB) and room to pack them
+[2026-12-29T20:48:08Z] QUIETPROBE pre-A: 0.96s QUIET
+BATTERY A rc=0 2026-12-29T20:56:14Z
+[2026-12-29T20:56:14Z] QUIETPROBE post-A: 0.74s QUIET
+=== arm A done ===
+=== B BEGIN 2026-12-29T20:56:14Z ===
+[20:56:14Z] stopping pid=940106 · [20:56:19Z] stop check: (down)
+[20:56:19Z] starting B: extra=[--ctx 262144 --chunk 8192]
+READY B after ~25s pid=947010
+2026-12-29 20:56:20.094 I options: Precise mode: off; Prompt chunk (--chunk 8192)
+2026-12-29 20:56:24.636 I inferzero: the RAM tier lowered from 5.9 to 3.6 GiB: the experts the GPU's cache does not hold (3.1 GiB) and room to pack them
+2026-12-29 20:56:35.582 I loaded in 15.1 s | 40 layers | ctx 262144 | chunk 8192 | GPU 14.38 GiB | weights W8 just-in-time
+[2026-12-29T20:56:49Z] QUIETPROBE pre-B: 2.65s QUIET
+BATTERY B rc=0 2026-12-29T21:03:27Z
+[2026-12-29T21:03:29Z] QUIETPROBE post-B: 2.01s QUIET
+=== arm B done — server left on B (verdict + possible restore are post-data) ===
+=== AB-8192 DRIVER DONE 2026-12-29T21:03:29Z ===
+{"status":"ok",...,"n_ctx":262144,"fit":"auto","gpus":1,"webui":false} · pidfile=947010 live=[947010]
+df: 501G total, 208G used, 272G avail, 44% · Mem: total 15 / used 7 / available 7 (GiB)
+
+POST-CAMPAIGN (parent session): verdict REJECT per pre-committed rule (see README) -> END-UP folded
+into the screen migration: serve-screen.sh --ctx 262144 at 2026-12-30T00:49:40Z host clock ->
+screen session serve-inferzero, pid 978399, loaded 18.8s ctx 262144 chunk 2048, verified, console
+tee'd to ~/arc-infer-serving/screen-console-inferzero.log, session cache restored a 14,469-token
+conversation (452 MB) at start. Phantom "(Attached)" state cleared via screen -d (see README).

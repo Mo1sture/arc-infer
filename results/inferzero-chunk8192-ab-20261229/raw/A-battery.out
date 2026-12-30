@@ -1,0 +1,22 @@
+MARK-BEGIN A 1798577288.6488922
+A	14K	it0	wall=7.5	usage={"prompt_tokens": 4725, "completion_tokens": 8, "total_tokens": 4733, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-29 20:48:08.576 I [chatcmpl-arc1] prompt 46 tok (cached 0) 0.9 s (49.9 t/s) | gen 1 tok 0.0 s (49.59 t/s) | length | first token 0.92 s | context 47 of 262144 | slot 0
+  LOG| 2026-12-29 20:48:12.072 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+  LOG| 2026-12-29 20:48:16.119 I [chatcmpl-arc2] prompt 4725 tok (cached 0) 7.2 s (657.2 t/s) | gen 8 tok 0.3 s (29.86 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 7.19 s | context 4733 of 262144 | slot 0
+A	14K	it1	wall=6.7	usage={"prompt_tokens": 4728, "completion_tokens": 8, "total_tokens": 4736, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-29 20:48:12.072 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+  LOG| 2026-12-29 20:48:16.119 I [chatcmpl-arc2] prompt 4725 tok (cached 0) 7.2 s (657.2 t/s) | gen 8 tok 0.3 s (29.86 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 7.19 s | context 4733 of 262144 | slot 0
+  LOG| 2026-12-29 20:48:23.831 I [chatcmpl-arc3] prompt 4728 tok (cached 0) 6.5 s (725.6 t/s) | gen 8 tok 0.2 s (45.37 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 6.52 s | context 4736 of 262144 | slot 0
+A	112K	it0	wall=49.2	usage={"prompt_tokens": 36430, "completion_tokens": 8, "total_tokens": 36438, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-29 20:48:16.119 I [chatcmpl-arc2] prompt 4725 tok (cached 0) 7.2 s (657.2 t/s) | gen 8 tok 0.3 s (29.86 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 7.19 s | context 4733 of 262144 | slot 0
+  LOG| 2026-12-29 20:48:23.831 I [chatcmpl-arc3] prompt 4728 tok (cached 0) 6.5 s (725.6 t/s) | gen 8 tok 0.2 s (45.37 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 6.52 s | context 4736 of 262144 | slot 0
+  LOG| 2026-12-29 20:49:14.046 I [chatcmpl-arc4] prompt 36430 tok (cached 0) 49.0 s (744.0 t/s) | gen 8 tok 0.2 s (38.72 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 48.99 s | context 36438 of 262144 | slot 0
+A	336K	it0	wall=163.0	usage={"prompt_tokens": 106535, "completion_tokens": 64, "total_tokens": 106599, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-29 20:48:23.831 I [chatcmpl-arc3] prompt 4728 tok (cached 0) 6.5 s (725.6 t/s) | gen 8 tok 0.2 s (45.37 t/s) | length | 2 prompt checkpoints (145 MiB) | first token 6.52 s | context 4736 of 262144 | slot 0
+  LOG| 2026-12-29 20:49:14.046 I [chatcmpl-arc4] prompt 36430 tok (cached 0) 49.0 s (744.0 t/s) | gen 8 tok 0.2 s (38.72 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 48.99 s | context 36438 of 262144 | slot 0
+  LOG| 2026-12-29 20:51:58.112 I [chatcmpl-arc5] prompt 106535 tok (cached 0) 161.4 s (660.2 t/s) | gen 64 tok 1.6 s (39.72 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 161.42 s | context 106599 of 262144 | slot 0
+A	480K	it0	wall=253.9	usage={"prompt_tokens": 155394, "completion_tokens": 64, "total_tokens": 155458, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2026-12-29 20:49:14.046 I [chatcmpl-arc4] prompt 36430 tok (cached 0) 49.0 s (744.0 t/s) | gen 8 tok 0.2 s (38.72 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 48.99 s | context 36438 of 262144 | slot 0
+  LOG| 2026-12-29 20:51:58.112 I [chatcmpl-arc5] prompt 106535 tok (cached 0) 161.4 s (660.2 t/s) | gen 64 tok 1.6 s (39.72 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 161.42 s | context 106599 of 262144 | slot 0
+  LOG| 2026-12-29 20:56:13.062 I [chatcmpl-arc6] prompt 155394 tok (cached 0) 252.2 s (616.1 t/s) | gen 64 tok 1.6 s (40.00 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 252.31 s | context 155458 of 262144 | slot 0
+MARK-END A 1798577774.0673826
