@@ -1,0 +1,11 @@
+id          match  ref[:70]                                                                master[:70]
+q2-facts    YES    'The capital of France is Paris.'                                       'The capital of France is Paris.'
+q4-apples   YES    '**8**'                                                                 '**8**'
+q5-code     YES    '```python\ns = s[::-1]\n```'                                           '```python\ns = s[::-1]\n```'
+q7-docsum   YES    'This document describes the inferzero engine, an OpenAI-compatible inf''This document describes the inferzero engine, an OpenAI-compatible inf'
+q8-batball  YES    '$0.05'                                                                 '$0.05'
+identical=5/8 soft=0 hard=3
+  HARD: q1-identity: master error/empty (None)
+  HARD: q3-math: master error/empty (None)
+  HARD: q6-primes: master error/empty (None)
+QUALITY-COMPARE: HARD-FAIL: q1-identity: master error/empty (None); q3-math: master error/empty (None); q6-primes: master error/empty (None)

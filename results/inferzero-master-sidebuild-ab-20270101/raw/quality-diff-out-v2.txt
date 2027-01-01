@@ -1,0 +1,11 @@
+id          verdict                   ref_usage/master_usage
+q1-identity IDENTICAL (both empty — reasoning consumed budget)8/8
+q2-facts    IDENTICAL                 23/23 content[:40]='The capital of France is Paris.'
+q3-math     IDENTICAL (both empty — reasoning consumed budget)96/96
+q4-apples   IDENTICAL                 27/27 content[:40]='**8**'
+q5-code     IDENTICAL                 58/58 content[:40]='```python\ns = s[::-1]\n```'
+q6-primes   IDENTICAL (both empty — reasoning consumed budget)32/32
+q7-docsum   IDENTICAL                 96/96 content[:40]='This document describes the inferzero en'
+q8-batball  IDENTICAL                 69/69 content[:40]='$0.05'
+identical=8/8 soft=0 hard=0
+QUALITY-COMPARE: PASS (all identical, symmetric rules)

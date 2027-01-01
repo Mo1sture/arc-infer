@@ -1,0 +1,19 @@
+QUALITY-COMPARE CRITERIA — pre-committed 2027-01-01T18:2xZ (host mtime), BEFORE any capture data.
+Context: master 2ea2962 = "Qwen4's mixers in 16-bit floats" — a PRECISION change. The throughput A/B
+(results/inferzero-master-sidebuild-ab-20270101/) measured t/s, never output quality. User directive:
+"run the quality compare" + "then switch to master" — adoption as a PREFERENCE CALL (gen +5..28% both
+runs, prefill parity) conditional on quality.
+Harness: 8 fixed prompts (quality-prompts.json), temperature 0, non-streaming, identical against both
+engines; full content + usage captured (quality-ref.jsonl = .31.02 live, quality-master.jsonl = master).
+Objective anchors: q3-math must yield 391; q4-apples must yield 8; q8-batball must yield 0.05/5 cents;
+q6-primes must yield only primes in (10,30) = 11/13/17/19/23/29.
+VERDICT (pre-committed):
+- HARD-FAIL -> automatic rollback to .31.02 inside the window: any empty/HTTP-error response; any
+  repetition loop (last 8/16/32 chars appearing >=3x); any objective anchor MISSING on master while
+  PRESENT on the reference (e.g. 391 -> garbage). Switching was conditional, so hard-fail voids it.
+- SOFT-DIVERGENCE -> master KEEPS serving (the switch proceeds): token-level differences where both
+  engines' answers are sane/equally correct — a precision change may legitimately shift numerics;
+  divergences are recorded verbatim in the README addendum, never laundered.
+- ALL-IDENTICAL -> PASS.
+Evaluation: parent reads both JSONLs + the diff output, renders and discloses the judgment; the script's
+auto-rollback fires ONLY on the mechanical HARD-FAIL classes above.

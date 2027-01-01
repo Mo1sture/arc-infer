@@ -1,0 +1,10 @@
+[
+ {"id":"q1-identity","max_tokens":8,"content":"Reply with exactly: ok"},
+ {"id":"q2-facts","max_tokens":64,"content":"What is the capital of France? Answer in one sentence."},
+ {"id":"q3-math","max_tokens":96,"content":"What is 17 * 23? Show your work briefly."},
+ {"id":"q4-apples","max_tokens":96,"content":"Ned has 4 apples. He buys 7 more, gives 2 to his sister, and eats 1. How many apples does he have now? Answer with the number only."},
+ {"id":"q5-code","max_tokens":64,"content":"Write a Python one-liner that reverses a string s. Output code only."},
+ {"id":"q6-primes","max_tokens":32,"content":"List exactly 3 prime numbers between 10 and 30, comma-separated, no other text."},
+ {"id":"q7-docsum","max_tokens":96,"content":"Summarize in one sentence what this document is about: The inferzero engine serves the Qwen4-35B-A3B language model on Intel Arc Pro B50 GPUs. It uses W8 just-in-time weight conversion, a RAM tier for experts that do not fit in the GPU cache, and session caches that persist conversations across server restarts. Prefill throughput on this hardware reaches roughly 1600 tokens per second at 36K context, and generation runs near 50 tokens per second. The engine accepts OpenAI-compatible chat completion requests on port 8080 and exposes health and props endpoints for operators. Operators watch a Prometheus metrics endpoint and a screen-session console log. Long conversations of up to 262144 tokens of context can be served when the context window is configured at that size."},
+ {"id":"q8-batball","max_tokens":96,"content":"A bat and a ball cost $1.10 total. The bat costs $1.00 more than the ball. How much does the ball cost? Answer with the amount only."}
+]

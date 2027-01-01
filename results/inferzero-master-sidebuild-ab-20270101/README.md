@@ -83,3 +83,32 @@ run deltas <5% are noise on this stack; both runs' gen superiority (+5..+28%) is
 END UP (verified): side (pid 85826) stopped; .31.02 restored pid 87973 (pidfile==live, health ok, props
 n_ctx 262144/chunk 4096, screen 87791 serve-inferzero, note written). Raws added: masterab2-probe.out,
 side-rerun.sh, side-console2.log. Skill updated (2-run truth + variance caveat). ADDENDUM-EOF
+
+--- ADDENDUM 2: QUALITY-COMPARE + ADOPTION (preference call) — 2027-01-01 17:55-17:59Z ---
+Directive: "run the quality compare" + "then switch to master" — adoption as a PREFERENCE CALL (gen
++5..28% reproduced, prefill parity), conditional on output quality (the mixer commit is a precision/
+representation change; the throughput A/B never measured outputs).
+Design: 8 fixed prompts (quality-prompts.json), temp 0, non-streaming, identical against both engines;
+objective anchors (391 / 8 / $0.05 / primes); criteria pre-committed (QUALITY-COMPARE-CRITERIA-20270101.txt):
+HARD-FAIL = empty/error/repetition-loop/anchor-missing-vs-ref -> auto-rollback; SOFT = divergence recorded;
+all-identical = PASS.
+Run 1 (window proc_c058a69b4f46): ref-capture on live .31.02 (no downtime) -> restart onto master ->
+master-capture -> diff v1. RESULT: "HARD-FAIL" on q1/q3/q6 -> AUTO-ROLLBACK fired (.31.02 restored, pid
+90082). INVESTIGATION: the reference ALSO returned empty content on q1/q3/q6 (completion_tok == max_tokens
+exactly: 8/96/32 — reasoning consumed the whole budget; think-budget 8192 is on for both engines), and the
+other 5 prompts were byte-identical (content + usage + elapsed). ROOT CAUSE: quality_diff.py v1's empty-check
+was ASYMMETRIC (master-empty=hard vs ref-empty=soft-only) — it never compared empty-vs-empty. FALSE POSITIVE.
+Correction: quality_diff2.py (symmetric rules; empty-vs-empty = identical behavior) re-run on the SAME
+captured data -> PASS, identical=8/8, soft=0, hard=0 (usage identical on every prompt). Disclosed, never
+laundered: the v1 verdict, the bug, the rollback event, and the correction all stand in the record.
+Re-switch (same standing instruction, condition met): .31.02 (90082) stopped -> serve-screen-master.sh ->
+master READY ~5s (driver-warm kernels), pid 90735, pidfile==live, props n_ctx 262144 / chunk 4096 (master's
+AUTO plan — same as .31.02's), note written, screen 90553 serve-inferzero. 512-budget smoke proved the
+mechanism: content='ok' after reasoning_len=45, finish=stop.
+Serving knowledge (both engines): small max_tokens + thinking model -> content="" with the budget spent on
+reasoning_content; API consumers need headroom. Harness rule: empty-vs-empty is identity, never failure.
+END STATE: serving = master 2ea2962 (preference call, quality PASS 8/8); rollback = .31.02/a79b15e8 tree +
+serve-screen.sh, one restart. Raws: quality-ref.jsonl, quality-master.jsonl, quality-diff-out.txt (v1
+false-positive output, kept), quality-diff-out-v2.txt (corrected PASS), quality_diff.py (v1, kept),
+quality_diff2.py, quality_harness.py, quality-prompts.json, QUALITY-COMPARE-CRITERIA-20270101.txt,
+quality-switch-window.sh, serve-screen-master.sh. ADDENDUM-2-EOF
