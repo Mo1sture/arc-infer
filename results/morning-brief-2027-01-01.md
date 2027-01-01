@@ -266,7 +266,21 @@ brief are marked **[CHANGED]**; everything else is restated unchanged.
   `~/.hermes/hermes-agent/venv/bin/python3.11` (PYTHONPATH
   ~/.hermes/hermes-agent) — PASS required before turn end (the
   create-time fabrication class has recurred on 20261219, 20261226, 20261229,
-  20261230 and 20261231 and was surgically repaired each time; expect it).
+  20261230 and 20261231 and was surgically repaired each time; expect it —
+  and it DID recur on THIS create, 6th occurrence: deliver/origin/failure_deliver
+  all fabricated as `local:local-...` literals, origin null). This create ALSO
+  carried a NEW off-by-one class: the record was named/scheduled as the
+  successor-of-successor (20270103 @ 01-03) while its prompt was the 01-02
+  brief's — which would have left the 01-02 slot uncovered. BOTH fixed
+  surgically (atomic tmp+replace, backups `jobs.json.bak-20270101briefrepair{,2}`
+  in ~/.hermes/cron/; origin block copied from proven record 69f36e76f86d):
+  record `24c4f8ca6836` now = name `arc-infer-morning-brief-20270102`,
+  schedule 2027-01-02T05:50:00-08:00, deliver=origin + origin NON-NULL +
+  failure_deliver null; the record's prompt carries the lesson (job name +
+  schedule MUST match the prompt's own milestone date — verify name+schedule+
+  delivery fields TOGETHER, never deliver alone). GATE PASS: `_preflight_check_delivery`
+  returns None under the hermes-agent venv python. Full detail: the watchdog
+  action-log's `2027-01-01 05:50 PST — BRIEF RUN` block (last-at-EOF).
 - **GitHub hygiene**: leak fixed this run (§a.2) — github = `public` only,
   no tags, default branch `public`; `public` re-censored after this brief
   commit (censor_public.sh; never `git push github master`, never bare
