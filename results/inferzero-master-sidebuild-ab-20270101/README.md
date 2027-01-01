@@ -63,3 +63,23 @@ w8-just-in-time, smoke 200, screen session serve-inferzero Detached, note versio
 - DECISION-RULE-master-sidebuild-20270101.txt (pre-commit rule) · build.log (build output + timing)
 - masterab-probe.out (full battery) · side-console.log (master launch sequence) · side-window.sh (window harness, as-run)
 - side-server.pid (side instance pid 82258, historical)
+
+--- ADDENDUM: RERUN (co-tenancy-free reproduction arm) — 2027-01-01 17:40-17:44Z ---
+Directive: user "run the side by side again". Same SHA (2ea2962), same harness, addendum appended to the
+host rule file PRE-DATA (criteria unchanged; verdict interpretation pre-committed: 106K reproduces >5%
+below -> REJECT confirmed; parity within 5% -> REJECT stands but the REGRESSION CLAIM is withdrawn and the
+co-tenancy explanation stands). User held app traffic: window confirmed CLEAN (zero cached>0 lines; all
+POSTs local).
+Rerun numbers (MASTERAB2, clean): smoke 513 ms first-request (run-1's 30.79 s did NOT repeat — the driver
+kernel warm-up persists across instances, "once after an update") | it0 (JIT-warm class) 1387.8 | it1
+1609.0 (2.95 s) | 36K 1647.5 (22.13 s) | 106K 1299.7 (TTFT 82.02 s) gen64 48.91 | gens 49.62/58.04/
+50.58/48.91 (+5..+28% vs reference, reproduced) | expert plan identical (RAM tier 1.9 GiB, misses 1.4).
+Verdict: REJECT CONFIRMED, regression claim WITHDRAWN. Clean 106K = +2.0% vs reference (parity band; run-1's
+-6.66% was the co-tenancy artifact its disclosure predicted). No warm cell wins >5% (it1 +3.8%, 36K +2.3%,
+106K +2.0%); the single >5% cell (it0 +7.5%) is the JIT-warm labeled class and flipped to -0.04% between
+runs — noise, not a win. NEW DISCLOSURE: side-build-to-side-build variance 3-9% (it0 1290.5->1387.8, it1
+1558.8->1609.0, 36K 1580.4->1647.5, 106K 1189.3->1299.7) exceeds the ≤1.5% reproducibility class — single-
+run deltas <5% are noise on this stack; both runs' gen superiority (+5..+28%) is the robust signal.
+END UP (verified): side (pid 85826) stopped; .31.02 restored pid 87973 (pidfile==live, health ok, props
+n_ctx 262144/chunk 4096, screen 87791 serve-inferzero, note written). Raws added: masterab2-probe.out,
+side-rerun.sh, side-console2.log. Skill updated (2-run truth + variance caveat). ADDENDUM-EOF
