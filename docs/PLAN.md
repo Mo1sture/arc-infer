@@ -3532,3 +3532,53 @@ present + old strings gone, disclosure note posted + verified (comment 829116833
 comment 8289484206 UNCHANGED (clean). serving-ops bottleneck bullet carries the CLARIFICATION
 so the loose pairing is never re-quoted. Kernel lane child sa-1-cd3e27ea still running
 (unaffected — its future draft comment goes through the same review+sign-off path).
+
+## 2027-01-01 ~21:35Z: KERNEL LANE LANDED — verdict NULL (parity), verified by parent; draft comment queued for review+sign-off
+Lane child sa-1-cd3e27ea (91 min, 118 api calls) closed the prompt-side moe_gateup lane as a
+documented NULL. PARENT-VERIFIED on disk (never summary-prose): branch kernel/moe-gateup-prompt
+@ 77ce1c6 = 2 opt-in bit-exact commits on 2ea2962 (8163733 M1 DONE_PF prefetch, 77ce1c6 M4a
+DASCT), tree clean, unpushed (NULL verdict = nothing to upstream; patches kept for reference);
+host lane dir complete (README verdict, RECON, DECISION-RULE + pre-data ADDENDUM 1, patches/
+x2, logs/ all raws, window-kml/); local mirror results/inferzero-kernel-moe-gateup-20270101/
+= 108 files RECURSIVE (top-level 20 + subdirs — the "108" claim verified as recursive count);
+SERVING RESTORED canonical (pid 133407 == pidfile, /health ok, n_ctx 262144 chunk 4096
+w8-just-in-time webui on, ~9 min uptime at check = window ended 21:17:39Z); actionlog
+PLANNED+CLOSE blocks present; serving-ops integrity: parent edits + child's measurement
+lessons coexist (60 lines). LANE POSTED NOTHING to GitHub (verified: Mo1sture comments on
+#295 == {8289484037 intro, 8291168330 note} exactly).
+FINDINGS OF RECORD: target verified (moe_gateup = 20-22% of prompt GPU time, 642-743 ms of
+3089-3300 ms); COMPOSITION = the transferable finding — ~85-90% of the stage is the moe_one
+tile kernel (ARC_MOE_ONE=0 -> +66-89%), moe_rg XMX minority (neutral ±3%), lean ≈0 — the
+table row's average hides a 90/10 split; efficiency profile 32-36 TOPS (20-22% of 160.6
+peak) + 66-71 GB/s (30-33% of 217) -> ISSUE/LATENCY-bound, not XMX-throughput-bound — the
+"8% of XMX" headroom is algorithmic-class (format/dispatch), not reachable by feeding XMX
+more; candidates: M1 prefetch REGRESSION +11.4/+12.2% (weight loads already hidden behind
+the DPAS chain; prefetch adds issue pressure — dense-WPF +3.6% precedent is a different
+tile/work mix), M4a ASCT NEUTRAL ±0.75% per-type n=6 (gathers already L2-friendly; QUEUE E1's
+B70 estimate 20-40ms-of-206ms does NOT reproduce on B50), config sweep exhausted (RG_TM
+32/64 worse to +100%, cols/T8 worse, RG_XMX/lean/grf neutral), W8 cache gated out (all_in()
+needs all-experts-resident; config tiers 1.4 GiB to RAM — "nothing to keep"); gates BIT-EXACT
+PASS both rounds (runz --dump-logits sha256 8607ea88... identical master==branch-off==
+branch-on, deterministic across sessions; M4a first-use check "same results as DP4a bit for
+bit" IQ2_XXS+IQ3_XXS); serving A-B-B-A 21:06-21:17Z clean pre-registered: fresh-vs-fresh
+B-vs-A2 prefill +1-4% (within-arm spread 0.1-6.5%), gen64 +0.3/+4.5% — parity within the 5%
+bar -> NULL confirmed at serving grade. NEW MEASUREMENT LESSONS (child -> serving-ops):
+instance-age state effect (A1 stale instance +22-30% vs same binary freshly restarted —
+bracket-leg voided, A2 carries verdict), cache-warm baselines (1232-1700 t/s vs historical
+857 — rig state moves baselines, re-stamp per window), 8-token gen cells = timer-resolution
+noise (±15% same-arm), log-truncation caveat. Conversion-band statement: hypothetical 25%
+moe_one win = 5% of prompt = exactly the adoption bar; realistic bit-exact micro-opts land
+0.2-0.8% of prompt = below rig resolution — the NULL doubles as a measurement-capability
+statement. DRAFT follow-up comment: docs/INFERZERO-295-KERNEL-LANE-DRAFT.md (NULL announce +
+composition + A-B-B-A + conversion band + overlap-avoidance + follow-up offers); review
+child sa-0-c6650498 (deleg_abf9ddf1) dispatched; POST GATE = review PASS + user sign-off
+(standing rule). REVIEW-#1 POST-HOC ADDENDUM (full report arrived after corrections applied —
+it corroborates every fix; the overclaim was ALSO contradicted by our own account's 12-21
+#124 post (comment 7901109403) + catduckgnaf 12-22 (7959311143) — the applied SERVING-DEPTH
+qualifier covers both). TWO OPTIONAL STYLE NITS ACCEPTED-AS-IS per the reviewer's own
+recommendation, recorded here so they are never re-"discovered": (1) #124 qin deltas
+'-0.8/-0.9%' positional order (49.61->-0.9%, 49.67->-0.8%) — left for verbatim fidelity to
+README.md:28/PLAN.md:3441 which use the same order; (2) #295 'any kernel candidate'
+verification-service scope — bounded by the stated rig-config clause ("wording nit, not a
+factual overclaim"). MXFP4-step-ahead + cold-start examples reviewer-confirmed GROUNDED
+(tuning.md:546 catduckgnaf MXFP4 null; build-knobs README:26-32 AOT cold-start).

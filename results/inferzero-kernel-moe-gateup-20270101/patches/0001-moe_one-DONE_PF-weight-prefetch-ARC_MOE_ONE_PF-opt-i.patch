@@ -1,0 +1,84 @@
+From 8163733efcdc67d43f7f30b4ac711bca33922430 Mon Sep 17 00:00:00 2001
+From: "Hermes Agent (lane)" <agent@hermes.local>
+Date: Fri, 1 Jan 2027 20:36:36 +0000
+Subject: [PATCH 1/2] moe_one: -DONE_PF weight prefetch (ARC_MOE_ONE_PF,
+ opt-in, bit-exact by construction)
+
+---
+ zero/gemm/strategies/expert.h | 10 ++++++++--
+ zero/kernels/moe_one.cl       | 22 ++++++++++++++++++++++
+ 2 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/zero/gemm/strategies/expert.h b/zero/gemm/strategies/expert.h
+index 77efc91..6b00627 100644
+--- a/zero/gemm/strategies/expert.h
++++ b/zero/gemm/strategies/expert.h
+@@ -1157,10 +1157,16 @@ void moe_one(Layer& L, int part, int Mp, const gemm::ExpertParams& x) {
+     // (tiles of 8 slots or fewer skip their second 8 rows' products: the same bits)
+     static const int t8_e = getenv("ARC_MOE_ONE_T8") ? atoi(getenv("ARC_MOE_ONE_T8")) : -1;
+     const bool t8 = t8_e >= 0 ? t8_e != 0 : gemm_defaults().moe_one_t8;
++    // (-DONE_PF: the weights one or two 64-value steps ahead prefetched into the cache, as gemm.cl's WPF does for the
++    //  dense GEMMs; the same words loaded, so the results bit for bit. Opt-in (ARC_MOE_ONE_PF=1 / 2) until a card
++    //  measures it.)
++    static const int pf_e = getenv("ARC_MOE_ONE_PF") ? atoi(getenv("ARC_MOE_ONE_PF")) : -1;
++    const int pf = pf_e == 1 || pf_e == 2 ? pf_e : 0;
++    const std::string pfd = pf ? " -DONE_PF=" + std::to_string(pf) : std::string();
+     const std::string wgd = wg_sg > 1 ? " -DWG_SG=" + std::to_string(wg_sg) : "";
+     cl_kernel k = kernel("one", grf + "-DKMAX=" + std::to_string(K) + " -DNC=" + std::to_string(nc) +
+-                                    (two ? " -DQ2" : "") + (res ? " -DWRES" : "") + wgd + (t8 ? " -DONE_T8" : "") +
+-                                    moe_one_form(), "moe_one");
++                                    (two ? " -DQ2" : "") + (res ? " -DWRES" : "") + wgd + pfd +
++                                    (t8 ? " -DONE_T8" : "") + moe_one_form(), "moe_one");
+     const size_t ny = std::max<size_t>(64, (size_t)cur_T_ * hp.n_expert_used / 16 / (NE / G) + G);
+     cl_ulong or2 = moe1_r2_;
+     for (int e0 = 0; e0 < NE; e0 += G) {
+diff --git a/zero/kernels/moe_one.cl b/zero/kernels/moe_one.cl
+index 1aceeaf..4e70c35 100644
+--- a/zero/kernels/moe_one.cl
++++ b/zero/kernels/moe_one.cl
+@@ -95,6 +95,16 @@ __kernel void moe_one_act(__global const char* restrict aq, __global const float
+ #ifndef WG_SG
+ #define WG_SG 1
+ #endif
++// (-DONE_PF=W: the weights W 64-value steps ahead prefetched into the cache while this step's products run, the loads
++//  themselves unchanged, so the results bit for bit, as gemm.cl's WPF for the dense GEMMs. W 1 or 2.)
++#ifdef ONE_PF
++#if ONE_PF != 1 && ONE_PF != 2
++#error "ONE_PF: 1 or 2"
++#endif
++#define ONE_PF_AHEAD(p) intel_sub_group_block_prefetch_ui8(p)
++#else
++#define ONE_PF_AHEAD(p) ((void)0)
++#endif
+ #if WG_SG > 1 && (defined(DP4A) || !defined(SG8))
+ #error "WG_SG > 1 requires 8-lane XMX (-DSG8)"
+ #endif
+@@ -185,6 +195,12 @@ __kernel void moe_one(__global const uint* restrict wq, __global const uint* res
+ #ifdef WRES
+           const int8 rw = as_int8(intel_sub_group_block_read8(wr + at / 2));
+           rlo[n] = rw.lo, rhi[n] = rw.hi;
++#endif
++#ifdef ONE_PF
++          if (c + ONE_PF < K / 64) {
++            ONE_PF_AHEAD(dp + ONE_PF * 16 * SG);
++            ONE_PF_AHEAD(dp + ONE_PF * 16 * SG + 8 * SG);
++          }
+ #endif
+         }
+ #pragma unroll
+@@ -229,6 +245,12 @@ __kernel void moe_one(__global const uint* restrict wq, __global const uint* res
+ #ifdef WRES
+         const int8 rw = as_int8(intel_sub_group_block_read8(wr + at / 2));
+         rlo[n] = rw.lo, rhi[n] = rw.hi;
++#endif
++#ifdef ONE_PF
++        if (c + ONE_PF < K / 64) {
++          ONE_PF_AHEAD(dp + ONE_PF * 16 * SG);
++          ONE_PF_AHEAD(dp + ONE_PF * 16 * SG + 8 * SG);
++        }
+ #endif
+       }
+ #pragma unroll
+-- 
+2.53.0
+

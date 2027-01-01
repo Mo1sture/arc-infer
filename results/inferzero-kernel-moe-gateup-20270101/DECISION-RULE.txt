@@ -1,0 +1,114 @@
+DECISION-RULE — kernel lane: prompt-side moe_gateup (IQ2_XXS path) on Arc Pro B50
+Lane dir: ~/kernel-moe-gateup-20270101/  Branch: kernel/moe-gateup-prompt (base 2ea2962)
+Pre-committed 2027-01-01 ~20:45 host time, BEFORE any serving-window measurement data.
+Kernel-lab data already taken (sweeps 1-2, M1 A/B) is development data under this rule's noise classes.
+
+## TARGET
+The #295 gap table's prompt-side moe_gateup for Qwen4-35B-A3B UD-IQ2_XXS on Arc Pro B50
+("20% of prompt time at 8% of XMX peak, 44% of memory bandwidth"). Verified in-lane 2027-01-01:
+the stage measures 20.1% of prompt GPU time on this card (runz --prof, contended); the dominant
+kernel is the moe_one tile (moe_one.cl, ARC_MOE_ONE default-on; +66% stage ms with it off),
+a minority moe_rg-XMX subset (decode_moe.cl), ~0 lean-tile (gemm.cl MOE_TILES) in the serving path.
+
+## CHANGE UNDER TEST (filled per candidate; all bit-exact-by-construction kernel forms, default OFF)
+- M1: moe_one -DONE_PF=W weight prefetch (ARC_MOE_ONE_PF=1/2). Commit 8163733.
+- (M2/M4 appended here if implemented: WG_SG-16 activation staging; ASCT transposed scales for
+  moe_rg XMX + lean tiles. Each gets its own lab A/B section + gate rows before any window.)
+
+## LAB (development) GATES — all required before a serving window
+1. Bit-exact: runz --dump-logits identical (sha256) for: master baseline == branch switch-OFF ==
+   branch switch-ON (PF=1 and PF=2 separately), same prompt/text/chunk/n. Prompt = 4K real text
+   (prof-text-4k.txt), --chunk 4096, --n 8. Any divergence => the change is not bit-exact =>
+   KL gate instead (below) or drop.
+2. Spills: ocloc 26.40 counts (tools/kernel_isa.sh or the engine's boot spill lines) for the new
+   forms on bmg-g21/g31: counted, not forbidden (CONTRIBUTING); a form that spills more than the
+   one it replaces needs a measured win to stay.
+3. Style: tests/test_style.ps1 equivalent on added lines (length <= 120, no tabs).
+4. KL gate ONLY if a change is not bit-exact (none planned): mean <= 0.015 prose AND code vs f32
+   reference, max reported, same-top-token >= 98% outside reference near-ties (CONTRIBUTING §2).
+
+## LAB A/B (kernel-level, development verdicts)
+Instrument: runz --text-file prof-text-4k.txt --prof --chunk 4096 --n 1, contended with serving
+(disclosed), interleaved drift-alternating rounds, R1 = JIT-warm labeled/excluded, verdict =
+median of warm rounds of the moe_gateup stage ms (+ per-type rows) vs base.
+Signal bar (kernel level): >= 5% stage-ms reduction, consistent sign across >= 2 warm rounds,
+beyond the 3-9% run-to-run class observed on this rig (sweep-1/2 pass-2 drift up to 11% between
+identical-behavior configs). Below that: NULL at kernel level (recorded, not laundered).
+
+## SERVING A-B-B-A (verdict-grade; only for a candidate that passes lab gates + shows a lab signal)
+Protocol (the parent's proven pattern; window template ~/inferzero-master-ab-20270101/mtp-ab-window.sh):
+- Arms: A = canonical master build (serving tree ~/inferzero-master-ab-20270101/src,
+  2ea2962, no MTP, tmpfs session cache, chunk 4096, ctx 262144, fast mode). B = lane branch build
+  (clone, switch ON). One serving-stop window at a time; watchdog DO-NOT-INTERVENE block appended
+  to LOCAL ~/.hermes/scripts/arc-infer-watchdog-actionlog.md BEFORE the first stop,
+  discharged at completion.
+- Sequence: A1 battery on live canonical (no restart) -> stop (TERM via pidfile, 30s wait, KILL)
+  -> launch B in screen (serve-screen-master.sh arg pattern, port 8080) -> health/plan/fit lines
+  verified (chunk 4096 effective; "loaded in ... chunk 4096" / options lines) -> B1 battery
+  -> B2 battery (same arm, reproducibility) -> END-UP: stop B, restore canonical via
+  bash ~/chunk8192-ab-20261229/serve-screen-master.sh --ctx 262144, verify
+  /health + /props + pidfile == pgrep -x serverz. Serving must be UP whenever not measuring.
+- Battery: probe.py LABEL (~/arc-infer-serving/prefill-tuning-20261221/probe.py): 4K x2 / 36K /
+  106K+gen64, cold cache-busted unique prefixes, real text; t/s from server.log lines; warm-cell
+  verdicts (it1+; it0 = JIT-warm, labeled never discarded); per-arm stamps + df/free stamps;
+  quiet probes bracketing where possible.
+- Co-tenancy detection per arm: grep probe outputs for 'cached [1-9]' rows that are not the probe's
+  + server-log POST tail mid-window + sibling ps-checks. Affected arm => disclose AND rerun clean
+  (rule addendum below pre-committed: a co-tenancy-affected arm is replaced by its clean rerun;
+  if no clean rerun is possible, the window is INCONCLUSIVE, not a verdict).
+
+## ADOPTION BAR (the verdict)
+- WIN: prefill t/s improvement > 5% at the 4K and 36K shapes (warm medians, A vs B), NO gen-cell
+  regression > 5% (the 106K+gen64 cell's gen64 reading), and the plan holds (chunk 4096, ctx 262144
+  from launch lines on both arms).
+- NULL: < 5% anywhere, or mixed signs within the noise class, or gates fail. Recorded with numbers.
+- The 106K cell is reported but secondary (attention-scaling regime; the kernel under test is
+  expert-GEMM, whose share shrinks at 106K).
+- Tie-break: simpler form / fewer launches. Anomalies disclosed, never laundered.
+- Precision gate n/a (bit-exact changes); if any candidate turns out non-bit-exact, the quality
+  compare of the master-A/B record (fixed prompts, temp 0, objective anchors) applies before adoption.
+
+## END STATE
+Serving config of record intact at the end: master 2ea2962 side-build, fast mode, chunk 4096 auto,
+ctx 262144, tmpfs session cache (--session-cache-gb 4 --session-dir /dev/shm/zero-sessions),
+pidfile matching pgrep -x serverz, /health ok. Verified after EVERY window.
+
+## SIGN-OFF
+Pre-committed by the lane agent 2027-01-01 (host clock). Parent reviews; user sign-off before any
+GitHub posting (lane never posts).
+## ADDENDUM 1 (2027-01-01 ~21:05 host time, pre-committed BEFORE any serving-window data)
+Lab results under the rule's lab section (contended, warm medians, all recorded in logs/):
+- M1 (-DONE_PF weight prefetch, moe_one; commit 8163733): REGRESSION - moe_gateup stage +11.4%
+  (PF=1) / +12.2% (PF=2), consistent across 3 warm rounds and every weight type; GPUtot +3.9/+4.3%.
+  Bit-exact VERIFIED (dump gate round 1: master == branch-off == branch-on1 == branch-on2,
+  sha256 8607ea8881695cd1a9079f8bad61fb48d9c9e60f8e652f756ddb5c109a276aa2, logs/dumpgate/).
+- M3 (config sweeps): ARC_MOE_ONE=16/32 worse (+4.0/+2.6% GPUtot), =64 reproduces base (+0.35%),
+  ONE_T8 worse (+2.2%); sweep-1: RG_TM 32/64 worse (IQ2_XXS gate/up up to +100%), RG_XMX=0,
+  LEAN, GRF128 all neutral. Config knobs exhausted.
+- W8 cache (ARC_MOE_W8_CACHE_GB): unavailable in this config - "nothing to keep" in runz and the
+  all_in() gate excludes serving (1.4 GiB of experts in the RAM tier). Recorded, not testable.
+- M4a (-DASCT transposed activation scales for moe_rg XMX gate/up; commit 77ce1c6; QUEUE E1):
+  NEUTRAL - stage +0.14%, every per-type median within +/-0.75% (n=6 warm rounds, logs/ab-asct/);
+  the engine's own first-use check PASSED (ASCT form == DP4a bit for bit, in-engine, both types).
+  Bit-exact gate round 2 (logs/dumpgate2/) - confirmation required before the window below.
+No candidate shows a lab signal at the 5% stage bar => no adoption-window trigger fires per the
+rule above. ADDENDUM: the brief's ending requires verdict-grade serving A-B-B-A numbers ("nulls
+if null"), so ONE confirmation window runs anyway, scoped here, before any of its data exists:
+- Arm A = canonical master 2ea2962 (A1 battery on the live engine before the stop; A2 battery on
+  the restored canonical after the END-UP). Arm B = lane branch build (commits 8163733+77ce1c6)
+  launched with ARC_MOE_ASCT_X=1 - the only candidate carrying any kernel signal, and the switch
+  is the clean E2E question (does the transposed-scale form move serving prefill at all?). B at
+  switch-off would be bit-identical to A (a pure noise check); the informative arm is ASCT=1.
+- Pre-registered expectation: PARITY - |delta| < 5% on every prefill cell and the gen64 cell
+  => verdict NULL confirmed at serving grade. A cell beyond 5%: co-tenancy rules apply (clean
+  rerun or INCONCLUSIVE); a >5% B win would re-open adoption analysis (implausible from the lab:
+  the change's target path is a minority of the stage).
+- Sequence: A1 -> stop canonical (TERM via pidfile, 30s, KILL) -> launch B (screen serve-lane-kml,
+  pidfile window-kml/b-server.pid, console window-kml/b-console.log) -> health + plan/fit lines
+  (chunk 4096 effective) -> B1 -> B2 -> END-UP (stop B, restore via
+  bash ~/chunk8192-ab-20261229/serve-screen-master.sh --ctx 262144, verify health + pidfile ==
+  pgrep -x serverz + props) -> A2 -> co-tenancy checks across all four probe outputs.
+- Watchdog DO-NOT-INTERVENE block appended to the LOCAL actionlog BEFORE the first stop.
+- Verdict arithmetic: per-cell prefill t/s deltas (warm cells it1+; it0 = JIT-warm, labeled never
+  discarded); primary = 4K/36K; guard = gen64 + plan lines on both arms; quiet probes bracketing
+  where possible; anomalies disclosed, never laundered.

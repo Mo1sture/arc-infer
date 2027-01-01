@@ -1,0 +1,168 @@
+# Changelog
+
+## 2026-12-21: released as 2026.12.21.04
+
+- **The experts' decoding tile can decode into registers** (`ARC_MOE_XUNPACK=1`, opt-in on every kind;
+  `ARC_MOE_XUNPACK_NT=1`..`8`, default 4). Each lane decodes its column's superblock in registers, once for NT 16-slot
+  tiles, with no local copy and no barrier; =1 turns the decoding tile on too. The same words as `decode_w8`: results
+  bit for bit. Its gain is capped at `decode_w8`'s share of a prompt (about 8 % on a Pro B50, 13-15 % on a B70). The
+  laptop's Xe-LPG is slower with it (Qwen3.6 4K prompt 904 -> 337 tok/s at NT 4); the B-series owners measure it.
+  Not yet for the 8-lane XMX tile (the 140T, Alchemist).
+- **A split model's GPU waits no longer give up while another GPU compiles kernels**. On a tensor split a
+  GPU's list waits on the other GPUs' sums, so it idles while another shard's host builds a kernel, the first long
+  prompt after an update. The sums' own waits already took a finished build or expert read as a sign of life; the GPU's
+  own 120 s limit did not, and a build longer than the limit counted for neither. Now every one of these waits starts
+  its clock again on a finished build or read, or while a build runs. Under `ARC_TP_SIM=1 --gpus 4` with every
+  kernel to build and `ARC_TP_TIMEOUT=5`, the old build printed "no sum completed for 5 s" four times, the new one
+  none. Nothing computed changes. (Four Pro B50s' `--bench-pp 4096 --mtp` stop at "GPU 0: its work did not finish
+  within 120 s", #131, is not this: the kernel log there shows a page fault on GPU 0, not fixed yet.)
+- **The experts' slab tile is deleted** (`ARC_MOE_W8_INLINE=2`, opt-in since earlier today). Its kernel code, plan
+  fields, check stage and switch value are gone; `=2` now takes `=1`, the tile that decodes a column group's whole K
+  into local memory. Measured against: the 140V -13 % (#128). The next form decodes the GGUF blocks inside the XMX
+  expert tile, in each lane's registers. Every other path bit for bit (the laptop's logits, Qwen4 and Qwen3.6 35B).
+- **The server finds a DFlash2 drafter GGUF next to its model.** With `--mtp`, a `dflash-*.gguf` in the model's folder
+  that fits it (the width and the layers it reads; one named after the model first, then Q8_0) is used as `--dflash`
+  would use it, as Unsloth's repositories ship them (Muse Glimmer's `dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf`). Before,
+  only DFlash2 repositories in the Hugging Face cache were found. The model list no longer shows such a file as a model
+  of its own.
+- **MoE experts in the RAM tier read in place by default where the tier holds all of them** (`ARC_XHOST=2`, bit for
+  bit). On a discrete card whose experts overflow its cache into a RAM tier that holds every one of them, nothing is
+  read from the SSD, and a one-token step now reads a tier expert in place over PCIe on its first use (copying it onto
+  the card on its second), without setting anything; the load says so in a line. A Pro B70 with Qwen4 Q8_0 and 60 % of
+  its experts cached: +34 % with one conversation (#122); two B60s at x8 / x8, a B580 and an A770: no clear change to
+  +1.8 %. Where the tier is short and some experts come from the SSD it stays off: two B60s on a x4 chipset link lost
+  5 % there with one conversation (#121); their gain of 3-7 % with 4-8 conversations at once stays only with
+  `ARC_XHOST=2` set by hand.
+  `ARC_XHOST=0` turns it off; iGPUs have no RAM tier and are unchanged.
+- **Muse Glimmer is checked on every weight type.** `tools/make_tiny_glimmer` writes a small Glimmer with the real
+  file's layout and random weights, of any GGUF type or the real file's mix; it shares its encoders and writer with
+  `make_tiny_inkling2` (`tools/tiny_gguf.h`). KL against the f32 reference on 26 types: 0.0006-0.0044 (the real mix
+  0.0074), the same on the tensor split over 2, 3 and 4 GPUs; the layer split equal to one GPU bit for bit. Its Q2_0,
+  Q4_0 and Q5_0 test files are no longer degenerate. `gemm_check` also checks each model's attention shapes, and
+  `ref_forward`'s `REF_ATTQ` works on Glimmer.
+- **`ARC_HC_FLAT=0` works again** (#128, a1ex4). With the fused combine on by default (`ARC_HC_CFUSE`), `ARC_HC_FLAT=0`
+  did nothing. It now turns off Qwen4 / Flash Next's flat mixer layout, and the fused combine with it, which needs that
+  layout. Nothing changes when it is not set (the same logits bit for bit).
+- **DFlash2 drafting on split models, and Muse Glimmer over 3 or 4 GPUs.** `--dflash` now works with `--gpus N`
+  on both splits; until now it was turned off there.
+  - By layers: each GPU adds its own layers' share of the drafter's context and passes it on, and the last one drafts.
+    The logits are one GPU's bit for bit (Glimmer and the Qwen3.6 35B-A3B over 2 and 3 GPUs, with `ARC_TP_SIM=1`).
+  - By tensors: the drafter runs on GPU 0, every GPU runs the head over its share of the vocabulary, and GPU 0 picks
+    the drafts from their joined candidates. The drafted text is the split's plain text (the 35B-A3B over 2, Glimmer
+    over 3).
+  - Muse Glimmer's tensor split takes 3 or 4 GPUs: the GPUs share its 2 kv-heads, each holding some of their q-heads.
+    KL against the f32 reference 0.0018 / 0.0017 over 3 / 4 GPUs (0.0019 over 2); snapshots and rewinds bit for bit.
+  - `runz --snap-test` runs on a layer split too.
+  - The memory plan of a split by q-heads now counts the GPU with the most q-heads (Qwen4 over 3 GPUs: GPU 2 holds 8 of
+    its 16, not a third), so `--ctx auto` may pick less context over 3 GPUs than before; it was planning too little.
+  - On a layer split whose GPUs prompt in different chunk sizes, the drafter cannot pass its context on: drafts are
+    then accepted less often, and the log now says so once.
+- **Muse Glimmer drafts faster again: prose 5.0 -> 6.0 tok/s on the laptop (1.55x plain decoding), code 8.6 -> 9.9
+  (2.6x).** The DFlash2 drafter's products over its 16-row block now run as one pass of the many-row GEMV, which reads
+  each weight once (two passes of 8 rows read its 2.6 GB twice: 109 -> 64 ms a step), and its output head runs only for
+  the rows that can become drafts (7 of 15). The verification is unchanged: the answers are the same tokens as plain
+  decoding. The Qwen3.6 35B-A3B and the 27B with their drafters: unchanged. `ARC_DFL_GEMV=2` brings back the two passes.
+  `runz` now also prints the passes by their accepted drafts (`accepted a pass: 0:25 1:26 2:13 ...`).
+- **Qwen4: a third mode, `--faster-precise`, opt-in** (#233, Antiquete). Precise mode with an int8 KV cache instead of
+  f16 rows: four 64-dim scale blocks a row, and the last 128 tokens' keys and values kept in f16 for generation (one
+  conversation; with `--slots` above 1 every key is int8). Half the KV memory (1.25 -> 0.64 GiB at 64K), which goes to
+  the expert cache. On an A750 (Qwen4 IQ3, 64K, 6.5 GiB of VRAM pinned) generation 25.2-27.3 -> 33.8-35.0 tok/s after a
+  698-token prompt, 32.0-32.7 -> 35.7-36.1 after 2,350. KL against f32 on Qwen4 UD-IQ4_XS, 480 tokens of USAGE.md (the
+  laptop): prompt 0.00908 (default precise 0.00560), decode 0.00651 (0.00293), the same top token 97.4 % / 98.5 %
+  excluding near-ties (the default 97.8 % / 98.1 %). Precise mode without it is unchanged, bit for bit. `serverz` /
+  `runz --faster-precise`, the launchers' `-FasterPrecise` and its zero-launcher.sh option (`ARC_KV8_PRECISE=1` the same);
+  ignored with one log line in fast mode and on other models. Its saved conversations are kept apart from precise
+  mode's; the f16 window is not saved, so a restored conversation reads those keys from int8 until new tokens refill it.
+- **DFlash2 drafting is now faster than plain decoding on Muse Glimmer, on prose too: 5.1 against 4.0 tok/s on the
+  laptop, code 8.5 against 4.0** (before: 1.8 and 3.4, slower than plain). Each drafting step cost about a second,
+  four plain steps, in two places of the drafter itself:
+  - its attention (`dfl_attn`), one work-group a row and head reading the whole context alone: 186 ms a step at
+    1,650 tokens. It is now split over the keys, a work-group a row and KV head (`dfl_attn_t`): 13 ms;
+  - its products over the 16-row block took the prompt tile, which decoded every matrix of its Q8_0 weights on every
+    step (`decode_w8`, 58 % of the time). Where its weights have no resident W8 form, they now run as two 8-row
+    passes of the many-row GEMV, on the weights as they are.
+
+  The verification is unchanged, so the answers are the same tokens as plain decoding (checked on prose and code). Both
+  are on for every DFlash2 drafter (the laptop: Qwen3.6 35B-A3B drafting +48 %, the 27B +7 % on code, flat on prose);
+  `ARC_DFL_ATTN=0` / `ARC_DFL_GEMV=0` bring back the old forms.
+- **Two drafting conversations now verify in turn instead of in one 16-row pass, so each one's answer equals what
+  it gets alone.** With the server's slots, the drafts of several conversations were checked together in one pass of
+  up to 16 rows (two DFlash2 conversations, 1 + 7 rows each). Past 8 rows the products take the prompt's tile
+  instead of the many-row GEMV, so the logits, and at times the tokens, depended on how many users drafted at once
+  (`runz --slots-check --dflash` on Muse Glimmer: different from row 75 on). A batched verification now holds at most 8
+  rows: two MTP conversations (1 + 3 rows each) still share a pass, DFlash2 conversations take turns. On the laptop
+  Glimmer's two DFlash2 slots are faster in turn (2,537 against 4,649 ms a step of both). The 27B's 1.45x for two
+  drafting slots came from the 16-row pass; the B-series' two-slot DFlash2 timing is to be measured.
+- **A logit-softcap head over more than 8 rows runs in passes of 8** instead of stopping the run (Muse Glimmer's
+  slots verifying drafts together threw "output head with a logit softcap over more than 8 rows").
+- **`--ctx auto` drops a `--dflash` drafter that leaves no room for the smallest context** (one warning, then the model
+  loads as without it) instead of refusing the model: a 16 GB card's Muse Glimmer with its 2.76 GiB drafter next to
+  the encoders' reserve.
+
+## 2026-12-21: released as 2026.12.21.03
+
+- **MoE experts in the RAM tier read in place on their first use, opt-in** (`ARC_XHOST=2`, off on every kind; #237 / #247,
+  lact-lab). When a model's experts overflow the GPU's cache into the RAM tier, a one-token step that needs a tier expert
+  for the first time reads it over PCIe where it is, instead of copying it onto the card and pushing another expert
+  out; on its second use it is copied onto the card as before. Bit for bit. On two A770s it gains most with several
+  conversations at once: Qwen4 35B-A3B (6 GiB cache) +10 % at 8, Flash Next over two GPUs +7 % at 4 and +39 % at 8,
+  with 27-36 % fewer copies off the card; one conversation from a cold start is -3.9 % on Flash Next and +1.8 % on
+  Qwen4. For the owners of discrete cards to time with a RAM tier; iGPUs never have one.
+
+- **Muse Glimmer drafts with its DFlash2 drafter** (`--dflash dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf`, opt-in). The
+  shared DFlash2 path now also reads a drafter in the GGUF form llama.cpp uses (`dflash.*` keys, Q8_0 weights), next
+  to the safetensors form Qwen's drafters come in: 5 layers, blocks of 16, the target's layers 2 / 14 / 26 / 38 / 50.
+  The drafts' logits are as llama.cpp's DFlash2 has them, without the target's logit scale and softcap and with the
+  embedding rows unnormalized, the most tokens a pass of the four combinations measured. The drafter takes ~2.8 GB
+  of GPU memory, only with `--dflash`. On the laptop, 160 tokens: 2.5 tokens a pass on prose, 4.2 on code, the text
+  the same as without the drafter; still slower there than plain decoding (prose 2.3 against 3.95 tok/s), as the
+  drafter's own passes decode its weights each time. A drafter that cannot be read (another kind of file, a missing
+  `config.json`) now logs one line and the model runs without it: it stopped the load before.
+- **Correctness: verification rows of the grouped decode attention equal plain decoding.** A model with 16 query heads
+  a KV head (Muse Glimmer) verifies drafts with up to 4 rows a work-group, and the rows' key split followed the group,
+  so a verified row was summed in another order than the same token decoded alone: Glimmer's drafted text left plain
+  decoding's after ~600 positions. A group now holds only the rows that split the keys as they would alone, and uses
+  that split: drafted rows are bit for bit plain decoding's, the keys and values still read once a group, no slower.
+  One-token decoding is unchanged; Qwen's models and Gemma 4 E4B never took this path.
+- **A Linux start that clears a hang marker now writes its log file** (#252, MaineTim). A discrete card the driver
+  recovered after a hang is tested at the start and the marker cleared when the test passes, but the server had
+  left its log file closed while the marker was live, so the whole recovery run went to stderr only. The log opens
+  once the marker is cleared: the hung run's `server.log` is kept as `server_<time>.log` (named in the warning that
+  the marker was cleared) and a new `server.log` is written. A start the test refuses is as before: nothing rotated,
+  exit code 3.
+- **Docker: the image takes the server package again, not the kit** (#248, TheK0tYaRa). Since releases carry a
+  `-kit-linux-x64.tar.gz` too, the Dockerfile could pick the kit; it now skips it.
+
+## 2026-12-21: released as 2026.12.21.02
+
+- **Qwen4's one-token mixer: hc_down1 reads its weights first, opt-in** (`ARC_HC_DOWN_AHEAD=1`, off on every kind).
+  Each sub-group loads its row's weights into registers before the streams' norm and the activations, instead of
+  after their two barriers. Bit for bit. 13 % slower on the laptop; for the B-series owners to time, where hc_down1
+  runs at 38 % of bandwidth in generation.
+
+- **Qwen4's prompt mixer norm: the streams' sums in one loop, opt-in** (`ARC_HC_CNORM_ILP=1`, off on every kind).
+  `hc_cnorm` read each stream's values only after the last stream's reduction; this form reads all of them in one
+  loop, then does the same reductions. Bit for bit. No gain on the laptop, which was already at ~95 % of its
+  bandwidth there; for the B-series owners to time, where `hc_cnorm` reached 41 %.
+
+## 2026-12-21: released as 2026.12.21.01
+
+- **The expert tile's slab form, opt-in** (`ARC_MOE_W8_INLINE=2`, off on every kind). Decode + GEMM's expert tile
+  decodes its own weights a superblock at a time into local memory, every work-item decoding a 32-value block while the
+  sub-groups multiply the superblock before it, with no `decode_w8` pass; a busy expert's tiles go over 8 work-groups.
+  The logits bit for bit with the current path. Slower on the laptop's DP4a (a 4K prompt 554 against 630 tok/s); for
+  the B-series and Xe3-LPG owners to time, where the tile is faster and the decoded weights' trip through memory costs
+  more. `runz --prof` prints the tiles of 16 slots an expert (max and mean); `gemm_check --stage experts` compares
+  the form on the card.
+- **Long-prompt KL references in a compact form** (tools). `ref_forward` with `REF_ALL=1 REF_COMPACT=K` writes
+  each position's K most likely tokens and the rest's probability, the form `runz --kl-ref` already reads: ~4 KB a
+  position instead of ~1 MB, so a 3,584-token reference takes 15 MB instead of 3.5 GB. On 64 tokens at K = 512 the KL
+  read 0.00013 against the full reference's 0.00014, with the same top tokens. `runz --kl-ref` now also prints the
+  position of the largest KL. Used for Flash Next's check of its precise mode without the f32 alpha / beta
+  (2026-12-21, docs/before-after.md): no gain on any of three 3,584-token texts, so precise keeps them.
+
+## 2026-12-20: released as 2026.12.20.02
+
+- **The B390: the MoE models' expert products of long prompts on a leaner XMX tile.** On Xe3-LPG (Panther Lake's
+  Arc B390) the lean expert tile, with the next step's rows read ahead, is now the default, at 128 registers, as
+  n005's `pp_kit moe` measure

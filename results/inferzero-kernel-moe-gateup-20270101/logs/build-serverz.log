@@ -1,0 +1,13 @@
+build.sh: serverz
+In file included from /usr/include/string.h:580,
+                 from /usr/include/c++/15/cstring:48,
+                 from ./src/log.h:21,
+                 from <command-line>:
+In function ‘void* memcpy(void*, const void*, size_t)’,
+    inlined from ‘ZMem* WhisperEngine::half_buf(const std::string&)’ at zero/../tools/../zero/whisper_engine.h:391:11:
+/usr/include/x86_64-linux-gnu/bits/string_fortified.h:29:33: warning: ‘void* __builtin_memcpy(void*, const void*, long unsigned int)’ specified bound 18446744073709551552 exceeds maximum object size 9223372036854775807 [-Wstringop-overflow=]
+   29 |   return __builtin___memcpy_chk (__dest, __src, __len,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+   30 |                                  __glibc_objsize0 (__dest));
+      |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+build.sh: done (serverz in bin/)

@@ -1,0 +1,36 @@
+== KMLA1 ==
+   112K  prefill   29.4s   1240.7 t/s | gen 8 tok  47.00 t/s
+    14K  prefill    3.8s   1256.7 t/s | gen 8 tok  46.39 t/s
+   336K  prefill   86.4s   1232.7 t/s | gen 64 tok  49.64 t/s
+== KMLB1 ==
+   112K  prefill   22.0s   1656.8 t/s | gen 8 tok  55.68 t/s
+    14K  prefill    2.9s   1628.6 t/s | gen 8 tok  58.52 t/s
+    14K  prefill    2.8s   1668.5 t/s | gen 8 tok  58.73 t/s
+   336K  prefill   81.8s   1302.9 t/s | gen 64 tok  51.15 t/s
+== KMLB2 ==
+   112K  prefill   22.0s   1656.8 t/s | gen 8 tok  55.68 t/s
+   112K  prefill   21.8s   1670.3 t/s | gen 8 tok  45.72 t/s
+    14K  prefill    2.8s   1676.4 t/s | gen 8 tok  59.70 t/s
+    14K  prefill    2.8s   1700.6 t/s | gen 8 tok  60.82 t/s
+   336K  prefill   81.8s   1302.2 t/s | gen 64 tok  53.26 t/s
+   336K  prefill   81.8s   1302.9 t/s | gen 64 tok  51.15 t/s
+== KMLA2 ==
+   112K  prefill   22.2s   1637.7 t/s | gen 8 tok  48.20 t/s
+    14K  prefill    3.1s   1534.4 t/s | gen 8 tok  49.54 t/s
+    14K  prefill    2.9s   1634.5 t/s | gen 8 tok  58.50 t/s
+   336K  prefill   82.6s   1290.2 t/s | gen 64 tok  50.98 t/s
+
+== fresh-vs-fresh comparison (B vs A2; A1 = stale-instance artifact, disclosed) ==
+  14K: KMLB1 prefill 1629-1668 vs A2 1534-1634 t/s (best-vs-best +2.1%) | gen best 58.7 vs 58.5 (+0.4%)
+  14K: KMLB2 prefill 1676-1701 vs A2 1534-1634 t/s (best-vs-best +4.0%) | gen best 60.8 vs 58.5 (+4.0%)
+  112K: KMLB1 prefill 1657-1657 vs A2 1638-1638 t/s (best-vs-best +1.2%) | gen best 55.7 vs 48.2 (+15.5%)
+  112K: KMLB2 prefill 1657-1670 vs A2 1638-1638 t/s (best-vs-best +2.0%) | gen best 55.7 vs 48.2 (+15.5%)
+  336K: KMLB1 prefill 1303-1303 vs A2 1290-1290 t/s (best-vs-best +1.0%) | gen best 51.1 vs 51.0 (+0.3%)
+  336K: KMLB2 prefill 1302-1303 vs A2 1290-1290 t/s (best-vs-best +1.0%) | gen best 53.3 vs 51.0 (+4.5%)
+
+== within-arm spread (the rig's own noise floor, same build+state) ==
+  KMLB1 14K: 1629-1668 t/s (2.4% spread)
+  KMLB2 14K: 1676-1701 t/s (1.4% spread)
+  KMLB2 112K: 1657-1670 t/s (0.8% spread)
+  KMLB2 336K: 1302-1303 t/s (0.1% spread)
+  KMLA2 14K: 1534-1634 t/s (6.5% spread)

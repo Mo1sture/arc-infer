@@ -1,0 +1,83 @@
+=== KML WINDOW START 2027-01-01T21:06:38Z ===
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  210G  270G  44% /
+               total        used        free      shared  buff/cache   available
+Mem:              15           8           4           7          10           6
+server.log POST tail at window start:
+2027-01-01 19:51:30.409 I POST /v1/chat/completions 200 3.8 MB 359995 ms gitea-host
+2027-01-01 19:53:10.808 I POST /v1/chat/completions 200 714.9 KB 97923 ms gitea-host
+--- P1: A1 battery (LIVE canonical, no restart) ---
+KMLA1 rc=0 2027-01-01T21:10:11Z
+KMLA1	14K	it0	wall=87.8	usage={"prompt_tokens": 4731, "completion_tokens": 8, "total_tokens": 4739, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLA1	14K	it1	wall=4.0	usage={"prompt_tokens": 4736, "completion_tokens": 8, "total_tokens": 4744, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLA1	112K	it0	wall=29.9	usage={"prompt_tokens": 36422, "completion_tokens": 8, "total_tokens": 36430, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLA1	336K	it0	wall=88.1	usage={"prompt_tokens": 106530, "completion_tokens": 64, "total_tokens": 106594, "prompt_tokens_details": {"cached_tokens": 0
+--- P2: stop canonical (TERM via pidfile, 30s, KILL) ---
+stopping pid=109171 at 2027-01-01T21:10:11Z
+No screen session found.
+stopped at 2027-01-01T21:10:19Z
+--- P3: launch B (branch build, ARC_MOE_ASCT_X=1, screen serve-lane-kml) ---
+B READY ~55s pid=129464 at 2027-01-01T21:11:14Z
+--- P4: B startup/plan/fit lines ---
+starting: ~/kernel-moe-gateup-20270101/src/bin/serverz -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --port 8080 --ctx auto --think-budget 8192 --host 0.0.0.0 --mo
+2027-01-01 21:10:19.448 I ARC_* switches set: ARC_MOE_ASCT_X=1 (unknown: no program reads it, ignored) ARC_FN_PRECISE=0
+2027-01-01 21:10:19.448 I options: Mode (--mode fast)
+2027-01-01 21:10:19.766 I inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for informat
+2027-01-01 21:10:19.773 I inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): 
+2027-01-01 21:10:19.776 I inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC 
+2027-01-01 21:10:19.810 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2027-01-01 21:10:19.810 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2027-01-01 21:10:19.825 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+2027-01-01 21:10:23.210 I inferzero: the RAM tier lowered from 4.4 to 1.6 GiB: the experts the GPU's cache does not hold (1.1 GiB) and room to pack them
+2027-01-01 21:10:23.210 I inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+2027-01-01 21:10:23.210 I inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 10.8 GiB: reads unbuffered (ARC_XBUF=1: on)
+progress: 0 % filling the RAM tier from the SSD
+progress: 10 % filling the RAM tier from the SSD
+progress: 15 % filling the RAM tier from the SSD
+progress: 20 % filling the RAM tier from the SSD
+progress: 25 % filling the RAM tier from the SSD
+progress: 31 % filling the RAM tier from the SSD
+--- P5: B1 battery ---
+KMLB1 rc=0 2027-01-01T21:13:09Z
+KMLB1	14K	it0	wall=3.1	usage={"prompt_tokens": 4736, "completion_tokens": 8, "total_tokens": 4744, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLB1	14K	it1	wall=3.0	usage={"prompt_tokens": 4738, "completion_tokens": 8, "total_tokens": 4746, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLB1	112K	it0	wall=22.2	usage={"prompt_tokens": 36430, "completion_tokens": 8, "total_tokens": 36438, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLB1	336K	it0	wall=83.1	usage={"prompt_tokens": 106541, "completion_tokens": 64, "total_tokens": 106605, "prompt_tokens_details": {"cached_tokens": 0
+--- P6: B2 battery (same arm, reproducibility) ---
+KMLB2 rc=0 2027-01-01T21:15:04Z
+KMLB2	14K	it0	wall=3.0	usage={"prompt_tokens": 4740, "completion_tokens": 8, "total_tokens": 4748, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLB2	14K	it1	wall=2.9	usage={"prompt_tokens": 4735, "completion_tokens": 8, "total_tokens": 4743, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLB2	112K	it0	wall=22.0	usage={"prompt_tokens": 36427, "completion_tokens": 8, "total_tokens": 36435, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLB2	336K	it0	wall=83.1	usage={"prompt_tokens": 106525, "completion_tokens": 64, "total_tokens": 106589, "prompt_tokens_details": {"cached_tokens": 0
+--- P7: END-UP: stop B, restore canonical ---
+stopping B pid=129464 at 2027-01-01T21:15:04Z
+No screen session found.
+restore rc=0 at 2027-01-01T21:15:42Z
+READY (screen) after ~25s pid=133407
+=== start lines ===
+2027-01-01 21:15:15.447 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2027-01-01 21:15:15.447 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2027-01-01 21:15:15.460 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+{"model":"Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002","n_ctx":262144,"engine":"inferzero","platform":"linux","chunk":4096,"weights":"w8-just-in-time","vision":false,"ocr":false,"modalities":{"vision":false,"audio":false},"a
+--- restore verification ---
+{"status":"ok","w8_resident_bytes":0,"w8_in":"gpu-memory","model":"Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002","n_ctx":262144,"fit":"auto","gpus":1,"webui":true}
+serverz pid=133407 pidfile=133407 match=YES
+{"model":"Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002","n_ctx":262144,"engine":"inferzero","platform":"linux","chunk":4096,"weights":"w8-just-in-time","vision":false,"ocr":false,"modalities":{"vision":false,"audio":false},"a
+/dev/mapper/ubuntu--vg-ubuntu--lv  501G  210G  270G  44% /
+               total        used        free      shared  buff/cache   available
+Mem:              15           6           4           2           7           8
+--- P8: A2 battery (restored canonical) ---
+KMLA2 rc=0 2027-01-01T21:17:39Z
+KMLA2	14K	it0	wall=3.3	usage={"prompt_tokens": 4737, "completion_tokens": 8, "total_tokens": 4745, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLA2	14K	it1	wall=3.0	usage={"prompt_tokens": 4733, "completion_tokens": 8, "total_tokens": 4741, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLA2	112K	it0	wall=22.4	usage={"prompt_tokens": 36431, "completion_tokens": 8, "total_tokens": 36439, "prompt_tokens_details": {"cached_tokens": 0}}
+KMLA2	336K	it0	wall=83.9	usage={"prompt_tokens": 106538, "completion_tokens": 64, "total_tokens": 106602, "prompt_tokens_details": {"cached_tokens": 0
+--- P9: co-tenancy + stamps ---
+cached>0 rows in probe outputs (external traffic if not the probes'):
+(empty above = clean)
+server.log POST lines during window:
+2027-01-01 21:15:42.541 I POST /v1/chat/completions 200 717 B 710 ms 127.0.0.1
+2027-01-01 21:15:45.941 I POST /v1/completions 200 415 B 3252 ms 127.0.0.1
+2027-01-01 21:15:49.981 I POST /v1/completions 200 415 B 3035 ms 127.0.0.1
+2027-01-01 21:16:13.429 I POST /v1/completions 200 442 B 22431 ms 127.0.0.1
+2027-01-01 21:17:38.324 I POST /v1/completions 200 589 B 83887 ms 127.0.0.1
+=== KML WINDOW DONE 2027-01-01T21:17:39Z ===

@@ -1,0 +1,2 @@
+build.sh: runz
+build.sh: done (runz in bin/)

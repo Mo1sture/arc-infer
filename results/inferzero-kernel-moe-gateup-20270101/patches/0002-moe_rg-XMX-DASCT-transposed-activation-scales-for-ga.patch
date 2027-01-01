@@ -1,0 +1,116 @@
+From 77ce1c662ea4b7adb0c1fa9e17e7f07102c10c3d Mon Sep 17 00:00:00 2001
+From: "Hermes Agent (lane)" <agent@hermes.local>
+Date: Fri, 1 Jan 2027 20:54:10 +0000
+Subject: [PATCH 2/2] moe_rg XMX: -DASCT transposed activation scales for
+ gate/up (ARC_MOE_ASCT_X, opt-in, bit-exact; QUEUE E1)
+
+---
+ zero/gemm/strategies/expert.h | 31 ++++++++++++++++++++++++++-----
+ zero/kernels/decode_moe.cl    | 19 +++++++++++++++++++
+ 2 files changed, 45 insertions(+), 5 deletions(-)
+
+diff --git a/zero/gemm/strategies/expert.h b/zero/gemm/strategies/expert.h
+index 6b00627..a625421 100644
+--- a/zero/gemm/strategies/expert.h
++++ b/zero/gemm/strategies/expert.h
+@@ -950,6 +950,7 @@ void moe_rg(Layer& L, int part, int Mp, const gemm::ExpertParams& x) {
+   const int E = hp.exp_embd(), F = hp.n_ff_exp, NE = hp.n_expert;
+   const bool gate = hp.expert_gate();  // (without: up alone, stored as it is; moe_quant takes the activation)
+   const std::string xd = xc_ ? " -DXCACHE" : "";
++  bool asct_x_done = false;  // (-DASCT: the transposed scales made once a call; gate and up share asc_)
+   for (int i = part == 0 && !gate ? 1 : part; i < (part == 0 ? 2 : 3); ++i) {
+     const std::string imul = x.rg_imul ? " -DRG_IMUL" : "";
+     // (Inkling, I1.7 step 4: the up pass, which applies the activation, with situ and the gate-up scales)
+@@ -994,9 +995,28 @@ void moe_rg(Layer& L, int part, int Mp, const gemm::ExpertParams& x) {
+     // (ARC_MOE_RG_TM: the XMX form in tiles of x.rg_tm slots, over moe_scan's second list; the DP4a form, the first-use
+     //  check's reference, keeps the 16-slot tiles: the same slots, each with the same steps, so the same bytes)
+     const bool tm2 = x.rg_tm != 16;
+-    cl_kernel kx = xdefs.empty() ? nullptr
+-                                 : rgx_kernel(rgx_key(L, i), rg_opts + xdefs + (tm2 ? " -DRG_TM=" + std::to_string(x.rg_tm)
+-                                                                                     : std::string()));
++    // (-DASCT, ARC_MOE_ASCT_X=1, opt-in until a card measures it: gate / up's XMX form reads the activation scales
++    //  token by token ([M][K/32], asc_transpose's layout, the per-tile kernels' -DASCT), two loads a superblock
++    //  instead of the eight scalar gathers of the [K/32][M] layout (QUEUE's E1); the same values in the same order,
++    //  so the results bit for bit, and the first-use check compares that read against the DP4a form's itself. Gate /
++    //  up only (the down's slots_ rows do not fit asct_), one pass, 16-slot tiles, whole tiles.)
++    static const int asct_x_e = getenv("ARC_MOE_ASCT_X") ? atoi(getenv("ARC_MOE_ASCT_X")) : -1;
++    const bool asct_x = asct_x_e == 1 && i < 2 && !xdefs.empty() && !tm2 && !q2two && !fold && th == 16 &&
++                        E % 32 == 0 && Mp <= (int)max_chunk;
++    if (asct_x && !asct_x_done) {
++      asct_x_done = true;
++      cl_kernel t = kernel("ops", "", "asc_transpose");
++      const int MM = Mp, KB = E / 32;
++      set_args(t, 0, asc_, MM, KB, asct_);
++      size_t g2[2] = {((size_t)KB + 15) / 16 * 16, (size_t)MM};
++      launch_bytes(2ull * MM * KB * 4);  // (--prof: the scales read and written)
++      run("moe_gateup", t, 2, g2, nullptr);
++    }
++    cl_kernel kx = xdefs.empty()
++                       ? nullptr
++                       : rgx_kernel(rgx_key(L, i),
++                                    rg_opts + xdefs + (asct_x ? " -DASCT" : "") +
++                                        (tm2 ? " -DRG_TM=" + std::to_string(x.rg_tm) : std::string()));
+     const bool x_check = kx && rgx_state_[rgx_key(L, i)] == 0;
+     // (Flash Next: h rows of Fp = 768 for F = 640 values; the down projection's rows padded to Fp with zeros)
+     const int Fp = hp.n_ff_exp_pad;
+@@ -1018,16 +1038,17 @@ void moe_rg(Layer& L, int part, int Mp, const gemm::ExpertParams& x) {
+       const int eg = rgx_emu() ? 16 : ne;
+       auto launch = [&](cl_kernel kk, cl_mem cc) {
+         const bool big = tm2 && kk == kx;  // (the XMX form at RG_TM: its own tiles)
++        const cl_mem asx = (asct_x && kk == kx) ? asct_ : as;  // (-DASCT: the transposed scales, the XMX form's)
+         cl_mem tl = big ? mtiles2_ : mtiles_, tst = big ? mtstart2_ : mtstart_;
+         const size_t ny = x.rg_ny > 0 ? (size_t)x.rg_ny : big ? x.rg_max_tiles : x.max_tiles;
+         for (int e0 = 0; e0 < ne; e0 += eg) {
+           cl_mem ts = e0 ? from(tst, (size_t)e0 * sizeof(int)) : tst;
+           int ng = std::min(eg, ne - e0);
+           if (xc_)
+-            set_args(kk, 0, xc_->xtab[L.il], N, K, tabs_, a, as, cc, M, ldc, ac, tl, ts, ng, stok_, um, swt_, us,
++            set_args(kk, 0, xc_->xtab[L.il], N, K, tabs_, a, asx, cc, M, ldc, ac, tl, ts, ng, stok_, um, swt_, us,
+                      kv, xc_->xtab[L.il], xoff(L, i));
+           else
+-            set_args(kk, 0, L.ex_q[i], N, K, tabs_, a, as, cc, M, ldc, ac, tl, ts, ng, stok_, um, swt_, us, kv);
++            set_args(kk, 0, L.ex_q[i], N, K, tabs_, a, asx, cc, M, ldc, ac, tl, ts, ng, stok_, um, swt_, us, kv);
+           if (ink_up) set_last_arg(kk, ink_esc_gu(L.il));  // (-DMOE_SITU: the last argument, 18 / 20)
+           size_t gws[2] = {(size_t)N, ny}, lws[2] = {16, 1};
+           // (--prof: this launch's experts from the chunk's counts, in its own tiles; both passes where folded; on XMX
+diff --git a/zero/kernels/decode_moe.cl b/zero/kernels/decode_moe.cl
+index 927af53..6593879 100644
+--- a/zero/kernels/decode_moe.cl
++++ b/zero/kernels/decode_moe.cl
+@@ -1220,6 +1220,21 @@ __kernel void moe_rg(__global const uchar* raw, int N, int K, __global const uin
+ #pragma unroll
+         for (int m = 0; m < RG_TH; ++m) tq[ps][m] = 0.0f;
+       float d = 0.0f;
++#ifdef ASCT
++#if RG_TK != 1 || RG_NP != 1
++#error "ASCT: the 16-slot tile's one pass (RG_TK 1, RG_NP 1) only"
++#endif
++      // (-DASCT, ARC_MOE_ASCT_X: this lane's token's 8 scales of the superblock in two loads and one cache line, where
++      //  the [K/32][M] layout gathers them a lane at a time, 8 loads and up to 8 lines (QUEUE's E1); the same values
++      //  in the same order, so the results bit for bit. The host transposes asc into asct_ before the launch.)
++      float asv[8];
++      {
++        const float* asr = asc + (size_t)tokl * (K / 32) + s * 8;
++        const float4 v0 = vload4(0, asr), v1 = vload4(0, asr + 4);
++        asv[0] = v0.s0, asv[1] = v0.s1, asv[2] = v0.s2, asv[3] = v0.s3;
++        asv[4] = v1.s0, asv[5] = v1.s1, asv[6] = v1.s2, asv[7] = v1.s3;
++      }
++#endif
+ #pragma unroll
+       for (int j = 0; j < 4; ++j) {
+         if (s * 256 + 64 * j >= kv) break;  // (columns past kv: padding, Flash Next's down projection; kv % 64 == 0)
+@@ -1240,7 +1255,11 @@ __kernel void moe_rg(__global const uchar* raw, int N, int K, __global const uin
+         __global const char* restrict aqp = aq + (ps ? RG_Q2A : 0);
+         __global const float* restrict ascp = asc + (ps ? RG_Q2S : 0);
+ #if RG_TK == 1
++#ifdef ASCT
++        const float avl = asv[2 * j], avh = asv[2 * j + 1];  // (-DASCT: the superblock's scales, loaded above)
++#else
+         const float avl = ascp[((size_t)s * 8 + 2 * j) * M + tokl], avh = ascp[((size_t)s * 8 + 2 * j + 1) * M + tokl];
++#endif
+ #else
+         float avl[RG_TK], avh[RG_TK];
+ #pragma unroll
+-- 
+2.53.0
+

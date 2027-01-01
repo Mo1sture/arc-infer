@@ -1,0 +1,18 @@
+MARK-BEGIN KMLA2 1798838142.679809
+KMLA2	14K	it0	wall=3.3	usage={"prompt_tokens": 4737, "completion_tokens": 8, "total_tokens": 4745, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 21:15:42.863 I inferzero: the prompt's experts with one scale a column and a token, 16-lane XMX (ARC_MOE_ONE; =0: a scale per block, slower)
+  LOG| 2027-01-01 21:15:43.060 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+  LOG| 2027-01-01 21:15:45.941 I [chatcmpl-arc2] prompt 4737 tok (cached 0) 3.1 s (1534.4 t/s) | gen 8 tok 0.2 s (49.54 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 3.09 s | context 4745 of 262144 | slot 0
+KMLA2	14K	it1	wall=3.0	usage={"prompt_tokens": 4733, "completion_tokens": 8, "total_tokens": 4741, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 21:15:43.060 I inferzero: sparse prompt attention as flash attention on XMX (attn_fxq, 16 x 8 tokens x 2 heads a work-group; against attn_q8: max difference 7.8e-03 of the output range)
+  LOG| 2027-01-01 21:15:45.941 I [chatcmpl-arc2] prompt 4737 tok (cached 0) 3.1 s (1534.4 t/s) | gen 8 tok 0.2 s (49.54 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 3.09 s | context 4745 of 262144 | slot 0
+  LOG| 2027-01-01 21:15:49.981 I [chatcmpl-arc3] prompt 4733 tok (cached 0) 2.9 s (1634.5 t/s) | gen 8 tok 0.1 s (58.50 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 2.90 s | context 4741 of 262144 | slot 0
+KMLA2	112K	it0	wall=22.4	usage={"prompt_tokens": 36431, "completion_tokens": 8, "total_tokens": 36439, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 21:15:45.941 I [chatcmpl-arc2] prompt 4737 tok (cached 0) 3.1 s (1534.4 t/s) | gen 8 tok 0.2 s (49.54 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 3.09 s | context 4745 of 262144 | slot 0
+  LOG| 2027-01-01 21:15:49.981 I [chatcmpl-arc3] prompt 4733 tok (cached 0) 2.9 s (1634.5 t/s) | gen 8 tok 0.1 s (58.50 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 2.90 s | context 4741 of 262144 | slot 0
+  LOG| 2027-01-01 21:16:13.429 I [chatcmpl-arc4] prompt 36431 tok (cached 0) 22.2 s (1637.7 t/s) | gen 8 tok 0.2 s (48.20 t/s) | length | 8 prompt checkpoints (581 MiB) | first token 22.26 s | context 36439 of 262144 | slot 0
+KMLA2	336K	it0	wall=83.9	usage={"prompt_tokens": 106538, "completion_tokens": 64, "total_tokens": 106602, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 21:15:49.981 I [chatcmpl-arc3] prompt 4733 tok (cached 0) 2.9 s (1634.5 t/s) | gen 8 tok 0.1 s (58.50 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 2.90 s | context 4741 of 262144 | slot 0
+  LOG| 2027-01-01 21:16:13.429 I [chatcmpl-arc4] prompt 36431 tok (cached 0) 22.2 s (1637.7 t/s) | gen 8 tok 0.2 s (48.20 t/s) | length | 8 prompt checkpoints (581 MiB) | first token 22.26 s | context 36439 of 262144 | slot 0
+  LOG| 2027-01-01 21:17:38.323 I [chatcmpl-arc5] prompt 106538 tok (cached 0) 82.6 s (1290.2 t/s) | gen 64 tok 1.3 s (50.98 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 82.62 s | context 106602 of 262144 | slot 0
+MARK-END KMLA2 1798838259.328267

@@ -1,0 +1,30 @@
+=== stopping current (pid 109171) ===
+No screen session found.
+=== launching in screen session 'serve-inferzero' (args:--ctx 262144) ===
+READY (screen) after ~25s pid=133407
+=== start lines ===
+starting: ~/inferzero-master-ab-20270101/src/bin/serverz -m ~/models/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --port 8080 --think-budget 8192 --host 0.0.0.0 --mode fast --session-cache-gb 4 
+2027-01-01 21:15:15.114 I ARC_* switches set: ARC_FN_PRECISE=0
+2027-01-01 21:15:15.410 I inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+2027-01-01 21:15:15.415 I inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): for information, not
+2027-01-01 21:15:15.417 I inferzero: kernel gemm spills 640 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8): for infor
+2027-01-01 21:15:15.447 I inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3), the lean loop (ARC_GEMM_XW_PFL, =0 off)
+2027-01-01 21:15:15.447 I inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+2027-01-01 21:15:15.460 I inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+2027-01-01 21:15:18.794 I inferzero: the RAM tier lowered from 4.4 to 1.9 GiB: the experts the GPU's cache does not hold (1.4 GiB) and room to pack them
+2027-01-01 21:15:18.794 I inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+2027-01-01 21:15:18.794 I inferzero: expert file 9.4 GiB, GPU cache + RAM tier 9.9 GiB, free RAM 10.7 GiB: reads unbuffered (ARC_XBUF=1: on)
+progress: 0 % filling the RAM tier from the SSD
+progress: 9 % filling the RAM tier from the SSD
+progress: 16 % filling the RAM tier from the SSD
+=== props ===
+{"model":"Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002","n_ctx":262144,"engine":"inferzero","platform":"linux","chunk":4096,"weights":"w8-just-in-time","vision":false,"ocr":false,"modalities":{"vision":false,"audio":false},"a
+=== smoke ===
+{"id":"chatcmpl-arc1","object":"chat.completion","created":1798838141,"model":"Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning_cont
+=== screen state ===
+There is a screen on:
+	133219.serve-inferzero	(01/01/2027 09:15:14 PM)	(Detached)
+There is no screen to be detached matching serve-inferzero.
+	133219.serve-inferzero	(01/01/2027 09:15:14 PM)	(Detached)
+note written: screen serve-inferzero "n_ctx":262144 pid 133407
+=== SCREEN-SERVE-DONE ===
