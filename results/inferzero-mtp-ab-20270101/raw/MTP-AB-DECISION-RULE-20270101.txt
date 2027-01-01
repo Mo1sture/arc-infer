@@ -1,0 +1,26 @@
+MTP A/B DECISION RULE — pre-committed 2027-01-01T19:4xZ (host mtime), BEFORE download/battery data.
+Question: does --mtp (the model's own drafter; Q4_K head 1.47 GiB auto-found next to the model)
+speed up SERVING on B50+fast at ctx 262144 without sacrificing the long-ctx / expert-cache setup?
+Mechanism: MTP = speculative drafting — a GEN-axis lever; lossless by design ("the same text"),
+so this is a pure speed A/B (the determinism spot-check is informational, not a gate).
+Arms (SAME window, fresh process per arm): REF = current config (master 2ea2962, chunk 4096 auto,
+tmpfs session cache, no MTP — battery on the live engine, no restart); TREAT = identical + --mtp
++ drafter present. Battery = probe.py (4K x2 / 36K / 106K+gen64), cold cache-busted, warm-cell
+verdicts (it0 = JIT-warm labeled class), quiet probes, per-arm stamps.
+PRIMARY = GEN cells (gen64@106K + gen8 it1/36K). Guards: no prefill shape regresses >5%; TTFT not
+>5% worse; effective plan holds (chunk 4096, ctx 262144 from launch lines); expert misses not
+materially worse than the 1.4 GiB baseline (the 1.47 GiB drafter's VRAM squeeze IS verdict
+material — a squeezed expert cache or reduced ctx/kv fails the guards even if gen rises).
+Adopt iff: gen win >5% AND all guards pass. MARGINAL band (gen win 5-10%): given the measured
+3-9% side-build variance class, report it, lean keep-if-costless, USER PREFERENCE DECIDES.
+>10% gen win + guards = ADOPT. <5% or any guard fail = REJECT. Tie-break = simpler config (no MTP).
+Also captured: session-cache behavior with --mtp ("saved chats keep the drafter's whole state" —
+loads must still work on the tmpfs dir); determinism spot-check (batball prompt x2, temp0: report
+identical/diverged — inferzero claims same-text; divergence = disclosed information, not auto-fail);
+draft/acceptance stat lines if the engine logs them; co-tenancy detection (cached>0 lines in probe
+output = external traffic, disclosed).
+Context disclosed: llama.cpp-era composite MTP was -11.5% t/s (different engine); the changelog's
+~10% gen class is iGPU-no-XMX balanced/precise — B50-fast@262K is unmeasured territory. Single-run
+verdicts on this stack carry the variance caveat; a marginal result may warrant a confirm run.
+END-UP mandatory: serving ends on the adopted config (adopt: serve-screen-master.sh gains --mtp;
+reject: canonical restart without MTP; drafter file stays on disk either way for follow-ups).

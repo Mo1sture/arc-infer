@@ -1,0 +1,18 @@
+MARK-BEGIN MTPABREF 1798832108.175893
+MTPABREF	14K	it0	wall=5.7	usage={"prompt_tokens": 4740, "completion_tokens": 8, "total_tokens": 4748, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 19:26:58.336 I system-prompt cache: saved 1886 tokens (94 MB) in 0.24 s
+  LOG| 2027-01-01 19:27:44.517 I [chatcmpl-arc11] cancelled by the client after 1 generated tokens (0.0 s) | prompt 69260 tok (cached 0) 50.1 s
+  LOG| 2027-01-01 19:35:13.850 I [chatcmpl-arc12] prompt 4740 tok (cached 0) 5.5 s (862.6 t/s) | gen 8 tok 0.2 s (48.44 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 5.50 s | context 4748 of 262144 | slot 0
+MTPABREF	14K	it1	wall=3.2	usage={"prompt_tokens": 4720, "completion_tokens": 8, "total_tokens": 4728, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 19:27:44.517 I [chatcmpl-arc11] cancelled by the client after 1 generated tokens (0.0 s) | prompt 69260 tok (cached 0) 50.1 s
+  LOG| 2027-01-01 19:35:13.850 I [chatcmpl-arc12] prompt 4740 tok (cached 0) 5.5 s (862.6 t/s) | gen 8 tok 0.2 s (48.44 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 5.50 s | context 4748 of 262144 | slot 0
+  LOG| 2027-01-01 19:35:18.115 I [chatcmpl-arc13] prompt 4720 tok (cached 0) 3.1 s (1522.7 t/s) | gen 8 tok 0.1 s (56.29 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 3.10 s | context 4728 of 262144 | slot 0
+MTPABREF	112K	it0	wall=23.2	usage={"prompt_tokens": 36428, "completion_tokens": 8, "total_tokens": 36436, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 19:35:13.850 I [chatcmpl-arc12] prompt 4740 tok (cached 0) 5.5 s (862.6 t/s) | gen 8 tok 0.2 s (48.44 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 5.50 s | context 4748 of 262144 | slot 0
+  LOG| 2027-01-01 19:35:18.115 I [chatcmpl-arc13] prompt 4720 tok (cached 0) 3.1 s (1522.7 t/s) | gen 8 tok 0.1 s (56.29 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 3.10 s | context 4728 of 262144 | slot 0
+  LOG| 2027-01-01 19:35:42.316 I [chatcmpl-arc14] prompt 36428 tok (cached 0) 23.0 s (1584.4 t/s) | gen 8 tok 0.2 s (47.34 t/s) | length | 8 prompt checkpoints (581 MiB) | first token 23.01 s | context 36436 of 262144 | slot 0
+MTPABREF	336K	it0	wall=85.7	usage={"prompt_tokens": 106530, "completion_tokens": 64, "total_tokens": 106594, "prompt_tokens_details": {"cached_tokens": 0}}
+  LOG| 2027-01-01 19:35:18.115 I [chatcmpl-arc13] prompt 4720 tok (cached 0) 3.1 s (1522.7 t/s) | gen 8 tok 0.1 s (56.29 t/s) | length | 1 prompt checkpoints (73 MiB) | first token 3.10 s | context 4728 of 262144 | slot 0
+  LOG| 2027-01-01 19:35:42.316 I [chatcmpl-arc14] prompt 36428 tok (cached 0) 23.0 s (1584.4 t/s) | gen 8 tok 0.2 s (47.34 t/s) | length | 8 prompt checkpoints (581 MiB) | first token 23.01 s | context 36436 of 262144 | slot 0
+  LOG| 2027-01-01 19:37:08.988 I [chatcmpl-arc15] prompt 106530 tok (cached 0) 84.3 s (1263.9 t/s) | gen 64 tok 1.3 s (48.63 t/s) | length | 14 prompt checkpoints (1017 MiB) | first token 84.32 s | context 106594 of 262144 | slot 0
+MARK-END MTPABREF 1798832229.993257
