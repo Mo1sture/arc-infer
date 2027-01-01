@@ -3511,3 +3511,24 @@ mirror to results/inferzero-kernel-moe-gateup-20270101/ + draft #295 follow-up c
 0 behind origin/main; moe_gateup sources located (zero/gemm/strategies/expert_xm.h +
 expert.h, catalog.h, gemm_op.h, engine_moe_seg.h; kernels zero/kernels/*.cl); runz/serverz
 built; docs/tuning.md 250KB in-tree.
+
+## 2027-01-01 ~21:19Z: POST REVIEW COMPLETE — corrections applied to the LIVE #295 comment + disclosed
+Review child sa-0-f350f528 (user: "review the posts for quality and hallucination via a sub
+agent then post" — the instruction crossed the posts; review ran post-hoc, disclosed):
+verdict CORRECTIONS_NEEDED. **ZERO hallucinated numbers** — every numeric cell in both posts
+traces to committed records or live sources (#124 tables verified cell-by-cell vs raw
+run-*.log + tarball-sha256 + window-classes footer + env strings; #295's MTP-null block,
+conversion lessons, gap-table quotes, PCIe/bottleneck figures all sourced; live bodies
+byte-identical to drafts, no drift, no draft-only leakage). **ONE genuine overclaim**:
+"First B50 serving numbers for --mtp" — prior B50 --mtp data exist in-thread as runz BENCH
+numbers (catduckgnaf 12-20/12-22) → qualified as **SERVING-DEPTH** (262K ctx, serverz, full
+expert-cache regime). **STYLE**: the PCIe sentence paired the Gen1-x1 register report with
+"~2.0 GB/s theoretical" — true Gen1-x1 8b/10b arithmetic is ~0.25 GB/s, contradicted by the
+MEASURED ~1.7 GB/s host path (kernel-lab campaign, both backends; measured-facts.md:11) →
+register-vs-measured separation, demand restated 6-8% of the measured rate. **Typo**:
+"double-workes" → "double-works". APPLIED: local draft fixed (draft==live maintained),
+LIVE comment 8289484037 EDITED in place (21:18:37Z; GitHub edit mark), all 3 fixes verified
+present + old strings gone, disclosure note posted + verified (comment 8291168330). #124
+comment 8289484206 UNCHANGED (clean). serving-ops bottleneck bullet carries the CLARIFICATION
+so the loose pairing is never re-quoted. Kernel lane child sa-1-cd3e27ea still running
+(unaffected — its future draft comment goes through the same review+sign-off path).
