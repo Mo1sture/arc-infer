@@ -20,42 +20,47 @@ headq-rabitq (beatcollector), or gemv_bf16/ARC_STREAMS_QZ. We stayed inside the 
 prompt path; the gen-side `moe_gateup` remains unclaimed by us (follow-up candidate).
 
 **Target verification** (the table's claim reproduces, and its hidden half matters):
-- `moe_gateup` = **20-22% of prompt GPU time** in-lane (642-743 ms of 3089-3300 ms, runz
-  --prof, 4K real text) — the "20% of prompt time" line confirmed.
+- `moe_gateup` = **20-22% of prompt GPU time** in-lane (20.1-22.3% per-run, runz --prof,
+  4K real text; stage 642-743 ms of 3089-3387 ms GPUtot) — the "20% of prompt time" line
+  confirmed.
 - **Composition**: ~85-90% of the stage is the **`moe_one` tile kernel** — `ARC_MOE_ONE=0`
-  grows the stage **+66-89%**. The `moe_rg` XMX form is a minority (RG_XMX=0 neutral ±3%),
+  grows the stage **+66-88%**. The `moe_rg` XMX form is a minority (RG_XMX=0 neutral, within the 3-9% rig noise class),
   lean tiles ≈0 in the serving path. Anyone optimizing "moe_gateup" on this config should
   profile `moe_one.cl` first; the row's average hides a 90/10 split.
-- Efficiency profile: IQ2_XXS gate/up rows at 32-36 TOPS (20-22% of this card's 160.6 TOPS
-  measured XMX peak) and 66-71 GB/s (30-33% of the 217 GB/s stream) — neither floor
+- Efficiency profile (warm-run set): IQ2_XXS gate/up rows at 32-36 TOPS (20-22% of this
+  card's 160.6 TOPS measured XMX peak) and 66-71 GB/s (30-33% of the 217 GB/s stream) — neither floor
   saturated. With XMX-vs-DP4a routing **neutral** (measured), the kernel is not
   XMX-throughput-bound: it is **issue/latency-bound** (DPAS chain + local-memory staging).
   That reframes "8% of XMX peak": the headroom is real (~3x to roofline) but it is not
   reachable by feeding the XMX more — it lives in work-mix/dispatch/format class.
 
-**What we tried (all bit-exact gated, `runz --dump-logits` sha256 equal across base/branch,
-two rounds; plus the engine's own first-use checks)**:
+**What we tried (bit-exact gated wherever the switch fired — `runz --dump-logits` sha256
+equal across base/branch, two rounds; the -DASCT leg's gate was vacuous, see its row)**:
 
 | Candidate | Result |
 |---|---|
-| `moe_one` weight prefetch (`-DONE_PF`, the gemm.cl WPF precedent) | **REGRESSION +11.4/+12.2% stage** (n=3 warm rounds, every type) — the weight loads are already hidden behind the DPAS chain; the prefetch stream adds issue pressure. Kept as opt-in (bit-exact); the dense-WPF +3.6% precedent is a different tile/work mix. |
-| `moe_rg` XMX transposed activation scales (`-DASCT`, the QUEUE E1 idea: 8 scalar scale gathers/superblock → 2 vector loads) | **NEUTRAL ±0.75%** per-type (n=6 warm medians) — the gathers were already L2-friendly and are not on the critical path. First-use check passed (ASCT == DP4a bit for bit, IQ2_XXS + IQ3_XXS). E1's B70 estimate ("20-40 ms of 206 ms") does not reproduce on B50. |
-| Tile/route config sweep (RG_TM 32/64, cols 16/32, ONE_T8, RG_XMX, LEAN, GRF) | exhausted — worse (up to +100% on IQ2_XXS rows from register pressure) or neutral; default geometry at optimum. |
+| `moe_one` weight prefetch (`-DONE_PF`, the gemm.cl WPF precedent) | **REGRESSION +11.4/+12.2% stage** (n=3 warm rounds, every type) — the weight loads are already hidden behind the DPAS chain; the prefetch stream adds issue pressure. Kept as opt-in (bit-exact); a dense weight-prefetch precedent (gemm.cl) is a different tile/work mix. |
+| `moe_rg` XMX transposed activation scales (`-DASCT`: 8 scalar scale gathers/superblock → 2 vector loads; our queue analysis estimated 20-40 ms of a B70's 206 ms gate/up+down at 4K) | **Not exercised on B50 — the opt-in never activated.** `ARC_MOE_ASCT_X=1` left the `moe_gateup` stage structurally identical to base (392 launches, 104.034 MB/call, every per-type row) across 6 warm rounds, so the `-DASCT` path never ran in this config; base-vs-base medians sit within ±0.75% (noise). The guard's shape conditions exclude this config (`!q2two` is the prime suspect — the IQ2 path sets it at expert.h:974/1004), and the serving arm's env was additionally flagged "unknown: no program reads it" by the stale switch-validation whitelist (expert.h:1003 DOES read it). Implemented and bit-exact-gated, but the gate was vacuous for the same reason — the candidate is UNTESTED here; it needs a config where the guard fires (or a guard relaxation) + the whitelist fix. |
+| Tile/route config sweep (RG_TM 32/64, cols 16/32, ONE_T8, RG_XMX, LEAN, GRF) | exhausted — worse (up to +91% on IQ2_XXS rows from register pressure) or neutral; default geometry at optimum. |
 | Persistent decoded-W8 cache (`ARC_MOE_W8_CACHE_GB`) | gated out here — `all_in()` requires all experts VRAM-resident; this config tiers 1.4 GiB to RAM ("nothing to keep"). Recorded, not testable. |
 
 **Verdict-grade serving A-B-B-A** (2027-01-01 21:06-21:17Z window, pre-registered rule,
 probe harness 14K/112K/336K-char cold cache-busted, clean window — no external traffic):
 **parity within rig noise**. Fresh-vs-fresh arms: prefill +1-4% (within-arm spread 0.1-6.5%),
-gen64 +0.3/+4.5% — inside the 5% bar. Anomaly disclosed: the first A arm ran on a stale
+gen64 +0.3/+4.5% — inside the 5% bar. (The B arm's `-DASCT` opt-in likewise did not
+activate — its console logged "unknown: no program reads it" — so this window is a
+noise-floor/parity check, not an end-to-end test of that candidate; the parity verdict
+itself is unaffected — measuring the noise floor is the point of a null.) Anomaly disclosed: the first A arm ran on a stale
 long-running instance (+22-30% vs the same binary freshly restarted — instance-age state, not
 an arm effect); the restored-A arm controls for it. Rig note for anyone reusing this harness:
 this stack's noise class is 3-9% between identical-behavior configs, and 8-token gen cells are
 timer-resolution noise (±15% on the same arm) — only 64-token gen cells and ≥3 warm rounds
 per arm carry signal.
 
-**Honest conversion-band note**: even a hypothetical 25% `moe_one` win = 5% of prompt =
-exactly an adoption bar; realistic bit-exact micro-opts on this shape land at 0.2-0.8% of
-prompt — below what this rig's windows can resolve. The NULL is therefore also a
+**Honest conversion-band note (estimate, not measurement)**: even a hypothetical 25%
+`moe_one` win ≈ 4-5% of prompt — at the adoption bar, not above it; we'd expect realistic
+bit-exact micro-opts on this shape to land well below 1% of prompt — below what this rig's
+windows can resolve. The NULL is therefore also a
 measurement-capability statement: the remaining ~3x headroom on this row is algorithmic-class
 (format/quant co-design, or dispatch-count reduction in the #273 direction), not
 micro-optimization. We'd rather post that than a 2% number inside the noise.
@@ -73,14 +78,16 @@ Qwen weights — no Claude in the loop. GPU: 1x Arc Pro B50, Linux, xe driver.
 
 ## Pre-post checklist (user sign-off items)
 - [ ] User sign-off to post (standing rule: no GitHub posting without it)
-- [ ] Re-verify cited digits against committed records at post time (host
-      ~/kernel-moe-gateup-20270101/README.md + mirror results/inferzero-kernel-moe-gateup-20270101/) — never from memory
-- [ ] Re-check #295/#124 for new claims on prompt-side moe_gateup / moe_one since draft time
-      (overlap-avoidance is cheap from our side; verify at post time)
+- [x] Re-verify cited digits — DONE by review child sa-0-c6650498 (2027-01-01): every figure
+      cross-checked vs lane raws; M4a WRONG found+corrected (candidate never exercised),
+      B-arm OVERCLAIM corrected, style nits applied; lane record carries the same correction
+      as an addendum (host+mirror README)
+- [ ] Re-check #295/#124 for new claims on prompt-side moe_gateup / moe_one IMMEDIATELY
+      BEFORE POSTING (reviewer confirmed none as of ~22:2xZ; #295=28, #124=81 comments)
 - [ ] Timing: coherent to post with/after the intro post (docs/INFERZERO-295-CONTRIB-DRAFT.md)
       — the intro offered "posting real numbers including nulls"; this is that follow-up
-- [ ] Wording check: the E1/QUEUE reference — confirm "the QUEUE E1 idea" is a phrase the
-      thread recognizes (it is in-tree QUEUE.md; if not, drop the reference and keep the idea)
+- [x] QUEUE E1 wording — RESOLVED: label dropped (thread doesn't use 'E1'); idea + accurate
+      B70 figures kept (in-tree QUEUE.md:47)
 
 ## Draft notes (not for posting)
 - Tone follows the thread norm (concrete tables, overlap courtesy, nulls welcome per

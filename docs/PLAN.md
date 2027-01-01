@@ -3582,3 +3582,32 @@ README.md:28/PLAN.md:3441 which use the same order; (2) #295 'any kernel candida
 verification-service scope — bounded by the stated rig-config clause ("wording nit, not a
 factual overclaim"). MXFP4-step-ahead + cold-start examples reviewer-confirmed GROUNDED
 (tuning.md:546 catduckgnaf MXFP4 null; build-knobs README:26-32 AOT cold-start).
+
+## 2027-01-01 ~22:35Z: kernel-lane draft review — M4a correction (candidate never exercised); draft corrected; NULL stands
+Review child sa-0-c6650498 (59 min) on the NULL follow-up draft: CORRECTIONS_NEEDED. HEADLINE
+(WRONG): the M4a/-DASCT candidate was NEVER EXERCISED — the asct_x guard (expert.h:1003-1005,
+lane code 77ce1c6, conservative "opt-in until a card measures it") excluded the IQ2_XXS config
+(prime suspect !q2two = q2_ && q2mm_ at :974). Structural evidence: stage lines identical
+base-vs-asct (392 launches / 104.034 MB a call, all 6 warm rounds) while positive controls
+prove the metrics change when switches fire (ONE=0 -> 743 launches); the serving B arm's
+console logged "ARC_MOE_ASCT_X=1 (unknown: no program reads it, ignored)" (stale validation
+whitelist — expert.h:1003 DOES read the env); the "first-use check passed" line is
+PRE-EXISTING (in the ASCT-off baseline); the M4a dumpgate2 leg was vacuous. So "M4a NEUTRAL
+±0.75%" was base-vs-base noise -> UNTESTED candidate. EVERYTHING ELSE VERIFIED SOUND: M1
+regression (+11.4/+12.2 every type n=3), 90/10 composition (+66-88% ONE=0), M1 gate real,
+A-B-B-A figures + pre-committed rule (ADDENDUM 21:02:30 < window) + clean window + A1
+disclosure, W8 "nothing to keep", all overlap attributions present in #295, no new
+prompt-side claims since 19:50Z, intro-post consistency, form. PARENT re-verified all evidence
+on raws before correcting (ssh grep: console line, identical structural invariants, positive
+controls, pre-existing baseline line, full guard source). APPLIED: 13 draft corrections
+(M4a row rewritten "never activated/UNTESTED" + guard/whitelist mechanism; B-arm disclosure —
+window is a noise-floor check not an end-to-end ASCT test; envelope 20.1-22.3% per-run +
+3089-3387 GPUtot; +66-88%; RG_XMX noise-class phrasing; WPF % dropped (unsourced — nearest
+PLAN.md:2080 FP16M -3.6% is a different label); sweep +91%; conversion band as estimate
+(~4-5% at bar, <1% realistic); checklist provenance). Lane record corrected via ADDENDUM
+(host+mirror README, disclosed-not-laundered). NULL verdict STANDS (M1/composition/sweep/W8
+independent). measured-facts stamped (tool-measured peaks int8 28.6 DP4a / 160.6 XMX TOPS).
+FOLLOW-UP LANE SCOPE concrete (user's all-resident question + reviewer correction converge):
+instrument guard -> find excluding term; whitelist fix; guard-firing config (all-resident/
+smaller-ctx may also be where W8-cache all_in() passes); test ASCT+W8 there. POST GATE for
+the corrected draft: claims re-check at post time + user sign-off.

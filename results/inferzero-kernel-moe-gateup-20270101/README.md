@@ -198,3 +198,42 @@ Host `~/kernel-moe-gateup-20270101/`:
   recorded, excluded from verdict arithmetic.
 - One ssh wrapper failure (nested single-quoted heredoc) — worked around via script files +
   scp (the documented route); no measurement affected.
+## ADDENDUM (parent post-review correction, 2027-01-01 ~22:35Z): M4a/-DASCT was NEVER EXERCISED — the NULL verdict stands, the M4a row did not
+
+The pre-post review (child sa-0-c6650498) caught it; the parent re-verified every evidence
+point on the raws before correcting. The `-DASCT` candidate never ran in ANY measurement:
+
+1. The moe_gateup stage line is STRUCTURALLY IDENTICAL base-vs-asct across all 6 warm rounds
+   (392 launches, 104.034 MB/call — logs/ab-asct/r2-base.log:65 vs r2-asct.log:65; timing
+   numbers differ ~1% run-noise, the structural invariants match exactly).
+2. Positive controls prove the launch/MB metrics DO change when a switch fires:
+   ARC_MOE_ONE=0 -> 743 launches / 116.003 MB a call (logs/sweep/noone-p1.log vs base-p1.log);
+   ARC_MOE_ONE_PF=1 -> 808.82 ms vs 727 (logs/ab-onepf/r2-pf1.log:67).
+3. The serving B arm's console logged `ARC_MOE_ASCT_X=1 (unknown: no program reads it,
+   ignored)` (window-kml/b-console.log:7) — the switch-validation whitelist was never updated
+   for the new switch (expert.h:1003 DOES read the env; the lab arm set it directly, so the
+   GUARD — not the whitelist — was the primary blocker there).
+4. The "first-use check passed (ASCT == DP4a)" line is PRE-EXISTING — verbatim in the ASCT-off
+   baseline (logs/prof-baseline-4k-200744.log:46,48); it validates the standard XMX-vs-DP4a
+   path, not ASCT.
+5. The dumpgate2 M4a/br2-asct leg was therefore VACUOUS (sha256 equality trivial).
+
+Mechanism: the asct_x guard (expert.h:1003-1005, added by lane commit 77ce1c6, deliberately
+conservative — "opt-in until a card measures it") requires
+`asct_x_e==1 && i<2 && !xdefs.empty() && !tm2 && !q2two && !fold && th==16 && E%32==0 &&
+Mp<=max_chunk`. In this IQ2_XXS config the shape terms exclude it — prime suspect `!q2two`
+(`q2two = q2_ && q2mm_` at :974; the IQ2 path sets it). Confirming the exact excluding term
+needs a one-line instrumentation print (follow-up scope).
+
+Consequence: the "M4a NEUTRAL ±0.75% / gate PASS" row reported base-vs-base noise as a tested
+null; the candidate is UNTESTED on B50. The lane's NULL verdict is UNAFFECTED — the M1
+regression (+11.4/+12.2%, every type, n=3 warm), the 90/10 moe_one/moe_rg composition, the
+sweep exhaustion, and the W8 gate-out ("nothing to keep") stand independently and were each
+verified sound by the review.
+
+Follow-up lane scope (user proposal 2027-01-01 "all experts resident" + reviewer correction
+converge): instrument the guard to find the excluding term; fix the validation whitelist
+(add ARC_MOE_ASCT_X); find/construct a guard-firing config — or justify a guard relaxation
+(the all-resident/smaller-ctx config may ALSO be where W8-cache's all_in() passes); test ASCT
++ W8-cache there; re-verify the composition under that config. The corrected draft comment
+(docs/INFERZERO-295-KERNEL-LANE-DRAFT.md) discloses all of this already.
