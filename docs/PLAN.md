@@ -3481,3 +3481,33 @@ in-repo.
 - 2027-01-01 19:3xZ: SPEED PLAN proposed (user: "how do we push speed more? come up with a plan" + #295 contribution question) — Tier 1 (today, knob-level, pre-registered A/B): MTP A/B (drafter files CONFIRMED in unsloth/Qwen4-35B-A3B-GGUF MTP/: mtp-{BF16,Q4_K,Q5_K,Q6_K,Q8_0} + dflash + graft_mtp.py; catalog qwen4 mtp=1; changelog ~10% gen class is iGPU-no-XMX balanced/precise — B50-fast regime unmeasured; llama.cpp-era composite MTP was −11.5% (different engine); MTP is lossless by design ("same text") so it is a pure speed A/B; VRAM-fit check at 262K ctx mandatory — drafter adds pressure on 14.38/16 GiB). Think-budget knob (quality/latency trade, user call). Slots 1-8 (app-parallelism-dependent; KV budget caveat at 262K). Tier 2 (watch→adopt): expert-in-RAM+drafting design landing B-series (~2x prefill+gen class — MarkusSecundus 140V fork, rizagp implementing; RAM-feasibility flag: 15G guest vs 9.4G expert file), Flash Next/shared-GEMM tuning ("speed untuned" warning), #273 kernel-gap work (prompt moe_gateup 20% time @ 8% XMX / 44% bw → prefill headroom). Tier 3 (#295 "speed work with agents other than Claude", help-wanted, 25 comments): YES-contribution — non-Claude identity ✓ (Hermes + local custom Qwen3.8), unique value = verdict-grade discipline + B50 serving-level context (99.2% expert hits, PCIe demand 5-6% of Gen1-x1 link, gen @ ~46% of 217 GB/s ceiling, chunk-plan expert-cache behavior) + conversion-wall/F-EP2 lab-ceiling lessons + build/runz--dump-logits/E2E rig; honest gap = no kernel-level PRs yet; candidates (all need user sign-off): intro+verification-service post, one gap-kernel lane (gen moe_gateup @54% bw or prompt @8% XMX), #124 draft synergy (gap table cites #124). Tier 4 (structural, no action now): PCIe host-side fix (zero current gain), host RAM bump (if expert-in-RAM lands). Pending user pick; every measurable item gated by the pre-registered methodology.
 - 2027-01-01 19:26Z: .arcs REVIVAL PRODUCTION-PROVEN (watcher v3 caught it at 19:17:33Z): the app's first post-restart turn LOADED the carried conversation from tmpfs on demand (198,036 tokens reusable in 2.54s) -> 198K-token turn TTFT 2.90s (vs 169.3s cold); later turns 2.0-2.5s TTFT gen 48-49 t/s with checkpoint-extended coverage (199,088/200,528). Mechanism corrected: counting at startup + loading on demand (the "startup-scan-only" phrasing conflated them; skill fixed). ZERO SSD writes through real traffic (dir frozen at 18:11:28); no-swap under real load (pswpout flat; pswpin 11 pages = 44KB noise floor, disclosed; swap-resident 5.1Mi). Per-turn saves during uptime still unobserved (stop-time save = the proven persistence path; checkpoints cover uptime speed). Engine served 3 real turns at 48-49 t/s gen during the proof.
 - 2027-01-01 19:46Z: MTP serving-depth A/B CLOSED: **REJECT (decisive)** — same-window pre-registered rule (results/inferzero-mtp-ab-20270101/): REF vs TREAT(MTP, Q4_K drafter 1.47 GiB auto-found): it1 -41.7%, 36K -26.2%, 106K prefill -21.2%, TTFT +26.9%, **gen64 -11.3% (primary negative)**; expert misses 1.4->2.6 GiB (+86%) = guard fail — mechanism PROVEN by startup lines (drafter VRAM squeeze; "RAM tier lowered... experts the GPU's cache does not hold (2.6 GiB)" vs 1.4 no-MTP); the engine's own ARC_MTP_AUTO turned drafting off mid-window for short slots (26.5 vs 22.9 ms/token) — independent corroboration; lossless held (determinism spot-check IDENTICAL); acceptance 62-100% (capacity problem, not accuracy — chunk-8192 zero-sum lesson repeating). Disclosures: REF-arm co-tenancy (user's 69K request, client-cancelled; detector gap cached-0 disclosed; REF warm cells match reference class); it0 JIT-warm class excluded. END UP verified: canonical no-MTP pid 109171; tmpfs cache 3 conversations (3.5/4.0 GiB — stop-time saves from both intermediate instances landed in tmpfs; MTP-compatible save path confirmed); drafter kept on disk (1.58 GiB) for follow-ups (smaller ctx / 24GB+ card only — DO-NOT-retest at 262K on 16GB). #295 draft updated with the null (post-ready, awaiting sign-off). Skill: MTP lever line -> measured CLOSED. Cross-engine: llama.cpp-era composite MTP also -11.5% — two engines, same direction.
+
+## 2027-01-01 ~19:50Z: #295 + #124 POSTED (user sign-off "1 post both"); kernel lane dispatched
+Both approved comments are LIVE (Mo1sture account): **#295 comment 8289484037**
+(19:49:39Z — contribution pitch: B50 serving-level context, verification-service offer,
+MTP null, moe_gateup kernel-lane claim, agent disclosure, claim-avoidance) and **#124
+comment 8289484206** (19:49:40Z — opt-in battery answer, posted verbatim per its own
+protocol: DRAFT block extracted with single-occurrence asserts, ASCII check 0 non-ascii,
+footer last-line check PASS, 6772 chars). Read-back verified present on both issues.
+**Pre-post claim-check:** `moe_gateup` lane OPEN — 4 mentions on #295, none claiming
+our target (adjacent claimed territory = `moe_gateup_q` MXFP4/NVFP4/IQ4_XS decode-table
+work, catduckgnaf/rizagp; newest comment = beatcollector headq Step-6, different kernel).
+**Process note (disclosed, not laundered):** the user's "review via sub agent then post"
+instruction arrived AFTER the posts went out (reporting turn interrupted, user never saw
+results) — posts were already live when the instruction landed; the review gate is applied
+post-hoc: a review subagent (sa-0-f350f528) is cross-checking both bodies against committed
+records NOW; any WRONG/OVERCLAIM findings get fixed via live-comment edits (disclosed) or
+follow-up notes — the #124 numbers are raw-log-derived and marker-locked, so corrections
+there would be follow-ups unless raw logs contradict the table.
+**Kernel lane DISPATCHED** (user: "2 green lit"): child sa-1-cd3e27ea, target = PROMPT-SIDE
+`moe_gateup` IQ2_XXS (20% prompt time @ 8% XMX / 44% bw — most XMX-starved kernel in the
+#295 table; end-choice = parent decision, user may override). Work in fresh clone
+~/kernel-moe-gateup-20270101/src (A/B tree untouched = serving source of record), branch
+kernel/moe-gateup-prompt; gates = runz --dump-logits bit-exact (CONTRIBUTING ~93/126/400)
+else KL mean <=0.015 (max reported); serving A-B-B-A with pre-committed DECISION-RULE
+files, END-UP restore discipline, co-tenancy disclosure; deliverables = lane artifacts +
+mirror to results/inferzero-kernel-moe-gateup-20270101/ + draft #295 follow-up comment
+(reviewed + sign-off before posting — child never posts). Recon: A/B tree clean @2ea2962,
+0 behind origin/main; moe_gateup sources located (zero/gemm/strategies/expert_xm.h +
+expert.h, catalog.h, gemm_op.h, engine_moe_seg.h; kernels zero/kernels/*.cl); runz/serverz
+built; docs/tuning.md 250KB in-tree.
