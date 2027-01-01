@@ -1,0 +1,41 @@
+MASTER SIDE-BUILD A/B — DECISION RULE
+Pre-committed 2027-01-01 (~09:1xZ; the host file mtime + watchdog block carry the exact stamp),
+BEFORE any build or probe data. Lane: host ~/inferzero-master-ab-20270101/.
+
+QUESTION
+  Does inferzero master (side-build, exact SHA recorded in the build log) beat the .31.02/a79b15e8
+  serving reference enough to adopt the side build as the serving tree?
+
+REFERENCE (.31.02/a79b15e8 — same host, same day, probe.py, cold cache-busted unique zq prefixes,
+real 800KB text, measured 2027-01-01 05:37-05:41Z; raw: results/inferzero-update-20261231/):
+  4K it0 1291.0 t/s, TTFT 3.67s, gen8 39.77   (JIT-warm first cell — labeled, never discarded)
+  4K it1 1549.7 t/s, TTFT 3.06s, gen8 51.59
+  36K    1610.2 t/s, TTFT 22.64s, gen8 39.35
+  106K   1274.1 t/s, TTFT 83.67s, gen64 46.60
+
+TEST ARM
+  git clone --depth 1 --branch main (SHA recorded at build) -> ./build.sh runz serverz (g++ on host)
+  -> same model, same serving args (--mode fast / ARC_FN_PRECISE=0, --ctx 262144, auto chunk),
+  same probe.py harness, fresh process, planned stop of .31.02 for the window (watchdog-blocked).
+
+PRIMARY METRIC
+  cold 106K prefill t/s, side vs reference (percent).
+
+ADOPT iff ALL hold:
+  - primary win > 5% over the reference, AND
+  - no shape regresses > 5% vs the reference (prefill shapes reproduce <=1.5% per the skill; 5% is
+    a conservative regression bar on single samples), AND
+  - gen64 @106K not more than 5% below the reference (5% = measured gen noise floor).
+REJECT otherwise. Tie-break = the release build (.31.02 carries release QA + sha256 record discipline;
+"simpler" = stay on the release).
+
+DISCLOSURE (never launder)
+  - the exact tested SHA + commit date/message (note: host clock reads hours behind GitHub timestamps),
+  - build warnings/errors + build duration, any cold-JIT cells labeled as such,
+  - any anomaly (build failure, engine plan differences, expert-plan deltas from launch lines).
+
+END-UP (mandatory)
+  Serving ends on the adopted tree: ADOPT -> side build re-launched as the permanent instance,
+  serve-screen.sh repointed (host + scratch synced), note/records updated. REJECT -> .31.02
+  re-launched via the untouched serve-screen.sh; pidfile/note verified correct. Rollback trees
+  (.04 AND .31.02) stay on disk regardless.
